@@ -289,6 +289,14 @@ try {
         -not $settingsUpdate.Current.IsKeyboardFocusable -or $settingsUpdate.Current.Name -ne 'Update FingVibe now') {
         throw 'Settings must offer a separate, keyboard-accessible Update now action.'
     }
+    $aboutBounds = (Find-UpdateControl AboutSettingsButton).Current.BoundingRectangle
+    $actionBounds = $settingsUpdate.Current.BoundingRectangle
+    $summaryBounds = (Find-UpdateControl AboutSummary).Current.BoundingRectangle
+    if ($actionBounds.Left -lt $aboutBounds.Left -or $actionBounds.Right -gt $aboutBounds.Right - 40 -or
+        $actionBounds.Top -lt $aboutBounds.Top -or $actionBounds.Bottom -gt $aboutBounds.Bottom -or
+        $summaryBounds.Right -gt $actionBounds.Left) {
+        throw "Settings Update now must render inside the About card before its chevron without covering the summary (card $aboutBounds, action $actionBounds, summary $summaryBounds)."
+    }
     Set-UiReviewTheme $script:root 'Standard Light'
     Assert-UpdateIndicators $true (Join-Path $ScreenshotDirectory 'updates-settings-light.png')
     # The Settings action lives in the Settings page scroller, not the About UpdatesScroll viewport.

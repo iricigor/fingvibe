@@ -209,8 +209,13 @@
         $settingsUpdate.GetAttribute("Click") -cne "SettingsUpdateNowButton_Click") {
         throw "Settings must expose the shared Update now action."
     }
-    if ($aboutRow.HasAttribute("ColumnSpacing") -or $settingsUpdate.GetAttribute("Margin") -cne "12,0,0,0") {
-        throw "A collapsed Settings Update now action must not narrow the About card; keep its spacing on the button margin."
+    if ($aboutRow.SelectSingleNode("./*[local-name()='Grid.ColumnDefinitions']") -or
+        $settingsUpdate.HasAttribute("Grid.Column") -or
+        $settingsUpdate.GetAttribute("HorizontalAlignment") -cne "Right" -or
+        $settingsUpdate.GetAttribute("Margin") -cne "0,0,48,0" -or
+        $settingsUpdate.GetAttribute("SizeChanged") -cne "SettingsUpdateNowButton_SizeChanged" -or
+        -not $aboutButton.SelectSingleNode(".//*[local-name()='StackPanel' and @*[local-name()='Name']='AboutSettingsText']")) {
+        throw "Settings Update now must sit inside the full-width About card before its chevron, with the card text reserving its width."
     }
     $scheduled = $settings.SelectSingleNode("//*[@*[local-name()='Name']='ScheduledScansSection']")
     $monitorSwitch = $scheduled.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkMonitoringSwitch']")

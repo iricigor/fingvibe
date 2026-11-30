@@ -118,6 +118,7 @@ public sealed partial class SettingsPageView : UserControl
             SettingsUpdateNowButton.Content = hasSchedule ? "Restart now" : "Update now";
             AutomationProperties.SetName(SettingsUpdateNowButton, hasSchedule
                 ? "Restart FingVibe now" : "Update FingVibe now");
+            ReserveAboutUpdateActionSpace();
             AboutSummary.Text = closeScheduler.ScheduledVersionText is { } scheduledVersion
                 ? $"{scheduledVersion} will install when you close FingVibe"
                 : available
@@ -140,6 +141,15 @@ public sealed partial class SettingsPageView : UserControl
     }
 
     private void AboutSettingsButton_Click(object sender, RoutedEventArgs e) => ShowAbout();
+    private void SettingsUpdateNowButton_SizeChanged(object sender, SizeChangedEventArgs e) => ReserveAboutUpdateActionSpace();
+
+    // The layered Update now action covers the card's text column; keep the summary wrapping before it.
+    private void ReserveAboutUpdateActionSpace()
+    {
+        var reserve = SettingsUpdateNowButton.Visibility == Visibility.Visible
+            ? SettingsUpdateNowButton.ActualWidth + 8 : 0;
+        AboutSettingsText.Margin = new Thickness(0, 0, reserve, 0);
+    }
     private async void SettingsUpdateNowButton_Click(object sender, RoutedEventArgs e)
     {
         if (_updateActions is null || _updates is null || !_updateActions.CanUpdateNow) return;
