@@ -950,9 +950,10 @@ function Select-RoomIconForReview([string] $ExpectedShortName, [string] $Capture
     if (-not (Test-UiRegressionElementWithin $search $viewport $root)) {
         throw 'Room icon search must fit within its scrollable picker and window.'
     }
+    Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-all-$CaptureName.png")
     $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('laundry')
     $null = Find-SidebarElement Name 'Detergent, suggested room: Laundry room'
-    (Find-SidebarElement AutomationId 'RoomIconCategory-Kitchen').GetCurrentPattern(
+    (Find-SidebarElement AutomationId 'RoomIconCategory-Living').GetCurrentPattern(
         [System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $null = Wait-UiRegressionState -Description 'room category and search combine' -Condition {
         (Find-SidebarElement AutomationId RoomIconStatus).Current.Name.StartsWith('No matching icons.')
@@ -972,6 +973,9 @@ function Select-RoomIconForReview([string] $ExpectedShortName, [string] $Capture
     if ($button.Current.Name -ne 'Room icon: Bed, suggested room: Master bedroom') {
         throw 'Keyboard room selection must update the compact control.'
     }
+    $null = Wait-UiRegressionState -Description 'room selection dismisses flyout and restores focus' -Condition {
+        -not (Find-SidebarElement AutomationId RoomIconSearch -Optional) -and $button.Current.HasKeyboardFocus
+    }
     $preview = Find-PeopleRoomsElement AutomationId RoomDevicesPreview PeopleRoomsDialog
     if (-not $preview.Current.Name.EndsWith(", $ExpectedShortName") -or
         $preview.Current.Name -notlike '*Bed, suggested room: Master bedroom*') {
@@ -984,9 +988,20 @@ function Select-RoomIconForReview([string] $ExpectedShortName, [string] $Capture
     $null = Wait-UiRegressionState -Description 'room choice retained outside empty search' -Condition {
         (Find-SidebarElement AutomationId RoomIconStatus).Current.Name -like 'No matching icons.*'
     }
+    $search = Find-SidebarElement AutomationId RoomIconSearch
+    $search.SetFocus()
+    $null = Wait-UiRegressionState -Description 'room search focused before Escape' -Condition {
+        $search.Current.HasKeyboardFocus
+    }
     [SidebarReviewKeyboard]::Tap(0x1B)
+    $null = Wait-UiRegressionState -Description 'room flyout dismissed by Escape' -Condition {
+        -not (Find-SidebarElement AutomationId RoomIconSearch -Optional)
+    }
     $button = Find-SidebarElement AutomationId RoomIconPicker
-    if (-not $button.Current.HasKeyboardFocus -or $button.Current.Name -ne 'Room icon: Bed, suggested room: Master bedroom') {
+    $null = Wait-UiRegressionState -Description 'room Escape restores focus' -Condition {
+        $button.Current.HasKeyboardFocus
+    }
+    if ($button.Current.Name -ne 'Room icon: Bed, suggested room: Master bedroom') {
         throw 'Escape must return focus without changing the selected room icon.'
     }
 }
