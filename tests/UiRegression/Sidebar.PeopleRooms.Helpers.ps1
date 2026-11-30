@@ -978,6 +978,9 @@ function Select-RoomIconForReview([string] $ExpectedShortName, [string] $Capture
     }
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-scrolled-$CaptureName.png")
     $scroll.SetScrollPercent(-1, 0)
+    $null = Wait-UiRegressionState -Description 'room grid returns to first choices' -Condition {
+        $scroll.Current.VerticalScrollPercent -le 1
+    }
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-all-$CaptureName.png")
     $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('laundry')
     $null = Find-SidebarElement Name 'Detergent, suggested room: Laundry room'

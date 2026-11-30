@@ -5,13 +5,16 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Windows.Foundation;
 using Windows.System;
+using Windows.UI.ViewManagement;
 
 namespace FingVibe.App.Views;
 
-public sealed record RoomIconOption(PeopleRoomsIconChoice Choice)
+public sealed record RoomIconOption(PeopleRoomsIconChoice Choice, double TextScaleFactor)
 {
     public Visibility SuggestionVisibility => Choice.SuggestedRoom is null ? Visibility.Collapsed : Visibility.Visible;
     public string AutomationId => "RoomIconOption-" + Choice.Id;
+    public double TileWidth => 96 * TextScaleFactor;
+    public double TileHeight => 100 * TextScaleFactor;
 }
 
 public sealed class RoomIconCategoriesPanel : Panel
@@ -52,6 +55,7 @@ public sealed class RoomIconCategoriesPanel : Panel
 
 public sealed partial class RoomIconPicker : UserControl
 {
+    private readonly UISettings _uiSettings = new();
     private string _category = "All";
     private bool _initialized;
     private XamlRoot? _flyoutRoot;
@@ -99,7 +103,7 @@ public sealed partial class RoomIconPicker : UserControl
     {
         if (!_initialized) return;
         var options = PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, IconSearch.Text, _category)
-            .Select(choice => new RoomIconOption(choice)).ToArray();
+            .Select(choice => new RoomIconOption(choice, _uiSettings.TextScaleFactor)).ToArray();
         IconChoices.ItemsSource = options;
         IconChoices.SelectedItem = options.FirstOrDefault(option =>
             option.Choice.Id == (SelectedId ?? PeopleRoomsIcons.Rooms[0].Id));
