@@ -1,0 +1,21 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 753,
+  "category": "ui",
+  "changedBehavior": "The Settings Update now / Restart now accent action renders inside the full-width About FingVibe & updates card, right-aligned before its navigation chevron, as a separate sibling control. The card text reserves the action's width so the summary wraps before it, and reclaims the space when the action is hidden.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-tools-maintenance",
+    "native-sidebar-presentation"
+  ],
+  "expectedAssertions": [
+    "With an update available, Settings Update now lies within the About card bounds, left of the chevron slot, and the summary text ends before the action.",
+    "The About card spans the same width as the other Settings cards whether or not the action is visible.",
+    "Update now keeps its accent style, automation name, keyboard focusability and existing confirmation dialog; the About card still opens About and keeps its shared heading band.",
+    "Restart now replaces Update now in the same position for a scheduled update."
+  ]
+}

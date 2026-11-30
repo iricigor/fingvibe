@@ -315,11 +315,8 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
             </Expander>
+            <!-- Update now is a sibling layered over the card's right side, before the chevron, so both stay separate targets. -->
             <Grid x:Name="AboutSettingsRow">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
                 <Button x:Name="AboutSettingsButton" Click="AboutSettingsButton_Click"
                         Style="{StaticResource SettingsNavigationCardStyle}"
                         AutomationProperties.Name="About FingVibe &amp; updates">
@@ -337,7 +334,7 @@
                                      Visibility="Collapsed" IsHitTestVisible="False"
                                      AutomationProperties.AccessibilityView="Raw" />
                         </Grid>
-                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                        <StackPanel x:Name="AboutSettingsText" Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock x:Name="AboutSettingsHeading" Text="About FingVibe &amp; updates" Style="{StaticResource CardHeadingTextStyle}" />
                             <TextBlock x:Name="AboutSummary" Style="{StaticResource SettingsCardSummaryStyle}" />
                         </StackPanel>
@@ -348,9 +345,11 @@
                     </Grid>
                     </Border>
                 </Button>
-                <Button x:Name="SettingsUpdateNowButton" Grid.Column="1" Content="Update now"
+                <!-- Right margin = card padding (8) + chevron slot (32) + gap (8). -->
+                <Button x:Name="SettingsUpdateNowButton" Content="Update now"
                         Style="{StaticResource AccentButtonStyle}" Click="SettingsUpdateNowButton_Click"
-                        Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0"
+                        SizeChanged="SettingsUpdateNowButton_SizeChanged"
+                        Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,48,0"
                         AutomationProperties.Name="Update FingVibe now" />
             </Grid>
             </StackPanel>

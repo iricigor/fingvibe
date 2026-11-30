@@ -108,8 +108,8 @@ version/time alongside the latest failure; only a successful no-newer result cle
 the indicators. Development, PR and Test builds do not check or install updates:
 their manual stable-release link warns that their versions are not comparable.
 
-For a verified per-user installation, **Update now** is offered in About and next
-to the Settings About row. Its confirmation provides **Restart now**, **When I
+For a verified per-user installation, **Update now** is offered in About and
+inside the Settings About card. Its confirmation provides **Restart now**, **When I
 close** and **Cancel**, with Cancel selected by default. Restart now reuses a
 verified staged Setup immediately or, when none is ready, downloads it with
 visible progress and Cancel. A background download already in progress joins
