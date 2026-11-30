@@ -35,6 +35,7 @@
                                     </Grid.ColumnDefinitions>
                                     <local:PersonIcon x:Name="PreviewIcon" FontSize="16" IsTextScaleFactorEnabled="False" />
                                     <local:RoomIcon x:Name="PreviewRoomIcon" FontSize="16" IsTextScaleFactorEnabled="False"
+                                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                     Visibility="Collapsed" />
                                     <TextBlock x:Name="PreviewShortName" Grid.Column="1" FontSize="12"
                                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"

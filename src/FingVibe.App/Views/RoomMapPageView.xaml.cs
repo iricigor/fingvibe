@@ -248,6 +248,7 @@ public sealed partial class RoomMapPageView : UserControl
         var roomIcon = new RoomIcon
         {
             IconId = room.IconId,
+            Foreground = Brush("TextFillColorPrimaryBrush"),
             FontSize = 16,
             IsHitTestVisible = false
         };

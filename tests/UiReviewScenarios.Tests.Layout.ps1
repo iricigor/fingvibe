@@ -11,6 +11,16 @@
         SettingsPage = "SettingsPageView"
     }
     $appDirectory = Join-Path $PSScriptRoot "..\src\FingVibe.App"
+    foreach ($roomView in @("RoomIconPicker", "PersonDevicePreview", "RoomsPageView",
+        "PeopleRoomsPageView", "RoomDetailsPageView", "DevicesPageView")) {
+        $roomDocument = [xml](Get-Content (Join-Path $appDirectory "Views\$roomView.xaml") -Raw)
+        foreach ($roomIcon in $roomDocument.SelectNodes("//*[local-name()='RoomIcon']")) {
+            if ($roomIcon.GetAttribute("Foreground") -notin @(
+                "{ThemeResource TextFillColorPrimaryBrush}", "{ThemeResource TextFillColorSecondaryBrush}")) {
+                throw "$roomView room artwork must use a theme foreground instead of ContentControl's fixed default black."
+            }
+        }
+    }
     foreach ($pagePath in @(
         "Views\OverviewPageView.xaml",
         "Views\NetworkPageView.xaml",

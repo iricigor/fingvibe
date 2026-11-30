@@ -15,7 +15,8 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <local:RoomIcon x:Name="SelectedIcon" FontSize="28" />
+                <local:RoomIcon x:Name="SelectedIcon" FontSize="28"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock x:Name="SelectedLabel" TextWrapping="Wrap" />
                     <TextBlock x:Name="SelectedSuggestion" FontSize="12" TextWrapping="Wrap"
@@ -72,7 +73,8 @@
                                     <DataTemplate x:DataType="views:RoomIconOption">
                                         <StackPanel Width="96" MinHeight="86" Padding="4,6" Spacing="2"
                                                     AutomationProperties.Name="{x:Bind Choice.AccessibleName}">
-                                            <local:RoomIcon IconId="{x:Bind Choice.Id}" FontSize="30" HorizontalAlignment="Center" />
+                                            <local:RoomIcon IconId="{x:Bind Choice.Id}" FontSize="30" HorizontalAlignment="Center"
+                                                            Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                             <TextBlock Text="{x:Bind Choice.Label}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" />
                                             <TextBlock Text="{x:Bind Choice.SuggestedRoom}" TextWrapping="Wrap"
                                                        TextAlignment="Center" FontSize="11" Visibility="{x:Bind SuggestionVisibility}"

@@ -976,7 +976,7 @@ function Select-RoomIconForReview([string] $ExpectedShortName, [string] $Capture
     $null = Wait-UiRegressionState -Description 'room selection dismisses flyout and restores focus' -Condition {
         -not (Find-SidebarElement AutomationId RoomIconSearch -Optional) -and $button.Current.HasKeyboardFocus
     }
-    $preview = Find-PeopleRoomsElement AutomationId RoomDevicesPreview PeopleRoomsDialog
+    $preview = Find-SidebarElement AutomationId RoomDevicesPreview
     if (-not $preview.Current.Name.EndsWith(", $ExpectedShortName") -or
         $preview.Current.Name -notlike '*Bed, suggested room: Master bedroom*') {
         throw 'Room preview must retain the actual Short name, not the suggested room.'

@@ -970,6 +970,7 @@
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
                                                 <local:RoomIcon IconId="{x:Bind RoomIconId, Mode=OneWay}" FontSize="16"
+                                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                                 Visibility="{x:Bind local:DeviceColumnLayoutHelpers.ToVisibility(HasRoomAssignment), Mode=OneWay}" />
                                                 <TextBlock Grid.Column="1" FontFamily="Segoe UI Emoji" FontSize="12"
                                                            Text="{x:Bind local:DeviceColumnLayoutHelpers.AssignmentText(RoomId, RoomShortName), Mode=OneWay}"
@@ -990,6 +991,7 @@
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
                                                 <local:RoomIcon IconId="{x:Bind RoomIconId, Mode=OneWay}" FontSize="16"
+                                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                                 Visibility="{x:Bind local:DeviceColumnLayoutHelpers.ToVisibility(HasRoomAssignment), Mode=OneWay}" />
                                                 <TextBlock Grid.Column="1" FontFamily="Segoe UI Emoji" FontSize="12"
                                                            Text="{x:Bind local:DeviceColumnLayoutHelpers.AssignmentText(RoomId, RoomShortName), Mode=OneWay}"
