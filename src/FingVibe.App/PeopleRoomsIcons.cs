@@ -22,14 +22,14 @@ public static class PeopleRoomsIcons
 
     public static IReadOnlyList<PeopleRoomsIconChoice> Rooms { get; } = Array.AsReadOnly(new[]
     {
-        new PeopleRoomsIconChoice("room", "Room", "\uE707"),
-        new PeopleRoomsIconChoice("home", "Home", "\uE80F"),
-        new PeopleRoomsIconChoice("bedroom", "Bedroom (sleep)", "\uF4BD"),
-        new PeopleRoomsIconChoice("kitchen", "Kitchen (cup)", "\uEC32"),
-        new PeopleRoomsIconChoice("living-room", "Living room (TV)", "\uE7F4"),
-        new PeopleRoomsIconChoice("office", "Office (briefcase)", "\uE821"),
-        new PeopleRoomsIconChoice("garage", "Garage (car)", "\uE804"),
-        new PeopleRoomsIconChoice("garden", "Garden (leaf)", "\uE8BE")
+        new PeopleRoomsIconChoice("room", "Room", "\uE707", "Living"),
+        new PeopleRoomsIconChoice("home", "Home", "\uE80F", "Living"),
+        new PeopleRoomsIconChoice("bedroom", "Bedroom (sleep)", "\uF4BD", "Bedrooms"),
+        new PeopleRoomsIconChoice("kitchen", "Kitchen (cup)", "\uEC32", "Kitchen"),
+        new PeopleRoomsIconChoice("living-room", "Living room (TV)", "\uE7F4", "Living"),
+        new PeopleRoomsIconChoice("office", "Office (briefcase)", "\uE821", "Other", Keywords: "work"),
+        new PeopleRoomsIconChoice("garage", "Garage (car)", "\uE804", "Other", Keywords: "utility"),
+        new PeopleRoomsIconChoice("garden", "Garden (leaf)", "\uE8BE", "Other", Keywords: "outdoor")
     }.Concat(RoomIconCatalog.Choices).ToArray());
 
     public static IReadOnlyList<PeopleRoomsIconChoice> Filter(

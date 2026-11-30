@@ -42,11 +42,14 @@ public sealed class PeopleRoomsIconsTests
         Assert.Equal("fa-solid:bed", bedroom.Id);
         Assert.Equal("Bed, suggested room: Master bedroom", bedroom.AccessibleName);
         Assert.Equal("fa-solid:jug-detergent",
-            Assert.Single(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, "LAUNDRY", "Utility")).Id);
+            Assert.Single(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, "LAUNDRY", "Other")).Id);
         Assert.Contains(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, "lounge", "All"), item => item.Id == "fa-solid:couch");
         Assert.Empty(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, "master bedroom", "Kitchen"));
         Assert.Empty(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, "no-such-room-icon", "All"));
-        Assert.Equal(8, PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, null, "Existing icons").Count);
+        Assert.All(PeopleRoomsIcons.Rooms, choice => Assert.Contains(choice.Category, RoomIconCatalog.Categories));
+        Assert.Contains(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, null, "Bedrooms"), item => item.Id == "bedroom");
+        Assert.Contains(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, "work", "Other"), item => item.Id == "fa-solid:laptop");
+        Assert.Contains(PeopleRoomsIcons.Filter(PeopleRoomsIcons.Rooms, "outdoor", "Other"), item => item.Id == "garden");
         Assert.Same(bedroom, PeopleRoomsIcons.Resolve(PeopleRoomsIcons.Rooms, bedroom.Id));
         Assert.All(RoomIconCatalog.Choices, choice =>
         {

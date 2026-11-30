@@ -950,6 +950,34 @@ function Select-RoomIconForReview([string] $ExpectedShortName, [string] $Capture
     if (-not (Test-UiRegressionElementWithin $search $viewport $root)) {
         throw 'Room icon search must fit within its scrollable picker and window.'
     }
+    $headerBounds = $search.Current.BoundingRectangle
+    foreach ($category in @('All', 'Living', 'Bedrooms', 'Kitchen', 'Bathroom', 'Other')) {
+        $categoryButton = Find-SidebarElement AutomationId "RoomIconCategory-$category"
+        if (-not (Test-UiRegressionElementWithin $categoryButton $viewport $root)) {
+            throw "Room category '$category' must wrap inside the picker without horizontal scrolling."
+        }
+    }
+    $choices = Find-SidebarElement AutomationId RoomIconChoices
+    $scroll = $choices.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+    if ($scroll.Current.HorizontallyScrollable -or -not $scroll.Current.VerticallyScrollable) {
+        throw 'The full room catalog must scroll vertically, not horizontally.'
+    }
+    $scroll.SetScrollPercent(-1, 100)
+    $null = Wait-UiRegressionState -Description 'room grid scrolls to final choices' -Condition {
+        $scroll.Current.VerticalScrollPercent -ge 99
+    }
+    $lastIcon = Find-SidebarElement AutomationId 'RoomIconOption-fa-solid:fire-extinguisher'
+    if (-not (Test-UiRegressionElementWithin $lastIcon $viewport $root) -or
+        -not $headerBounds.Equals($search.Current.BoundingRectangle)) {
+        throw 'The last room icon must be reachable without moving the fixed search header.'
+    }
+    foreach ($category in @('All', 'Living', 'Bedrooms', 'Kitchen', 'Bathroom', 'Other')) {
+        if (-not (Test-UiRegressionElementWithin (Find-SidebarElement AutomationId "RoomIconCategory-$category") $viewport $root)) {
+            throw 'Room categories must stay visible while scrolling the icon grid.'
+        }
+    }
+    Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-scrolled-$CaptureName.png")
+    $scroll.SetScrollPercent(-1, 0)
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-all-$CaptureName.png")
     $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('laundry')
     $null = Find-SidebarElement Name 'Detergent, suggested room: Laundry room'

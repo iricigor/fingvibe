@@ -34,10 +34,8 @@
                             <Setter Property="MaxHeight" Value="1200" />
                         </Style>
                     </Flyout.FlyoutPresenterStyle>
-                    <ScrollViewer x:Name="PickerViewport" VerticalScrollBarVisibility="Auto"
-                                  AutomationProperties.AutomationId="RoomIconViewport"
-                                  HorizontalScrollBarVisibility="Disabled">
-                        <Grid x:Name="PickerPanel" Width="640" RowSpacing="10">
+                        <Grid x:Name="PickerPanel" Width="640" Height="600" RowSpacing="10"
+                              AutomationProperties.AutomationId="RoomIconViewport">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
@@ -50,10 +48,7 @@
                             <TextBox x:Name="IconSearch" Grid.Row="1" PlaceholderText="Search icons or room names..."
                                      AutomationProperties.Name="Search room icons"
                                      AutomationProperties.AutomationId="RoomIconSearch" TextChanged="IconSearch_TextChanged" />
-                            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                          HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled">
-                                <StackPanel x:Name="CategoriesPanel" Orientation="Horizontal" Spacing="6" />
-                            </ScrollViewer>
+                            <views:RoomIconCategoriesPanel x:Name="CategoriesPanel" Grid.Row="2" />
                             <TextBlock Grid.Row="3" Text="Suggested rooms are examples. Any icon can be used anywhere."
                                        FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock x:Name="PickerStatus" Grid.Row="4" FontSize="12" TextWrapping="Wrap"
@@ -61,6 +56,8 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        AutomationProperties.LiveSetting="Polite" />
                             <GridView x:Name="IconChoices" Grid.Row="5" IsItemClickEnabled="True" SelectionMode="Single"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                       ItemClick="IconChoices_ItemClick" KeyDown="IconChoices_KeyDown"
                                       ContainerContentChanging="IconChoices_ContainerContentChanging"
                                       AutomationProperties.Name="Room icons" AutomationProperties.AutomationId="RoomIconChoices">
@@ -84,7 +81,6 @@
                                 </GridView.ItemTemplate>
                             </GridView>
                         </Grid>
-                    </ScrollViewer>
                 </Flyout>
             </Button.Flyout>
         </Button>

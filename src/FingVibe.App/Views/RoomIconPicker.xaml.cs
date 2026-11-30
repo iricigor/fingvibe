@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Windows.Foundation;
 using Windows.System;
 
 namespace FingVibe.App.Views;
@@ -11,6 +12,42 @@ public sealed record RoomIconOption(PeopleRoomsIconChoice Choice)
 {
     public Visibility SuggestionVisibility => Choice.SuggestedRoom is null ? Visibility.Collapsed : Visibility.Visible;
     public string AutomationId => "RoomIconOption-" + Choice.Id;
+}
+
+public sealed class RoomIconCategoriesPanel : Panel
+{
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        foreach (var child in Children)
+            child.Measure(new Size(availableSize.Width, double.PositiveInfinity));
+        return Layout(availableSize.Width, arrange: false);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        Layout(finalSize.Width, arrange: true);
+        return finalSize;
+    }
+
+    private Size Layout(double width, bool arrange)
+    {
+        double x = 0, y = 0, rowHeight = 0, usedWidth = 0;
+        foreach (var child in Children)
+        {
+            var size = child.DesiredSize;
+            if (x > 0 && x + size.Width > width)
+            {
+                y += rowHeight + 6;
+                x = 0;
+                rowHeight = 0;
+            }
+            if (arrange) child.Arrange(new Rect(x, y, size.Width, size.Height));
+            usedWidth = Math.Max(usedWidth, x + size.Width);
+            rowHeight = Math.Max(rowHeight, size.Height);
+            x += size.Width + 6;
+        }
+        return new Size(usedWidth, y + rowHeight);
+    }
 }
 
 public sealed partial class RoomIconPicker : UserControl
@@ -89,8 +126,7 @@ public sealed partial class RoomIconPicker : UserControl
         if (_flyoutRoot is { } root)
         {
             PickerPanel.Width = Math.Max(240, Math.Min(720, root.Size.Width - 80));
-            PickerViewport.MaxHeight = Math.Max(180, root.Size.Height - 96);
-            IconChoices.MaxHeight = Math.Max(100, Math.Min(420, root.Size.Height - 340));
+            PickerPanel.Height = Math.Max(180, Math.Min(650, root.Size.Height - 96));
         }
     }
 

@@ -49,8 +49,12 @@ shows its icon name and a suggested room or area underneath. These suggestions
 never rename or restrict your room; use any icon with your own Full name and
 Short name. The **Devices table** preview uses your actual Short name.
 
-The original eight Fluent choices remain under **Existing icons**, with their
-saved appearance unchanged. Filtering retains your selection; choose an icon
+Use **All**, **Living**, **Bedrooms**, **Kitchen**, **Bathroom** or **Other**.
+Other combines work, hobbies, utility, equipment and outdoor icons. The original
+eight Fluent choices join their matching categories, with their saved appearance
+unchanged. Category buttons wrap when space is limited. The search and filters
+stay visible while only the icon grid scrolls vertically.
+Filtering retains your selection; choose an icon
 and save to persist it, or cancel the editor to discard changes. Unavailable
 saved IDs display a generic room icon and remain preserved until explicitly
 replaced. Saved artwork appears in room lists, details, the Room map and Devices.

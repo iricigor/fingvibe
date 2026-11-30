@@ -6,8 +6,7 @@ public static class RoomIconCatalog
 
     public static IReadOnlyList<string> Categories { get; } = Array.AsReadOnly(new[]
     {
-        "All", "Living", "Bedrooms", "Bathroom", "Kitchen", "Work", "Hobbies",
-        "Utility", "Outdoor", "Equipment", "Existing icons"
+        "All", "Living", "Bedrooms", "Kitchen", "Bathroom", "Other"
     });
 
     public static IReadOnlyList<PeopleRoomsIconChoice> Choices { get; } = Array.AsReadOnly(new[]
@@ -65,6 +64,8 @@ public static class RoomIconCatalog
 
     private static PeopleRoomsIconChoice Choice(
         string asset, string label, string glyph, string category, string suggestedRoom, string keywords = "") =>
-        new("fa-solid:" + asset, label, glyph, category, Keywords: keywords,
+        new("fa-solid:" + asset, label, glyph,
+            category is "Living" or "Bedrooms" or "Kitchen" or "Bathroom" ? category : "Other",
+            Keywords: $"{category} {keywords}",
             SuggestedRoom: suggestedRoom, IsFontAwesome: true);
 }

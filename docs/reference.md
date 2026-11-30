@@ -1075,8 +1075,11 @@ For private-prefix virtual devices, corrections instead belong to the persistent
 
 People offer searchable emoji portraits and the original silhouettes.
 Rooms offer 49 bundled Font Awesome Free 6.7.2 solid icons in a searchable,
-categorized picker, alongside the original eight Fluent room symbols under
-**Existing icons**. Room choices show an object name and suggested room/area;
+categorized picker, alongside the original eight Fluent room symbols in matching
+categories: **All**, **Living**, **Bedrooms**, **Kitchen**, **Bathroom** and
+**Other**. Other includes work, hobbies, utility, equipment and outdoors. Category
+buttons wrap; the header stays fixed while only the icon grid scrolls vertically.
+Room choices show an object name and suggested room/area;
 search matches both and useful aliases. Suggestions never rename or restrict
 rooms. Both editors preview the selected artwork beside the actual Short name
 at Devices-table scale. Filtering never replaces the current selection.
