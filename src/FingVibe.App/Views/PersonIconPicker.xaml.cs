@@ -106,6 +106,7 @@ public sealed partial class PersonIconPicker : UserControl
         PickerButton.Focus(FocusState.Programmatic);
     }
     private void IconSearch_TextChanged(object sender, TextChangedEventArgs e) => RefreshChoices();
+    private void Close_Click(object sender, RoutedEventArgs e) => IconFlyout.Hide();
     private void IncludeVariants_Toggled(object sender, RoutedEventArgs e) => RefreshChoices();
 
     private void Category_Checked(object sender, RoutedEventArgs e)

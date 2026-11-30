@@ -142,6 +142,7 @@ public sealed partial class RoomIconPicker : UserControl
     }
 
     private void IconSearch_TextChanged(object sender, TextChangedEventArgs e) => RefreshChoices();
+    private void Close_Click(object sender, RoutedEventArgs e) => IconFlyout.Hide();
 
     private void Category_Checked(object sender, RoutedEventArgs e)
     {

@@ -46,7 +46,20 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Choose a room icon" FontSize="20" FontWeight="SemiBold" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Choose a room icon" FontSize="20" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Click="Close_Click" VerticalAlignment="Top"
+                                        Style="{StaticResource SubtleButtonStyle}" Padding="8"
+                                        AutomationProperties.Name="Close room icon picker"
+                                        AutomationProperties.AutomationId="RoomIconClose" ToolTipService.ToolTip="Close">
+                                    <FontIcon Glyph="&#xE711;" FontSize="14" />
+                                </Button>
+                            </Grid>
                             <TextBox x:Name="IconSearch" Grid.Row="1" PlaceholderText="Search icons or room names..."
                                      AutomationProperties.Name="Search room icons"
                                      AutomationProperties.AutomationId="RoomIconSearch" TextChanged="IconSearch_TextChanged" />

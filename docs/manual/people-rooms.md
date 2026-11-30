@@ -31,6 +31,11 @@ does not replace your current choice, even if it is outside the visible results.
 Choose an icon to close the picker; save the person to persist it. Cancelling
 the editor discards the change.
 
+Both person and room pickers have a top-right **Close** (X) button. Close dismisses
+only the picker, retains the selected icon and returns focus to the icon control;
+it does not save or cancel the editor. Escape and clicking outside also dismiss
+the picker.
+
 The **Devices table** preview shows the selected icon beside the existing short
 name at table scale. Surrounding sample cells and their backgrounds fade into
 the dialog, including partially faded Last seen text. It is not a

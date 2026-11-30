@@ -878,6 +878,16 @@ function Select-PersonEmojiForReview([string] $ExpectedShortName, [string] $Capt
     $null = Wait-UiRegressionState -Description 'portrait picker Escape returns keyboard focus' -Condition {
         $button.Current.HasKeyboardFocus
     }
+    Invoke-PeopleRoomsElement AutomationId PersonIconPicker
+    $close = Find-SidebarElement AutomationId PersonIconClose
+    if (-not (Test-UiRegressionElementWithin $close (Find-SidebarElement AutomationId PersonIconViewport) $root)) {
+        throw 'Person picker Close must remain visible within the popup and window.'
+    }
+    $close.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description 'person Close dismisses only the picker and returns focus' -Condition {
+        -not (Find-SidebarElement AutomationId PersonIconSearch -Optional) -and
+            $button.Current.HasKeyboardFocus -and $button.Current.Name -eq 'Person icon: Manager, Woman 2'
+    }
     # The picker's outer focus rectangle overlaps the touching preview header.
     $footer = Find-PeopleRoomsElement Name Cancel PeopleRoomsDialog
     $null = Wait-UiRegressionState -Description 'preview capture focus moves to dialog footer' -Condition {
@@ -1034,6 +1044,20 @@ function Select-RoomIconForReview([string] $ExpectedShortName, [string] $Capture
     }
     if ($button.Current.Name -ne 'Room icon: Bed, suggested room: Master bedroom') {
         throw 'Escape must return focus without changing the selected room icon.'
+    }
+    Invoke-PeopleRoomsElement AutomationId RoomIconPicker
+    $close = Find-SidebarElement AutomationId RoomIconClose
+    if (-not (Test-UiRegressionElementWithin $close (Find-SidebarElement AutomationId RoomIconViewport) $root)) {
+        throw 'Room picker Close must remain visible within the popup and window.'
+    }
+    $close.SetFocus()
+    $null = Wait-UiRegressionState -Description 'room Close receives keyboard focus' -Condition {
+        $close.Current.HasKeyboardFocus
+    }
+    [SidebarReviewKeyboard]::Tap(0x0D)
+    $null = Wait-UiRegressionState -Description 'room Close dismisses only the picker and returns focus' -Condition {
+        -not (Find-SidebarElement AutomationId RoomIconSearch -Optional) -and
+            $button.Current.HasKeyboardFocus -and $button.Current.Name -eq 'Room icon: Bed, suggested room: Master bedroom'
     }
 }
 
