@@ -878,16 +878,6 @@ function Select-PersonEmojiForReview([string] $ExpectedShortName, [string] $Capt
     $null = Wait-UiRegressionState -Description 'portrait picker Escape returns keyboard focus' -Condition {
         $button.Current.HasKeyboardFocus
     }
-    Invoke-PeopleRoomsElement AutomationId PersonIconPicker
-    $close = Find-SidebarElement AutomationId PersonIconClose
-    if (-not (Test-UiRegressionElementWithin $close (Find-SidebarElement AutomationId PersonIconViewport) $root)) {
-        throw 'Person picker Close must remain visible within the popup and window.'
-    }
-    $close.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    $null = Wait-UiRegressionState -Description 'person Close dismisses only the picker and returns focus' -Condition {
-        -not (Find-SidebarElement AutomationId PersonIconSearch -Optional) -and
-            $button.Current.HasKeyboardFocus -and $button.Current.Name -eq 'Person icon: Manager, Woman 2'
-    }
     # The picker's outer focus rectangle overlaps the touching preview header.
     $footer = Find-PeopleRoomsElement Name Cancel PeopleRoomsDialog
     $null = Wait-UiRegressionState -Description 'preview capture focus moves to dialog footer' -Condition {
@@ -923,7 +913,9 @@ function Select-PersonEmojiForReview([string] $ExpectedShortName, [string] $Capt
                 @($center, ($top + $scale)))) {
                 $pixel = $bitmap.GetPixel([int]($point[0]), [int]($point[1]))
                 if ((& $distance $pixel) -gt 2) {
-                    throw "The entire table fragment, including its background, must fade into the dialog surface ($CaptureName; edge $pixel; surface $background)."
+                    # The touching picker's focus border can paint briefly after focus reaches the footer.
+                    Write-Verbose "Waiting for preview edge $pixel to match dialog surface $background ($CaptureName)."
+                    return $false
                 }
             }
             $ink = @{}
@@ -950,6 +942,16 @@ function Select-PersonEmojiForReview([string] $ExpectedShortName, [string] $Capt
             $false
         }
         finally { $bitmap.Dispose() }
+    }
+    Invoke-PeopleRoomsElement AutomationId PersonIconPicker
+    $close = Find-SidebarElement AutomationId PersonIconClose
+    if (-not (Test-UiRegressionElementWithin $close (Find-SidebarElement AutomationId PersonIconViewport) $root)) {
+        throw 'Person picker Close must remain visible within the popup and window.'
+    }
+    $close.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description 'person Close dismisses only the picker and returns focus' -Condition {
+        -not (Find-SidebarElement AutomationId PersonIconSearch -Optional) -and
+            $button.Current.HasKeyboardFocus -and $button.Current.Name -eq 'Person icon: Manager, Woman 2'
     }
 }
 
