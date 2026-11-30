@@ -35,6 +35,8 @@
                         </Style>
                     </Flyout.FlyoutPresenterStyle>
                         <Grid x:Name="PickerPanel" Width="640" Height="600" RowSpacing="10"
+                              AutomationProperties.Name="Room icon picker"
+                              AutomationProperties.AccessibilityView="Content"
                               AutomationProperties.AutomationId="RoomIconViewport">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
