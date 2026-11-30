@@ -747,7 +747,7 @@
         @{ View = "PersonDetailsPageView"; Row = "PersonDetailHeading"; Icon = "PersonDetailIcon"; IconType = "PersonIcon"; Title = "PersonDetailName"
             TitleType = "TextBlock"; Badge = "PersonDetailShortName"; Actions = "PersonDetailActions"; Columns = "Auto,48,*,Auto"
             Buttons = @("EditPersonDetailButton=EditPersonButton_Click", "DeletePersonDetailButton=DeletePersonButton_Click") },
-        @{ View = "RoomDetailsPageView"; Row = "RoomDetailHeading"; Back = "RoomBackButton"; Icon = "RoomDetailIcon"; Title = "RoomDetailName"
+        @{ View = "RoomDetailsPageView"; Row = "RoomDetailHeading"; Back = "RoomBackButton"; Icon = "RoomDetailIcon"; IconType = "RoomIcon"; Title = "RoomDetailName"
             TitleType = "TextBlock"; Badge = "RoomDetailShortName"; Actions = "RoomDetailActions"; Columns = "Auto,48,*,Auto"
             Buttons = @("EditRoomDetailButton=EditRoomButton_Click", "DeleteRoomDetailButton=DeleteRoomButton_Click") }
     )

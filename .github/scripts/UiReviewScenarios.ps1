@@ -123,6 +123,7 @@ function Get-UiReviewCapturePlan {
                     PersonDevicePreview = @("People", "Rooms", "Devices")
                     RoomIconPicker = @("Rooms", "RoomDetails", "Devices")
                     RoomDetailsPageView = @("RoomDetails", "Rooms", "DeviceDetails")
+                    RoomsPageView = @("Rooms", "RoomDetails", "DeviceDetails")
                     RoomMapPageView = @("RoomMap", "DeviceDetails", "RoomDetails")
                     SettingsPageView = @($UiReviewScenarios.Keys)
                 }

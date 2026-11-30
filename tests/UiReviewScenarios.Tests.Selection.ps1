@@ -249,6 +249,7 @@
         PersonDevicePreview = @("Devices", "People", "Rooms")
         RoomIconPicker = @("Devices", "Rooms", "RoomDetails")
         RoomDetailsPageView = @("Devices", "DeviceDetails", "Rooms", "RoomDetails")
+        RoomsPageView = @("Devices", "DeviceDetails", "Rooms", "RoomDetails")
         RoomMapPageView = @("Devices", "DeviceDetails", "RoomMap", "RoomDetails")
         SettingsPageView = @($UiReviewScenarios.Keys)
     }
