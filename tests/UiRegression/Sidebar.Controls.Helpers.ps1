@@ -290,14 +290,15 @@ function Save-SidebarAppearance {
     Start-Sleep -Milliseconds 250
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path $path -MinimumWidth $MinimumWidth
     if (-not $AssertMatchingSolid) { return }
-    $menuBounds = (Find-SidebarElement AutomationId NetworkNavItem).Current.BoundingRectangle
+    $null = Find-SidebarElement AutomationId NetworkNavItem
     $identityBounds = (Find-SidebarElement AutomationId AppIdentityName).Current.BoundingRectangle
     $windowBounds = Get-UiReviewWindowBounds $windowHandle
     $bitmap = [System.Drawing.Bitmap]::new($path)
     try {
-        $x = [int] ($menuBounds.Left - $windowBounds.Left + 80 * $scale)
-        $y = [int] ($windowBounds.Height - 160 * $scale)
         # #755: pages sit on their own rounded content surface; the sidebar keeps the window background of the identity row.
+        # Sample the pane's left gutter: Tools subtabs can place a selected item's rounded surface anywhere in the item column.
+        $x = [int] (8 * $scale)
+        $y = [int] ($windowBounds.Height - 160 * $scale)
         $identityX = [int] (8 * $scale)
         $identityY = [int] (($identityBounds.Top + $identityBounds.Bottom) / 2 - $windowBounds.Top)
         if ($bitmap.GetPixel($x, $y).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {

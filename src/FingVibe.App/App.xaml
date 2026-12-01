@@ -124,7 +124,8 @@
                     </Style>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
-                    <SolidColorBrush x:Key="ScannerNavigationDividerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <!-- The content surface already draws a WindowText boundary here; Highlight keeps the resize hover cue distinct. -->
+                    <SolidColorBrush x:Key="ScannerNavigationDividerBrush" Color="{ThemeResource SystemColorHighlightColor}" />
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="ScannerPageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="ScannerHeaderBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />

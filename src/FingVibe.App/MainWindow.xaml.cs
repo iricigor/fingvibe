@@ -209,10 +209,15 @@ public sealed partial class MainWindow : Window
         finally { _syncingNavigationSelection = false; }
     }
 
-    private void ToolsPage_DestinationChanged(object? sender, ToolDestination destination)
+    private void ToolsPage_DestinationChanged(object? sender, ToolDestination destination) =>
+        // Resuming a tool can happen inside the Tools parent's SelectionChanged; selecting a subtab re-entrantly lets
+        // NavigationView re-assert the parent afterwards, which would return the page to the landing view.
+        DispatcherQueue.TryEnqueue(SyncToolsNavigationSelection);
+
+    private void SyncToolsNavigationSelection()
     {
         if (ToolsPage.Visibility != Visibility.Visible) return;
-        SyncNavigationSelection(destination switch
+        SyncNavigationSelection(ToolsPage.CurrentDestination switch
         {
             ToolDestination.SqlEditor => SqlEditorToolNavItem,
             ToolDestination.FingImport => FingImportToolNavItem,
