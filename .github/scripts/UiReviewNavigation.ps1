@@ -125,8 +125,9 @@ function Show-UiReviewCaptureScenario {
         "DeviceHistory" { "Devices" }
         "DevicesEmpty" { "Devices" }
         "SpeedTest" { "Tools" }
-        "NetworkHealth" { "Tools" }
-        "ServiceStatus" { "Tools" }
+        "NetworkHealth" { "Network" }
+        "ServiceStatus" { "Network" }
+        "NetworkActivity" { "Network" }
         "About" { "Settings" }
         "FingImport" { "Tools" }
         "SqlEditor" { "Tools" }
@@ -138,7 +139,8 @@ function Show-UiReviewCaptureScenario {
         "Rooms" { "People & rooms" }
         default { $Scenario }
     }
-    if ($menu -in @("Tools", "Settings")) {
+    # Expanded parent bounds include child rows, so reset before a coordinate click.
+    if ($menu -in @("Network", "Tools", "Settings")) {
         Show-UiReviewCaptureScenario -Scenario "Overview"
     }
     $menuId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='$menu']"
@@ -204,8 +206,9 @@ function Show-UiReviewCaptureScenario {
         "Network" { "Public IP address" }
         "Tools" { "Speed test" }
         "SpeedTest" { "Speed test" }
-        "NetworkHealth" { "Network health" }
-        "ServiceStatus" { "Network health" }
+        "NetworkActivity" { "Public IP address" }
+        "NetworkHealth" { "Public IP address" }
+        "ServiceStatus" { "Public IP address" }
         "About" { "About FingVibe & updates" }
         "FingImport" { "Import from Fing" }
         "SqlEditor" { "SQL editor" }
@@ -228,17 +231,24 @@ function Show-UiReviewCaptureScenario {
         Invoke-WebDriverElement -ElementId $cardId
         $null = Assert-VisibleUiReviewElement -Value "Start Cloudflare speed test"
     }
+    elseif ($Scenario -eq "NetworkActivity") {
+        $itemId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Activity']"
+        Invoke-WebDriverElement -ElementId $itemId
+        $null = Assert-VisibleUiReviewElement -Value "Back to Network"
+        $null = Assert-VisibleUiReviewElement -Value "Network activity period"
+        $null = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Activity']"
+    }
     elseif ($Scenario -eq "NetworkHealth") {
-        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//Button[@Name='Network health']"
+        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Network health']"
         Invoke-WebDriverElement -ElementId $cardId
-        $null = Assert-VisibleUiReviewElement -Value "Back to Tools"
+        $null = Assert-VisibleUiReviewElement -Value "Back to Network"
         $null = Assert-VisibleUiReviewElement -Value "Monitoring off"
         $null = Assert-VisibleUiReviewElement -Value "Run network diagnostics"
         # Connection settings are below the initial viewport; native tests scroll to and verify them.
         $null = Find-WebDriverElement -Using name -Value "Router WAN IPv4 address"
     }
     elseif ($Scenario -eq "ServiceStatus") {
-        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//Button[@Name='Network health']"
+        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Network health']"
         Invoke-WebDriverElement -ElementId $cardId
         $openId = Assert-VisibleUiReviewElement -Value "Open service status"
         Invoke-WebDriverElement -ElementId $openId

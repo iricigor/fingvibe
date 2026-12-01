@@ -39,6 +39,8 @@
     function Find-WebDriverElement([string] $Using, [string] $Value) {
         if ($Value -eq "Completed backups, newest first") { throw "The collapsed backups table has no automation peer." }
         if ($Using -eq "xpath") {
+            if ($Value -eq "//ListItem[@Name='Network health']") { return "control-Network health" }
+            if ($Value -eq "//ListItem[@Name='Activity']") { return "control-Network activity item" }
             if ($Value -match "^//ListItem\[@Name='(.+)'\]$") {
                 if ($Matches[1] -notin @("Overview", "Network", "Devices", "People & rooms", "Tools", "Settings")) {
                     throw "Unexpected navigation item '$($Matches[1])'."
@@ -62,13 +64,20 @@
     }
     function Invoke-WebDriverElement([string] $ElementId) {
         if ($ElementId -like "menu-*") {
-            if (-not $script:brokenNavigation) { $script:currentPage = $ElementId.Substring(5) }
+            if (-not $script:brokenNavigation) {
+                if ($ElementId -eq "menu-Network" -and
+                    $script:currentPage -in @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus")) {
+                    $script:currentPage = "NetworkActivity"
+                }
+                else { $script:currentPage = $ElementId.Substring(5) }
+            }
         }
         elseif ($ElementId -eq "online-row") { $script:currentPage = "DeviceDetails" }
         elseif ($ElementId -eq "control-DeviceHistoryTab") { $script:currentPage = "DeviceHistory" }
         elseif ($ElementId -eq "control-Speed test") { $script:currentPage = "SpeedTest" }
         elseif ($ElementId -eq "control-About FingVibe & updates") { $script:currentPage = "About" }
         elseif ($ElementId -eq "control-Network health") { $script:currentPage = "NetworkHealth" }
+        elseif ($ElementId -eq "control-Network activity item") { $script:currentPage = "NetworkActivity" }
         elseif ($ElementId -eq "control-Open service status") { $script:currentPage = "ServiceStatus" }
         elseif ($ElementId -eq "control-Import from Fing") { $script:currentPage = "FingImport" }
         elseif ($ElementId -eq "control-SQL editor") { $script:currentPage = "SqlEditor" }
@@ -109,7 +118,10 @@
                     "control-Speed test" { $script:currentPage -eq "Tools" }
                     "control-Start Cloudflare speed test" { $script:currentPage -eq "SpeedTest" }
                     "control-About FingVibe & updates" { $script:currentPage -eq "Settings" }
-                    "control-Network health" { $script:currentPage -eq "Tools" }
+                    "control-Network health" { $script:currentPage -eq "Network" }
+                    "control-Network activity item" { $script:currentPage -in @("Network", "NetworkActivity") }
+                    "control-Network activity period" { $script:currentPage -eq "NetworkActivity" }
+                    "control-Back to Network" { $script:currentPage -in @("NetworkActivity", "NetworkHealth") }
                     "control-Import from Fing" { $script:currentPage -eq "Tools" }
                     "control-SQL editor" { $script:currentPage -eq "Tools" }
                     "control-SQL query" { $script:currentPage -eq "SqlEditor" }
@@ -131,7 +143,7 @@
                     "control-Back to Network health" { $script:currentPage -eq "ServiceStatus" }
                     "control-Refresh provider reports" { $script:currentPage -eq "ServiceStatus" }
                     "control-Source pending" { $script:currentPage -eq "ServiceStatus" }
-                    "control-Back to Tools" { $script:currentPage -in @("NetworkHealth", "FingImport", "SqlEditor", "DatabaseBackups", "RoomMap") }
+                    "control-Back to Tools" { $script:currentPage -in @("FingImport", "SqlEditor", "DatabaseBackups", "RoomMap") }
                     "control-Back to Settings" { $script:currentPage -eq "About" }
                     "control-FingVibe LAN Scanner" { $script:currentPage -eq "About" }
                     "control-Search people and rooms" { $script:currentPage -eq "People & rooms" }
@@ -160,6 +172,10 @@
     }
     Show-UiReviewCaptureScenario "Devices"
     Assert-Equal $script:empty $false "Returning from empty results restores the baseline"
+    foreach ($scenario in @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus", "Network")) {
+        Show-UiReviewCaptureScenario $scenario
+        Assert-Equal $script:currentPage $scenario "Expanded Network parent must not click a child: $scenario"
+    }
     $script:hiddenControl = "control-Completed backups"
     Assert-Throws { Show-UiReviewCaptureScenario "DatabaseBackups" } "*Completed backups*not visible*"
     $script:hiddenControl = ""

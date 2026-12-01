@@ -35,7 +35,7 @@
         $env:GITHUB_STEP_SUMMARY = Join-Path $runnerFixture "summary.txt"
         $env:UI_REGRESSION_FAIL = $null
         $planPath = Join-Path $runnerFixture "capture-plan.json"
-        $definitions = @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios DeviceDetails, Network)
+        $definitions = @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios DeviceDetails, NetworkActivity)
         ConvertTo-Json -InputObject $definitions -Depth 5 | Set-Content $planPath
         $runner = Join-Path $scripts "Invoke-UiRegression.ps1"
         $parameters = @{
@@ -105,7 +105,7 @@
             & $runner -Suite $suite @parameters
             Assert-Equal @(Get-Content $env:UI_REGRESSION_CALLS).Count 25 "Unselected $suite must not launch native checks"
         }
-        ConvertTo-Json -InputObject @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios Network) -Depth 5 | Set-Content $planPath
+        ConvertTo-Json -InputObject @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios NetworkActivity) -Depth 5 | Set-Content $planPath
         foreach ($suite in @("details-summary", "details-identity", "details-usage", "details-observations", "details-activity", "details-linking", "details-link-matches")) {
             & $runner -Suite $suite @parameters
             Assert-Equal @(Get-Content $env:UI_REGRESSION_CALLS).Count 25 "Network-only plan adds no checks to $suite"
@@ -118,7 +118,7 @@
         $before = @(Get-Content $env:UI_REGRESSION_CALLS).Count
         & $runner -Suite network-activity @parameters
         Assert-Equal @(Get-Content $env:UI_REGRESSION_CALLS).Count $before "Device-Details-only plans do not launch Network Activity"
-        ConvertTo-Json -InputObject @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios DeviceDetails, Network) -Depth 5 |
+        ConvertTo-Json -InputObject @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios DeviceDetails, NetworkActivity) -Depth 5 |
             Set-Content $planPath
         foreach ($suite in @("details-summary", "details-identity", "details-usage", "details-observations", "details-activity", "details-linking", "details-link-matches", "network-activity")) {
             $before = @(Get-Content $env:UI_REGRESSION_CALLS).Count
@@ -126,7 +126,7 @@
             $suiteCalls = @(Get-Content $env:UI_REGRESSION_CALLS | Select-Object -Skip $before | ConvertFrom-Json)
             Assert-Equal $suiteCalls.Name $expectedSuiteChecks[$suite] "Combined plan runs Network Activity once, in its independent suite"
         }
-        ConvertTo-Json -InputObject @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios DeviceHistory, Network) -Depth 5 |
+        ConvertTo-Json -InputObject @(Get-UiReviewCapturePlan -RepositoryPath $runnerFixture -AdditionalScenarios DeviceHistory, NetworkActivity) -Depth 5 |
             Set-Content $planPath
         foreach ($suite in @("details-summary", "details-identity", "details-usage", "details-observations", "details-activity", "details-linking", "details-link-matches", "network-activity")) {
             $before = @(Get-Content $env:UI_REGRESSION_CALLS).Count

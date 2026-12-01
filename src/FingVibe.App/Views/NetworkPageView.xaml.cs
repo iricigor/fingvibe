@@ -11,10 +11,16 @@ public sealed partial class NetworkPageView : UserControl
     public NetworkPageView()
     {
         InitializeComponent();
-        InitializeActivity();
     }
 
     public event EventHandler? NetworkHealthRequested;
+    public event EventHandler? ActivityRequested;
+
+    private void OpenActivityButton_Click(object sender, RoutedEventArgs e) =>
+        ActivityRequested?.Invoke(this, EventArgs.Empty);
+
+    internal void FocusEntry(bool activity) =>
+        (activity ? OpenNetworkActivityButton : OpenNetworkHealthButton).Focus(FocusState.Programmatic);
 
     private void OpenNetworkHealthButton_Click(object sender, RoutedEventArgs e) =>
         NetworkHealthRequested?.Invoke(this, EventArgs.Empty);

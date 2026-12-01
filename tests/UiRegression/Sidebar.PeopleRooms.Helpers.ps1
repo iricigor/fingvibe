@@ -121,9 +121,9 @@ function Test-RoomMapEntries {
     Invoke-RoomMapBack 'Back to Tools'
     $null = Find-PeopleRoomsElement AutomationId RoomMapCard
 
-    Select-SidebarPage 'Tools' 'View room map'
-    # #755: "Network health" also names its Tools subtab, so open the landing card by its id.
-    Invoke-PeopleRoomsElement AutomationId NetworkHealthCard
+    Select-SidebarPage 'Network' 'Public IP address'
+    (Find-SidebarElement AutomationId NetworkHealthToolNavItem).GetCurrentPattern(
+        [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
     # The visible "Run diagnostics" button is exposed to UI Automation as "Run network diagnostics".
     $null = Find-PeopleRoomsElement AutomationId RunButton
     # Saved incident history sits above the manual diagnostic path, so scroll the entry into view like a user would.

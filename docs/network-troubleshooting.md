@@ -1,6 +1,6 @@
 # Network health
 
-Open **Tools > Network health**, or choose **Open network health** in the
+Open **Network > Network health**, or choose **Open network health** in the
 **Network health** section of the Network page; both open the same page.
 Review the LAN adapter context and select **Run diagnostics**. Use
 **Refresh adapters** after changing connections.
@@ -213,7 +213,7 @@ logical ordering and hop-2 waits, cancellation/reset, unchanged/changed context 
 deferred WAN edits, stale asynchronous refresh guards, and connector geometry
 without network access or desktop automation.
 `powershell.exe -NoProfile -STA -File tests\NetworkHealth.Ui.Tests.ps1
--AppPath <built-exe>` checks the native Tools entry, the Network summary entry and its second-section placement, **Monitoring off** current health, Run diagnostics placement and keyboard focus, visible WAN validation,
+-AppPath <built-exe>` checks the Network health sidebar subtab, the Network summary entry and its second-section placement, **Monitoring off** current health, Run diagnostics placement and keyboard focus, visible WAN validation,
 section headings, checkpoint IP labels, provider alignment, straight main-path
 and curved branch geometry, review-mode privacy, navigation reset, and the
 existing speed-test entry on an interactive Windows desktop.

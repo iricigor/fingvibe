@@ -219,7 +219,7 @@ function Test-SidebarToolSubtabs {
     $tools = (Find-SidebarElement AutomationId ToolsNavItem).Current.BoundingRectangle
     $previous = $null
     foreach ($id in @("SqlEditorToolNavItem", "FingImportToolNavItem", "SpeedTestToolNavItem",
-                      "RoomMapToolNavItem", "NetworkHealthToolNavItem", "DatabaseBackupsToolNavItem")) {
+                      "RoomMapToolNavItem", "DatabaseBackupsToolNavItem")) {
         $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
         if ($bounds.Top -lt $tools.Top + 40 * $scale - $scale -or $bounds.Bottom -gt $tools.Bottom + $scale -or
             ($previous -and $bounds.Top -lt $previous.Bottom - $scale)) {
@@ -246,9 +246,30 @@ function Test-SidebarToolSubtabs {
     (Find-SidebarElement Name "Back to Tools").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Find-SidebarElement AutomationId ToolsLanding
     $null = Wait-UiRegressionState -Description 'Room map returns to Tools' -Condition { & $selected ToolsNavItem }
+    Select-SidebarPage Network "Public IP address"
+    foreach ($entry in @(
+        @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage" },
+        @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll" }
+    )) {
+        (Find-SidebarElement AutomationId $entry.Id).GetCurrentPattern(
+            [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        $null = Find-SidebarElement AutomationId $entry.Page
+        $null = Wait-UiRegressionState -Description "Network child selected: $($entry.Id)" -Condition {
+            & $selected $entry.Id
+        }
+        if (Find-SidebarElement AutomationId SqlEditorToolNavItem -Optional) {
+            throw "Tools must not expand for a Network child."
+        }
+        (Find-SidebarElement Name "Back to Network").GetCurrentPattern(
+            [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $null = Wait-UiRegressionState -Description 'Network child returns to Network' -Condition { & $selected NetworkNavItem }
+    }
     Select-SidebarPage Devices "Search devices"
     $null = Wait-UiRegressionState -Description 'Tools subtabs hidden after leaving Tools' -Condition {
         -not (Find-SidebarElement AutomationId SqlEditorToolNavItem -Optional)
+    }
+    if (Find-SidebarElement AutomationId NetworkActivityNavItem -Optional) {
+        throw "Network subtabs must hide after leaving Network."
     }
     Write-Host "Tools subtabs opened each destination, followed landing cards and Back, and hid after leaving Tools."
 }

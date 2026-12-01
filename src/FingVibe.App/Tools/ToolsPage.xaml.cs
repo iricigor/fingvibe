@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace FingVibe.App;
 
-/// <summary>A Tools view the sidebar can show and select; Service status belongs to Network health.</summary>
+/// <summary>A hosted destination; Network health and Service status navigate under Network.</summary>
 internal enum ToolDestination { Landing, SqlEditor, FingImport, SpeedTest, NetworkHealth, DatabaseBackups }
 
 public sealed partial class ToolsPage : UserControl
@@ -18,6 +18,7 @@ public sealed partial class ToolsPage : UserControl
 
     public event EventHandler<RoomMapOrigin>? RoomMapRequested;
     internal event EventHandler<ToolDestination>? DestinationChanged;
+    internal event EventHandler? NetworkOverviewRequested;
 
     public ToolsPage()
     {
@@ -160,8 +161,6 @@ public sealed partial class ToolsPage : UserControl
     private async void SqlEditorView_BackRequested(object? sender, EventArgs e) =>
         await ReturnToLandingAsync(SqlEditorCard);
 
-    private async void NetworkHealthCard_Click(object sender, RoutedEventArgs e) => await OpenNetworkHealthAsync();
-
     internal async Task OpenNetworkHealthAsync(bool focusServiceStatus = false, bool focusRoomMap = false)
     {
         ToolsLandingContainer.Visibility = Visibility.Collapsed;
@@ -173,8 +172,11 @@ public sealed partial class ToolsPage : UserControl
         await NetworkHealthView.OpenAsync(focusServiceStatus, focusRoomMap);
     }
 
-    private async void NetworkHealthView_BackRequested(object? sender, EventArgs e) =>
-        await ReturnToLandingAsync(NetworkHealthCard);
+    private async void NetworkHealthView_BackRequested(object? sender, EventArgs e)
+    {
+        await StopForNavigationAsync();
+        NetworkOverviewRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     private async void NetworkHealthView_ServiceStatusRequested(object? sender, EventArgs e)
     {

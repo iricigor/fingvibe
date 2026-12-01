@@ -16,7 +16,7 @@ Page icons, titles and Back actions stay fixed while the page body scrolls.
 | <span aria-hidden="true">:material-lan:</span> Network | See local addressing, network size, and available public-IP/provider details. |
 | <span aria-hidden="true">:material-devices:</span> Devices | Browse the persistent device inventory and start a LAN scan. |
 | <span aria-hidden="true">:material-account-group:</span> People & rooms | Create people and rooms, manage equipment assignments, and open the Room map. |
-| <span aria-hidden="true">:material-tools:</span> Tools | Open import, SQL reports, diagnostics, and speed test. |
+| <span aria-hidden="true">:material-tools:</span> Tools | Open import, SQL reports, Room map, speed test and database backups. |
 | <span aria-hidden="true">:material-cog-outline:</span> Settings | Change appearance, device-table options and background activity; open About and updates. |
 
 These manual icons are visual hints, not exact copies of every Windows glyph.
@@ -25,14 +25,14 @@ The text labels remain the instructions.
 ## Tools
 
 **Tools** follows **People & rooms** in the menu; **Settings** stays at the
-bottom. While Tools or one of its tools is open, the menu lists the six tools
+bottom. While Tools or one of its tools is open, the menu lists the five tools
 beneath it, so you can switch tools directly. The list hides again when you open
 another page. When the menu is an icon rail, choose the Tools icon to show the
 same list as a pop-up menu.
 
 Tool cards fill two equal-width columns, read left to right:
 **SQL editor** and **Import from Fing**, then **Speed test** and
-**Room map**, then **Network health** and **Database backups**.
+**Room map**, then **Database backups**.
 Scroll down in a small window to reach later cards. Keyboard focus follows
 that same order.
 
@@ -62,6 +62,16 @@ not measurements of the user's connection. [Screenshot sources](screenshots.md).
 The **Machine IPv4 address** is this PC's address on the selected network.
 The **LAN address** includes the subnet prefix, such as `/24`.
 The **Public IP address** is the address internet services see.
+
+While Network or one of its subpages is open, two subordinate menu entries
+appear: **Activity** and **Network health**. In the icon rail, choose the
+Network icon to open the same destinations in a pop-up menu.
+The Network overview also links to both pages.
+
+**Activity** contains the device-activity history grid, period and room/type/category
+filters, hour grouping, refresh and scan-evidence details for the selected network.
+**Network health** contains monitoring, incidents and manual diagnostics; it is
+no longer listed under Tools. Both pages return to **Network**.
 
 Public-IP, provider, and approximate location information needs internet access.
 It can be unavailable while LAN scanning still works. The reported location is

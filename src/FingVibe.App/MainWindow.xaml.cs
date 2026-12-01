@@ -33,8 +33,13 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Scanner.ico"));
         ToolsPage.ActivityCoordinator = _networkActivityCoordinator;
         ToolsPage.DestinationChanged += ToolsPage_DestinationChanged;
+        ToolsPage.NetworkOverviewRequested += NetworkOverviewRequested;
         MainNavigation.PaneOpened += (_, _) => UpdateToolsNavigationExpansion();
-        MainNavigation.PaneClosing += (_, _) => ToolsNavItem.IsExpanded = false;
+        MainNavigation.PaneClosing += (_, _) =>
+        {
+            ToolsNavItem.IsExpanded = false;
+            NetworkNavItem.IsExpanded = false;
+        };
         MainNavigation.DisplayModeChanged += (_, _) => UpdateToolsNavigationExpansion();
         ToolsPage.ConfigureSqlEditor(IsUiReview && string.IsNullOrEmpty(ReviewInventoryPath) ? null : InventoryPath);
         InitializeBackups();
@@ -51,7 +56,7 @@ public sealed partial class MainWindow : Window
         InitializeUsageCategories();
         Closed += (_, _) => _devicePortScanCancellation?.Cancel();
         Closed += (_, _) => DevicePage.SetActivityActive(false);
-        Closed += (_, _) => NetworkPage.SetActivityActive(false);
+        Closed += (_, _) => NetworkActivityPage.SetActivityActive(false);
         Closed += (_, _) => PersonDetailPage.SetActivityActive(false);
 
         DevicesPage.SetResults(_visibleResults);
@@ -176,9 +181,17 @@ public sealed partial class MainWindow : Window
         {
             ShowPage(PeopleRoomsPage);
         }
+        else if (args.InvokedItemContainer == NetworkNavItem)
+        {
+            ShowPage(NetworkPage);
+            DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
+        }
         else if (args.InvokedItemContainer == ToolsNavItem)
         {
             if (RoomMapPage.Visibility == Visibility.Visible) ShowPage(ToolsPage);
+            else if (ToolsPage.Visibility == Visibility.Visible
+                     && ToolsPage.CurrentDestination == ToolDestination.NetworkHealth)
+                _ = ToolsPage.ShowAsync(ToolDestination.Landing);
             // Invoking a parent toggles its subtabs; while Tools is open they stay visible.
             DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
         }
@@ -226,21 +239,32 @@ public sealed partial class MainWindow : Window
             ToolDestination.DatabaseBackups => DatabaseBackupsToolNavItem,
             _ => ToolsNavItem
         });
+        UpdateToolsNavigationExpansion();
     }
 
-    private bool IsToolsLocation => ToolsPage.Visibility == Visibility.Visible
+    private bool IsToolsLocation => (ToolsPage.Visibility == Visibility.Visible
+            && ToolsPage.CurrentDestination != ToolDestination.NetworkHealth)
         || (RoomMapPage.Visibility == Visibility.Visible && _roomMapOrigin != RoomMapOrigin.PeopleRooms);
 
     private void UpdateToolsNavigationExpansion()
     {
-        // In the icon rail and minimal layouts the subtabs live in the parent's flyout, so never force it open.
-        ToolsNavItem.IsExpanded = IsToolsLocation && MainNavigation.IsPaneOpen
+        // Native flyouts own expansion in compact/minimal modes; do not close the active parent's flyout.
+        var inline = MainNavigation.IsPaneOpen
             && MainNavigation.DisplayMode == NavigationViewDisplayMode.Expanded;
+        if (inline || !IsToolsLocation)
+            ToolsNavItem.IsExpanded = IsToolsLocation && inline;
+        var networkLocation = NetworkPage.Visibility == Visibility.Visible
+            || NetworkActivityPage.Visibility == Visibility.Visible
+            || (ToolsPage.Visibility == Visibility.Visible
+                && ToolsPage.CurrentDestination == ToolDestination.NetworkHealth);
+        if (inline || !networkLocation)
+            NetworkNavItem.IsExpanded = networkLocation && inline;
     }
 
     private UIElement GetPage(string tag) => tag switch
     {
         "Network" => NetworkPage,
+        "NetworkActivity" => NetworkActivityPage,
         "Devices" => DevicesPage,
         "PeopleRooms" => PeopleRoomsPage,
         "Tools" => ToolsPage,
@@ -262,7 +286,7 @@ public sealed partial class MainWindow : Window
 
         foreach (var candidate in new UIElement[]
                  {
-                     OverviewPage, NetworkPage, DevicesPage, DevicePage, PeopleRoomsPage,
+                     OverviewPage, NetworkPage, NetworkActivityPage, DevicesPage, DevicePage, PeopleRoomsPage,
                      PersonDetailPage, RoomDetailPage, RoomMapPage, ToolsPage, SettingsPage
                  })
         {
@@ -278,7 +302,7 @@ public sealed partial class MainWindow : Window
         UpdateDeviceActivity();
         DevicePage.SetActivityActive(page == DevicePage);
         UpdateNetworkActivity();
-        NetworkPage.SetActivityActive(page == NetworkPage);
+        NetworkActivityPage.SetActivityActive(page == NetworkActivityPage);
         UpdateEquipmentActivity();
         PersonDetailPage.SetActivityActive(page == PersonDetailPage);
         _ = RefreshUsageCategoriesAsync(force: true);
@@ -290,6 +314,16 @@ public sealed partial class MainWindow : Window
 
     private void NetworkHealthRequested(object? sender, EventArgs e) =>
         MainNavigation.SelectedItem = NetworkHealthToolNavItem;
+
+    private void NetworkActivityRequested(object? sender, EventArgs e) =>
+        MainNavigation.SelectedItem = NetworkActivityNavItem;
+
+    private void NetworkOverviewRequested(object? sender, EventArgs e)
+    {
+        MainNavigation.SelectedItem = NetworkNavItem;
+        ShowPage(NetworkPage);
+        NetworkPage.FocusEntry(ReferenceEquals(sender, NetworkActivityPage));
+    }
 
     private void BackToDevicesButton_Click(object sender, RoutedEventArgs e)
     {

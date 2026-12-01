@@ -32,11 +32,11 @@ function Show-NetworkActivity([string] $Id) {
         if ($target.TryGetCurrentPattern([Windows.Automation.ScrollItemPattern]::Pattern, [ref]$pattern)) { $pattern.ScrollIntoView() }
         $null = Wait-UiRegressionState -Description "Visible Network activity $Id" -Condition {
             $current = Find-NetworkActivity $Id
-            $current -and (Test-UiRegressionElementWithin $current (Find-NetworkActivity NetworkPage) $script:root)
+            $current -and (Test-UiRegressionElementWithin $current (Find-NetworkActivity NetworkActivityPage) $script:root)
         }
         return Find-NetworkActivity $Id
     }
-    Show-UiRegressionScrollTargets -Description "Network activity $Id" -GetViewport { Find-NetworkActivity NetworkPage } `
+    Show-UiRegressionScrollTargets -Description "Network activity $Id" -GetViewport { Find-NetworkActivity NetworkActivityPage } `
         -GetWindow { $script:root } -GetTargets { Find-NetworkActivity $Id }
 }
 function Choose-NetworkActivity([string] $Id, [string] $Choice) {
@@ -69,6 +69,8 @@ function Start-NetworkApp {
     $script:root = [Windows.Automation.AutomationElement]::FromHandle($script:process.MainWindowHandle)
     $null = Wait-UiRegressionState -Description "Network navigation" -Condition { Find-NetworkActivity NetworkNavItem }
     (Find-NetworkActivity NetworkNavItem).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $null = Wait-UiRegressionState -Description "Network Activity subtab available" -Condition { Find-NetworkActivity NetworkActivityNavItem }
+    (Find-NetworkActivity NetworkActivityNavItem).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
 }
 function Hold-NetworkActivity {
     $before = (Get-UiRegressionSurfaceState -GetElement { Find-NetworkActivity NetworkActivityScroll } -Description Network).Request
@@ -154,6 +156,8 @@ try {
         Remove-Item -LiteralPath $hold
         if ($action -eq "navigation") {
             (Find-NetworkActivity NetworkNavItem).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            $null = Wait-UiRegressionState -Description "Network Activity subtab available on return" -Condition { Find-NetworkActivity NetworkActivityNavItem }
+            (Find-NetworkActivity NetworkActivityNavItem).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
         }
         $null = Wait-NetworkActivity $request.Number
         Assert-NetworkPeers
@@ -217,6 +221,7 @@ try {
         }
         Set-UiReviewTheme -Root $script:root -Theme $theme
         (Find-NetworkActivity NetworkNavItem).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        (Find-NetworkActivity NetworkActivityNavItem).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
         $null = Wait-NetworkActivity $before
         Assert-NetworkCell NetworkActivityCell-5-12 "*1 distinct devices*"
         $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-5-12) "1"

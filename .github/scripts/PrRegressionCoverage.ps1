@@ -180,7 +180,7 @@ function Assert-PrRegressionNativeDispatch {
     $requiredScenarios = switch -Wildcard ($Selector.target) {
         "details-summary" { @("DeviceDetails", "DeviceHistory", "PersonDetails") }
         "details-*" { @("DeviceDetails", "DeviceHistory") }
-        "network-activity" { @("Network") }
+        "network-activity" { @("NetworkActivity") }
         default { @() }
     }
     if ($requiredScenarios.Count -gt 0 -and

@@ -5,7 +5,8 @@ $fixedHeaderPages = @(
     @{ Nav = "People & rooms"; Title = "People & rooms"; Scroll = "PeopleRoomsPage" },
     @{ Nav = "Settings"; Title = "Settings"; Scroll = "SettingsPage" },
     @{ Nav = "Tools"; Title = "Tools"; Scroll = "ToolsLanding" },
-    @{ Nav = "Tools"; Card = "NetworkHealthCard"; Title = "Network health"; Back = "Back to Tools"; Scroll = "NetworkHealthScroll" }
+    @{ Nav = "Network"; Child = "NetworkActivityNavItem"; Title = "Activity"; Back = "Back to Network"; Scroll = "NetworkActivityPage" },
+    @{ Nav = "Network"; Child = "NetworkHealthToolNavItem"; Title = "Network health"; Back = "Back to Network"; Scroll = "NetworkHealthScroll" }
 )
 
 $fixedHeaderOriginalBounds = Get-UiReviewWindowBounds $windowHandle
@@ -54,6 +55,10 @@ $testFixedHeaders = {
         # Navigation is hidden in the narrow minimal layout, so select at full width before shrinking.
         & $setFixedHeaderWindow $expandedWidth 720
         Select-SidebarPage $page.Nav $page.Nav
+        if ($page.Child) {
+            (Find-SidebarElement AutomationId $page.Child).GetCurrentPattern(
+                [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        }
         if ($page.Card) {
             $cardCondition = [System.Windows.Automation.PropertyCondition]::new(
                 [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $page.Card)

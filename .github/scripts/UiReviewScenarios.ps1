@@ -2,6 +2,7 @@ $UiReviewScenarios = [ordered]@{
     Devices = @{ Label = "Devices - online results"; FileName = "fingvibe-ui-review.png"; Page = "DevicesPage" }
     Overview = @{ Label = "Overview - scan summary"; FileName = "fingvibe-overview.png"; Page = "OverviewPage" }
     Network = @{ Label = "Network - network details"; FileName = "fingvibe-network.png"; Page = "NetworkPage" }
+    NetworkActivity = @{ Label = "Activity - network device history"; FileName = "fingvibe-network-activity.png"; Page = "NetworkActivityPage" }
     DeviceDetails = @{ Label = "Device details - selected online device"; FileName = "fingvibe-device-details.png"; Page = "DevicePage" }
     DeviceHistory = @{ Label = "Device details - History tab"; FileName = "fingvibe-device-history.png"; Page = "DevicePage" }
     People = @{ Label = "People"; FileName = "fingvibe-people.png"; Page = "PeopleRoomsPage" }
@@ -103,17 +104,18 @@ function Get-UiReviewCapturePlan {
             }
             elseif ($path -eq 'src/FingVibe.App/PageBackButton.cs') {
                 # The shared Back control (#658); its implicit style lives in App.xaml (all scenarios).
-                Add-Scenarios @("About", "DatabaseBackups", "FingImport", "NetworkHealth", "ServiceStatus", "SpeedTest", "SqlEditor",
+                Add-Scenarios @("NetworkActivity", "About", "DatabaseBackups", "FingImport", "NetworkHealth", "ServiceStatus", "SpeedTest", "SqlEditor",
                     "RoomMap", "DeviceDetails", "DeviceHistory", "PersonDetails", "RoomDetails") "$path changed the shared Back control used by every tool and detail page."
             }
             elseif ($path -eq 'tests/PageHeaders.Ui.Helpers.ps1') {
-                Add-Scenarios @("DeviceDetails", "DeviceHistory", "SpeedTest", "NetworkHealth",
+                Add-Scenarios @("NetworkActivity", "DeviceDetails", "DeviceHistory", "SpeedTest", "NetworkHealth",
                     "About", "FingImport", "SqlEditor", "DatabaseBackups", "Settings") "$path changed Back headers."
             }
             elseif ($path -match '^src/FingVibe.App/Views/([^/]+)\.xaml(\.cs)?$') {
                 $viewScenarios = @{
                     OverviewPageView = @("Overview")
-                    NetworkPageView = @("Network", "NetworkHealth")
+                    NetworkPageView = @("Network", "NetworkActivity", "NetworkHealth")
+                    NetworkActivityPageView = @("NetworkActivity")
                     DevicesPageView = @("Devices", "DevicesEmpty", "Settings")
                     DeviceDetailsPageView = @("DeviceDetails", "DeviceHistory")
                     PeopleRoomsPageView = @("People", "Rooms", "PersonDetails", "RoomDetails", "DeviceDetails", "RoomMap")
@@ -146,7 +148,7 @@ function Get-UiReviewCapturePlan {
             }
             elseif ($path -match '^src/FingVibe.App/(Views/ActivityGridRenderer.cs|DeviceActivityPresentation.cs|DeviceActivityReviewHold.cs)$' -or
                 $path -eq 'src/FingVibe.Core/Models/DeviceActivity.cs' -or $path -eq 'tests/ActivityGrid.Ui.Helpers.ps1') {
-                Add-Scenarios @("Network", "DeviceHistory", "PersonDetails") "$path changed shared activity grid behavior."
+                Add-Scenarios @("NetworkActivity", "DeviceHistory", "PersonDetails") "$path changed shared activity grid behavior."
             }
             elseif ($path -match '^src/FingVibe.App/(MainWindow.EquipmentActivity.cs|EquipmentActivityPresentation.cs|Views/PersonDetailsPageView.Activity.cs)$' -or
                 $path -eq 'src/FingVibe.Core/Models/EquipmentActivity.cs' -or $path -eq 'tests/EquipmentActivity.Ui.Tests.ps1') {
@@ -154,15 +156,15 @@ function Get-UiReviewCapturePlan {
             }
             elseif ($path -eq 'src/FingVibe.App/NetworkActivityPresentation.cs' -or
                 $path -eq 'src/FingVibe.Core/Models/NetworkActivity.cs' -or $path -eq 'tests/NetworkActivity.Fixture.ps1') {
-                Add-Scenarios @("Network", "PersonDetails") "$path changed shared network/equipment counts or fixtures."
+                Add-Scenarios @("NetworkActivity", "PersonDetails") "$path changed shared network/equipment counts or fixtures."
             }
             elseif ($path -match '^src/FingVibe.App/(MainWindow.Network(MonitorIndicator|Monitoring|Incidents|IncidentDiagnostics)|NetworkMonitor(ViewPresentation|Visuals|ReviewFixture|Scheduler)|NetworkIncidentPresentation)\.cs$' -or
                 $path -match '^src/FingVibe.Core/(Networking/(NetworkHealthEvaluator|NetworkIncident|NetworkIncidentTracker|NetworkIncidentEvidence|NetworkIncidentDiagnostics)|Storage/NetworkHealthHistoryStore)\.cs$') {
                 Add-Scenarios @("Network", "NetworkHealth") "$path changed the monitoring dot, health verdicts, incident history or raw-observation presentation."
             }
-            elseif ($path -match '^src/FingVibe.App/(MainWindow.NetworkActivity.cs|Views/NetworkPageView.Activity.cs)$' -or
+            elseif ($path -eq 'src/FingVibe.App/MainWindow.NetworkActivity.cs' -or
                 $path -eq 'tests/NetworkActivity.Ui.Tests.ps1') {
-                Add-Scenarios @("Network") "$path changed Network activity evidence, filters or its grid."
+                Add-Scenarios @("NetworkActivity") "$path changed Network activity evidence, filters or its grid."
             }
             elseif ($path -match '^src/FingVibe.App/(MainWindow.DeviceActivity.cs|Views/DeviceDetailsPageView.Activity.cs)$' -or
                 $path -match '^tests/DeviceActivity\.(Ui.Tests|Fixture)\.ps1$') {
@@ -170,11 +172,11 @@ function Get-UiReviewCapturePlan {
             }
             # Shared contracts select every current consumer surface so details-* jobs dispatch their native checks.
             elseif ($path -eq 'src/FingVibe.App/AsyncSurfaceSession.cs') {
-                Add-Scenarios @("DeviceDetails", "DeviceHistory", "Network", "PersonDetails", "Tools", "NetworkHealth", "DatabaseBackups") `
+                Add-Scenarios @("DeviceDetails", "DeviceHistory", "NetworkActivity", "PersonDetails", "Tools", "NetworkHealth", "DatabaseBackups") `
                     "$path changed the shared asynchronous surface lifecycle (device history/activity, discovery activation, network and equipment activity, Network health diagnostics, backups)."
             }
             elseif ($path -eq 'src/FingVibe.App/ScanResultRow.cs') {
-                Add-Scenarios @("Devices", "DevicesEmpty", "Settings", "Overview", "Network", "DeviceDetails", "DeviceHistory",
+                Add-Scenarios @("Devices", "DevicesEmpty", "Settings", "Overview", "Network", "NetworkActivity", "DeviceDetails", "DeviceHistory",
                     "People", "PersonDetails", "Rooms", "RoomDetails", "RoomMap") `
                     "$path changed the shared device row (results, overview, details, discovery, people/rooms, equipment and network activity)."
             }
@@ -187,7 +189,7 @@ function Get-UiReviewCapturePlan {
                 Add-Scenarios $roomMapScenarios "$path changed Room map projection, layout, routing, rendering or return navigation."
             }
             elseif ($path -eq 'src/FingVibe.Core/Storage/DeviceInventoryStore.Analytics.cs') {
-                Add-Scenarios @("DeviceDetails", "DeviceHistory", "Network", "PersonDetails", "Settings") `
+                Add-Scenarios @("DeviceDetails", "DeviceHistory", "NetworkActivity", "PersonDetails", "Settings") `
                     "$path changed shared analytics evidence (device, network and equipment activity, usage classification)."
             }
             elseif ($path -match '^src/FingVibe.Core/(Models/(DeviceInventory|PrivateVirtualDevice|DeviceHistorySummary|DeviceHistoryQuery|DeviceDiscovery|AppendedScanHistory).cs|Storage/(DeviceInventoryStore(\.(Json|History))?|SqliteScanHistory).cs)$' -or
@@ -197,7 +199,7 @@ function Get-UiReviewCapturePlan {
                 Add-Scenarios @("DeviceDetails", "DeviceHistory") "$path changed persisted device scan history."
             }
             elseif ($path -eq "src/FingVibe.App/MainWindow.NetworkIdentity.cs") {
-                Add-Scenarios @("Overview", "Network", "NetworkHealth", "DeviceDetails", "PersonDetails", "RoomMap") "$path changed network identity."
+                Add-Scenarios @("Overview", "Network", "NetworkActivity", "NetworkHealth", "DeviceDetails", "PersonDetails", "RoomMap") "$path changed network identity."
             }
             elseif ($path -match '^src/FingVibe.App/(MainWindow.Results.cs|DeviceResult(Filter|Sort).cs|StatusFilter.*|DeviceColumn.*|ColumnResizeGrip.cs)$') {
                 Add-Scenarios @("Devices", "DevicesEmpty", "Settings") "$path changed results, filtering, or table controls."
@@ -224,7 +226,7 @@ function Get-UiReviewCapturePlan {
                 Add-Scenarios @("Tools", "DatabaseBackups") "$path changed database backup behavior."
             }
             elseif ($path -eq "src/FingVibe.App/MainWindow.Inventory.cs") {
-                Add-Scenarios @("Devices", "Overview", "Network", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomDetails", "FingImport", "SqlEditor", "RoomMap") "$path changed inventory orchestration."
+                Add-Scenarios @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomDetails", "FingImport", "SqlEditor", "RoomMap") "$path changed inventory orchestration."
             }
             # NetworkTroubleshootingPage is the pre-rename path; --no-renames diffs report it as deleted.
             elseif ($path -match '^src/FingVibe.App/Tools/Network(Health|Troubleshooting)Page\.xaml(\.cs)?$') {
@@ -256,11 +258,11 @@ function Get-UiReviewCapturePlan {
             }
             elseif ($path -eq 'src/FingVibe.App/CardHeadingResources.xaml') {
                 # Extend this list as other pages adopt the shared card heading.
-                Add-Scenarios @("DeviceDetails", "DeviceHistory", "Overview", "Network", "People", "Rooms", "PersonDetails", "NetworkHealth", "SpeedTest", "FingImport", "About") "$path changed the shared card-heading style used by Device Details, Overview, Network, People & rooms, Person details and tool page cards."
+                Add-Scenarios @("DeviceDetails", "DeviceHistory", "Overview", "Network", "NetworkActivity", "People", "Rooms", "PersonDetails", "NetworkHealth", "SpeedTest", "FingImport", "About") "$path changed the shared card-heading style used by Device Details, Overview, Network, People & rooms, Person details and tool page cards."
             }
             elseif ($path -match '^src/FingVibe.App/PageHeaderIcon\.xaml(\.cs)?$') {
                 # The shared page-header styles live in App.xaml (all scenarios); the 48-DIP icon selects every header consumer.
-                Add-Scenarios @("Overview", "Network", "Devices", "DevicesEmpty", "People", "Rooms", "Settings", "Tools",
+                Add-Scenarios @("Overview", "Network", "NetworkActivity", "Devices", "DevicesEmpty", "People", "Rooms", "Settings", "Tools",
                     "SqlEditor", "FingImport", "SpeedTest", "RoomMap", "NetworkHealth", "ServiceStatus", "DatabaseBackups", "About",
                     "PersonDetails", "RoomDetails") "$path changed the shared 48-DIP page-header icon used by main, tool and People/Room detail headers."
             }

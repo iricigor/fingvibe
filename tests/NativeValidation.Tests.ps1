@@ -23,7 +23,7 @@ foreach ($suite in @("capture", "sidebar", "sidebar-presentation", "sidebar-scan
 $focused = @(Get-NativeValidationPlan -Mode Focused -Suite capture -Scenarios @("Settings", "DeviceDetails"))
 Assert-NativeEqual $focused.Scenario @("Devices", "DeviceDetails", "Settings") "Focused captures reuse catalog ordering"
 foreach ($suite in @("details-summary", "details-identity", "details-usage", "details-observations", "details-activity", "details-linking", "details-link-matches", "network-activity")) {
-    $expected = if ($suite -eq "network-activity") { @("Devices", "Network") }
+    $expected = if ($suite -eq "network-activity") { @("Devices", "NetworkActivity") }
         elseif ($suite -eq "details-summary") { @("Devices", "DeviceDetails", "PersonDetails") } else { @("Devices", "DeviceDetails") }
     Assert-NativeEqual @(Get-NativeValidationPlan -Mode Focused -Suite $suite).Scenario $expected "Focused $suite cannot inherit a plan that skips its activity surfaces"
     Assert-NativeThrows { Get-NativeValidationPlan -Mode Baseline -Suite $suite } "*only the capture*"

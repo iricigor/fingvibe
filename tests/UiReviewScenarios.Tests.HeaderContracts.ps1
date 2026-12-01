@@ -240,8 +240,11 @@
         })[0]
         $returnIndex = [array]::IndexOf($headerStatements, $returnWait) + 1
         $navigationSteps = @(
-            [scriptblock]::Create($headerStatements[$toolsIndex - 1].Extent.Text)
-            [scriptblock]::Create($headerStatements[$toolsIndex + 1].Extent.Text)
+            foreach ($statement in $headerStatements) {
+                if ($statement.Extent.Text.StartsWith('(Show-PageHeaderNavigationItem ')) {
+                    [scriptblock]::Create($statement.Extent.Text)
+                }
+            }
             [scriptblock]::Create(($headerStatements[$returnIndex..($headerStatements.Count - 2)].Extent.Text -join "`n"))
         )
         $usageAst = [Management.Automation.Language.Parser]::ParseFile(
@@ -283,7 +286,7 @@
                     $id = if ($Query -is [Windows.Automation.AndCondition]) { $Query.GetConditions()[0].Value } else { $Query.Value }
                     if ($id -in @('Back to devices', 'DeviceOverviewTab')) { return }
                     if ($id -eq 'TogglePaneButton') { return $togglePeer }
-                    if ($id -notin @('ToolsNavItem', 'OverviewNavItem', 'DevicesNavItem')) {
+                    if ($id -notin @('ToolsNavItem', 'NetworkNavItem', 'OverviewNavItem', 'DevicesNavItem')) {
                         throw "Unexpected header navigation lookup '$id'."
                     }
                     if ($navigationState.Opening) {
@@ -314,7 +317,7 @@
                 }
                 $script:root = $Root
                 foreach ($step in $navigationSteps) { & $step }
-                $expected = foreach ($id in @('ToolsNavItem', 'OverviewNavItem', 'DevicesNavItem')) {
+                $expected = foreach ($id in @('ToolsNavItem', 'NetworkNavItem', 'OverviewNavItem', 'DevicesNavItem')) {
                     if ($mode -ne 'visible') { 'open-pane' }
                     "select:$id"
                 }
@@ -338,7 +341,10 @@
         })
         $aboutCapture = @($headerStatements | Where-Object { $_.Extent.Text.StartsWith('Save-PageBackHeader ') })
         if ($toolsLoop.Count -ne 1 -or $aboutCapture.Count -ne 1) { throw 'Expected one Tools-to-About entry boundary.' }
-        $entryStart = [array]::IndexOf($headerStatements, $toolsLoop[0]) + 1
+        $overviewEntry = @($headerStatements | Where-Object {
+            $_.Extent.Text.StartsWith('(Show-PageHeaderNavigationItem $Root OverviewNavItem)')
+        })[0]
+        $entryStart = [array]::IndexOf($headerStatements, $overviewEntry)
         $entryEnd = [array]::IndexOf($headerStatements, $aboutCapture[0]) - 1
         if ($entryStart -gt $entryEnd) { throw 'About must be opened before its header capture.' }
         $aboutEntry = [scriptblock]::Create(($headerStatements[$entryStart..$entryEnd].Extent.Text -join "`n"))
