@@ -296,10 +296,11 @@ function Save-SidebarAppearance {
     $bitmap = [System.Drawing.Bitmap]::new($path)
     try {
         # #755: pages sit on their own rounded content surface; the sidebar keeps the window background of the identity row.
-        # Sample the pane's left gutter: Tools subtabs can place a selected item's rounded surface anywhere in the item column.
-        $x = [int] (8 * $scale)
+        # Sample the pane's left gutter: Tools subtabs can place a selected item's rounded surface anywhere in the item column,
+        # and an overlay pane draws its edge in the first DIPs.
+        $x = [int] (16 * $scale)
         $y = [int] ($windowBounds.Height - 160 * $scale)
-        $identityX = [int] (8 * $scale)
+        $identityX = [int] (16 * $scale)
         $identityY = [int] (($identityBounds.Top + $identityBounds.Bottom) / 2 - $windowBounds.Top)
         if ($bitmap.GetPixel($x, $y).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
             throw "The sidebar and application identity row background colors must match in '$Name'."

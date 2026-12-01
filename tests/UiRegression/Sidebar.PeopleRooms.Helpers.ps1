@@ -541,7 +541,9 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
         $ratio = $inked / ($lastRow - $firstRow + 1)
         if ($ratio -lt 0.85) {
             throw "Room map connections must stay legible in '$Name'; only " +
-                "$([Math]::Round($ratio * 100))% of the visible trunk interval contrasts with the background."
+                "$([Math]::Round($ratio * 100))% of the visible trunk interval contrasts with the background. " +
+                "TrunkX=$trunkX; rows=$firstRow-$lastRow; background=$background; " +
+                "viewport=$($scrollViewer.Current.BoundingRectangle); window=$window; root=$bounds."
         }
     }
     finally { $bitmap.Dispose() }
