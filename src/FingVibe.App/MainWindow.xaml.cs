@@ -248,15 +248,17 @@ public sealed partial class MainWindow : Window
 
     private void UpdateToolsNavigationExpansion()
     {
-        // In the icon rail and minimal layouts the subtabs live in the parent's flyout, so never force it open.
-        ToolsNavItem.IsExpanded = IsToolsLocation && MainNavigation.IsPaneOpen
+        // Native flyouts own expansion in compact/minimal modes; do not close the active parent's flyout.
+        var inline = MainNavigation.IsPaneOpen
             && MainNavigation.DisplayMode == NavigationViewDisplayMode.Expanded;
+        if (inline || !IsToolsLocation)
+            ToolsNavItem.IsExpanded = IsToolsLocation && inline;
         var networkLocation = NetworkPage.Visibility == Visibility.Visible
             || NetworkActivityPage.Visibility == Visibility.Visible
             || (ToolsPage.Visibility == Visibility.Visible
                 && ToolsPage.CurrentDestination == ToolDestination.NetworkHealth);
-        NetworkNavItem.IsExpanded = networkLocation && MainNavigation.IsPaneOpen
-            && MainNavigation.DisplayMode == NavigationViewDisplayMode.Expanded;
+        if (inline || !networkLocation)
+            NetworkNavItem.IsExpanded = networkLocation && inline;
     }
 
     private UIElement GetPage(string tag) => tag switch

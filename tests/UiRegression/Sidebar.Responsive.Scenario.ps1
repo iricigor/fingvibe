@@ -1,12 +1,28 @@
 ﻿Switch-SidebarPane
 $compactWidth = (Find-SidebarElement AutomationId NetworkNavItem).Current.BoundingRectangle.Width / $scale
 if ($compactWidth -ge 80) { throw "Closing the expanded pane must leave a compact icon rail." }
-Select-SidebarPage Network "Public IP address"
-$network = Find-SidebarElement AutomationId NetworkNavItem
-$network.SetFocus()
+foreach ($entry in @(
+    @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage" },
+    @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll" }
+)) {
+    Select-SidebarPage Network "Public IP address"
+    (Find-SidebarElement AutomationId NetworkNavItem).SetFocus()
+    [SidebarReviewKeyboard]::Tap(0x0D)
+    $null = Find-SidebarElement AutomationId NetworkActivityNavItem
+    $null = Find-SidebarElement AutomationId NetworkHealthToolNavItem
+    (Find-SidebarElement AutomationId $entry.Id).SetFocus()
+    [SidebarReviewKeyboard]::Tap(0x0D)
+    $null = Find-SidebarElement AutomationId $entry.Page
+    (Find-SidebarElement Name "Back to Network").GetCurrentPattern(
+        [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Find-SidebarElement Name "Public IP address"
+}
+Select-SidebarPage Devices "Search devices"
+(Find-SidebarElement AutomationId DevicesNavItem).SetFocus()
 [SidebarReviewKeyboard]::Tap(0x28)
 [SidebarReviewKeyboard]::Tap(0x0D)
-$null = Find-SidebarElement Name "Search devices"
+$null = Find-SidebarElement Name "Search people and rooms"
+Select-SidebarPage Devices "Search devices"
 Start-Sleep -Milliseconds 350
 Save-SidebarAppearance "sidebar-compact"
 Switch-SidebarPane
