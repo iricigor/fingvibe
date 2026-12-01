@@ -698,7 +698,8 @@
                                                 <FontIcon Glyph="{x:Bind MacExpansionGlyph, Mode=OneWay}"
                                                           FontFamily="Segoe Fluent Icons" FontSize="12" />
                                             </Button>
-                                            <FontIcon x:Name="DeviceIcon" Glyph="{x:Bind IconGlyph, Mode=OneWay}" FontFamily="Segoe Fluent Icons" FontSize="20" Width="24"
+                                            <FontIcon x:Name="DeviceIcon" Glyph="{x:Bind IconGlyph, Mode=OneWay}"
+                                                      FontFamily="{x:Bind local:DeviceIconFonts.Family(IconFontFamily), Mode=OneWay}" FontSize="20" Width="24"
                                                       Grid.Column="1"
                                                       Margin="{x:Bind local:DeviceColumnLayoutHelpers.MacExpansionIconMargin(HasEarlierMacAddresses), Mode=OneWay}"
                                                       VerticalAlignment="Center"

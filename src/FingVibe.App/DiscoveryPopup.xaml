@@ -45,7 +45,8 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="{x:Bind Device.IconGlyph}" FontSize="24" />
+                                    <FontIcon Glyph="{x:Bind Device.IconGlyph}" FontSize="24"
+                                              FontFamily="{x:Bind local:DeviceIconFonts.Family(Device.IconFontFamily)}" />
                                     <StackPanel Grid.Column="1" Spacing="3">
                                         <TextBlock Text="{x:Bind Device.Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
                                         <TextBlock Text="{x:Bind Device.Addresses}" FontSize="12" TextWrapping="Wrap"

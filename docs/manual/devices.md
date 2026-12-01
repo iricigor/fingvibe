@@ -61,6 +61,14 @@ For example, select **Online**, a room, and **With open ports** to see respondin
 devices in that room with observed services. **Unassigned** finds devices with
 no person or room. **Unknown** type or OS finds devices without that classification.
 
+Broad type filters also include their subtypes: Computer includes laptops,
+desktops, servers and single-board computers; Router / access point includes
+the new networking types; Media device includes TVs, streaming players and
+speakers; Printer includes multifunction printers; Smart / IoT device includes
+the appliance, smart-home and sensor types. Choose an individual subtype for
+an exact match. Activity's type filter uses the same rules. Icon choices do
+not affect classification or filtering.
+
 Hiding the second filter row does **not** clear it. The funnel count shows active
 secondary categories. Status is remembered after restart; search and the other
 categories are not.

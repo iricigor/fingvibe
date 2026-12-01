@@ -448,8 +448,7 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <StackPanel x:Name="IdentificationEditFields" Spacing="12" Visibility="Collapsed">
                         <Grid x:Name="IdentificationInputs" ColumnSpacing="16" RowSpacing="12" SizeChanged="Fields_SizeChanged">
-                            <ComboBox x:Name="DeviceTypePicker" Header="Device type" HorizontalAlignment="Stretch"
-                                      AutomationProperties.Name="Device type" SelectionChanged="ClassificationPicker_SelectionChanged" />
+                            <views:DeviceClassificationPicker x:Name="DeviceTypePicker" SelectionChanged="DeviceArtwork_SelectionChanged" />
                             <ComboBox x:Name="DeviceOsPicker" Header="Operating system" HorizontalAlignment="Stretch"
                                       AutomationProperties.Name="Operating system" SelectionChanged="ClassificationPicker_SelectionChanged" />
                             <TextBox x:Name="DeviceBrandInput" Header="Vendor / manufacturer" AutomationProperties.Name="Vendor / manufacturer"
@@ -458,8 +457,7 @@
                                      TextChanged="ClassificationText_TextChanged" />
                             <TextBox x:Name="DeviceModelInput" Header="Model" AutomationProperties.Name="Model"
                                      TextChanged="ClassificationText_TextChanged" />
-                            <ComboBox x:Name="DeviceIconPicker" Header="Device icon" HorizontalAlignment="Stretch"
-                                      AutomationProperties.Name="Device icon" SelectionChanged="ClassificationPicker_SelectionChanged" />
+                            <views:DeviceClassificationPicker x:Name="DeviceIconPicker" SelectionChanged="DeviceArtwork_SelectionChanged" />
                         </Grid>
                         <TextBlock Text="Blank manufacturer, family or model uses the original/default value. Saving does not change imported Fing or detected MAC-vendor evidence."
                                    TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

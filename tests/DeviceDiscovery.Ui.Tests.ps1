@@ -100,6 +100,81 @@ function Stop-DiscoveryApp {
     finally { Complete-UiRegressionCall $call }
 }
 
+function Invoke-DevicePickerAction([string] $Id) {
+    $element = Find-DiscoveryControl $Id
+    if ($element.Current.IsOffscreen) {
+        $element.SetFocus()
+        Wait-DiscoveryState { -not (Find-DiscoveryControl $Id).Current.IsOffscreen } "reachable $Id"
+    }
+    (Find-DiscoveryControl $Id).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+
+function Open-DevicePickerEditor {
+    $null = Show-UiRegressionScrollTargets -Description "identification editor" `
+        -GetViewport { Find-DiscoveryControl DeviceDetailsScroll } -GetWindow { $script:root } `
+        -GetTargets { Find-DiscoveryControl DeviceClassificationEditButton }
+    Invoke-DevicePickerAction DeviceClassificationEditButton
+    Wait-DiscoveryState { (Find-DiscoveryControl DeviceTypePicker).Current.IsEnabled } "type picker"
+}
+
+function Set-DevicePickerChoice([string] $Field, [string] $Search, [string] $Option) {
+    Invoke-DevicePickerAction "${Field}Picker"
+    Wait-DiscoveryState {
+        $input = Find-DiscoveryControl "${Field}Search" -Optional
+        $input -and -not $input.Current.IsOffscreen
+    } "$Field search"
+    (Find-DiscoveryControl "${Field}Search").GetCurrentPattern(
+        [System.Windows.Automation.ValuePattern]::Pattern).SetValue($Search)
+    Wait-DiscoveryState { Find-DiscoveryControl "${Field}Option-$Option" -Optional } "$Field option $Option"
+    $tile = Find-DiscoveryControl "${Field}Option-$Option"
+    $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $tile.SetFocus()
+    [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+    Wait-DiscoveryState { (Find-DiscoveryControl "${Field}Use").Current.HasKeyboardFocus } "$Field confirmation"
+    Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "$Field-choice.png")
+    Invoke-DevicePickerAction "${Field}Use"
+}
+
+function Test-DeviceClassificationPickers {
+    Open-DevicePickerEditor
+    Set-DevicePickerChoice DeviceType "Smart plug" SmartPlug
+    Set-DevicePickerChoice DeviceIcon "Bolt" "fa-solid:bolt"
+    Set-DevicePickerChoice DeviceType "Laptop" Laptop
+    if ((Find-DiscoveryControl DeviceIconPicker).Current.HelpText -notlike "Selected: Bolt.*") {
+        throw "Changing type discarded the independent icon."
+    }
+    Invoke-DevicePickerAction DeviceTypePicker
+    (Find-DiscoveryControl DeviceTypeSearch).GetCurrentPattern(
+        [System.Windows.Automation.ValuePattern]::Pattern).SetValue("no-such-device-type-760")
+    Wait-DiscoveryState { (Find-DiscoveryControl DeviceTypeStatus).Current.Name -like "No matches*" } "empty picker"
+    Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "device-type-no-matches.png")
+    Invoke-DevicePickerAction DeviceTypeCancel
+    if ((Find-DiscoveryControl DeviceTypePicker).Current.HelpText -notlike "Selected: Laptop.*") { throw "Picker Cancel lost the draft type." }
+    Invoke-DevicePickerAction DeviceClassificationCancelButton
+    Open-DevicePickerEditor
+    if ((Find-DiscoveryControl DeviceTypePicker).Current.HelpText -like "Selected: Laptop.*" -or
+        (Find-DiscoveryControl DeviceIconPicker).Current.HelpText -like "Selected: Bolt.*") {
+        throw "Outer Cancel persisted identification drafts."
+    }
+    Set-DevicePickerChoice DeviceType "Smart plug" SmartPlug
+    Set-DevicePickerChoice DeviceIcon "Bolt" "fa-solid:bolt"
+    Invoke-DevicePickerAction DeviceClassificationSaveButton
+    Wait-DiscoveryState { (Find-DiscoveryControl DeviceClassificationEditButton).Current.IsEnabled } "saved picker choices"
+    Open-DevicePickerEditor
+    if ((Find-DiscoveryControl DeviceTypePicker).Current.HelpText -notlike "Selected: Smart plug.*" -or
+        (Find-DiscoveryControl DeviceIconPicker).Current.HelpText -notlike "Selected: Bolt.*") {
+        throw "Saved type/icon did not reopen."
+    }
+    Invoke-DevicePickerAction DeviceIconPicker
+    (Find-DiscoveryControl DeviceIconAutomatic).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    Invoke-DevicePickerAction DeviceIconUse
+    Set-DevicePickerChoice DeviceType "Laptop" Laptop
+    if ((Find-DiscoveryControl DeviceIconPicker).Current.HelpText -notlike "Selected: Follow device type.*") {
+        throw "Clearing artwork did not restore follow-type behavior."
+    }
+    Invoke-DevicePickerAction DeviceClassificationCancelButton
+}
+
 function Assert-NoDiscovery {
     $popup = Find-DiscoveryControl DiscoveryPopup -Optional
     if ($popup -and -not $popup.Current.IsOffscreen) { throw "Unexpected discovery popup." }
@@ -266,6 +341,7 @@ try {
         Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "reported-evidence-$target.png")
         (Find-DiscoveryControl DeviceIdentificationEvidence).GetCurrentPattern(
             [System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
+        if ($target -eq "001122334466") { Test-DeviceClassificationPickers }
         Invoke-DiscoveryScan
         Assert-NoDiscovery
         Stop-DiscoveryApp
@@ -575,6 +651,19 @@ try {
             -not $popup -or $popup.Current.IsOffscreen
         } "keyboard dismissal"
         Assert-NoDiscovery
+        $rows = (Find-DiscoveryControl ResultsList).FindAll([System.Windows.Automation.TreeScope]::Children,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                [System.Windows.Automation.ControlType]::ListItem))
+        if ($rows.Count -eq 0) { throw "No device row available for $theme picker review." }
+        $rows[0].SetFocus()
+        [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+        Wait-DiscoveryState { Find-DiscoveryControl DeviceClassificationEditButton -Optional } "$theme device details"
+        Open-DevicePickerEditor
+        Invoke-DevicePickerAction DeviceTypePicker
+        Wait-DiscoveryState { Find-DiscoveryControl DeviceTypeSearch -Optional } "$theme type picker"
+        Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "device-type-$theme.png")
+        Invoke-DevicePickerAction DeviceTypeCancel
         Stop-DiscoveryApp
         if ($null -ne $highContrastFlags) {
             [DiscoveryReviewAppearance]::SetFlags($highContrastFlags)

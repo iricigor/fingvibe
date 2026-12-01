@@ -41,6 +41,37 @@ public sealed class LinkedDeviceRowTests : IDisposable
         data.LinkedDevices[0].Representatives.SingleOrDefault(item => item.NetworkId == network)?.Mac;
 
     [Fact]
+    public async Task IndependentArtworkIsChosenForTheLinkAndOriginalIconsSurviveUnlink()
+    {
+        var data = Scan(DeviceInventoryData.Empty, 0, Result(A, "192.0.2.10"), Result(B, "192.0.2.11")) with
+        {
+            Names = new Dictionary<string, string> { [A] = "Device", [B] = "Device" },
+            Classifications = new Dictionary<string, DeviceClassificationOverride>
+            {
+                [A] = new(Type: DeviceType.Laptop) { IconId = "fa-solid:bolt" },
+                [B] = new(Type: DeviceType.Laptop, Icon: DeviceType.Computer)
+            }
+        };
+        var rows = ScanResultRow.CreateInventoryRows(data).ToArray();
+        var draft = LinkedDeviceDraft.Create(rows[0], rows[1]);
+        Assert.True(draft[LinkedField.Icon]!.Differs);
+        draft[LinkedField.Icon]!.Choose(LinkedFieldChoice.ThisDevice);
+        Assert.True(draft.CanMerge);
+        var choices = draft.ToChoices();
+        Assert.Equal("fa-solid:bolt", choices.Identification.IconId);
+        data = data.LinkDevices(A, B, choices, Start);
+        var path = Path.Combine(_directory, "inventory.sqlite");
+        await new DeviceInventoryStore(path).SaveAsync(data, Guid.Empty);
+        data = (await new DeviceInventoryStore(path).LoadAsync())!;
+        var row = Assert.Single(ScanResultRow.CreateInventoryRows(data));
+        Assert.Equal("Bolt", row.IconText);
+        Assert.Equal(DeviceType.Laptop, row.Type);
+        Assert.Equal(DeviceIconCatalog.AwesomeFont, row.IconFontFamily);
+        data = data.UnlinkDevice(B);
+        Assert.Equal("fa-solid:bolt", data.Classifications[A].IconId);
+        Assert.Equal(DeviceType.Computer, data.Classifications[B].Icon);
+    }
+    [Fact]
     public void TheRepresentativeStaysWhileOnlineThenMovesToAnOnlineOrMostRecentMember()
     {
         var data = Link(Scan(DeviceInventoryData.Empty, 0, Result(A, "192.0.2.10"), Result(B, "192.0.2.11")), B, A);

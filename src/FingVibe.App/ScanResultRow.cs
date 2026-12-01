@@ -701,8 +701,8 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     public DeviceOperatingSystem OperatingSystem =>
         _classificationOverride?.OperatingSystem ?? FingClassificationMapper.OperatingSystem(ImportedMetadata?.OperatingSystem)
         ?? Detected.OperatingSystem;
-    public DeviceType Type => _classificationOverride?.Type ?? FingClassificationMapper.Type(ImportedMetadata?.Type)
-        ?? Detected.Type;
+    public DeviceType AutomaticType => FingClassificationMapper.Type(ImportedMetadata?.Type) ?? Detected.Type;
+    public DeviceType Type => _classificationOverride?.Type ?? AutomaticType;
     public DeviceType Icon => _classificationOverride?.Icon ?? Type;
     public string OperatingSystemText => OperatingSystem.Label()
         + (_classificationOverride?.OperatingSystem is null && FingClassificationMapper.OperatingSystem(ImportedMetadata?.OperatingSystem) is null && Detected.OperatingSystemIsInferred
@@ -718,25 +718,17 @@ public sealed class ScanResultRow : INotifyPropertyChanged
         ? $"{(IsLinked ? "Linked device value. This MAC's automatic value" : "User-selected. Automatic")}: {Detected.Type.Label()}. {Detected.TypeEvidence}"
         : ImportedMetadata?.Type is { } type
             ? $"Imported from Fing: {type}{(FingClassificationMapper.Type(type) is null ? " (unmapped; using automatic category)" : string.Empty)}. Automatic: {Detected.TypeEvidence}" : Detected.TypeEvidence;
-    public bool UsesVirtualIcon => IsVirtualIdentity && _classificationOverride?.Icon is null;
-    public string IconText => UsesVirtualIcon ? "Virtual device (multiple PCs)" : Icon.Label();
-    public string IconSource => _classificationOverride?.Icon is not null
-        ? $"{(IsLinked ? "Linked device icon" : "User-selected icon")}: {Icon.Label()}"
+    public bool HasIconOverride => _classificationOverride?.Icon is not null || _classificationOverride?.IconId is not null;
+    public bool UsesVirtualIcon => IsVirtualIdentity && !HasIconOverride;
+    private DeviceIconChoice Artwork => DeviceIconCatalog.Resolve(Type, _classificationOverride?.Icon,
+        _classificationOverride?.IconId, IsVirtualIdentity);
+    public string IconText => _classificationOverride?.IconId is not null || UsesVirtualIcon ? Artwork.Label : Icon.Label();
+    public string IconFontFamily => Artwork.FontFamily;
+    public string IconSource => HasIconOverride
+        ? $"{(IsLinked ? "Linked device icon" : "User-selected icon")}: {IconText}"
         : UsesVirtualIcon ? VirtualIdentityDescription : $"Icon follows device type: {Type.Label()}";
-    public string IconGlyph => UsesVirtualIcon ? "\uE975" : GetIconGlyph(Icon);
-    public static string GetIconGlyph(DeviceType icon) => icon switch
-    {
-        DeviceType.Computer => "\uE7F8",
-        DeviceType.Phone => "\uE8EA",
-        DeviceType.Tablet => "\uE70A",
-        DeviceType.Router => "\uE968",
-        DeviceType.Printer => "\uE749",
-        DeviceType.MediaDevice => "\uE7F4",
-        DeviceType.Storage => "\uEDA2",
-        DeviceType.GameConsole => "\uE7FC",
-        DeviceType.SmartDevice => "\uEA80",
-        _ => "\uE9CE"
-    };
+    public string IconGlyph => Artwork.Glyph;
+    public static string GetIconGlyph(DeviceType icon) => DeviceIconCatalog.ForType(icon).Glyph;
     public string AddressPrefix { get; private set; }
     public string AddressHost { get; private set; }
     public string MacOui { get; private set; }
@@ -867,9 +859,10 @@ public sealed class ScanResultRow : INotifyPropertyChanged
         _classificationOverride = value;
         foreach (var property in new[]
         {
-            nameof(ClassificationOverride), nameof(OperatingSystem), nameof(Type), nameof(Icon),
+            nameof(ClassificationOverride), nameof(OperatingSystem), nameof(AutomaticType), nameof(Type), nameof(Icon),
             nameof(OperatingSystemText), nameof(DeviceTypeText), nameof(OperatingSystemSource),
-            nameof(DeviceTypeSource), nameof(IconGlyph), nameof(IconSource), nameof(IconText), nameof(UsesVirtualIcon),
+            nameof(DeviceTypeSource), nameof(IconGlyph), nameof(IconFontFamily), nameof(IconSource), nameof(IconText),
+            nameof(UsesVirtualIcon), nameof(HasIconOverride),
             nameof(OperatingSystemOpacity), nameof(DeviceTypeOpacity),
             nameof(BrandText), nameof(FamilyText), nameof(ModelText),
             nameof(BrandSource), nameof(FamilySource), nameof(ModelSource),

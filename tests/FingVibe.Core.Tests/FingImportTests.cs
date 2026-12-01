@@ -13,6 +13,19 @@ namespace FingVibe.Core.Tests;
 
 public sealed class FingImportTests
 {
+    [Theory]
+    [InlineData("laptop", DeviceType.Laptop)]
+    [InlineData("access point", DeviceType.AccessPoint)]
+    [InlineData("smart tv", DeviceType.SmartTv)]
+    [InlineData("voice assistant", DeviceType.SmartSpeaker)]
+    [InlineData("smart plug", DeviceType.SmartPlug)]
+    [InlineData("door/window sensor", DeviceType.DoorWindowSensor)]
+    [InlineData("smart cleaner", DeviceType.RobotVacuum)]
+    [InlineData("washing machine", DeviceType.WashingMachine)]
+    [InlineData("other iot device", DeviceType.SmartDevice)]
+    public void SpecificImportedTypesRetainPrecision(string raw, DeviceType expected) =>
+        Assert.Equal(expected, FingClassificationMapper.Type(raw));
+
     private const string Mac = "001122334455";
     private static readonly DateTimeOffset Start = new(2026, 10, 1, 12, 0, 0, TimeSpan.Zero);
 

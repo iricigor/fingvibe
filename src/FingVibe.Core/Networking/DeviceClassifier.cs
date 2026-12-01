@@ -180,9 +180,12 @@ public static class DeviceClassifier
                 && inferredOperatingSystems.Contains(operatingSystems.Keys.Single()),
             TypeIsInferred: types.Count == 1 && usingServiceTypes);
 
-        return ApplyFallbacks(result, devices, mdns, discoveredName, vendorName, openPorts ?? [],
+        result = ApplyFallbacks(result, devices, mdns, discoveredName, vendorName, openPorts ?? [],
             operatingSystems.Count == 0 && mdns?.HasConflictingModels != true,
             types.Count == 0 && mdns?.HasConflictingModels != true, responseTtl);
+        return mdns?.HasConflictingModels == true ? result : DeviceTypeEvidence.Refine(result,
+            devices.SelectMany(device => new[] { device.ModelName, device.FriendlyName })
+                .Append(mdns?.Model).Append(discoveredName));
     }
 
     private static DeviceClassification ApplyFallbacks(
