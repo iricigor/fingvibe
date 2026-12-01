@@ -80,10 +80,10 @@ function Get-MacExpansionGeometry {
         [Math]::Abs($virtualName.Left - $ordinaryName.Left) -gt $scale) {
         throw "Ordinary and virtual icons/names must align within 1 DIP. Icons=$ordinaryIcon / $virtualIcon; names=$ordinaryName / $virtualName."
     }
-    if ([Math]::Abs($button.Width / $scale - 24) -gt 1 -or
+    if ([Math]::Abs($button.Width / $scale - 16) -gt 1 -or
         [Math]::Abs($button.Height / $scale - 24) -gt 1 -or
-        [Math]::Abs(($virtualIcon.Left - $button.Right) / $scale - 8) -gt 1) {
-        throw "The leading column must retain the 24-DIP target and 8-DIP icon gap. Button=$button; icon=$virtualIcon."
+        [Math]::Abs(($virtualIcon.Left - $button.Right) / $scale) -gt 1) {
+        throw "The leading column must use a 16-by-24-DIP target with no extra icon gap. Button=$button; icon=$virtualIcon."
     }
     foreach ($pair in @(@($virtual, $virtualIcon, $virtualName), @($ordinary, $ordinaryIcon, $ordinaryName))) {
         $rowBounds = $pair[0].Current.BoundingRectangle
@@ -204,8 +204,8 @@ function Test-MacExpansionHighContrast {
         # State is announced by name and help text, not by color.
         $bounds = $chevron.Current.BoundingRectangle
         if ($chevron.Current.Name -cne 'Hide 5 more MAC addresses' -or $chevron.Current.HelpText -cne '5 more MAC addresses, expanded' -or
-            $bounds.Width -lt 23.5 * $scale -or $bounds.Height -lt 23.5 * $scale) {
-            throw "The high-contrast chevron must stay a named 24-DIP target: $($chevron.Current.Name) / $($chevron.Current.HelpText) / $bounds."
+            $bounds.Width -lt 15.5 * $scale -or $bounds.Height -lt 23.5 * $scale) {
+            throw "The high-contrast chevron must stay a named 16-by-24-DIP target: $($chevron.Current.Name) / $($chevron.Current.HelpText) / $bounds."
         }
         $contrastFailed = $false
     }
@@ -267,8 +267,8 @@ function Test-MacExpansionTextScale {
     $chevron = @(Find-ExpansionParts $row 'DeviceMacExpansionButton')
     $rowBounds = $row.Current.BoundingRectangle
     if ($chevron.Count -ne 1 -or -not $rowBounds.Contains($chevron[0].Current.BoundingRectangle) -or
-        $chevron[0].Current.BoundingRectangle.Width -lt 23.5 * $scale -or $chevron[0].Current.BoundingRectangle.Height -lt 23.5 * $scale) {
-        throw "The chevron must stay a whole 24-DIP target inside its row at 200% text scale. Row=$rowBounds."
+        $chevron[0].Current.BoundingRectangle.Width -lt 15.5 * $scale -or $chevron[0].Current.BoundingRectangle.Height -lt 23.5 * $scale) {
+        throw "The chevron must stay a whole 16-by-24-DIP target inside its row at 200% text scale. Row=$rowBounds."
     }
     $chevron[0].GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $lines = Wait-UiRegressionState -Description 'three earlier MAC lines at 200% text scale' -Condition {
@@ -366,7 +366,8 @@ try {
     Test-MacExpansionAlignment
     $row = Find-ExpansionRow
     $chevron = Get-VisibleDeviceChild $row AutomationId DeviceMacExpansionButton
-    $chevron.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Move-ToDeviceElement $chevron
+    [DevicesReviewInput]::Click()
     $null = Wait-UiRegressionState -Description 'three earlier MAC rows' -Condition {
         $row.FindAll([System.Windows.Automation.TreeScope]::Descendants,
             [System.Windows.Automation.PropertyCondition]::new(

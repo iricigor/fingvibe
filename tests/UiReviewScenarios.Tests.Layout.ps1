@@ -359,13 +359,13 @@
     $nameColumns = @($chevron.ParentNode.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*"))
     $deviceIcon = $chevron.ParentNode.SelectSingleNode("./*[@*[local-name()='Name']='DeviceIcon']")
     $deviceName = $chevron.ParentNode.SelectSingleNode(".//*[@*[local-name()='Name']='DeviceNameText']")
-    if ($nameColumns.Count -ne 4 -or $nameColumns[0].GetAttribute("Width") -cne "24" -or
-        $chevron.GetAttribute("Width") -cne "24" -or $chevron.GetAttribute("MinWidth") -cne "24" -or
+    if ($nameColumns.Count -ne 4 -or $nameColumns[0].GetAttribute("Width") -cne "16" -or
+        $chevron.GetAttribute("Width") -cne "16" -or $chevron.GetAttribute("MinWidth") -cne "16" -or
         $chevron.GetAttribute("Height") -cne "24" -or $chevron.GetAttribute("MinHeight") -cne "24" -or
         $deviceIcon.GetAttribute("Grid.Column") -cne "1" -or
-        $deviceIcon.GetAttribute("Margin") -cne "8,0,0,0" -or
+        $deviceIcon.GetAttribute("Margin") -cne "0" -or
         $deviceName.ParentNode.GetAttribute("Grid.Column") -cne "2") {
-        throw "Devices must reserve the same minimal 24-DIP chevron column on every row, then a consistently spaced icon and name independent of MAC history or expansion."
+        throw "Devices must reserve the same 16-DIP chevron column on every row, retain its 24-DIP height and leave no extra gap before the aligned icon."
     }
     $matchButton = $devicesDocument.SelectSingleNode("//*[@*[local-name()='Name']='DeviceMatchButton']")
     $matchTooltip = $matchButton.SelectSingleNode("./*[local-name()='ToolTipService.ToolTip']/*[local-name()='ToolTip']")
