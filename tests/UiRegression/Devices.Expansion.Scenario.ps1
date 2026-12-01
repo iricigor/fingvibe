@@ -60,6 +60,86 @@ function Find-ExpansionParts($Row, [string] $Id) {
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $Id)))
 }
 
+function Get-MacExpansionGeometry {
+    $virtual = Find-ExpansionRow
+    $ordinary = @(Get-DeviceRows) | Where-Object {
+        $_.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty, 'Expansion normal'))
+    } | Select-Object -First 1
+    if (-not $virtual -or -not $ordinary) { throw 'Alignment requires both ordinary and virtual rows.' }
+    if (@(Find-ExpansionParts $ordinary 'DeviceMacExpansionButton').Count -ne 0) {
+        throw 'Ordinary rows must leave the leading control column empty, without a placeholder chevron.'
+    }
+    $virtualIcon = (Get-VisibleDeviceChild $virtual AutomationId DeviceIcon).Current.BoundingRectangle
+    $ordinaryIcon = (Get-VisibleDeviceChild $ordinary AutomationId DeviceIcon).Current.BoundingRectangle
+    $virtualName = (Get-VisibleDeviceChild $virtual AutomationId DeviceNameText).Current.BoundingRectangle
+    $ordinaryName = (Get-VisibleDeviceChild $ordinary AutomationId DeviceNameText).Current.BoundingRectangle
+    $button = (Get-VisibleDeviceChild $virtual AutomationId DeviceMacExpansionButton).Current.BoundingRectangle
+    $virtualBounds = $virtual.Current.BoundingRectangle
+    if (-not $virtualBounds.Contains($button) -or
+        [Math]::Abs(($button.Left - $virtualBounds.Left) / $scale - 4) -gt 1) {
+        throw "The chevron must stay inside its row at a 4-DIP left inset. Row=$virtualBounds; button=$button."
+    }
+    $address = (Get-VisibleDeviceChild $virtual Name '127.0.0.6').Current.BoundingRectangle
+    $addressHeader = (Get-VisibleDeviceChild $root Name 'IP address').Current.BoundingRectangle
+    if ($address.IsEmpty -or $addressHeader.IsEmpty -or
+        [Math]::Abs($address.Left - $addressHeader.Left) -gt $scale) {
+        throw "Reducing the name-cell inset must leave the address column aligned with its header. Address=$address; header=$addressHeader."
+    }
+    if ([Math]::Abs($virtualIcon.Left - $ordinaryIcon.Left) -gt $scale -or
+        [Math]::Abs($virtualName.Left - $ordinaryName.Left) -gt $scale) {
+        throw "Ordinary and virtual icons/names must align within 1 DIP. Icons=$ordinaryIcon / $virtualIcon; names=$ordinaryName / $virtualName."
+    }
+    if ([Math]::Abs($button.Width / $scale - 16) -gt 1 -or
+        [Math]::Abs($button.Height / $scale - 24) -gt 1 -or
+        [Math]::Abs(($virtualIcon.Left - $button.Right) / $scale) -gt 1) {
+        throw "The leading column must use a 16-by-24-DIP target with no extra icon gap. Button=$button; icon=$virtualIcon."
+    }
+    foreach ($pair in @(@($virtual, $virtualIcon, $virtualName), @($ordinary, $ordinaryIcon, $ordinaryName))) {
+        $rowBounds = $pair[0].Current.BoundingRectangle
+        if ($pair[1].IsEmpty -or $pair[2].IsEmpty -or
+            -not $rowBounds.Contains($pair[1]) -or -not $rowBounds.Contains($pair[2]) -or
+            $pair[1].Right -gt $pair[2].Left -or $pair[2].Width -le 0) {
+            throw "Device icons and names must remain visible, contained and nonoverlapping. Row=$rowBounds; icon=$($pair[1]); name=$($pair[2])."
+        }
+    }
+    return @{ IconLeft = $virtualIcon.Left; NameLeft = $virtualName.Left }
+}
+
+function Test-MacExpansionAlignment {
+    foreach ($density in @('Standard', 'Compact')) {
+        Set-DeviceWidth 1280
+        Select-DevicePage Settings
+        Set-DeviceFilterChoice CompactRowsSwitch $density
+        Select-DevicePage DevicesNavItem
+        foreach ($width in @(1280, 640)) {
+            Set-DeviceWidth $width
+            $collapsed = Get-MacExpansionGeometry
+            foreach ($expanded in @($true, $false)) {
+                $candidate = Find-ExpansionRow
+                $candidate.SetFocus()
+                [DevicesReviewInput]::Tap($(if ($expanded) { 0x27 } else { 0x25 }))
+                $null = Wait-UiRegressionState -Description "$density/$width MAC expansion=$expanded" -Condition {
+                    $current = Find-ExpansionRow
+                    if (-not $current) { return $false }
+                    @(Find-ExpansionParts $current 'DeviceMacExpansionLabel').Count -eq $(if ($expanded) { 3 } else { 0 })
+                }
+                $geometry = Get-MacExpansionGeometry
+                if ([Math]::Abs($geometry.IconLeft - $collapsed.IconLeft) -gt $scale -or
+                    [Math]::Abs($geometry.NameLeft - $collapsed.NameLeft) -gt $scale) {
+                    throw "Expansion must not shift icons or names by more than 1 DIP ($density/$width, expanded=$expanded)."
+                }
+                if ($expanded) { $null = Save-DeviceCapture "devices-mac-alignment-$density-$width" }
+            }
+        }
+    }
+    Set-DeviceWidth 1280
+    Select-DevicePage Settings
+    Set-DeviceFilterChoice CompactRowsSwitch Standard
+    Select-DevicePage DevicesNavItem
+}
+
 function Test-ExpansionInk([object[]] $Elements, [int[]] $SystemColors) {
     # Require real high-contrast ink while allowing anti-aliased coverage of a small icon.
     $capture = Save-DeviceCapture 'devices-mac-expansion-high-contrast'
@@ -135,8 +215,8 @@ function Test-MacExpansionHighContrast {
         # State is announced by name and help text, not by color.
         $bounds = $chevron.Current.BoundingRectangle
         if ($chevron.Current.Name -cne 'Hide 5 more MAC addresses' -or $chevron.Current.HelpText -cne '5 more MAC addresses, expanded' -or
-            $bounds.Width -lt 23.5 * $scale -or $bounds.Height -lt 23.5 * $scale) {
-            throw "The high-contrast chevron must stay a named 24-DIP target: $($chevron.Current.Name) / $($chevron.Current.HelpText) / $bounds."
+            $bounds.Width -lt 15.5 * $scale -or $bounds.Height -lt 23.5 * $scale) {
+            throw "The high-contrast chevron must stay a named 16-by-24-DIP target: $($chevron.Current.Name) / $($chevron.Current.HelpText) / $bounds."
         }
         $contrastFailed = $false
     }
@@ -198,8 +278,8 @@ function Test-MacExpansionTextScale {
     $chevron = @(Find-ExpansionParts $row 'DeviceMacExpansionButton')
     $rowBounds = $row.Current.BoundingRectangle
     if ($chevron.Count -ne 1 -or -not $rowBounds.Contains($chevron[0].Current.BoundingRectangle) -or
-        $chevron[0].Current.BoundingRectangle.Width -lt 23.5 * $scale -or $chevron[0].Current.BoundingRectangle.Height -lt 23.5 * $scale) {
-        throw "The chevron must stay a whole 24-DIP target inside its row at 200% text scale. Row=$rowBounds."
+        $chevron[0].Current.BoundingRectangle.Width -lt 15.5 * $scale -or $chevron[0].Current.BoundingRectangle.Height -lt 23.5 * $scale) {
+        throw "The chevron must stay a whole 16-by-24-DIP target inside its row at 200% text scale. Row=$rowBounds."
     }
     $chevron[0].GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $lines = Wait-UiRegressionState -Description 'three earlier MAC lines at 200% text scale' -Condition {
@@ -294,7 +374,11 @@ try {
     if (-not $chevron -or $chevron.Current.Name -ne 'Show 5 more MAC addresses') {
         throw 'A multi-MAC virtual row must expose the count-aware collapsed chevron.'
     }
-    $chevron.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Test-MacExpansionAlignment
+    $row = Find-ExpansionRow
+    $chevron = Get-VisibleDeviceChild $row AutomationId DeviceMacExpansionButton
+    Move-ToDeviceElement $chevron
+    [DevicesReviewInput]::Click()
     $null = Wait-UiRegressionState -Description 'three earlier MAC rows' -Condition {
         $row.FindAll([System.Windows.Automation.TreeScope]::Descendants,
             [System.Windows.Automation.PropertyCondition]::new(
