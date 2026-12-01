@@ -12,6 +12,7 @@
     <Grid x:Name="RootGrid" Loaded="RootGrid_Loaded" Background="{ThemeResource ScannerPageBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid x:Name="AppTitleBar" MinHeight="40" Background="{ThemeResource ScannerHeaderBackgroundBrush}"
@@ -194,7 +195,32 @@
                 </Button>
             </StackPanel>
         </Grid>
-        <NavigationView x:Name="MainNavigation" Grid.Row="1"
+        <!-- Decorative architecture artwork fades in behind the identity row and the translucent content surface.
+             MainWindow.HeaderArtwork.cs renders, fades and hides it; it never takes input or appears to assistive technology. -->
+        <Grid x:Name="HeaderArtworkHost" Grid.Row="1" Grid.RowSpan="2" Height="132" VerticalAlignment="Top"
+              IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+        <Grid x:Name="AppIdentityRow" Grid.Row="1" Padding="20,12,20,12" ColumnSpacing="16"
+              HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image Width="48" Height="48" Source="ms-appx:///Assets/ConnectedHome.png" Stretch="Uniform"
+                   VerticalAlignment="Center" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock x:Name="AppIdentityName" Grid.Column="1" Text="FingVibe" TextWrapping="NoWrap"
+                       VerticalAlignment="Center" Style="{ThemeResource TitleTextBlockStyle}"
+                       AutomationProperties.AutomationId="AppIdentityName" />
+            <Rectangle Grid.Column="2" Width="1" Height="32" VerticalAlignment="Center"
+                       Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+                       AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock x:Name="AppIdentityTagline" Grid.Column="3" Text="LAN scanner" TextWrapping="NoWrap"
+                       VerticalAlignment="Center" FontSize="18"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       AutomationProperties.AutomationId="AppIdentityTagline" />
+        </Grid>
+        <NavigationView x:Name="MainNavigation" Grid.Row="2"
                         PaneDisplayMode="Auto"
                         IsPaneToggleButtonVisible="True"
                         IsBackButtonVisible="Collapsed"
@@ -272,32 +298,40 @@
                     </ResourceDictionary.ThemeDictionaries>
                     <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
                     <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+                    <!-- MainWindow.Appearance.cs tints the content surface: the palette card color at 70% opacity. -->
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
                     <Thickness x:Key="NavigationViewBorderThickness">0</Thickness>
-                    <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
-                    <Thickness x:Key="NavigationViewMinimalContentGridBorderThickness">0</Thickness>
-                    <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+                    <Thickness x:Key="NavigationViewContentGridBorderThickness">1,1,0,0</Thickness>
+                    <Thickness x:Key="NavigationViewMinimalContentGridBorderThickness">0,1,0,0</Thickness>
+                    <CornerRadius x:Key="NavigationViewContentGridCornerRadius">8,0,0,0</CornerRadius>
                     <Thickness x:Key="NavigationViewItemMargin">4,2</Thickness>
                     <x:Double x:Key="NavigationViewItemOnLeftMinHeight">40</x:Double>
                 </ResourceDictionary>
             </NavigationView.Resources>
-            <NavigationView.PaneCustomContent>
-                <Grid Margin="8,16,8,24" ColumnSpacing="8"
-                      Visibility="{x:Bind MainNavigation.IsPaneOpen, Mode=OneWay}">
+            <!-- While the pane is open, its heading and inline collapse button replace the native menu button
+                 (MainWindow.NavigationPane.cs); the menu button returns to reopen a collapsed or hidden pane. -->
+            <NavigationView.PaneHeader>
+                <Grid x:Name="NavigationPaneHeader" Padding="12,0,4,0" ColumnSpacing="8" MinHeight="40"
+                      HorizontalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="48" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Image Width="48" Height="48" Source="ms-appx:///Assets/ConnectedHome-48.png" Stretch="Uniform"
-                           IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                        <TextBlock x:Name="NavigationBrandName" Text="FingVibe" TextWrapping="NoWrap"
-                                   TextTrimming="CharacterEllipsis" Style="{ThemeResource SubtitleTextBlockStyle}" />
-                        <TextBlock Text="LAN scanner" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
+                    <TextBlock x:Name="NavigationPaneHeading" Text="Navigation" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                    <Button x:Name="NavigationCollapseButton" Grid.Column="1" Width="36" Height="32" Padding="0"
+                            Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                            Click="NavigationCollapseButton_Click"
+                            AutomationProperties.Name="Collapse navigation"
+                            ToolTipService.ToolTip="Collapse navigation">
+                        <Grid IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                            <FontIcon Glyph="&#xE76B;" FontSize="12" Margin="0,0,6,0" />
+                            <FontIcon Glyph="&#xE76B;" FontSize="12" Margin="6,0,0,0" />
+                        </Grid>
+                    </Button>
                 </Grid>
-            </NavigationView.PaneCustomContent>
+            </NavigationView.PaneHeader>
             <!-- Family icons use a 24-DIP icon box with 48 px masks; BitmapIcon point-samples, so 2x art stays crisp.
                  The override is per item so Settings keeps the native 16-DIP glyph. -->
             <NavigationView.MenuItems>
@@ -337,8 +371,7 @@
                                     Style="{ThemeResource SidebarPeopleRoomsIconStyle}" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-            </NavigationView.MenuItems>
-            <NavigationView.FooterMenuItems>
+                <!-- Tools subtabs show only while Tools or one of its tools is open (MainWindow.xaml.cs). -->
                 <NavigationViewItem x:Name="ToolsNavItem" Content="Tools" Tag="Tools">
                     <NavigationViewItem.Resources>
                         <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">24</x:Double>
@@ -347,8 +380,16 @@
                         <BitmapIcon UriSource="ms-appx:///Assets/PageIcons/tools-mono-48.png"
                                     Style="{ThemeResource SidebarToolsIconStyle}" />
                     </NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="SqlEditorToolNavItem" Content="SQL editor" Tag="Tool:SqlEditor" />
+                        <NavigationViewItem x:Name="FingImportToolNavItem" Content="Import from Fing" Tag="Tool:FingImport" />
+                        <NavigationViewItem x:Name="SpeedTestToolNavItem" Content="Speed test" Tag="Tool:SpeedTest" />
+                        <NavigationViewItem x:Name="RoomMapToolNavItem" Content="Room map" Tag="Tool:RoomMap" />
+                        <NavigationViewItem x:Name="NetworkHealthToolNavItem" Content="Network health" Tag="Tool:NetworkHealth" />
+                        <NavigationViewItem x:Name="DatabaseBackupsToolNavItem" Content="Database backups" Tag="Tool:DatabaseBackups" />
+                    </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
-            </NavigationView.FooterMenuItems>
+            </NavigationView.MenuItems>
 
             <Grid Background="Transparent">
                 <Grid.RowDefinitions>
@@ -443,7 +484,7 @@
             </Grid>
         </NavigationView>
         <local:ColumnResizeGrip x:Name="NavigationResizeGrip"
-                               Grid.Row="1"
+                               Grid.Row="2"
                                Width="16"
                                HorizontalAlignment="Left"
                                Foreground="{ThemeResource ScannerNavigationDividerBrush}"
@@ -454,7 +495,7 @@
                                AutomationProperties.Name="Resize navigation"
                                AutomationProperties.HelpText="Drag to resize the menu. Use Left or Right arrow keys; hold Shift for larger steps. Below 160 DIPs, only icons are shown."
                                ToolTipService.ToolTip="Resize navigation" />
-        <Canvas x:Name="BuildRibbonArea" Grid.Row="1" Width="200" Height="124"
+        <Canvas x:Name="BuildRibbonArea" Grid.Row="1" Grid.RowSpan="2" Width="200" Height="124"
                 HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed">
             <Canvas.Clip>
                 <RectangleGeometry Rect="0,0,200,124" />

@@ -171,7 +171,7 @@
                     </Style>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
-            <Thickness x:Key="ScannerPageContentMargin">12,0,24,24</Thickness>
+            <Thickness x:Key="ScannerPageContentMargin">24,16,24,24</Thickness>
             <!-- Speed-quality words keep their meaning in text; color only reinforces it and becomes the system text color in high contrast. -->
             <Style x:Key="SpeedRatingSlowTextStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{ThemeResource SpeedRatingSlowBrush}" />

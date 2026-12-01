@@ -25,6 +25,8 @@ public sealed partial class MainWindow
         RoomMapPage.SetBackDestination(origin);
         RoomMapPage.ResetScroll();
         UpdateRoomMapPage();
+        // From Tools or Network health, Room map is the selected Tools subtab; People & rooms stays selected otherwise.
+        if (origin != RoomMapOrigin.PeopleRooms) SyncNavigationSelection(RoomMapToolNavItem);
         ShowPage(RoomMapPage);
     }
 
@@ -65,7 +67,7 @@ public sealed partial class MainWindow
 
     private void ReturnToRoomMap()
     {
-        MainNavigation.SelectedItem = _roomMapReturnNavigationItem ?? PeopleRoomsNavItem;
+        SyncNavigationSelection(_roomMapReturnNavigationItem ?? PeopleRoomsNavItem);
         ShowPage(RoomMapPage);
         RoomMapPage.RestoreNavigation();
     }
