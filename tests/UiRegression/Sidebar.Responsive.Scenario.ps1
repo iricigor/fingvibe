@@ -5,9 +5,10 @@ foreach ($entry in @(
     @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage" },
     @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll" }
 )) {
-    Select-SidebarPage Network "Public IP address"
-    (Find-SidebarElement AutomationId NetworkNavItem).SetFocus()
-    [SidebarReviewKeyboard]::Tap(0x0D)
+    $network = Find-SidebarElement AutomationId NetworkNavItem
+    $network.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $null = Find-SidebarElement AutomationId NetworkPage
+    $network.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     $null = Find-SidebarElement AutomationId NetworkActivityNavItem
     $null = Find-SidebarElement AutomationId NetworkHealthToolNavItem
     (Find-SidebarElement AutomationId $entry.Id).SetFocus()
@@ -15,7 +16,7 @@ foreach ($entry in @(
     $null = Find-SidebarElement AutomationId $entry.Page
     (Find-SidebarElement Name "Back to Network").GetCurrentPattern(
         [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    $null = Find-SidebarElement Name "Public IP address"
+    $null = Find-SidebarElement AutomationId NetworkPage
 }
 Select-SidebarPage Devices "Search devices"
 (Find-SidebarElement AutomationId DevicesNavItem).SetFocus()
