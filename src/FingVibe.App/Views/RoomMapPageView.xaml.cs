@@ -405,35 +405,38 @@ public sealed partial class RoomMapPageView : UserControl
             VerticalAlignment = VerticalAlignment.Center
         };
         AutomationProperties.SetAccessibilityView(icon, AccessibilityView.Raw);
-        Grid.SetColumn(icon, 0);
-        var text = new StackPanel { Spacing = 0, VerticalAlignment = VerticalAlignment.Center };
-        // Only online shows online devices alone, so it drops the repeated status line (the accessible name and
-        // tooltip keep it) and lets long names use two lines instead.
-        text.Children.Add(new TextBlock
+        var icons = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        icons.Children.Add(icon);
+        if (device.Status != RoomMapDeviceStatus.Online)
+        {
+            var statusIcon = new FontIcon
+            {
+                Glyph = device.Status == RoomMapDeviceStatus.Offline ? "\uE711" : "\uE897",
+                FontFamily = new FontFamily("Segoe Fluent Icons"),
+                FontSize = 10,
+                Foreground = foreground,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            AutomationProperties.SetAccessibilityView(statusIcon, AccessibilityView.Raw);
+            icons.Children.Add(statusIcon);
+        }
+        Grid.SetColumn(icons, 0);
+        var text = new TextBlock
         {
             Text = device.Name,
             FontSize = 11,
             FontWeight = device.Status == RoomMapDeviceStatus.Online
                 ? Microsoft.UI.Text.FontWeights.SemiBold
                 : Microsoft.UI.Text.FontWeights.Normal,
-            TextWrapping = onlyOnline ? TextWrapping.Wrap : TextWrapping.NoWrap,
-            MaxLines = onlyOnline ? 2 : 1,
+            TextWrapping = TextWrapping.Wrap,
+            MaxLines = 2,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            Foreground = foreground
-        });
-        if (!onlyOnline)
-        {
-            text.Children.Add(new TextBlock
-            {
-                Text = device.CompactStatusText,
-                FontSize = 10,
-                TextWrapping = TextWrapping.NoWrap,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                Foreground = foreground
-            });
-        }
+            Foreground = foreground,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        AutomationProperties.SetAutomationId(text, $"RoomMapDeviceName-{device.IdentityKey}");
         Grid.SetColumn(text, 1);
-        tileContent.Children.Add(icon);
+        tileContent.Children.Add(icons);
         tileContent.Children.Add(text);
 
         var tile = new Button

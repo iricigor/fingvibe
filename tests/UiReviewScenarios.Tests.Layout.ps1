@@ -89,6 +89,16 @@
         $roomMapOnlineOnly.GetAttribute("Header") -cne "Only online") {
         throw "Room map must use the shared Back control (Back to Rooms by default) and start with Only online enabled."
     }
+    $deviceTileCode = [regex]::Match($roomMapCode, '(?s)private void AddDevice\(.*?(?=\r?\n    private void AddAnchor)').Value
+    if ($deviceTileCode -notmatch 'TextWrapping = TextWrapping.Wrap,\s*MaxLines = 2' -or
+        $deviceTileCode -match 'CompactStatusText|TextWrapping = onlyOnline|MaxLines = onlyOnline' -or
+        $deviceTileCode -notmatch 'if \(device.Status != RoomMapDeviceStatus.Online\)' -or
+        $deviceTileCode -notmatch 'RoomMapDeviceStatus.Offline \? "\\uE711" : "\\uE897"' -or
+        $deviceTileCode -notmatch 'SetAccessibilityView\(statusIcon, AccessibilityView.Raw\)' -or
+        $deviceTileCode -notmatch 'SetName\(tile, device.AccessibleName' -or
+        $deviceTileCode -notmatch 'SetToolTip\(tile, .*device.StatusText') {
+        throw "Room map names must use two lines in both modes, with distinct decorative offline/unknown icons and full accessible/tooltip status instead of status text."
+    }
     $unassignedSummary = $roomMapDocument.SelectSingleNode(
         "//*[@*[local-name()='Name']='RoomMapUnassignedSummaryText']")
     if ($unassignedSummary.LocalName -cne "TextBlock" -or
