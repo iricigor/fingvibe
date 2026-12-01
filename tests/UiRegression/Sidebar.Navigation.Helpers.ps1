@@ -58,25 +58,28 @@ function Test-TitleBarLayout {
     $buildBounds = $build.Current.BoundingRectangle
     $buttonBounds = $shortcut.Current.BoundingRectangle
     $windowBounds = $root.Current.BoundingRectangle
+    # #755: the identity row sits between the title bar and navigation; it centers the larger of its 48-DIP icon and
+    # FingVibe name within 12-DIP padding, so its top is the title bar's bottom.
+    $identity = (Find-SidebarElement AutomationId AppIdentityName).Current.BoundingRectangle
+    $titleBarBottom = ($identity.Top + $identity.Bottom) / 2 - [Math]::Max(48 * $scale, $identity.Height) / 2 - 12 * $scale
     if ($name.Current.Name -ne 'FingVibe' -or [string]::IsNullOrWhiteSpace($build.Current.Name) -or
         -not $windowBounds.Contains($nameBounds) -or -not $windowBounds.Contains($buildBounds) -or
         -not $windowBounds.Contains($buttonBounds) -or $nameBounds.Right -gt $buildBounds.Left -or
         $buildBounds.Right -gt $buttonBounds.Left -or
-        $buttonBounds.Bottom -gt (Find-SidebarElement AutomationId MainNavigation).Current.BoundingRectangle.Top -or
+        $buttonBounds.Bottom -gt $titleBarBottom -or
         -not $shortcut.Current.IsKeyboardFocusable -or $shortcut.Current.Name -notlike 'Appearance mode: *') {
         throw "Title-bar identity and its accessible shortcut must fit above navigation without overlapping."
     }
     $minimize = (Find-SidebarElement AutomationId TitleBarMinimizeButton).Current.BoundingRectangle
     $maximize = (Find-SidebarElement AutomationId TitleBarMaximizeButton).Current.BoundingRectangle
     $close = (Find-SidebarElement AutomationId TitleBarCloseButton).Current.BoundingRectangle
-    $navigationTop = (Find-SidebarElement AutomationId MainNavigation).Current.BoundingRectangle.Top
     $scan = Find-SidebarElement AutomationId ScanButton -Optional
     if (-not $scan) { $scan = Find-SidebarElement AutomationId CancelButton }
     $monitor = (Find-SidebarElement AutomationId NetworkMonitorIndicator).Current.BoundingRectangle
     $scanBounds = $scan.Current.BoundingRectangle
     $menu = (Find-SidebarElement AutomationId ScanNetworkMenuButton).Current.BoundingRectangle
     foreach ($bounds in @($monitor, $scanBounds, $menu)) {
-        if (-not $windowBounds.Contains($bounds) -or $bounds.Bottom -gt $navigationTop -or
+        if (-not $windowBounds.Contains($bounds) -or $bounds.Bottom -gt $titleBarBottom -or
             $bounds.Left -lt $buildBounds.Right -or $bounds.Right -gt $buttonBounds.Left) {
             throw 'Network status, scan action and its menu must fit in the title bar before appearance and caption controls.'
         }
@@ -89,7 +92,7 @@ function Test-TitleBarLayout {
         $caption = Find-SidebarElement AutomationId $id
         $captionBounds = $caption.Current.BoundingRectangle
         if (-not $caption.Current.IsKeyboardFocusable -or -not $windowBounds.Contains($captionBounds) -or
-            $captionBounds.Left -lt $previous.Right -or [Math]::Abs($captionBounds.Bottom - $navigationTop) -gt $scale) {
+            $captionBounds.Left -lt $previous.Right -or [Math]::Abs($captionBounds.Bottom - $titleBarBottom) -gt $scale) {
             throw 'Custom caption controls must be keyboard-accessible, contained, nonoverlapping and fill the header height.'
         }
         $previous = $captionBounds
@@ -111,7 +114,7 @@ function Test-TitleBarLayout {
         }
     }
     if ([SidebarReviewKeyboard]::HitTest($windowHandle, [int]($maximize.Left + $maximize.Width / 2),
-            [int]($navigationTop - 2 * $scale)) -ne 9) {
+            [int]($titleBarBottom - 2 * $scale)) -ne 9) {
         throw "The custom maximize hit area must fill the header height without leaving a gap below its hover surface."
     }
 }

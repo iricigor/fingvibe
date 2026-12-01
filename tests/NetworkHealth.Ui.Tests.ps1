@@ -544,9 +544,9 @@ try {
     Invoke-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)
     $summaryRun = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "Network summary opens Network health with keyboard focus" -Condition { $summaryRun.Current.HasKeyboardFocus }
-    if (-not (Find-Control "Tools" ([System.Windows.Automation.ControlType]::ListItem)).
+    if (-not (Find-Control "Network health" ([System.Windows.Automation.ControlType]::ListItem)).
         GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
-        throw "Open network health must open the single Tools Network health destination."
+        throw "Open network health must open the single Tools Network health destination, selected as its Tools subtab."
     }
     Invoke-Control "Back to Tools"
     $null = Find-Control "Network health" ([System.Windows.Automation.ControlType]::Button)
