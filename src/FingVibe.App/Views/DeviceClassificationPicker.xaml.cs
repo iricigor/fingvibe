@@ -54,12 +54,12 @@ public sealed partial class DeviceClassificationPicker : UserControl
     public DeviceType? SelectedType { get; private set; }
     public DeviceType? SelectedLegacyIcon { get; private set; }
     public string? SelectedIconId { get; private set; }
-    internal void FocusPicker() => DispatcherQueue.TryEnqueue(() =>
+    internal void FocusPicker()
     {
         PickerButton.UpdateLayout();
         PickerButton.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
         PickerButton.Focus(FocusState.Programmatic);
-    });
+    }
 
     internal void ConfigureType(DeviceType? value, string automaticLabel, DeviceType effectiveType, string deviceName)
     {

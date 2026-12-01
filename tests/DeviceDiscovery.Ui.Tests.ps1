@@ -122,7 +122,10 @@ function Open-DevicePickerEditor {
         -GetViewport { Find-DiscoveryControl DeviceDetailsScroll } -GetWindow { $script:root } `
         -GetTargets { Find-DiscoveryControl DeviceClassificationEditButton }
     Invoke-DevicePickerAction DeviceClassificationEditButton
-    Wait-DiscoveryState { (Find-DiscoveryControl DeviceTypePicker).Current.IsEnabled } "type picker"
+    Wait-DiscoveryState {
+        $picker = Find-DiscoveryControl DeviceTypePicker
+        $picker.Current.HasKeyboardFocus -and -not $picker.Current.IsOffscreen
+    } "focused type picker"
 }
 
 function Set-DevicePickerChoice([string] $Field, [string] $Search, [string] $Option) {
@@ -662,6 +665,11 @@ try {
             -not $popup -or $popup.Current.IsOffscreen
         } "keyboard dismissal"
         Assert-NoDiscovery
+        (Find-DiscoveryControl DevicesNavItem).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        Wait-DiscoveryState {
+            $list = Find-DiscoveryControl ResultsList -Optional
+            $list -and -not $list.Current.IsOffscreen
+        } "$theme device list"
         $rows = (Find-DiscoveryControl ResultsList).FindAll([System.Windows.Automation.TreeScope]::Children,
             [System.Windows.Automation.PropertyCondition]::new(
                 [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
@@ -672,7 +680,13 @@ try {
         Wait-DiscoveryState { Find-DiscoveryControl DeviceClassificationEditButton -Optional } "$theme device details"
         Open-DevicePickerEditor
         Invoke-DevicePickerAction DeviceTypePicker
-        Wait-DiscoveryState { Find-DiscoveryControl DeviceTypeSearch -Optional } "$theme type picker"
+        Wait-DiscoveryState {
+            $search = Find-DiscoveryControl DeviceTypeSearch -Optional
+            $search -and -not $search.Current.IsOffscreen
+        } "$theme type picker"
+        (Find-DiscoveryControl DeviceTypeSearch).SetFocus()
+        Wait-DiscoveryState { (Find-DiscoveryControl DeviceTypeSearch).Current.HasKeyboardFocus } "$theme picker focus"
+        Start-Sleep -Milliseconds 250
         Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "device-type-$theme.png")
         Invoke-DevicePickerAction DeviceTypeCancel
         Stop-DiscoveryApp
