@@ -64,7 +64,13 @@
     }
     function Invoke-WebDriverElement([string] $ElementId) {
         if ($ElementId -like "menu-*") {
-            if (-not $script:brokenNavigation) { $script:currentPage = $ElementId.Substring(5) }
+            if (-not $script:brokenNavigation) {
+                if ($ElementId -eq "menu-Network" -and
+                    $script:currentPage -in @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus")) {
+                    $script:currentPage = "NetworkActivity"
+                }
+                else { $script:currentPage = $ElementId.Substring(5) }
+            }
         }
         elseif ($ElementId -eq "online-row") { $script:currentPage = "DeviceDetails" }
         elseif ($ElementId -eq "control-DeviceHistoryTab") { $script:currentPage = "DeviceHistory" }
@@ -166,6 +172,10 @@
     }
     Show-UiReviewCaptureScenario "Devices"
     Assert-Equal $script:empty $false "Returning from empty results restores the baseline"
+    foreach ($scenario in @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus", "Network")) {
+        Show-UiReviewCaptureScenario $scenario
+        Assert-Equal $script:currentPage $scenario "Expanded Network parent must not click a child: $scenario"
+    }
     $script:hiddenControl = "control-Completed backups"
     Assert-Throws { Show-UiReviewCaptureScenario "DatabaseBackups" } "*Completed backups*not visible*"
     $script:hiddenControl = ""

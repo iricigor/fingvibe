@@ -139,7 +139,8 @@ function Show-UiReviewCaptureScenario {
         "Rooms" { "People & rooms" }
         default { $Scenario }
     }
-    if ($menu -in @("Tools", "Settings")) {
+    # Expanded parent bounds include child rows, so reset before a coordinate click.
+    if ($menu -in @("Network", "Tools", "Settings")) {
         Show-UiReviewCaptureScenario -Scenario "Overview"
     }
     $menuId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='$menu']"
