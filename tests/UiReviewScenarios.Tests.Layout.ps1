@@ -364,8 +364,10 @@
         $chevron.GetAttribute("Height") -cne "24" -or $chevron.GetAttribute("MinHeight") -cne "24" -or
         $deviceIcon.GetAttribute("Grid.Column") -cne "1" -or
         $deviceIcon.GetAttribute("Margin") -cne "0" -or
+        $chevron.ParentNode.GetAttribute("Margin") -cne "-8,0,12,0" -or
+        $chevron.ParentNode.ParentNode.GetAttribute("Padding") -cne "{x:Bind local:DeviceColumnLayoutHelpers.RowPadding(Columns.RowVerticalPadding), Mode=OneWay}" -or
         $deviceName.ParentNode.GetAttribute("Grid.Column") -cne "2") {
-        throw "Devices must reserve the same 16-DIP chevron column on every row, retain its 24-DIP height and leave no extra gap before the aligned icon."
+        throw "Devices must reserve a 16-by-24-DIP chevron at a 4-DIP effective left inset with no extra icon gap, without changing the shared row padding or other columns."
     }
     $matchButton = $devicesDocument.SelectSingleNode("//*[@*[local-name()='Name']='DeviceMatchButton']")
     $matchTooltip = $matchButton.SelectSingleNode("./*[local-name()='ToolTipService.ToolTip']/*[local-name()='ToolTip']")

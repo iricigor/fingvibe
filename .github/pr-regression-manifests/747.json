@@ -14,6 +14,7 @@
   ],
   "expectedAssertions": [
     "Every name cell reserves a 16-DIP expansion-control column with no extra icon gap, independent of MAC history.",
+    "The chevron starts 4 DIP inside its row and remains fully contained; the address column stays aligned with its unchanged header.",
     "Ordinary and virtual icon-container left edges align within 1 DIP in Standard and Compact density at 640 and 1280 DIP window widths.",
     "Keyboard expansion and collapse preserve the icon and name horizontal positions within 1 DIP.",
     "Ordinary rows expose no placeholder chevron; clicking the owner-approved accessible 16-by-24-DIP expansion target expands virtual rows without opening Device Details.",

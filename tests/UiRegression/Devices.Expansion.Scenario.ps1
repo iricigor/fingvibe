@@ -76,6 +76,17 @@ function Get-MacExpansionGeometry {
     $virtualName = (Get-VisibleDeviceChild $virtual AutomationId DeviceNameText).Current.BoundingRectangle
     $ordinaryName = (Get-VisibleDeviceChild $ordinary AutomationId DeviceNameText).Current.BoundingRectangle
     $button = (Get-VisibleDeviceChild $virtual AutomationId DeviceMacExpansionButton).Current.BoundingRectangle
+    $virtualBounds = $virtual.Current.BoundingRectangle
+    if (-not $virtualBounds.Contains($button) -or
+        [Math]::Abs(($button.Left - $virtualBounds.Left) / $scale - 4) -gt 1) {
+        throw "The chevron must stay inside its row at a 4-DIP left inset. Row=$virtualBounds; button=$button."
+    }
+    $address = (Get-VisibleDeviceChild $virtual Name '127.0.0.6').Current.BoundingRectangle
+    $addressHeader = (Get-VisibleDeviceChild $root Name 'IP address').Current.BoundingRectangle
+    if ($address.IsEmpty -or $addressHeader.IsEmpty -or
+        [Math]::Abs($address.Left - $addressHeader.Left) -gt $scale) {
+        throw "Reducing the name-cell inset must leave the address column aligned with its header. Address=$address; header=$addressHeader."
+    }
     if ([Math]::Abs($virtualIcon.Left - $ordinaryIcon.Left) -gt $scale -or
         [Math]::Abs($virtualName.Left - $ordinaryName.Left) -gt $scale) {
         throw "Ordinary and virtual icons/names must align within 1 DIP. Icons=$ordinaryIcon / $virtualIcon; names=$ordinaryName / $virtualName."

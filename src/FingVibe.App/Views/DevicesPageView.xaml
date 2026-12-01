@@ -679,7 +679,8 @@
                                                 <ColumnDefinition Width="{x:Bind local:DeviceColumnLayoutHelpers.ToGridLength(Columns.LastSeen.EffectiveWidth), Mode=OneWay}" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                        <Grid Margin="0,0,12,0"
+                                        <!-- Reuse 8 DIPs of row padding without moving the other columns. -->
+                                        <Grid Margin="-8,0,12,0"
                                               Visibility="{x:Bind Columns.Name.IsVisible, Mode=OneWay}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="16" />
