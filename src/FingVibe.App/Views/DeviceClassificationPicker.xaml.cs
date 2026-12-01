@@ -35,6 +35,11 @@ public sealed partial class DeviceClassificationPicker : UserControl
     {
         InitializeComponent();
         ChoicesGrid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(ChoicesGrid_KeyDown), handledEventsToo: true);
+        ChoicesGrid.GotFocus += (_, args) =>
+        {
+            if (args.OriginalSource is FrameworkElement element)
+                element.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+        };
         foreach (var category in new[] { "All", "Computers", "Mobile", "Networking", "Media", "Office",
                      "Appliances", "Smart home & IoT", "Storage", "Other", "Existing icons" })
         {
@@ -49,7 +54,12 @@ public sealed partial class DeviceClassificationPicker : UserControl
     public DeviceType? SelectedType { get; private set; }
     public DeviceType? SelectedLegacyIcon { get; private set; }
     public string? SelectedIconId { get; private set; }
-    internal void FocusPicker() => PickerButton.Focus(FocusState.Programmatic);
+    internal void FocusPicker() => DispatcherQueue.TryEnqueue(() =>
+    {
+        PickerButton.UpdateLayout();
+        PickerButton.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+        PickerButton.Focus(FocusState.Programmatic);
+    });
 
     internal void ConfigureType(DeviceType? value, string automaticLabel, DeviceType effectiveType, string deviceName)
     {
@@ -85,10 +95,10 @@ public sealed partial class DeviceClassificationPicker : UserControl
             : "Specific types use supporting evidence. Broad categories stay available when the subtype is unknown.";
         foreach (var (element, suffix) in new (DependencyObject, string)[]
         {
-            (PickerButton, "Picker"), (PickerPanel, "Viewport"), (SearchBox, "Search"), (ChoicesGrid, "Choices"),
+            (PickerButton, "Picker"), (PickerViewport, "Viewport"), (SearchBox, "Search"), (ChoicesGrid, "Choices"),
             (AutomaticChoice, "Automatic"), (PickerStatus, "Status"), (UseButton, "Use"), (CancelButton, "Cancel")
         }) AutomationProperties.SetAutomationId(element, prefix + suffix);
-        AutomationProperties.SetName(PickerPanel, PickerTitle.Text);
+        AutomationProperties.SetName(PickerViewport, PickerTitle.Text);
         AutomationProperties.SetName(SearchBox, _icons ? "Search device icons" : "Search device types");
         AutomationProperties.SetName(ChoicesGrid, _icons ? "Device icons" : "Device types");
         var categories = AllOptions().Select(option => option.Category).ToHashSet(StringComparer.Ordinal);

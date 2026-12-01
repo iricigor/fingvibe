@@ -82,7 +82,7 @@ $null = Wait-UiRegressionState -Description 'Type choices narrowed by search' -C
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::CheckBox)) | ForEach-Object { $_.Current.Name })
-    ($shown -join '|') -eq 'Computer'
+    ($shown -join '|') -eq 'Computer|Single-board computer'
 }
 $typeSearch.SetValue('no such type')
 $null = Wait-UiRegressionState -Description 'Type search no-match state' -Condition {

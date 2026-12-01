@@ -26,7 +26,12 @@
                             <Setter Property="MaxHeight" Value="1200" />
                         </Style>
                     </Flyout.FlyoutPresenterStyle>
-                    <ScrollViewer x:Name="PickerPanel" Width="720" Height="640"
+                    <Grid x:Name="PickerPanel" Width="720" Height="640" RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ScrollViewer x:Name="PickerViewport"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="10">
                         <TextBlock x:Name="PickerTitle" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -62,6 +67,9 @@
                                 </DataTemplate>
                             </GridView.ItemTemplate>
                         </GridView>
+                    </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="1" Spacing="10">
                         <StackPanel Spacing="6">
                             <TextBlock x:Name="SelectionHelp" TextWrapping="Wrap" FontSize="12"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -79,7 +87,7 @@
                             <Button x:Name="UseButton" Content="Use type" Style="{StaticResource AccentButtonStyle}" Click="UseButton_Click" />
                         </StackPanel>
                     </StackPanel>
-                    </ScrollViewer>
+                    </Grid>
                 </Flyout>
             </Button.Flyout>
         </Button>

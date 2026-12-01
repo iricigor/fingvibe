@@ -104,7 +104,15 @@ function Invoke-DevicePickerAction([string] $Id) {
     $element = Find-DiscoveryControl $Id
     if ($element.Current.IsOffscreen) {
         $element.SetFocus()
-        Wait-DiscoveryState { -not (Find-DiscoveryControl $Id).Current.IsOffscreen } "reachable $Id"
+        if ($Id -match '^(DeviceType|DeviceIcon)(Use|Cancel)$') {
+            Wait-DiscoveryState { -not (Find-DiscoveryControl $Id).Current.IsOffscreen } "visible picker footer"
+        } else {
+            $viewport = if ($Id -match '^(DeviceType|DeviceIcon)Automatic$') { "$($Matches[1])Viewport" }
+                else { "DeviceDetailsScroll" }
+            $null = Show-UiRegressionScrollTargets -Description "reachable $Id" `
+                -GetViewport { Find-DiscoveryControl $viewport } -GetWindow { $script:root } `
+                -GetTargets { Find-DiscoveryControl $Id }
+        }
     }
     (Find-DiscoveryControl $Id).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
