@@ -437,6 +437,11 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 -not [double]::IsInfinity($viewportBounds.Bottom)) {
                 $viewportBounds.Bottom
             } else { $windowBounds.Bottom }
+            # #755: the viewport's automation bounds can report the map extent; the page clips it above its 24 DIP margin.
+            $pageBottom = $page.Current.BoundingRectangle.Bottom
+            if (-not [double]::IsNaN($pageBottom) -and -not [double]::IsInfinity($pageBottom)) {
+                $viewportBottomValue = [Math]::Min($viewportBottomValue, $pageBottom)
+            }
             $visibleBottom = [Math]::Min($viewportBottomValue, $windowBounds.Bottom) - 24 * $scale
             $entryOffset = (40 + 56 * $TextScale + 22) * $scale
             for ($move = 0; $move -lt 4; $move++) {
@@ -504,6 +509,10 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
             -not [double]::IsInfinity($scrollViewer.Current.BoundingRectangle.Bottom)) {
             $scrollViewer.Current.BoundingRectangle.Bottom
         } else { $window.Bottom }
+        $pageBottom = $page.Current.BoundingRectangle.Bottom
+        if (-not [double]::IsNaN($pageBottom) -and -not [double]::IsInfinity($pageBottom)) {
+            $viewportBottomValue = [Math]::Min($viewportBottomValue, $pageBottom - 24 * $scale)
+        }
         $visibleTop = [int][Math]::Max(
             0,
             [Math]::Ceiling($viewportTopValue - $window.Top + 4 * $scale))
@@ -543,7 +552,7 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
             throw "Room map connections must stay legible in '$Name'; only " +
                 "$([Math]::Round($ratio * 100))% of the visible trunk interval contrasts with the background. " +
                 "TrunkX=$trunkX; rows=$firstRow-$lastRow; background=$background; " +
-                "viewport=$($scrollViewer.Current.BoundingRectangle); window=$window; root=$bounds."
+                "viewport=$($scrollViewer.Current.BoundingRectangle); page=$($page.Current.BoundingRectangle); window=$window; root=$bounds."
         }
     }
     finally { $bitmap.Dispose() }
