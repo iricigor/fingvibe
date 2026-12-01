@@ -1,6 +1,6 @@
 # Network health
 
-Use **Tools > Network health** to run connection checks manually. The
+Use **Network > Network health** to run connection checks manually. The
 **Open network health** button in the Network page's **Network health**
 section opens the same page. Opening the page does not send diagnostic probes.
 
@@ -164,7 +164,7 @@ unreadable rather than healthy.
 
 ## Run diagnostics
 
-1. Open **Tools > Network health**.
+1. Open **Network > Network health**.
 2. Review the **LAN adapter context** under **Connection and checks**.
 3. Use **Refresh adapters** if your connection changed.
 4. Leave the optional router WAN address blank unless you know it.

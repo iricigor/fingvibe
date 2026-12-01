@@ -7,8 +7,19 @@ using Windows.UI.ViewManagement;
 
 namespace FingVibe.App.Views;
 
-public sealed partial class NetworkPageView
+public sealed partial class NetworkActivityPageView : UserControl
 {
+    public NetworkActivityPageView()
+    {
+        InitializeComponent();
+        InitializeActivity();
+    }
+
+    public event EventHandler? BackRequested;
+
+    private void BackButton_Click(object sender, RoutedEventArgs e) =>
+        BackRequested?.Invoke(this, EventArgs.Empty);
+
     private Func<int, int, bool, ActivityCountFilter, CancellationToken, Task<NetworkActivityDisplay>>? _activityLoader;
     private readonly AsyncSurfaceSession _activitySession = new();
     private readonly UISettings _activityColors = new();

@@ -38,7 +38,7 @@
     Assert-Throws { Get-UiReviewCapturePlan $repository -BaseRevision "missing-ref" } "*failed with exit code*"
 
     Test-Change @{ "README.md" = "Documentation" } @("Devices") "Documentation-only"
-    foreach ($scenario in @("Overview", "Network", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomDetails", "RoomMap", "Tools", "SpeedTest", "Settings", "Devices")) {
+    foreach ($scenario in @("Overview", "Network", "NetworkActivity", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomDetails", "RoomMap", "Tools", "SpeedTest", "Settings", "Devices")) {
         $page = $UiReviewScenarios[$scenario].Page
         $changed = $xaml.Replace("Text=`"$page`"", "Text=`"Changed $page`"")
         $expected = @("Devices")
@@ -82,10 +82,10 @@
     Test-Change @{ "src\FingVibe.App\MainWindow.DeviceDetails.cs" = "changed" } `
         @("Devices", "DeviceDetails", "DeviceHistory") "Device details code"
     Test-Change @{ "tests\PageHeaders.Ui.Helpers.ps1" = "changed" } `
-        @("Devices", "DeviceDetails", "DeviceHistory", "SpeedTest", "NetworkHealth", "About",
+        @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "SpeedTest", "NetworkHealth", "About",
             "FingImport", "SqlEditor", "DatabaseBackups", "Settings") "Back header owners"
     Test-Change @{ "src\FingVibe.App\PageBackButton.cs" = "changed" } `
-        @("Devices", "DeviceDetails", "DeviceHistory", "PersonDetails", "RoomMap", "SpeedTest", "NetworkHealth",
+        @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "PersonDetails", "RoomMap", "SpeedTest", "NetworkHealth",
             "ServiceStatus", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomDetails") "Shared Back control consumers"
     foreach ($path in @("src\FingVibe.App\DeviceDetailsPresentation.cs", "src\FingVibe.App\Views\DeviceDetailValue.cs",
         "src\FingVibe.App\Views\DeviceScanHistoryItem.cs")) {
@@ -104,34 +104,34 @@
     foreach ($path in @("src\FingVibe.App\DeviceActivityPresentation.cs", "src\FingVibe.App\DeviceActivityReviewHold.cs",
         "src\FingVibe.App\Views\ActivityGridRenderer.cs", "src\FingVibe.Core\Models\DeviceActivity.cs",
         "tests\ActivityGrid.Ui.Helpers.ps1")) {
-        Test-Change @{ $path = "changed" } @("Devices", "Network", "DeviceHistory", "PersonDetails") "Shared activity grid"
+        Test-Change @{ $path = "changed" } @("Devices", "NetworkActivity", "DeviceHistory", "PersonDetails") "Shared activity grid"
     }
     foreach ($path in @("src\FingVibe.App\MainWindow.NetworkActivity.cs",
-        "src\FingVibe.App\Views\NetworkPageView.Activity.cs", "tests\NetworkActivity.Ui.Tests.ps1")) {
-        Test-Change @{ $path = "changed" } @("Devices", "Network") "Network activity"
+        "src\FingVibe.App\Views\NetworkActivityPageView.xaml.cs", "tests\NetworkActivity.Ui.Tests.ps1")) {
+        Test-Change @{ $path = "changed" } @("Devices", "NetworkActivity") "Network activity"
     }
     foreach ($path in @("src\FingVibe.App\NetworkActivityPresentation.cs", "src\FingVibe.Core\Models\NetworkActivity.cs",
         "tests\NetworkActivity.Fixture.ps1")) {
-        Test-Change @{ $path = "changed" } @("Devices", "Network", "PersonDetails") "Shared count grids"
+        Test-Change @{ $path = "changed" } @("Devices", "NetworkActivity", "PersonDetails") "Shared count grids"
     }
     foreach ($path in @("src\FingVibe.App\MainWindow.EquipmentActivity.cs", "src\FingVibe.App\EquipmentActivityPresentation.cs",
         "src\FingVibe.App\Views\PersonDetailsPageView.Activity.cs", "src\FingVibe.Core\Models\EquipmentActivity.cs",
         "tests\EquipmentActivity.Ui.Tests.ps1")) {
         Test-Change @{ $path = "changed" } @("Devices", "PersonDetails") "Equipment activity"
     }
-    $asyncSurfaceScenarios = @("Devices", "Network", "DeviceDetails", "DeviceHistory", "PersonDetails", "Tools", "NetworkHealth", "DatabaseBackups")
-    $rowScenarios = @("Devices", "Overview", "Network", "DeviceDetails", "DeviceHistory", "People", "PersonDetails", "Rooms", "RoomMap", "RoomDetails", "Settings", "DevicesEmpty")
-    $analyticsScenarios = @("Devices", "Network", "DeviceDetails", "DeviceHistory", "PersonDetails", "Settings")
+    $asyncSurfaceScenarios = @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "PersonDetails", "Tools", "NetworkHealth", "DatabaseBackups")
+    $rowScenarios = @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "DeviceHistory", "People", "PersonDetails", "Rooms", "RoomMap", "RoomDetails", "Settings", "DevicesEmpty")
+    $analyticsScenarios = @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "PersonDetails", "Settings")
     Test-Change @{ "src\FingVibe.App\AsyncSurfaceSession.cs" = "changed" } $asyncSurfaceScenarios "Shared asynchronous surface consumers"
     Test-Change @{ "src\FingVibe.App\ScanResultRow.cs" = "changed" } $rowScenarios "Shared device row consumers"
     Test-Change @{ "src\FingVibe.Core\Storage\DeviceInventoryStore.Analytics.cs" = "changed" } $analyticsScenarios "Shared analytics evidence consumers"
     Test-Change @{ "src\FingVibe.App\AsyncSurfaceSession.cs" = "changed"; "src\FingVibe.Core\Storage\DeviceInventoryStore.Analytics.cs" = "changed"
         "src\FingVibe.App\Tools\SqlEditorPage.xaml" = "changed" } `
-        @("Devices", "Network", "DeviceDetails", "DeviceHistory", "PersonDetails", "Tools", "NetworkHealth", "SqlEditor", "DatabaseBackups", "Settings") `
+        @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "PersonDetails", "Tools", "NetworkHealth", "SqlEditor", "DatabaseBackups", "Settings") `
         "Shared contracts union with each other and with page-specific coverage"
     Test-Change @{ "src\FingVibe.App\AsyncSurfaceSession.cs" = "changed"; "src\FingVibe.App\ScanResultRow.cs" = "changed"
         "src\FingVibe.Core\Storage\DeviceInventoryStore.Analytics.cs" = "changed"; "src\FingVibe.App\Tools\AboutPage.xaml" = "changed" } `
-        @("Devices", "Overview", "Network", "DeviceDetails", "DeviceHistory", "People", "PersonDetails", "Rooms", "RoomMap", "Tools",
+        @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "DeviceHistory", "People", "PersonDetails", "Rooms", "RoomMap", "Tools",
             "NetworkHealth", "About", "DatabaseBackups", "RoomDetails", "Settings", "DevicesEmpty") `
         "All shared contracts keep catalog order and unrelated explicit page coverage"
     foreach ($path in @("src\FingVibe.Core\Models\DeviceInventory.cs", "src\FingVibe.Core\Models\PrivateVirtualDevice.cs",
@@ -159,7 +159,7 @@
             @("Devices", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomMap", "RoomDetails") "People/Rooms icon surfaces"
     }
     Test-Change @{ "src\FingVibe.App\MainWindow.NetworkIdentity.cs" = "changed" } `
-        @("Devices", "Overview", "Network", "DeviceDetails", "PersonDetails", "RoomMap", "NetworkHealth") "Network identity code"
+        @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "PersonDetails", "RoomMap", "NetworkHealth") "Network identity code"
     Test-Change @{ "src\FingVibe.App\MainWindow.RoomMap.cs" = "changed" } `
         @("Devices", "DeviceDetails", "RoomMap", "RoomDetails") "Room map shell owner"
     Test-Change @{ "src\FingVibe.Core\Models\RoomMapLayout.cs" = "changed" } `
@@ -175,9 +175,9 @@
     Test-Change @{ "src\FingVibe.App\DeviceResultSort.cs" = "changed" } `
         @("Devices", "Settings", "DevicesEmpty") "Devices sort keys and direction"
     Test-Change @{ "src\FingVibe.App\App.xaml" = "changed" } @($UiReviewScenarios.Keys) "Shared theme"
-    Test-Change @{ "src\FingVibe.App\CardHeadingResources.xaml" = "changed" } @("Devices", "Overview", "Network", "DeviceDetails", "DeviceHistory", "People", "PersonDetails", "Rooms", "SpeedTest", "NetworkHealth", "About", "FingImport") "Shared card heading"
+    Test-Change @{ "src\FingVibe.App\CardHeadingResources.xaml" = "changed" } @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "DeviceHistory", "People", "PersonDetails", "Rooms", "SpeedTest", "NetworkHealth", "About", "FingImport") "Shared card heading"
     foreach ($path in @("src\FingVibe.App\PageHeaderIcon.xaml", "src\FingVibe.App\PageHeaderIcon.xaml.cs")) {
-        Test-Change @{ $path = "changed" } @("Devices", "Overview", "Network", "People", "PersonDetails", "Rooms", "RoomMap", "Tools",
+        Test-Change @{ $path = "changed" } @("Devices", "Overview", "Network", "NetworkActivity", "People", "PersonDetails", "Rooms", "RoomMap", "Tools",
             "SpeedTest", "NetworkHealth", "ServiceStatus", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomDetails",
             "Settings", "DevicesEmpty") "Shared page-header icon ($path)"
     }
@@ -236,10 +236,11 @@
     Test-Change @{ "src\FingVibe.Core\Storage\InventoryBackupStore.cs" = "changed" } @("Devices", "Tools", "DatabaseBackups") "Backup storage behavior"
     Test-Change @{ "src\FingVibe.Core\Storage\InventoryQueryService.cs" = "changed" } @("Devices", "Tools", "SqlEditor") "SQL query behavior"
     Test-Change @{ "src\FingVibe.App\MainWindow.Inventory.cs" = "changed" } `
-        @("Devices", "Overview", "Network", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomMap", "FingImport", "SqlEditor", "RoomDetails") "Inventory surfaces"
+        @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomMap", "FingImport", "SqlEditor", "RoomDetails") "Inventory surfaces"
     $viewScenarios = @{
         OverviewPageView = @("Devices", "Overview")
-        NetworkPageView = @("Devices", "Network", "NetworkHealth")
+        NetworkPageView = @("Devices", "Network", "NetworkActivity", "NetworkHealth")
+        NetworkActivityPageView = @("Devices", "NetworkActivity")
         DevicesPageView = @("Devices", "Settings", "DevicesEmpty")
         DeviceDetailsPageView = @("Devices", "DeviceDetails", "DeviceHistory")
         PeopleRoomsPageView = @("Devices", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomMap", "RoomDetails")

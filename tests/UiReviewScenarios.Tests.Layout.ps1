@@ -2,6 +2,7 @@
     $pageViews = @{
         OverviewPage = "OverviewPageView"
         NetworkPage = "NetworkPageView"
+        NetworkActivityPage = "NetworkActivityPageView"
         DevicesPage = "DevicesPageView"
         DevicePage = "DeviceDetailsPageView"
         PeopleRoomsPage = "PeopleRoomsPageView"
@@ -24,6 +25,7 @@
     foreach ($pagePath in @(
         "Views\OverviewPageView.xaml",
         "Views\NetworkPageView.xaml",
+        "Views\NetworkActivityPageView.xaml",
         "Views\DevicesPageView.xaml",
         "Views\DeviceDetailsPageView.xaml",
         "Views\PeopleRoomsPageView.xaml",
@@ -252,14 +254,22 @@
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
     $shellCode = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
     if (($toolSubtabs -join ";") -cne ("SQL editor=Tool:SqlEditor;Import from Fing=Tool:FingImport;Speed test=Tool:SpeedTest;" +
-            "Room map=Tool:RoomMap;Network health=Tool:NetworkHealth;Database backups=Tool:DatabaseBackups") -or
+            "Room map=Tool:RoomMap;Database backups=Tool:DatabaseBackups") -or
         $navigation.SelectSingleNode(".//*[local-name()='NavigationViewItem' and @Tag='RoomMap']") -or
         $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
         $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
-        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 1 -or
+        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 2 -or
         $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.Tools\)' -or
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
-        throw "Tools must follow People & rooms with exactly its six tools as subtabs (Room map opening with its Tools origin), shown only while Tools is open; no other item has subtabs."
+        throw "Tools must expose its five tools, excluding Network health, and preserve Room map origin and contextual expansion."
+    }
+    $networkItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkNavItem']")
+    $networkSubtabs = @($networkItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*") |
+        ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
+    if (($networkSubtabs -join ";") -cne "Activity=NetworkActivity;Network health=Tool:NetworkHealth" -or
+        $shellCode -notmatch 'NetworkNavItem\.IsExpanded = networkLocation' -or
+        $shellCode -notmatch 'NetworkActivityPage.SetActivityActive\(page == NetworkActivityPage\)') {
+        throw "Network must own Activity and Network health, with contextual expansion and Activity-only loading."
     }
     if ($ribbonArea.ParentNode -ne $rootGrid -or $navigation.ParentNode -ne $rootGrid -or
         $rootGrid.LastChild -ne $ribbonArea) {
@@ -409,7 +419,7 @@
         throw "Tools cards must share two equal-width grid columns."
     }
     Assert-Equal @($cards | ForEach-Object { $_.GetAttribute("x:Name") }) `
-        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RoomMapCard", "NetworkHealthCard", "DatabaseBackupsCard") `
+        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RoomMapCard", "DatabaseBackupsCard") `
         "Tools visual and keyboard row order"
     foreach ($card in $cards) {
         if ($card.GetAttribute("Grid.ColumnSpan") -notin @("", "1") -or
@@ -443,6 +453,7 @@
     foreach ($page in @(
         @{ Path = "Views\OverviewPageView.xaml"; Headings = @("Network", "Network setup") },
         @{ Path = "Views\NetworkPageView.xaml"; Headings = @("NetworkIdentityText", "Network health", "Device activity") },
+        @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity") },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("People", "Rooms") },
         @{ Path = "Views\PersonDetailsPageView.xaml"; Headings = @("Equipment activity") },
         @{ Path = "Views\RoomDetailsPageView.xaml"; Headings = @("Assigned devices") }
@@ -616,16 +627,16 @@
             }
         }
         $card = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='$($tool.Card)']")
-        if ($tool.Page -ne "AboutPage" -and ($card.LocalName -cne "Button" -or $card.GetAttribute("Click") -cne $tool.Click -or
+        if ($tool.Page -notin @("AboutPage", "NetworkHealthPage") -and ($card.LocalName -cne "Button" -or $card.GetAttribute("Click") -cne $tool.Click -or
             $card.GetAttribute("AutomationProperties.Name") -cne $tool.Title -or
             $card.SelectNodes(".//*[local-name()='Button' or local-name()='HyperlinkButton']").Count -ne 0)) {
             throw "$($tool.Title) must remain one landing button with its existing handler and accessible name."
         }
         $pageTitle = $pageDocument.SelectSingleNode("//*[local-name()='TextBlock' and @Text='$($tool.Title)' and @Style='{StaticResource PageHeaderTitleStyle}']")
         $titles = @($pageTitle)
-        if ($tool.Page -ne "AboutPage") {
+        if ($tool.Page -notin @("AboutPage", "NetworkHealthPage")) {
             $titles += $card.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='$($tool.Title)']")
-        } elseif ($card) { throw "About must no longer appear in Tools." }
+        } elseif ($card) { throw "$($tool.Title) must not appear in Tools." }
         foreach ($title in $titles) {
             $isPageTitle = $title -eq $pageTitle
             $titleColumn = if ($isPageTitle) { "2" } else { "1" }
@@ -646,7 +657,8 @@
                 throw "$($tool.Title) must reserve icon space and constrain the title for wrapping."
             }
             if ($isPageTitle) {
-                $destination = if ($tool.Page -eq "AboutPage") { "Settings" } else { "Tools" }
+                $destination = if ($tool.Page -eq "AboutPage") { "Settings" }
+                    elseif ($tool.Page -eq "NetworkHealthPage") { "Network" } else { "Tools" }
                 $back = $header.SelectSingleNode("./*[local-name()='PageBackButton' and @Destination='$destination']")
                 if (-not $back -or $columns[1].GetAttribute("Width") -cne "Auto" -or
                     $back.GetAttribute("Grid.Column") -notin @("", "0") -or
@@ -704,6 +716,7 @@
     $sharedHeaders = @(
         @{ Path = "Views\OverviewPageView.xaml"; Icon = "overview"; Title = "Overview" },
         @{ Path = "Views\NetworkPageView.xaml"; Icon = "network"; Title = "Network" },
+        @{ Path = "Views\NetworkActivityPageView.xaml"; Icon = "network"; Title = "Activity"; Back = "Network"; Click = "BackButton_Click" },
         @{ Path = "Views\DevicesPageView.xaml"; Icon = "devices"; Title = "Devices"; TitleName = "DevicesHeading"; RowName = "DevicesHeaderRow"; Actions = "DevicesHeaderActions" },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Icon = "people-rooms"; Title = "People & rooms"; RowName = "PeopleRoomsHeadingRow"; Actions = "PeopleRoomsSearchBox" },
         @{ Path = "Views\SettingsPageView.xaml"; Icon = "tools"; Title = "Settings" },
@@ -712,7 +725,7 @@
         @{ Path = "Tools\FingImportPage.xaml"; Icon = "import"; Title = "Import from Fing"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Icon = "speed-test"; Title = "Speed test"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton" },
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Tools"; Click = "BackButton_Click" },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network health"; Click = "BackButton_Click" },
         @{ Path = "Tools\DatabaseBackupsPage.xaml"; Icon = "tools"; Title = "Database backups"; Back = "Tools"; Click = "Back_Click"; BackName = "BackupsBackButton" },
         @{ Path = "Tools\AboutPage.xaml"; Icon = "about"; Title = "About FingVibe"; Back = "Settings"; Click = "Back_Click"; BackName = "BackToSettingsButton"; TitleName = "PageHeading" }
@@ -967,7 +980,8 @@
         @{ Path = "Tools\AboutPage.xaml"; Destination = "Settings"; Handler = "Back_Click"; Name = "BackToSettingsButton" },
         @{ Path = "Tools\DatabaseBackupsPage.xaml"; Destination = "Tools"; Handler = "Back_Click"; Name = "BackupsBackButton" },
         @{ Path = "Tools\FingImportPage.xaml"; Destination = "Tools"; Handler = "Back_Click" },
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Destination = "Tools"; Handler = "BackButton_Click" },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Destination = "Network"; Handler = "BackButton_Click" },
+        @{ Path = "Views\NetworkActivityPageView.xaml"; Destination = "Network"; Handler = "BackButton_Click" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Destination = "Network health"; Handler = "BackButton_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Destination = "Tools"; Handler = "BackButton_Click" },
         @{ Path = "Tools\SqlEditorPage.xaml"; Destination = "Tools"; Handler = "Back_Click" },

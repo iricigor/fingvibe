@@ -133,7 +133,6 @@ function Test-PageBackHeaders {
             @{ Card = 'SqlEditorCard'; Title = 'SQL editor' },
             @{ Card = 'FingImportCard'; Title = 'Import from Fing' },
             @{ Card = 'SpeedTestCard'; Title = 'Speed test' },
-            @{ Card = 'NetworkHealthCard'; Title = 'Network health' },
             @{ Card = 'DatabaseBackupsCard'; Title = 'Database backups' }
         )) {
             $card = Find-PageHeaderElement $Root $page.Card -AllowOffscreen
@@ -147,6 +146,20 @@ function Test-PageBackHeaders {
             $back.SetFocus()
             [System.Windows.Forms.SendKeys]::SendWait(' ')
             $null = Find-PageHeaderElement $Root ToolsLanding
+        }
+        (Show-PageHeaderNavigationItem $Root NetworkNavItem).GetCurrentPattern(
+            [Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        foreach ($page in @(
+            @{ Id = 'OpenNetworkActivityButton'; Title = 'Activity' },
+            @{ Id = 'OpenNetworkHealthButton'; Title = 'Network health' }
+        )) {
+            (Find-PageHeaderElement $Root $page.Id -AllowOffscreen).GetCurrentPattern(
+                [Windows.Automation.InvokePattern]::Pattern).Invoke()
+            Save-PageBackHeader $Root $WindowHandle $Directory "$Variant-$($page.Id)" `
+                'Back to Network' 'Network' $scale $contentLeft -NextName $page.Title -Scaled:$Scaled
+            (Find-PageHeaderElement $Root 'Back to Network' -ByName -Type ([Windows.Automation.ControlType]::Button)).
+                GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $null = Find-PageHeaderElement $Root NetworkPage
         }
         (Show-PageHeaderNavigationItem $Root OverviewNavItem).GetCurrentPattern(
             [Windows.Automation.SelectionItemPattern]::Pattern).Select()

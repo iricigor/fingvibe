@@ -91,7 +91,7 @@ try {
             }
         }
         "network-activity" {
-            if ($plan.Scenario -contains "Network") {
+            if ($plan.Scenario -contains "NetworkActivity") {
                 Invoke-RegressionCheck "NetworkActivity.Ui" @{ ScreenshotDirectory = (Join-Path $ScreenshotDirectory "network-activity") }
             }
             else {

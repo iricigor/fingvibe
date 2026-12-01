@@ -1,0 +1,26 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 757,
+  "category": "validation",
+  "changedBehavior": "Network owns Activity and Network health sidebar children. Activity moves to a dedicated page with the existing evidence grid and lifecycle; the overview retains links and network facts. Network health leaves the Tools menu and landing page, returns to Network, and preserves Service status and Room map round trips. Capture selection and native dispatch cover the extracted Activity page.",
+  "selectors": [
+    "core-tests",
+    "network-activity",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "pr-validation",
+    "native-validation",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-network-activity",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Network expands exactly Activity and Network health; Tools retains five destinations with no duplicate health card.",
+    "Overview links and sidebar children open the same pages; Back selects Network and both contextual child groups collapse on leaving.",
+    "Activity retains its period, filters, grouping, evidence semantics, accessible grid, loading/error/Retry states and cancellation outside the Activity page.",
+    "Health monitoring, diagnostics, Service status and origin-aware Room map return paths retain their existing behavior.",
+    "NetworkActivity capture selection dispatches the existing independent native activity suite without weakening full native or UI-review gates."
+  ]
+}

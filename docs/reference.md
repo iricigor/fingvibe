@@ -727,8 +727,14 @@ it contains no inferred uptime or scalar duration estimates.
 
 ### Network activity
 
-The Network page retains its existing information cards and adds **Device
-activity** below them. The 7-day, 30-day and weekday modes use the same local
+The Network overview retains its identity, health and subnet information cards,
+with links to **Activity** and **Network health**. Both destinations also appear
+as contextual sidebar children under **Network**; Network health is no longer
+a Tools menu item or landing card. Back from either page returns to Network,
+while Service status still returns to Network health and Room map preserves its origin.
+
+The dedicated **Activity** page owns the **Device activity** grid. The 7-day,
+30-day and weekday modes use the same local
 calendar, 1-4 hour grouping, keyboard navigation and scrollable grid as Device
 Activity. Daily values count the union of distinct logical devices across scans,
 not summed responses or the maximum simultaneous count. Weekday values average
@@ -765,7 +771,7 @@ network isolation and calendar boundaries. The disposable native
 pair (999 logical devices) and verifies all periods/groupings,
 filter combinations, 720-cell reachability, keyboard/light/dark/narrow layout, loading,
 replacement/cancellation, error/Retry and empty history. It runs in the independent
-`network-activity` job when Network is selected; full validation includes it.
+`network-activity` job when the NetworkActivity capture is selected; full validation includes it.
 Its linked-pair fixture now proves that Network counts the logical linked
 device once while preserving the existing app lifecycle, filters and captures.
 `tests\NetworkActivity.Script.Tests.ps1` verifies that fixture and its production
@@ -1005,7 +1011,7 @@ fixtures from real user data, like the existing review snapshot override.
 
 A full-width identity row below the title bar shows the 48-DIP Connected home mark, **FingVibe** and **LAN scanner** at every navigation width. Faded network-architecture artwork (`Assets\Header\NetworkArchitecture.png`, owner-supplied and matted to transparency) is drawn behind it at a fixed 1320x132 DIP size by a composition mask that fades it into the window edge; it is decorative, non-interactive and hidden from UI Automation, and it is hidden in Windows high contrast and below a 1000-DIP window width rather than shrunk. Pages sit on a rounded content surface (8-DIP top-left corner, the palette card color at 70% opacity) that lets the artwork show faintly through the page header, with every page's content starting 24 DIPs inside it.
 
-The expanded sidebar uses a compact 216-DIP Windows Settings-style layout with a **Navigation** heading, an inline **«** collapse button and colored 24-DIP navigation icons; the native menu button appears only while the pane is collapsed or hidden, to reopen it. The sidebar shares the identity row's window background, including when a backdrop material is selected. **Tools** follows **People & rooms** with its six tools as inline subtabs, expanded only while Tools or one of its tools (including Room map opened from Tools or Network health) is open; Settings stays alone at the bottom. Choosing a subtab opens that tool, stopping any other open tool first; landing cards, Back and Room map keep the selected subtab in sync. Collapsing the pane keeps an icon rail, where the Tools subtabs open as the native pop-up list; narrow windows use native overlay navigation. While an overlay is open, the pane temporarily uses a solid theme color to keep the menu readable; closing it restores the selected material. Windows high contrast replaces decorative icon colors and the content surface with system colors.
+The expanded sidebar uses a compact 216-DIP Windows Settings-style layout with a **Navigation** heading, an inline **«** collapse button and colored 24-DIP navigation icons; the native menu button appears only while the pane is collapsed or hidden, to reopen it. The sidebar shares the identity row's window background, including when a backdrop material is selected. **Network** has two inline subtabs, **Activity** and **Network health**, visible while the overview or either child is open. The overview keeps links to both children, whose Back actions return to Network. **Tools** follows **People & rooms** with its five tools as inline subtabs, expanded only while Tools or one of its tools (including Room map opened from Tools or Network health) is open; Settings stays alone at the bottom. Choosing a subtab opens its destination, stopping any other open tool first; overview links, landing cards, Back and Room map keep the selected subtab in sync. Collapsing the pane keeps an icon rail, where Network and Tools subtabs open as native pop-up lists; narrow windows use native overlay navigation. While an overlay is open, the pane temporarily uses a solid theme color to keep the menu readable; closing it restores the selected material. Windows high contrast replaces decorative icon colors and the content surface with system colors.
 
 Devices places its status totals, search and filters, and People & rooms its search, beside the page title in the shared header; each view wraps them beneath the title when the remaining width is too narrow for them (560 DIPs for Devices, 240 for People & rooms, scaled with text size).
 

@@ -352,6 +352,10 @@
                         <BitmapIcon UriSource="ms-appx:///Assets/PageIcons/network-mono-48.png"
                                     Style="{ThemeResource SidebarNetworkIconStyle}" />
                     </NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="NetworkActivityNavItem" Content="Activity" Tag="NetworkActivity" />
+                        <NavigationViewItem x:Name="NetworkHealthToolNavItem" Content="Network health" Tag="Tool:NetworkHealth" />
+                    </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="DevicesNavItem" Content="Devices" Tag="Devices">
                     <NavigationViewItem.Resources>
@@ -385,7 +389,6 @@
                         <NavigationViewItem x:Name="FingImportToolNavItem" Content="Import from Fing" Tag="Tool:FingImport" />
                         <NavigationViewItem x:Name="SpeedTestToolNavItem" Content="Speed test" Tag="Tool:SpeedTest" />
                         <NavigationViewItem x:Name="RoomMapToolNavItem" Content="Room map" Tag="Tool:RoomMap" />
-                        <NavigationViewItem x:Name="NetworkHealthToolNavItem" Content="Network health" Tag="Tool:NetworkHealth" />
                         <NavigationViewItem x:Name="DatabaseBackupsToolNavItem" Content="Database backups" Tag="Tool:DatabaseBackups" />
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
@@ -412,7 +415,10 @@
 
                 <!-- Network -->
                 <views:NetworkPageView x:Name="NetworkPage" Visibility="Collapsed"
-                        NetworkHealthRequested="NetworkHealthRequested" />
+                        NetworkHealthRequested="NetworkHealthRequested"
+                        ActivityRequested="NetworkActivityRequested" />
+                <views:NetworkActivityPageView x:Name="NetworkActivityPage" Visibility="Collapsed"
+                        BackRequested="NetworkOverviewRequested" />
 
                 <!-- Devices -->
                 <views:DevicesPageView x:Name="DevicesPage" Visibility="Collapsed"

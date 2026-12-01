@@ -23,7 +23,7 @@ function Get-NativeValidationPlan {
         Full { @($UiReviewScenarios.Keys) }
         Focused {
             if ($Suite -eq "capture") { @($Scenarios) }
-            elseif ($Suite -eq "network-activity") { @("Network") }
+            elseif ($Suite -eq "network-activity") { @("NetworkActivity") }
             elseif ($Suite -eq "details-summary") { @("DeviceDetails", "PersonDetails") }
             elseif ($Suite -like "details-*") { @("DeviceDetails") }
             else { @("Devices") }

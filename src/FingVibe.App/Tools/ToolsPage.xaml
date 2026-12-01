@@ -126,30 +126,6 @@
                     <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
                     </Grid>
                 </Button>
-                <Button x:Name="NetworkHealthCard" Click="NetworkHealthCard_Click"
-                        Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="Network health">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="8">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <local:PageHeaderIcon Icon="troubleshooting" />
-                            <TextBlock Grid.Column="1" Text="Network health" Style="{ThemeResource SubtitleTextBlockStyle}"
-                                       VerticalAlignment="Center" TextWrapping="Wrap" />
-                        </Grid>
-                        <TextBlock Text="See monitoring status and run diagnostics for local addresses, internet IPs, traceroute, and DNS."
-                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="Open network health" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
-                    </Grid>
-                </Button>
                 <Button x:Name="DatabaseBackupsCard" Click="DatabaseBackupsCard_Click"
                         Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="Database backups">
                     <Grid>

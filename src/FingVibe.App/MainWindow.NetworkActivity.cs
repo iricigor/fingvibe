@@ -16,12 +16,12 @@ public sealed partial class MainWindow
             : networkId is null || network is null ? $"Select a network with a reliable identity. {identityError}" : null;
         if (unavailable is not null)
         {
-            NetworkPage.ConfigureActivity(key, null, data.PeopleRooms.Rooms, unavailable,
+            NetworkActivityPage.ConfigureActivity(key, null, data.PeopleRooms.Rooms, unavailable,
                 loading: !_inventoryReady, error: _inventoryUnavailable);
             return;
         }
         var subnet = network!.Cidr;
-        NetworkPage.ConfigureActivity(key, async (days, hours, weekdays, filter, cancellation) =>
+        NetworkActivityPage.ConfigureActivity(key, async (days, hours, weekdays, filter, cancellation) =>
         {
             if (IsUiReview && !string.IsNullOrEmpty(ReviewInventoryPath)
                 && Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW_NETWORK_ACTIVITY_HOLD") is { Length: > 0 } holdPath)

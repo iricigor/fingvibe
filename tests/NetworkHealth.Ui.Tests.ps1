@@ -305,13 +305,13 @@ try {
         throw "The header dot must announce Monitoring off without implying health."
     }
     Assert-MonitorIndicatorContained
-    Select-Page Tools
-    Invoke-Control "Network health"
+    Select-Page Network
+    Select-Page "Network health"
     foreach ($heading in @("Monitoring off", "Manual diagnostics", "Connection and checks", "Network path and status", "Detailed checkpoint diagnostics", "Traceroute")) {
         $null = Find-Control $heading ([System.Windows.Automation.ControlType]::Text)
     }
     $null = Find-Control "Background health checks are not running, so there is no current health result. This is not a healthy state." ([System.Windows.Automation.ControlType]::Text)
-    $null = Find-Control "Back to Tools" ([System.Windows.Automation.ControlType]::Button)
+    $null = Find-Control "Back to Network" ([System.Windows.Automation.ControlType]::Button)
     $run = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "Run diagnostics keyboard focus on open" -Condition { $run.Current.HasKeyboardFocus }
     $wan = Find-Control "Router WAN IPv4 address" ([System.Windows.Automation.ControlType]::Edit)
@@ -522,15 +522,19 @@ try {
     }
     $scroll.SetScrollPercent(-1, 0)
     Start-Sleep -Milliseconds 400
-    Invoke-Control "Back to Tools"
-    Invoke-Control "Network health"
+    Invoke-Control "Back to Network"
+    Select-Page "Network health"
     if ((Find-Control "Router WAN IPv4 address" ([System.Windows.Automation.ControlType]::Edit)).
         GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ne "") {
         throw "UI-review mode reused an unsaved WAN value."
     }
     Select-Page Overview
     Select-Page Tools
-    $null = Find-Control "Network health" ([System.Windows.Automation.ControlType]::Button)
+    $healthCardCondition = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "NetworkHealthCard")
+    if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $healthCardCondition)) {
+        throw "Network health must no longer appear on the Tools landing page."
+    }
     Invoke-Control "Speed test"
     $null = Find-Control "Start Cloudflare speed test" ([System.Windows.Automation.ControlType]::Button)
     Select-Page Network
@@ -546,17 +550,17 @@ try {
     $null = Wait-UiRegressionState -Description "Network summary opens Network health with keyboard focus" -Condition { $summaryRun.Current.HasKeyboardFocus }
     if (-not (Find-Control "Network health" ([System.Windows.Automation.ControlType]::ListItem)).
         GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
-        throw "Open network health must open the single Tools Network health destination, selected as its Tools subtab."
+        throw "Open network health must open the single Network health destination, selected under Network."
     }
-    Invoke-Control "Back to Tools"
-    $null = Find-Control "Network health" ([System.Windows.Automation.ControlType]::Button)
+    Invoke-Control "Back to Network"
+    $null = Find-Control "Public IP address" ([System.Windows.Automation.ControlType]::Text)
     @{ Address = "192.0.2.42"; State = 2; Latency = 3 } |
         ConvertTo-Json | Set-Content -LiteralPath $peerPath
     foreach ($mode in @("Light", "Dark")) {
         Select-Page Settings
         Set-UiReviewAppearanceChoice -Root $script:root -Picker ModePicker -Choice $mode
-        Select-Page Tools
-        Invoke-Control "Network health"
+        Select-Page Network
+        Select-Page "Network health"
         Show-Controls @("Selected peer")
         Invoke-Control "Run network diagnostics"
         $null = Find-Control "Selected LAN peer: 192.0.2.42; Responded - 3 ms" ([System.Windows.Automation.ControlType]::Text)
@@ -593,8 +597,8 @@ try {
                 [Math]::Abs($settings.TextScaleFactor - 2) -lt 0.01
             }
             Start-ReviewProcess
-            Select-Page Tools
-            Invoke-Control "Network health"
+            Select-Page Network
+            Select-Page "Network health"
             $null = Find-Control "Monitoring off" ([System.Windows.Automation.ControlType]::Text)
             Show-Controls @("Selected peer")
             Invoke-Control "Run network diagnostics"
@@ -697,7 +701,7 @@ try {
         $null = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
         if (-not (Find-Control "Network health" ([System.Windows.Automation.ControlType]::ListItem)).
             GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
-            throw "The monitoring dot must open the Tools Network health page, selected as its Tools subtab."
+            throw "The monitoring dot must open Network health, selected under Network."
         }
         $null = Find-Control "Latest raw observations" ([System.Windows.Automation.ControlType]::Text)
         $null = Wait-UiRegressionState -Description "Network health shows raw ping and DNS observations" -Condition {
