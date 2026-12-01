@@ -215,13 +215,15 @@ function Test-SidebarToolSubtabs {
     }
     Select-SidebarPage Tools "Speed test"
     $null = Find-SidebarElement AutomationId ToolsLanding
+    # The expanded Tools item's bounds include its subtabs; the indentation lives inside each row.
     $tools = (Find-SidebarElement AutomationId ToolsNavItem).Current.BoundingRectangle
-    $previous = $tools
+    $previous = $null
     foreach ($id in @("SqlEditorToolNavItem", "FingImportToolNavItem", "SpeedTestToolNavItem",
                       "RoomMapToolNavItem", "NetworkHealthToolNavItem", "DatabaseBackupsToolNavItem")) {
         $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
-        if ($bounds.Top -lt $previous.Bottom - $scale -or $bounds.Left -lt $tools.Left + 8 * $scale) {
-            throw "Tools subtabs must follow Tools in order, indented beneath it ($id)."
+        if ($bounds.Top -lt $tools.Top + 40 * $scale - $scale -or $bounds.Bottom -gt $tools.Bottom + $scale -or
+            ($previous -and $bounds.Top -lt $previous.Bottom - $scale)) {
+            throw "Tools subtabs must follow Tools in order, beneath it ($id)."
         }
         $previous = $bounds
     }

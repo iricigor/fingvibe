@@ -117,12 +117,13 @@ function Test-RoomMapEntries {
     $null = Find-PeopleRoomsElement Name 'Search people and rooms'
 
     Select-SidebarPage 'Tools' 'View room map'
-    Invoke-PeopleRoomsElement Name 'View room map'
+    Invoke-PeopleRoomsElement AutomationId RoomMapCard
     Invoke-RoomMapBack 'Back to Tools'
     $null = Find-PeopleRoomsElement AutomationId RoomMapCard
 
-    Select-SidebarPage 'Tools' 'Network health'
-    Invoke-PeopleRoomsElement Name 'Network health'
+    Select-SidebarPage 'Tools' 'View room map'
+    # #755: "Network health" also names its Tools subtab, so open the landing card by its id.
+    Invoke-PeopleRoomsElement AutomationId NetworkHealthCard
     # The visible "Run diagnostics" button is exposed to UI Automation as "Run network diagnostics".
     $null = Find-PeopleRoomsElement AutomationId RunButton
     # Saved incident history sits above the manual diagnostic path, so scroll the entry into view like a user would.
