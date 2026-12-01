@@ -1,0 +1,104 @@
+<UserControl
+    x:Class="FingVibe.App.Views.RoomIconPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FingVibe.App"
+    xmlns:views="using:FingVibe.App.Views"
+    HorizontalContentAlignment="Stretch">
+    <StackPanel>
+        <TextBlock Text="Icon" Margin="0,0,0,8" />
+        <Button x:Name="PickerButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                Padding="12,8" AutomationProperties.AutomationId="RoomIconPicker">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <local:RoomIcon x:Name="SelectedIcon" FontSize="28"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="SelectedLabel" TextWrapping="Wrap" />
+                    <TextBlock x:Name="SelectedSuggestion" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="Change icon" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE70D;" FontSize="12" />
+            </Grid>
+            <Button.Flyout>
+                <Flyout x:Name="IconFlyout" Placement="Full" Opening="IconFlyout_Opening" Closed="IconFlyout_Closed">
+                    <Flyout.FlyoutPresenterStyle>
+                        <Style TargetType="FlyoutPresenter">
+                            <Setter Property="MaxWidth" Value="800" />
+                            <Setter Property="MaxHeight" Value="1200" />
+                        </Style>
+                    </Flyout.FlyoutPresenterStyle>
+                        <Grid x:Name="PickerPanel" Width="640" Height="600" RowSpacing="10"
+                              AutomationProperties.Name="Room icon picker"
+                              AutomationProperties.AccessibilityView="Content"
+                              AutomationProperties.AutomationId="RoomIconViewport">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Choose a room icon" FontSize="20" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Click="Close_Click" VerticalAlignment="Top"
+                                        Style="{StaticResource SubtleButtonStyle}" Padding="8"
+                                        AutomationProperties.Name="Close room icon picker"
+                                        AutomationProperties.AutomationId="RoomIconClose" ToolTipService.ToolTip="Close">
+                                    <FontIcon Glyph="&#xE711;" FontSize="14" />
+                                </Button>
+                            </Grid>
+                            <TextBox x:Name="IconSearch" Grid.Row="1" PlaceholderText="Search icons or room names..."
+                                     AutomationProperties.Name="Search room icons"
+                                     AutomationProperties.AutomationId="RoomIconSearch" TextChanged="IconSearch_TextChanged" />
+                            <views:RoomIconCategoriesPanel x:Name="CategoriesPanel" Grid.Row="2" />
+                            <TextBlock Grid.Row="3" Text="Suggested rooms are examples. Any icon can be used anywhere."
+                                       FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="PickerStatus" Grid.Row="4" FontSize="12" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="RoomIconStatus"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <GridView x:Name="IconChoices" Grid.Row="5" IsItemClickEnabled="True" SelectionMode="Single"
+                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                      ItemClick="IconChoices_ItemClick" KeyDown="IconChoices_KeyDown"
+                                      ContainerContentChanging="IconChoices_ContainerContentChanging"
+                                      AutomationProperties.Name="Room icons" AutomationProperties.AutomationId="RoomIconChoices">
+                                <GridView.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <ItemsWrapGrid Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </GridView.ItemsPanel>
+                                <GridView.ItemTemplate>
+                                    <DataTemplate x:DataType="views:RoomIconOption">
+                                        <StackPanel Width="{x:Bind TileWidth}" MinHeight="{x:Bind TileHeight}" Padding="4,6" Spacing="2"
+                                                    AutomationProperties.Name="{x:Bind Choice.AccessibleName}">
+                                            <local:RoomIcon IconId="{x:Bind Choice.Id}" FontSize="30" HorizontalAlignment="Center"
+                                                            Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                                            <TextBlock Text="{x:Bind Choice.Label}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" />
+                                            <TextBlock Text="{x:Bind Choice.SuggestedRoom}" TextWrapping="Wrap"
+                                                       TextAlignment="Center" FontSize="11" Visibility="{x:Bind SuggestionVisibility}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridView.ItemTemplate>
+                            </GridView>
+                        </Grid>
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+        <views:PersonDevicePreview x:Name="TablePreview" />
+    </StackPanel>
+</UserControl>

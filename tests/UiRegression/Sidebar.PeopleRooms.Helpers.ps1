@@ -56,7 +56,7 @@ function Find-PeopleRoomsElement([string] $Property, [string] $Value, [string] $
 }
 
 function Invoke-PeopleRoomsElement([string] $Property, [string] $Value, [string] $OwnerId) {
-    if ($Property -eq 'AutomationId' -and $Value -eq 'PersonIconPicker') { $OwnerId = 'PeopleRoomsDialog' }
+    if ($Property -eq 'AutomationId' -and $Value -in @('PersonIconPicker', 'RoomIconPicker')) { $OwnerId = 'PeopleRoomsDialog' }
     if (-not $OwnerId -and $Property -eq 'Name' -and $Value -in @('Save', 'Cancel', 'Delete', 'Assign')) {
         $OwnerId = 'PeopleRoomsDialog'
     }
@@ -913,7 +913,9 @@ function Select-PersonEmojiForReview([string] $ExpectedShortName, [string] $Capt
                 @($center, ($top + $scale)))) {
                 $pixel = $bitmap.GetPixel([int]($point[0]), [int]($point[1]))
                 if ((& $distance $pixel) -gt 2) {
-                    throw "The entire table fragment, including its background, must fade into the dialog surface ($CaptureName; edge $pixel; surface $background)."
+                    # The touching picker's focus border can paint briefly after focus reaches the footer.
+                    Write-Verbose "Waiting for preview edge $pixel to match dialog surface $background ($CaptureName)."
+                    return $false
                 }
             }
             $ink = @{}
@@ -941,6 +943,124 @@ function Select-PersonEmojiForReview([string] $ExpectedShortName, [string] $Capt
         }
         finally { $bitmap.Dispose() }
     }
+    Invoke-PeopleRoomsElement AutomationId PersonIconPicker
+    $close = Find-SidebarElement AutomationId PersonIconClose
+    if (-not (Test-UiRegressionElementWithin $close (Find-SidebarElement AutomationId PersonIconViewport) $root)) {
+        throw 'Person picker Close must remain visible within the popup and window.'
+    }
+    $close.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description 'person Close dismisses only the picker and returns focus' -Condition {
+        -not (Find-SidebarElement AutomationId PersonIconSearch -Optional) -and
+            $button.Current.HasKeyboardFocus -and $button.Current.Name -eq 'Person icon: Manager, Woman 2'
+    }
+}
+
+function Select-RoomIconForReview([string] $ExpectedShortName, [string] $CaptureName = 'default') {
+    Invoke-PeopleRoomsElement AutomationId RoomIconPicker
+    $search = Find-SidebarElement AutomationId RoomIconSearch
+    $viewport = Find-SidebarElement AutomationId RoomIconViewport
+    if (-not (Test-UiRegressionElementWithin $search $viewport $root)) {
+        throw 'Room icon search must fit within its scrollable picker and window.'
+    }
+    $headerBounds = $search.Current.BoundingRectangle
+    foreach ($category in @('All', 'Living', 'Bedrooms', 'Kitchen', 'Bathroom', 'Other')) {
+        $categoryButton = Find-SidebarElement AutomationId "RoomIconCategory-$category"
+        if (-not (Test-UiRegressionElementWithin $categoryButton $viewport $root)) {
+            throw "Room category '$category' must wrap inside the picker without horizontal scrolling."
+        }
+    }
+    $choices = Find-SidebarElement AutomationId RoomIconChoices
+    $scroll = $choices.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+    if ($scroll.Current.HorizontallyScrollable -or -not $scroll.Current.VerticallyScrollable) {
+        throw 'The full room catalog must scroll vertically, not horizontally.'
+    }
+    $scroll.SetScrollPercent(-1, 100)
+    $null = Wait-UiRegressionState -Description 'room grid scrolls to final choices' -Condition {
+        $scroll.Current.VerticalScrollPercent -ge 99
+    }
+    $lastIcon = Find-SidebarElement AutomationId 'RoomIconOption-fa-solid:fire-extinguisher'
+    if (-not (Test-UiRegressionElementWithin $lastIcon $viewport $root) -or
+        -not $headerBounds.Equals($search.Current.BoundingRectangle)) {
+        throw 'The last room icon must be reachable without moving the fixed search header.'
+    }
+    foreach ($category in @('All', 'Living', 'Bedrooms', 'Kitchen', 'Bathroom', 'Other')) {
+        if (-not (Test-UiRegressionElementWithin (Find-SidebarElement AutomationId "RoomIconCategory-$category") $viewport $root)) {
+            throw 'Room categories must stay visible while scrolling the icon grid.'
+        }
+    }
+    Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-scrolled-$CaptureName.png")
+    $scroll.SetScrollPercent(-1, 0)
+    $null = Wait-UiRegressionState -Description 'room grid returns to first choices' -Condition {
+        $scroll.Current.VerticalScrollPercent -le 1
+    }
+    Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-all-$CaptureName.png")
+    $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('laundry')
+    $null = Find-SidebarElement Name 'Detergent, suggested room: Laundry room'
+    (Find-SidebarElement AutomationId 'RoomIconCategory-Living').GetCurrentPattern(
+        [System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    $null = Wait-UiRegressionState -Description 'room category and search combine' -Condition {
+        (Find-SidebarElement AutomationId RoomIconStatus).Current.Name.StartsWith('No matching icons.')
+    }
+    (Find-SidebarElement AutomationId 'RoomIconCategory-All').GetCurrentPattern(
+        [System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    $search.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('master bedroom')
+    $option = Find-SidebarElement AutomationId 'RoomIconOption-fa-solid:bed'
+    if ($option.Current.Name -ne 'Bed, suggested room: Master bedroom') {
+        throw 'Room icon option must expose both the icon label and suggested room.'
+    }
+    Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-picker-$CaptureName.png")
+    $option.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $option.SetFocus()
+    [SidebarReviewKeyboard]::Tap(0x0D)
+    $button = Find-SidebarElement AutomationId RoomIconPicker
+    if ($button.Current.Name -ne 'Room icon: Bed, suggested room: Master bedroom') {
+        throw 'Keyboard room selection must update the compact control.'
+    }
+    $null = Wait-UiRegressionState -Description 'room selection dismisses flyout and restores focus' -Condition {
+        -not (Find-SidebarElement AutomationId RoomIconSearch -Optional) -and $button.Current.HasKeyboardFocus
+    }
+    $preview = Find-SidebarElement AutomationId RoomDevicesPreview
+    if (-not $preview.Current.Name.EndsWith(", $ExpectedShortName") -or
+        $preview.Current.Name -notlike '*Bed, suggested room: Master bedroom*') {
+        throw 'Room preview must retain the actual Short name, not the suggested room.'
+    }
+    Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory "room-editor-$CaptureName.png")
+    Invoke-PeopleRoomsElement AutomationId RoomIconPicker
+    (Find-SidebarElement AutomationId RoomIconSearch).GetCurrentPattern(
+        [System.Windows.Automation.ValuePattern]::Pattern).SetValue('no-such-room-icon')
+    $null = Wait-UiRegressionState -Description 'room choice retained outside empty search' -Condition {
+        (Find-SidebarElement AutomationId RoomIconStatus).Current.Name -like 'No matching icons.*'
+    }
+    $search = Find-SidebarElement AutomationId RoomIconSearch
+    $search.SetFocus()
+    $null = Wait-UiRegressionState -Description 'room search focused before Escape' -Condition {
+        $search.Current.HasKeyboardFocus
+    }
+    [SidebarReviewKeyboard]::Tap(0x1B)
+    $null = Wait-UiRegressionState -Description 'room flyout dismissed by Escape' -Condition {
+        -not (Find-SidebarElement AutomationId RoomIconSearch -Optional)
+    }
+    $button = Find-SidebarElement AutomationId RoomIconPicker
+    $null = Wait-UiRegressionState -Description 'room Escape restores focus' -Condition {
+        $button.Current.HasKeyboardFocus
+    }
+    if ($button.Current.Name -ne 'Room icon: Bed, suggested room: Master bedroom') {
+        throw 'Escape must return focus without changing the selected room icon.'
+    }
+    Invoke-PeopleRoomsElement AutomationId RoomIconPicker
+    $close = Find-SidebarElement AutomationId RoomIconClose
+    if (-not (Test-UiRegressionElementWithin $close (Find-SidebarElement AutomationId RoomIconViewport) $root)) {
+        throw 'Room picker Close must remain visible within the popup and window.'
+    }
+    $close.SetFocus()
+    $null = Wait-UiRegressionState -Description 'room Close receives keyboard focus' -Condition {
+        $close.Current.HasKeyboardFocus
+    }
+    [SidebarReviewKeyboard]::Tap(0x0D)
+    $null = Wait-UiRegressionState -Description 'room Close dismisses only the picker and returns focus' -Condition {
+        -not (Find-SidebarElement AutomationId RoomIconSearch -Optional) -and
+            $button.Current.HasKeyboardFocus -and $button.Current.Name -eq 'Room icon: Bed, suggested room: Master bedroom'
+    }
 }
 
 function Test-PersonPortraitAccessibility {
@@ -961,6 +1081,10 @@ function Test-PersonPortraitAccessibility {
             Set-PeopleRoomsText 'Short name' 'III'
             Select-PersonEmojiForReview 'III' ($theme.Replace(' ', '-').ToLowerInvariant())
             Invoke-PeopleRoomsElement Name Cancel
+            Invoke-PeopleRoomsElement AutomationId AddRoomButton PeopleRoomsPage
+            Set-PeopleRoomsText 'Short name' 'III'
+            Select-RoomIconForReview 'III' ($theme.Replace(' ', '-').ToLowerInvariant())
+            Invoke-PeopleRoomsElement Name Cancel
         }
         Stop-SidebarApp
         $key.SetValue('TextScaleFactor', 200, [Microsoft.Win32.RegistryValueKind]::DWord)
@@ -978,6 +1102,10 @@ function Test-PersonPortraitAccessibility {
         Invoke-PeopleRoomsElement AutomationId AddPersonButton PeopleRoomsPage
         Set-PeopleRoomsText 'Short name' 'III'
         Select-PersonEmojiForReview 'III' 'narrow-text-200-high-contrast'
+        Invoke-PeopleRoomsElement Name Cancel
+        Invoke-PeopleRoomsElement AutomationId AddRoomButton PeopleRoomsPage
+        Set-PeopleRoomsText 'Short name' 'III'
+        Select-RoomIconForReview 'III' 'narrow-text-200-high-contrast'
         Invoke-PeopleRoomsElement Name Cancel
         $failed = $false
     }
@@ -1039,12 +1167,14 @@ function Test-PeopleRoomsFlows {
         Set-PeopleRoomsText 'Short name' $short
         Set-PeopleRoomsText 'Notes (optional)' 'Original notes'
         if ($category -eq 'Person') { Select-PersonEmojiForReview $short }
+        else { Select-RoomIconForReview $short }
         Invoke-PeopleRoomsElement Name Save
         Invoke-PeopleRoomsElement Name "Actions for $name" $pageId
         Invoke-PeopleRoomsElement Name Edit
         if ($category -eq 'Person') {
             $null = Find-SidebarElement Name 'Person icon: Manager, Woman 2'
         }
+        else { $null = Find-SidebarElement Name 'Room icon: Bed, suggested room: Master bedroom' }
         Set-PeopleRoomsText 'Notes (optional)' 'Saved notes'
         Invoke-PeopleRoomsElement Name Save
         Open-PeopleRoomsDetails $name $pageId
@@ -1078,10 +1208,21 @@ function Test-PeopleRoomsFlows {
             [SidebarReviewKeyboard]::Tap(0x0D)
             $null = Find-SidebarElement Name 'Person icon: Manager, Man 1'
         }
+        else {
+            Invoke-PeopleRoomsElement AutomationId RoomIconPicker
+            (Find-SidebarElement AutomationId RoomIconSearch).GetCurrentPattern(
+                [System.Windows.Automation.ValuePattern]::Pattern).SetValue('laundry')
+            $option = Find-SidebarElement AutomationId 'RoomIconOption-fa-solid:jug-detergent'
+            $option.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            $option.SetFocus()
+            [SidebarReviewKeyboard]::Tap(0x0D)
+            $null = Find-SidebarElement Name 'Room icon: Detergent, suggested room: Laundry room'
+        }
         Invoke-PeopleRoomsElement Name Cancel
         $null = Find-PeopleRoomsElement Name $name $detailId
         Invoke-PeopleRoomsElement AutomationId "Edit${category}DetailButton" $detailId
         if ($category -eq 'Person') { $null = Find-SidebarElement Name 'Person icon: Manager, Woman 2' }
+        else { $null = Find-SidebarElement Name 'Room icon: Bed, suggested room: Master bedroom' }
         Set-PeopleRoomsText 'Full name' "$name edited"
         Invoke-PeopleRoomsElement Name Save
         $null = Find-PeopleRoomsElement Name "$name edited" $detailId
@@ -1155,6 +1296,21 @@ function Test-PeopleRoomsPersistenceErrors {
         Invoke-PeopleRoomsElement Name 'Actions for Retained draft' PeopleRoomsPage
         Invoke-PeopleRoomsElement Name Edit
         $null = Find-SidebarElement Name 'Person icon: Manager, Woman 2'
+        Invoke-PeopleRoomsElement Name Cancel
+        Invoke-PeopleRoomsElement AutomationId AddRoomButton PeopleRoomsPage
+        Set-PeopleRoomsText 'Full name' 'Persisted custom room'
+        Set-PeopleRoomsText 'Short name' 'CR'
+        Select-RoomIconForReview 'CR' 'restart'
+        Invoke-PeopleRoomsElement Name Save
+        Stop-SidebarApp
+        Start-SidebarApp
+        Select-SidebarPage 'People & rooms' 'Search people and rooms'
+        Invoke-PeopleRoomsElement Name 'Actions for Persisted custom room' PeopleRoomsPage
+        Invoke-PeopleRoomsElement Name Edit
+        $null = Find-SidebarElement Name 'Room icon: Bed, suggested room: Master bedroom'
+        $fullName = (Find-PeopleRoomsElement Name 'Full name').GetCurrentPattern(
+            [System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+        if ($fullName -ne 'Persisted custom room') { throw 'An icon suggestion renamed the room.' }
         Invoke-PeopleRoomsElement Name Cancel
         Stop-SidebarApp
         Set-Content -LiteralPath $database -Value 'not a SQLite database' -Encoding ASCII

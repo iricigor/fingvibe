@@ -43,7 +43,20 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="Choose an icon" FontSize="20" FontWeight="SemiBold" />
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Choose an icon" FontSize="20" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Click="Close_Click" VerticalAlignment="Top"
+                                    Style="{StaticResource SubtleButtonStyle}" Padding="8"
+                                    AutomationProperties.Name="Close person icon picker"
+                                    AutomationProperties.AutomationId="PersonIconClose" ToolTipService.ToolTip="Close">
+                                <FontIcon Glyph="&#xE711;" FontSize="14" />
+                            </Button>
+                        </Grid>
                         <TextBox x:Name="IconSearch" Grid.Row="1" PlaceholderText="Search people, professions, hairstyles..."
                                  AutomationProperties.Name="Search people icons"
                                  AutomationProperties.AutomationId="PersonIconSearch"

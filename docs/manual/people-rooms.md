@@ -21,7 +21,7 @@ Editing a suggested short name stops its automatic updates.
 In the person editor, open **Icon** to browse faces and upper-body emoji
 portraits. Search by name or profession, or use **People**, **Hair**,
 **Professions** and **Fantasy**. **Existing icons** keeps the original
-monochrome choices available. Room icons are unchanged.
+monochrome choices available.
 
 **Include variants** starts off and shows one primary choice per portrait type.
 Turn it on for the two predefined light/medium-light tone variants and, where
@@ -31,6 +31,11 @@ does not replace your current choice, even if it is outside the visible results.
 Choose an icon to close the picker; save the person to persist it. Cancelling
 the editor discards the change.
 
+Both person and room pickers have a top-right **Close** (X) button. Close dismisses
+only the picker, retains the selected icon and returns focus to the icon control;
+it does not save or cancel the editor. Escape and clicking outside also dismiss
+the picker.
+
 The **Devices table** preview shows the selected icon beside the existing short
 name at table scale. Surrounding sample cells and their backgrounds fade into
 the dialog, including partially faded Last seen text. It is not a
@@ -39,6 +44,31 @@ beside the icon rather than overlapping letters on the face. Emoji artwork
 depends on the installed Windows font. Newer emoji sequences are offered only
 on compatible Windows versions; a saved newer icon remains retained, with a
 generic display and an explanation in the editor on an older Windows version.
+
+### Choose a room icon
+
+Open **Icon** in the room editor for a searchable, categorized grid of 49
+monochrome **Font Awesome Free** solid icons. Search by object or suggested room,
+such as **Bed**, **master bedroom**, **lounge** or **laundry**. Each new choice
+shows its icon name and a suggested room or area underneath. These suggestions
+never rename or restrict your room; use any icon with your own Full name and
+Short name. The **Devices table** preview uses your actual Short name.
+
+Use **All**, **Living**, **Bedrooms**, **Kitchen**, **Bathroom** or **Other**.
+Other combines work, hobbies, utility, equipment and outdoor icons. The original
+eight Fluent choices join their matching categories, with their saved appearance
+unchanged. Category buttons wrap when space is limited. The search and filters
+stay visible while only the icon grid scrolls vertically.
+Filtering retains your selection; choose an icon
+and save to persist it, or cancel the editor to discard changes. Unavailable
+saved IDs display a generic room icon and remain preserved until explicitly
+replaced. Saved artwork appears in room lists, details, the Room map and Devices.
+Room symbols follow the theme foreground, while people emoji remain colorful.
+
+The bundled, unmodified Font Awesome Free 6.7.2 solid font is by
+[Fonticons, Inc.](https://fontawesome.com/) and uses the SIL Open Font License
+1.1. Its license and attribution ship beside the font in `Assets\Fonts`.
+No Pro icons, double-bed/two-person additions or runtime icon downloads are used.
 
 [![People & rooms page with shared search and short-name badges](../screenshots/manual/people.png)](../screenshots/manual/people.png)
 

@@ -1073,14 +1073,23 @@ For private-prefix virtual devices, corrections instead belong to the persistent
 
 ### People and rooms
 
-Each person and room can select a predefined monochrome **Icon** in Add/Edit.
-People offers person silhouettes; Rooms offers room, home, bedroom (sleep),
-kitchen (cup), living room (TV), office (briefcase), garage (car), and garden
-(leaf) symbols. The selected icon appears at 16 DIP beside the name in the
-People/Rooms list and at 48 DIP above the short name in its detail header.
-Icons follow theme text colors, including high contrast, and do not replace
-names or accessible labels. They are decorative: assignments, device tables,
-assignment pickers, search, sorting, and response counts are unchanged.
+People offer searchable emoji portraits and the original silhouettes.
+Rooms offer 49 bundled Font Awesome Free 6.7.2 solid icons in a searchable,
+categorized picker, alongside the original eight Fluent room symbols in matching
+categories: **All**, **Living**, **Bedrooms**, **Kitchen**, **Bathroom** and
+**Other**. Other includes work, hobbies, utility, equipment and outdoors. Category
+buttons wrap; the header stays fixed while only the icon grid scrolls vertically.
+Room choices show an object name and suggested room/area;
+search matches both and useful aliases. Suggestions never rename or restrict
+rooms. Both editors preview the selected artwork beside the actual Short name
+at Devices-table scale. Filtering never replaces the current selection.
+Room artwork follows theme foreground colors, including high contrast, while
+people emoji remain colorful. Saved artwork appears in lists, details and
+Devices; rooms also use it on the Room map. Icons do not replace names or
+accessible labels, or change assignments, sorting or response counts.
+The original unmodified Font Awesome font and its SIL Open Font License 1.1
+and attribution ship in `Assets\Fonts`; no Pro artwork or runtime downloads
+are used. See [People and rooms](manual/people-rooms.md#choose-a-room-icon).
 Choices are saved with each entry as stable IDs. Existing entries use a generic
 person or room icon; an unavailable saved ID displays the generic icon with a
 diagnostic and remains preserved unless a different choice is selected.
