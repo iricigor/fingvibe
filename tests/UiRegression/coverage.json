@@ -662,6 +662,8 @@
           "functions": [
             { "name": "Find-ExpansionRow", "refactored": true },
             { "name": "Find-ExpansionParts", "refactored": true },
+            { "name": "Get-MacExpansionGeometry", "refactored": true },
+            { "name": "Test-MacExpansionAlignment", "refactored": true },
             { "name": "Test-ExpansionInk", "refactored": true },
             { "name": "Test-MacExpansionHighContrast", "refactored": true },
             { "name": "Set-ExpansionTextScale", "refactored": true },
@@ -669,6 +671,7 @@
             { "name": "Test-MacExpansionTextScale", "refactored": true }
           ],
           "captures": [
+            "a662313c39461f5d4b5c2309528ebaa8b1bcd0e1d080ec1316d9e988dfaf75b4",
             "f78987a7389e6ca2da85cba6a1ebbe4a0dc6461e2318e6185413a2122f9e7699",
             "83e9930d94795f303e615a2bdd32b93f63c892636cc07b51d414f744f862ad18",
             "4ce23e01a5898416da27e38d919cec00b06f7d662e67532c3ee280cce6003e84",
@@ -1517,6 +1520,7 @@
     }
   ],
   "refactorNotes": [
+    "#747 adds mixed ordinary/virtual icon and name geometry checks to Expansion at Standard/Compact density and 640/1280 DIP widths, with keyboard expand/collapse position comparisons and four captures. Existing fixture data, assertions and captures are retained.",
     "#254 user-directed runner split: Refresh and PeopleRooms retain their shared fixture/order in scan-flows; Progress runs independently in scan-presentation from its own Setup/Ready and cleanup. Progress uses synthetic scan-hold/progress inputs, not inventory supplied by Refresh. All modules, assertions and captures are retained; scenarioOrder remains original provenance, with relative order preserved within each group.",
     "Definitions, behavioral assertions, capture call sites and module order are mapped to the immutable baseline. Hashes normalize CRLF and outer whitespace. Baseline scenario ranges first remove their enclosing try block four-space indentation, exactly as extraction did.",
     "Explicit refactored functions migrate readiness, scoping, capture timing and process cleanup. Setup creates isolated fixtures; Test-DeviceRefresh rejects the normal user snapshot fallback. All other function bodies and scenarios remain byte-equivalent after normalization.",

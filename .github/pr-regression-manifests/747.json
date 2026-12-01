@@ -1,0 +1,22 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 747,
+  "category": "ui",
+  "changedBehavior": "Devices rows reserve a minimal leading expansion-control column and consistently spaced type icons for ordinary, collapsed and expanded virtual devices.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "documentation-publish",
+    "native-pr-matrix",
+    "native-devices-row-expansion"
+  ],
+  "expectedAssertions": [
+    "Every name cell reserves a 24-DIP expansion-control column followed by a fixed 8-DIP icon gap, independent of MAC history.",
+    "Ordinary and virtual icon-container left edges align within 1 DIP in Standard and Compact density at 640 and 1280 DIP window widths.",
+    "Keyboard expansion and collapse preserve the icon and name horizontal positions within 1 DIP.",
+    "Ordinary rows expose no placeholder chevron; virtual rows retain their accessible 24-DIP expansion target.",
+    "Icons and names remain contained and nonoverlapping in mixed ordinary and virtual rows; existing search, navigation, high contrast and enlarged-text expansion checks remain intact."
+  ]
+}

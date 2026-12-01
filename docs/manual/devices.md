@@ -232,6 +232,8 @@ to three earlier addresses. Each line keeps that MAC's own IP address,
 manufacturer, status and Last seen evidence. Additional addresses are
 summarized; the complete history remains in Device Details. The chevron alone
 changes expansion; choosing the rest of the row still opens Device Details.
+The chevron has its own leading column, left blank on ordinary rows, so
+device-type icons stay aligned whether rows are collapsed or expanded.
 
 Search can reveal an earlier MAC or IP address that is outside the three-line
 preview. The matching row expands while the search is active, then returns to

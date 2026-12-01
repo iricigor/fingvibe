@@ -60,6 +60,75 @@ function Find-ExpansionParts($Row, [string] $Id) {
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $Id)))
 }
 
+function Get-MacExpansionGeometry {
+    $virtual = Find-ExpansionRow
+    $ordinary = @(Get-DeviceRows) | Where-Object {
+        $_.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty, 'Expansion normal'))
+    } | Select-Object -First 1
+    if (-not $virtual -or -not $ordinary) { throw 'Alignment requires both ordinary and virtual rows.' }
+    if (@(Find-ExpansionParts $ordinary 'DeviceMacExpansionButton').Count -ne 0) {
+        throw 'Ordinary rows must leave the leading control column empty, without a placeholder chevron.'
+    }
+    $virtualIcon = (Get-VisibleDeviceChild $virtual AutomationId DeviceIcon).Current.BoundingRectangle
+    $ordinaryIcon = (Get-VisibleDeviceChild $ordinary AutomationId DeviceIcon).Current.BoundingRectangle
+    $virtualName = (Get-VisibleDeviceChild $virtual AutomationId DeviceNameText).Current.BoundingRectangle
+    $ordinaryName = (Get-VisibleDeviceChild $ordinary AutomationId DeviceNameText).Current.BoundingRectangle
+    $button = (Get-VisibleDeviceChild $virtual AutomationId DeviceMacExpansionButton).Current.BoundingRectangle
+    if ([Math]::Abs($virtualIcon.Left - $ordinaryIcon.Left) -gt $scale -or
+        [Math]::Abs($virtualName.Left - $ordinaryName.Left) -gt $scale) {
+        throw "Ordinary and virtual icons/names must align within 1 DIP. Icons=$ordinaryIcon / $virtualIcon; names=$ordinaryName / $virtualName."
+    }
+    if ([Math]::Abs($button.Width / $scale - 24) -gt 1 -or
+        [Math]::Abs($button.Height / $scale - 24) -gt 1 -or
+        [Math]::Abs(($virtualIcon.Left - $button.Right) / $scale - 8) -gt 1) {
+        throw "The leading column must retain the 24-DIP target and 8-DIP icon gap. Button=$button; icon=$virtualIcon."
+    }
+    foreach ($pair in @(@($virtual, $virtualIcon, $virtualName), @($ordinary, $ordinaryIcon, $ordinaryName))) {
+        $rowBounds = $pair[0].Current.BoundingRectangle
+        if ($pair[1].IsEmpty -or $pair[2].IsEmpty -or
+            -not $rowBounds.Contains($pair[1]) -or -not $rowBounds.Contains($pair[2]) -or
+            $pair[1].Right -gt $pair[2].Left -or $pair[2].Width -le 0) {
+            throw "Device icons and names must remain visible, contained and nonoverlapping. Row=$rowBounds; icon=$($pair[1]); name=$($pair[2])."
+        }
+    }
+    return @{ IconLeft = $virtualIcon.Left; NameLeft = $virtualName.Left }
+}
+
+function Test-MacExpansionAlignment {
+    foreach ($density in @('Standard', 'Compact')) {
+        Set-DeviceWidth 1280
+        Select-DevicePage Settings
+        Set-DeviceFilterChoice CompactRowsSwitch $density
+        Select-DevicePage DevicesNavItem
+        foreach ($width in @(1280, 640)) {
+            Set-DeviceWidth $width
+            $collapsed = Get-MacExpansionGeometry
+            foreach ($expanded in @($true, $false)) {
+                $candidate = Find-ExpansionRow
+                $candidate.SetFocus()
+                [DevicesReviewInput]::Tap($(if ($expanded) { 0x27 } else { 0x25 }))
+                $null = Wait-UiRegressionState -Description "$density/$width MAC expansion=$expanded" -Condition {
+                    $current = Find-ExpansionRow
+                    if (-not $current) { return $false }
+                    @(Find-ExpansionParts $current 'DeviceMacExpansionLabel').Count -eq $(if ($expanded) { 3 } else { 0 })
+                }
+                $geometry = Get-MacExpansionGeometry
+                if ([Math]::Abs($geometry.IconLeft - $collapsed.IconLeft) -gt $scale -or
+                    [Math]::Abs($geometry.NameLeft - $collapsed.NameLeft) -gt $scale) {
+                    throw "Expansion must not shift icons or names by more than 1 DIP ($density/$width, expanded=$expanded)."
+                }
+                if ($expanded) { $null = Save-DeviceCapture "devices-mac-alignment-$density-$width" }
+            }
+        }
+    }
+    Set-DeviceWidth 1280
+    Select-DevicePage Settings
+    Set-DeviceFilterChoice CompactRowsSwitch Standard
+    Select-DevicePage DevicesNavItem
+}
+
 function Test-ExpansionInk([object[]] $Elements, [int[]] $SystemColors) {
     # Require real high-contrast ink while allowing anti-aliased coverage of a small icon.
     $capture = Save-DeviceCapture 'devices-mac-expansion-high-contrast'
@@ -294,6 +363,9 @@ try {
     if (-not $chevron -or $chevron.Current.Name -ne 'Show 5 more MAC addresses') {
         throw 'A multi-MAC virtual row must expose the count-aware collapsed chevron.'
     }
+    Test-MacExpansionAlignment
+    $row = Find-ExpansionRow
+    $chevron = Get-VisibleDeviceChild $row AutomationId DeviceMacExpansionButton
     $chevron.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Wait-UiRegressionState -Description 'three earlier MAC rows' -Condition {
         $row.FindAll([System.Windows.Automation.TreeScope]::Descendants,
