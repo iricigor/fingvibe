@@ -1,5 +1,10 @@
 # Find your way around
 
+The **FingVibe** name and **LAN scanner** stay at the top of the window, above
+the menu and the page. Each page sits on its own rounded surface beside the menu.
+The faint network artwork behind the top of the window is decoration only; it is
+hidden in Windows high contrast and in narrow windows.
+
 The left menu switches pages. **Scan LAN** and the network-status circle are in
 the title bar on every page. The arrow beside Scan LAN opens the network picker
 and scan freshness/scheduling information. Changing pages does not start a scan.
@@ -19,13 +24,19 @@ The text labels remain the instructions.
 
 ## Tools
 
+**Tools** follows **People & rooms** in the menu; **Settings** stays at the
+bottom. While Tools or one of its tools is open, the menu lists the six tools
+beneath it, so you can switch tools directly. The list hides again when you open
+another page. When the menu is an icon rail, choose the Tools icon to show the
+same list as a pop-up menu.
+
 Tool cards fill two equal-width columns, read left to right:
 **SQL editor** and **Import from Fing**, then **Speed test** and
 **Room map**, then **Network health** and **Database backups**.
 Scroll down in a small window to reach later cards. Keyboard focus follows
 that same order.
 
-The Room map has no sidebar item. Open it from **Tools**, from the Rooms
+Open the Room map from **Tools** (its menu item or card), from the Rooms
 section of **People & rooms**, or from the Network health diagram.
 Its Back action names the page where you opened it: **Rooms**, **Tools**, or
 **Network health**. It keeps that destination after a visit to device or room details.
@@ -62,7 +73,8 @@ A larger network-size explanation does not remove that safety limit.
 ## Resize the menu
 
 Drag the menu's right edge to change its width. A narrow menu becomes an icon
-rail. Use the menu button to reopen the labels. Wide-window width and collapse
+rail. Select **«** beside **Navigation** to collapse it, and the menu button to
+reopen the labels. Wide-window width and collapse
 choices are remembered; automatic changes for a small window are not.
 
 You can focus the divider and use **Left/Right** arrow keys.

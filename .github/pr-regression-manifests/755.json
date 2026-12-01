@@ -1,0 +1,29 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 755,
+  "category": "ui",
+  "changedBehavior": "Every page sits on a rounded, translucent content surface below a full-width FingVibe identity row with faded, decorative network artwork, which is hidden in high contrast and narrow windows. Tools follows People & rooms with its six tools as inline sidebar subtabs, shown only while Tools is open, and Settings stays alone at the bottom. The Devices status totals, search and filters, and the People & rooms search, share the page header beside the title and wrap beneath it when narrow.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-sidebar-scan-flows",
+    "native-sidebar-scan-presentation",
+    "native-devices-presentation",
+    "native-devices-filters-previews",
+    "native-tools-utilities",
+    "native-tools-maintenance",
+    "native-tools-sql-speed"
+  ],
+  "expectedAssertions": [
+    "The identity row keeps FingVibe and LAN scanner visible at every navigation width, while navigation labels still appear at 160 DIPs and above.",
+    "The sidebar keeps the identity row's window background in every theme and overlay layout; pages start 24 DIPs inside their content surface.",
+    "Tools directly follows People & rooms and Settings stays pinned at the bottom.",
+    "Tools subtabs list the six tools in order, open each destination, follow landing cards, Room map and Back, and hide after leaving Tools.",
+    "Devices status totals sit beside the title at wide widths, sharing the summary row; search absorbs window growth and filters stay usable down to 480-DIP windows.",
+    "Page titles and Back keep one shared header geometry and stay fixed while bodies scroll, including at 200% text."
+  ]
+}
