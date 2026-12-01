@@ -125,7 +125,10 @@ function Set-DevicePickerChoice([string] $Field, [string] $Search, [string] $Opt
     } "$Field search"
     (Find-DiscoveryControl "${Field}Search").GetCurrentPattern(
         [System.Windows.Automation.ValuePattern]::Pattern).SetValue($Search)
-    Wait-DiscoveryState { Find-DiscoveryControl "${Field}Option-$Option" -Optional } "$Field option $Option"
+    Wait-DiscoveryState {
+        (Find-DiscoveryControl "${Field}Status").Current.Name -like "1 choice.*" -and
+            (Find-DiscoveryControl "${Field}Option-$Option" -Optional)
+    } "$Field filtered option $Option"
     $tile = Find-DiscoveryControl "${Field}Option-$Option"
     $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
     $tile.SetFocus()

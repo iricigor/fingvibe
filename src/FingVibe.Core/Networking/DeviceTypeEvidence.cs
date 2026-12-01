@@ -19,7 +19,11 @@ internal static class DeviceTypeEvidence
         Product(DeviceType.SmartHomeHub, @"Hue[ -]?Bridge|SmartThings[ -]?Hub"),
         Product(DeviceType.RobotVacuum, @"Roomba[\w.-]*|Roborock[\w.-]*"),
         Product(DeviceType.Thermostat, @"Nest[ -](?:Learning[ -])?Thermostat"),
-        Product(DeviceType.VideoDoorbell, @"Ring[ -](?:Video[ -])?Doorbell")
+        Product(DeviceType.VideoDoorbell, @"Ring[ -](?:Video[ -])?Doorbell"),
+        Product(DeviceType.Alarm, @"(?:smart[ -])?siren"),
+        Product(DeviceType.Blinds, @"(?:smart[ -])?(?:blinds|curtains)"),
+        Product(DeviceType.CarbonMonoxideDetector, @"(?:CO|carbon[ -]monoxide)[ -](?:detector|sensor)"),
+        Product(DeviceType.DoorWindowSensor, @"(?:door|window)[ -](?:contact[ -])?sensor")
     ];
 
     private static readonly (DeviceType Type, Regex Pattern)[] Labels =

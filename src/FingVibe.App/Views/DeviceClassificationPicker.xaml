@@ -37,8 +37,7 @@
                                       HorizontalContentAlignment="Left" Click="AutomaticChoice_Click">
                             <StackPanel Spacing="4">
                                 <TextBlock x:Name="AutomaticLabel" TextWrapping="Wrap" FontWeight="SemiBold" />
-                                <TextBlock x:Name="AutomaticHelp" TextWrapping="Wrap" FontSize="12"
-                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock x:Name="AutomaticHelp" TextWrapping="Wrap" FontSize="12" />
                             </StackPanel>
                         </ToggleButton>
                         <TextBlock x:Name="PickerStatus" TextWrapping="Wrap" FontSize="12"
@@ -47,7 +46,7 @@
                         <GridView x:Name="ChoicesGrid" IsItemClickEnabled="True" SelectionMode="Single"
                                   ScrollViewer.VerticalScrollBarVisibility="Disabled"
                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                  ItemClick="ChoicesGrid_ItemClick" KeyDown="ChoicesGrid_KeyDown"
+                                  ItemClick="ChoicesGrid_ItemClick"
                                   SelectionChanged="ChoicesGrid_SelectionChanged"
                                   ContainerContentChanging="ChoicesGrid_ContainerContentChanging">
                             <GridView.ItemsPanel>

@@ -34,6 +34,7 @@ public sealed partial class DeviceClassificationPicker : UserControl
     public DeviceClassificationPicker()
     {
         InitializeComponent();
+        ChoicesGrid.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(ChoicesGrid_KeyDown), handledEventsToo: true);
         foreach (var category in new[] { "All", "Computers", "Mobile", "Networking", "Media", "Office",
                      "Appliances", "Smart home & IoT", "Storage", "Other", "Existing icons" })
         {
@@ -90,6 +91,10 @@ public sealed partial class DeviceClassificationPicker : UserControl
         AutomationProperties.SetName(PickerPanel, PickerTitle.Text);
         AutomationProperties.SetName(SearchBox, _icons ? "Search device icons" : "Search device types");
         AutomationProperties.SetName(ChoicesGrid, _icons ? "Device icons" : "Device types");
+        var categories = AllOptions().Select(option => option.Category).ToHashSet(StringComparer.Ordinal);
+        foreach (var button in CategoriesPanel.Children.OfType<ToggleButton>())
+            button.Visibility = (string)button.Tag == "All" || categories.Contains((string)button.Tag)
+                ? Visibility.Visible : Visibility.Collapsed;
         UpdateSelection();
     }
 
@@ -152,9 +157,10 @@ public sealed partial class DeviceClassificationPicker : UserControl
     private void ShowPending()
     {
         AutomaticChoice.IsChecked = _pending is null;
+        var count = _visibleCount == 1 ? "1 choice" : $"{_visibleCount} choices";
         PickerStatus.Text = _visibleCount == 0 ? "No matches. Change the search or category."
-            : _pending is not null && ChoicesGrid.SelectedItem is null ? $"{_visibleCount} choices. The selection is retained outside this filter."
-            : $"{_visibleCount} choices. Selected: {_pending?.Label ?? _automaticLabel}.";
+            : _pending is not null && ChoicesGrid.SelectedItem is null ? $"{count}. The selection is retained outside this filter."
+            : $"{count}. Selected: {_pending?.Label ?? _automaticLabel}.";
         var artwork = _pending is { } pending
             ? new DeviceIconChoice(pending.Id, pending.Label, pending.Glyph, pending.FontFamily, pending.Category)
             : DeviceIconCatalog.Resolve(_effectiveType, virtualDevice: _icons && _virtual);
@@ -185,7 +191,7 @@ public sealed partial class DeviceClassificationPicker : UserControl
         PickerPanel.Height = Math.Max(180, Math.Min(760, root.Size.Height - 96));
     }
 
-    private void FlyoutRoot_Changed(XamlRoot sender, XamlRootChangedEventArgs args) { Resize(); RefreshChoices(); }
+    private void FlyoutRoot_Changed(XamlRoot sender, XamlRootChangedEventArgs args) => Resize();
 
     private void PickerFlyout_Closed(object? sender, object args)
     {
@@ -223,6 +229,7 @@ public sealed partial class DeviceClassificationPicker : UserControl
             _pending = option;
             ShowPending();
             args.Handled = true;
+            UseButton.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
             UseButton.Focus(FocusState.Programmatic);
         }
     }
