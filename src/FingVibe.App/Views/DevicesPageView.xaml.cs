@@ -282,10 +282,21 @@ public sealed partial class DevicesPageView : UserControl
         Grid.SetColumnSpan(ResultSearchBox, stackedSearch ? 2 : 1);
     }
 
+    private void DevicesPage_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Keep the toolbar beside the title while its search and filters stay usable, otherwise wrap it beneath.
+        var available = e.NewSize.Width - DevicesHeaderRow.DesiredSize.Width - DevicesPage.ColumnSpacing;
+        var beside = available >= 560 * _uiSettings.TextScaleFactor;
+        Grid.SetRow(DevicesHeaderActions, beside ? 0 : 1);
+        Grid.SetColumn(DevicesHeaderActions, beside ? 1 : 0);
+        Grid.SetColumnSpan(DevicesHeaderActions, beside ? 1 : 2);
+        DevicesHeaderActions.Margin = new Thickness(0, beside ? 0 : 12, 0, 0);
+    }
+
     private void DeviceSummary_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         var scale = _uiSettings.TextScaleFactor;
-        var inline = e.NewSize.Width >= 850 * scale;
+        var inline = e.NewSize.Width >= 760 * scale;
         var narrow = e.NewSize.Width < 600 * scale;
         LayoutStatusCounts(narrow
             ? Math.Clamp((int)((e.NewSize.Width + 8) / (105 * scale + 8)), 1, 4)

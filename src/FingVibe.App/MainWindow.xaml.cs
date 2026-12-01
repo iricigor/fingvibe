@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using FingVibe.App.Views;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -31,11 +32,16 @@ public sealed partial class MainWindow : Window
         InitializeIspLogo();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Scanner.ico"));
         ToolsPage.ActivityCoordinator = _networkActivityCoordinator;
+        ToolsPage.DestinationChanged += ToolsPage_DestinationChanged;
+        MainNavigation.PaneOpened += (_, _) => UpdateToolsNavigationExpansion();
+        MainNavigation.PaneClosing += (_, _) => ToolsNavItem.IsExpanded = false;
+        MainNavigation.DisplayModeChanged += (_, _) => UpdateToolsNavigationExpansion();
         ToolsPage.ConfigureSqlEditor(IsUiReview && string.IsNullOrEmpty(ReviewInventoryPath) ? null : InventoryPath);
         InitializeBackups();
         _scanExecution = new ScanExecution(_networkActivityCoordinator, this);
         this.AppWindow.Closing += MainWindow_Closing;
         InitializeAppearance();
+        InitializeHeaderArtwork();
         InitializeDeviceTableSettings();
         InitializePeopleRoomsViews();
         InitializePeriodicScans();
@@ -126,6 +132,11 @@ public sealed partial class MainWindow : Window
         NavigationView sender,
         NavigationViewSelectionChangedEventArgs args)
     {
+        if (_syncingNavigationSelection)
+        {
+            return;
+        }
+
         if (args.IsSettingsSelected)
         {
             SettingsPage.ShowPreferences();
@@ -133,7 +144,17 @@ public sealed partial class MainWindow : Window
         }
         else if (args.SelectedItem is NavigationViewItem { Tag: string tag })
         {
-            ShowPage(GetPage(tag));
+            if (tag.StartsWith(ToolTagPrefix, StringComparison.Ordinal))
+            {
+                _ = OpenToolAsync(tag[ToolTagPrefix.Length..]);
+            }
+            else
+            {
+                var wasTools = ToolsPage.Visibility == Visibility.Visible;
+                ShowPage(GetPage(tag));
+                // Choosing the Tools parent from one of its tools returns to the landing page.
+                if (tag == "Tools" && wasTools) _ = ToolsPage.ShowAsync(ToolDestination.Landing);
+            }
         }
     }
 
@@ -155,10 +176,66 @@ public sealed partial class MainWindow : Window
         {
             ShowPage(PeopleRoomsPage);
         }
-        else if (args.InvokedItemContainer == ToolsNavItem && RoomMapPage.Visibility == Visibility.Visible)
+        else if (args.InvokedItemContainer == ToolsNavItem)
         {
-            ShowPage(ToolsPage);
+            if (RoomMapPage.Visibility == Visibility.Visible) ShowPage(ToolsPage);
+            // Invoking a parent toggles its subtabs; while Tools is open they stay visible.
+            DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
         }
+    }
+
+    private const string ToolTagPrefix = "Tool:";
+    private bool _syncingNavigationSelection;
+
+    private async Task OpenToolAsync(string tool)
+    {
+        if (tool == "RoomMap")
+        {
+            OpenRoomMap(RoomMapOrigin.Tools);
+            return;
+        }
+
+        var destination = Enum.Parse<ToolDestination>(tool);
+        if (ToolsPage.Visibility != Visibility.Visible) ShowPage(ToolsPage);
+        await ToolsPage.ShowAsync(destination);
+    }
+
+    /// <summary>Reflects the current location in the sidebar without navigating again.</summary>
+    private void SyncNavigationSelection(object item)
+    {
+        if (ReferenceEquals(MainNavigation.SelectedItem, item)) return;
+        _syncingNavigationSelection = true;
+        try { MainNavigation.SelectedItem = item; }
+        finally { _syncingNavigationSelection = false; }
+    }
+
+    private void ToolsPage_DestinationChanged(object? sender, ToolDestination destination) =>
+        // Resuming a tool can happen inside the Tools parent's SelectionChanged; selecting a subtab re-entrantly lets
+        // NavigationView re-assert the parent afterwards, which would return the page to the landing view.
+        DispatcherQueue.TryEnqueue(SyncToolsNavigationSelection);
+
+    private void SyncToolsNavigationSelection()
+    {
+        if (ToolsPage.Visibility != Visibility.Visible) return;
+        SyncNavigationSelection(ToolsPage.CurrentDestination switch
+        {
+            ToolDestination.SqlEditor => SqlEditorToolNavItem,
+            ToolDestination.FingImport => FingImportToolNavItem,
+            ToolDestination.SpeedTest => SpeedTestToolNavItem,
+            ToolDestination.NetworkHealth => NetworkHealthToolNavItem,
+            ToolDestination.DatabaseBackups => DatabaseBackupsToolNavItem,
+            _ => ToolsNavItem
+        });
+    }
+
+    private bool IsToolsLocation => ToolsPage.Visibility == Visibility.Visible
+        || (RoomMapPage.Visibility == Visibility.Visible && _roomMapOrigin != RoomMapOrigin.PeopleRooms);
+
+    private void UpdateToolsNavigationExpansion()
+    {
+        // In the icon rail and minimal layouts the subtabs live in the parent's flyout, so never force it open.
+        ToolsNavItem.IsExpanded = IsToolsLocation && MainNavigation.IsPaneOpen
+            && MainNavigation.DisplayMode == NavigationViewDisplayMode.Expanded;
     }
 
     private UIElement GetPage(string tag) => tag switch
@@ -197,6 +274,7 @@ public sealed partial class MainWindow : Window
         {
             UpdateRoomMapPage();
         }
+        UpdateToolsNavigationExpansion();
         UpdateDeviceActivity();
         DevicePage.SetActivityActive(page == DevicePage);
         UpdateNetworkActivity();
@@ -210,12 +288,8 @@ public sealed partial class MainWindow : Window
     private void ViewNetworkButton_Click(object sender, RoutedEventArgs e) =>
         MainNavigation.SelectedItem = NetworkNavItem;
 
-    private async void NetworkHealthRequested(object? sender, EventArgs e)
-    {
-        MainNavigation.SelectedItem = ToolsNavItem;
-        if (ToolsPage.Visibility != Visibility.Visible) ShowPage(ToolsPage);
-        await ToolsPage.OpenNetworkHealthAsync();
-    }
+    private void NetworkHealthRequested(object? sender, EventArgs e) =>
+        MainNavigation.SelectedItem = NetworkHealthToolNavItem;
 
     private void BackToDevicesButton_Click(object sender, RoutedEventArgs e)
     {

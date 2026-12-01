@@ -35,12 +35,33 @@ public sealed partial class MainWindow
         }
 
         MainNavigation.RegisterPropertyChangedCallback(
-            NavigationView.IsPaneOpenProperty, (_, _) => UpdateNavigationResizeGrip());
-        MainNavigation.DisplayModeChanged += (_, _) => UpdateNavigationResizeGrip();
+            NavigationView.IsPaneOpenProperty, (_, _) =>
+            {
+                UpdateNavigationResizeGrip();
+                UpdateNavigationPaneHeader();
+            });
+        MainNavigation.DisplayModeChanged += (_, _) =>
+        {
+            UpdateNavigationResizeGrip();
+            UpdateNavigationPaneHeader();
+        };
         MainNavigation.PaneOpening += (_, _) => NavigationPane_OpenStateChanging(isCollapsed: false);
         MainNavigation.PaneClosing += (_, _) => NavigationPane_OpenStateChanging(isCollapsed: true);
         UpdateNavigationResizeGrip();
+        UpdateNavigationPaneHeader();
     }
+
+    private void UpdateNavigationPaneHeader()
+    {
+        // The docked open pane shows its heading and inline collapse button instead of the native menu button.
+        // Icon-rail and minimal layouts keep the menu button, which overlays the pane and reopens it.
+        var docked = MainNavigation.IsPaneOpen && MainNavigation.DisplayMode == NavigationViewDisplayMode.Expanded;
+        NavigationPaneHeader.Visibility = MainNavigation.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
+        NavigationCollapseButton.Visibility = docked ? Visibility.Visible : Visibility.Collapsed;
+        MainNavigation.IsPaneToggleButtonVisible = !docked;
+    }
+
+    private void NavigationCollapseButton_Click(object sender, RoutedEventArgs e) => MainNavigation.IsPaneOpen = false;
 
     private void NavigationPane_OpenStateChanging(bool isCollapsed)
     {

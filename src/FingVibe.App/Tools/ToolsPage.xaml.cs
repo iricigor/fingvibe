@@ -8,12 +8,16 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace FingVibe.App;
 
+/// <summary>A Tools view the sidebar can show and select; Service status belongs to Network health.</summary>
+internal enum ToolDestination { Landing, SqlEditor, FingImport, SpeedTest, NetworkHealth, DatabaseBackups }
+
 public sealed partial class ToolsPage : UserControl
 {
     private Action<string>? _showManagement;
     private bool _resumeImport;
 
     public event EventHandler<RoomMapOrigin>? RoomMapRequested;
+    internal event EventHandler<ToolDestination>? DestinationChanged;
 
     public ToolsPage()
     {
@@ -98,31 +102,63 @@ public sealed partial class ToolsPage : UserControl
     public Task StopForWindowCloseAsync() => Task.WhenAll(
         SpeedTestView.StopForWindowCloseAsync(), NetworkHealthView.StopForWindowCloseAsync(), SqlEditorView.StopAsync());
 
-    private void SqlEditorCard_Click(object sender, RoutedEventArgs e)
+    internal ToolDestination CurrentDestination =>
+        SqlEditorView.Visibility == Visibility.Visible ? ToolDestination.SqlEditor
+        : FingImportView.Visibility == Visibility.Visible ? ToolDestination.FingImport
+        : SpeedTestView.Visibility == Visibility.Visible ? ToolDestination.SpeedTest
+        : NetworkHealthView.Visibility == Visibility.Visible || ServiceStatusView.Visibility == Visibility.Visible
+            ? ToolDestination.NetworkHealth
+        : DatabaseBackupsView.Visibility == Visibility.Visible ? ToolDestination.DatabaseBackups
+        : ToolDestination.Landing;
+
+    /// <summary>Shows one Tools destination, stopping any other open tool first, as sidebar subtabs request.</summary>
+    internal async Task ShowAsync(ToolDestination destination)
+    {
+        if (destination == CurrentDestination) return;
+        if (CurrentDestination != ToolDestination.Landing) await StopForNavigationAsync();
+        switch (destination)
+        {
+            case ToolDestination.SqlEditor: ShowSqlEditor(); break;
+            case ToolDestination.FingImport: ShowImport(); break;
+            case ToolDestination.SpeedTest: ShowSpeedTest(); break;
+            case ToolDestination.NetworkHealth: await OpenNetworkHealthAsync(); break;
+            case ToolDestination.DatabaseBackups: ShowDatabaseBackups(); break;
+            default: DestinationChanged?.Invoke(this, ToolDestination.Landing); break;
+        }
+    }
+
+    private async Task ReturnToLandingAsync(Control card)
+    {
+        await StopForNavigationAsync();
+        DestinationChanged?.Invoke(this, ToolDestination.Landing);
+        card.Focus(FocusState.Programmatic);
+    }
+
+    private void ShowSqlEditor()
     {
         ToolsLandingContainer.Visibility = Visibility.Collapsed;
         SqlEditorView.Visibility = Visibility.Visible;
         SqlEditorView.Open();
+        DestinationChanged?.Invoke(this, ToolDestination.SqlEditor);
     }
 
-    private void DatabaseBackupsCard_Click(object sender, RoutedEventArgs e)
+    private void SqlEditorCard_Click(object sender, RoutedEventArgs e) => ShowSqlEditor();
+
+    private void ShowDatabaseBackups()
     {
         ToolsLandingContainer.Visibility = Visibility.Collapsed;
         DatabaseBackupsView.Visibility = Visibility.Visible;
         DatabaseBackupsView.Open();
+        DestinationChanged?.Invoke(this, ToolDestination.DatabaseBackups);
     }
 
-    private async void DatabaseBackupsView_BackRequested(object? sender, EventArgs e)
-    {
-        await StopForNavigationAsync();
-        DatabaseBackupsCard.Focus(FocusState.Programmatic);
-    }
+    private void DatabaseBackupsCard_Click(object sender, RoutedEventArgs e) => ShowDatabaseBackups();
 
-    private async void SqlEditorView_BackRequested(object? sender, EventArgs e)
-    {
-        await StopForNavigationAsync();
-        SqlEditorCard.Focus(FocusState.Programmatic);
-    }
+    private async void DatabaseBackupsView_BackRequested(object? sender, EventArgs e) =>
+        await ReturnToLandingAsync(DatabaseBackupsCard);
+
+    private async void SqlEditorView_BackRequested(object? sender, EventArgs e) =>
+        await ReturnToLandingAsync(SqlEditorCard);
 
     private async void NetworkHealthCard_Click(object sender, RoutedEventArgs e) => await OpenNetworkHealthAsync();
 
@@ -133,14 +169,12 @@ public sealed partial class ToolsPage : UserControl
         ServiceStatusView.StopForNavigation();
         ServiceStatusView.Visibility = Visibility.Collapsed;
         NetworkHealthView.Visibility = Visibility.Visible;
+        DestinationChanged?.Invoke(this, ToolDestination.NetworkHealth);
         await NetworkHealthView.OpenAsync(focusServiceStatus, focusRoomMap);
     }
 
-    private async void NetworkHealthView_BackRequested(object? sender, EventArgs e)
-    {
-        await StopForNavigationAsync();
-        NetworkHealthCard.Focus(FocusState.Programmatic);
-    }
+    private async void NetworkHealthView_BackRequested(object? sender, EventArgs e) =>
+        await ReturnToLandingAsync(NetworkHealthCard);
 
     private async void NetworkHealthView_ServiceStatusRequested(object? sender, EventArgs e)
     {
@@ -153,18 +187,18 @@ public sealed partial class ToolsPage : UserControl
     private async void ServiceStatusView_BackRequested(object? sender, EventArgs e) =>
         await OpenNetworkHealthAsync(focusServiceStatus: true);
 
-    private void SpeedTestCard_Click(object sender, RoutedEventArgs e)
+    private void ShowSpeedTest()
     {
         ToolsLandingContainer.Visibility = Visibility.Collapsed;
         SpeedTestView.Visibility = Visibility.Visible;
         SpeedTestView.FocusStartButton();
+        DestinationChanged?.Invoke(this, ToolDestination.SpeedTest);
     }
 
-    private async void SpeedTestView_BackRequested(object sender, EventArgs e)
-    {
-        await StopForNavigationAsync();
-        SpeedTestCard.Focus(FocusState.Programmatic);
-    }
+    private void SpeedTestCard_Click(object sender, RoutedEventArgs e) => ShowSpeedTest();
+
+    private async void SpeedTestView_BackRequested(object sender, EventArgs e) =>
+        await ReturnToLandingAsync(SpeedTestCard);
 
     private void RoomMapCard_Click(object sender, RoutedEventArgs e) =>
         RoomMapRequested?.Invoke(this, RoomMapOrigin.Tools);
@@ -177,15 +211,13 @@ public sealed partial class ToolsPage : UserControl
         ToolsLandingContainer.Visibility = Visibility.Collapsed;
         FingImportView.Visibility = Visibility.Visible;
         FingImportView.Open();
+        DestinationChanged?.Invoke(this, ToolDestination.FingImport);
     }
 
     private void FingImportCard_Click(object sender, RoutedEventArgs e) => ShowImport();
 
-    private async void FingImportView_BackRequested(object? sender, EventArgs e)
-    {
-        await StopForNavigationAsync();
-        FingImportCard.Focus(FocusState.Programmatic);
-    }
+    private async void FingImportView_BackRequested(object? sender, EventArgs e) =>
+        await ReturnToLandingAsync(FingImportCard);
 
     private void FingImportView_ManagementRequested(object? sender, string category)
     {

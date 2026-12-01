@@ -47,8 +47,8 @@ exports:
 
 | Export | Master and size | Used by |
 | --- | --- | --- |
-| `src\FingVibe.App\Assets\ConnectedHome-48.png` | 48 px master at 96 px | Navigation pane brand tile (48 DIP, sharp at 100% and 200% scaling) |
-| `src\FingVibe.App\Assets\ConnectedHome.png` | Full master at 256 px | About page icon (128 DIP) |
+| `src\FingVibe.App\Assets\ConnectedHome-48.png` | 48 px master at 96 px | Custom title bar icon (24 DIP) |
+| `src\FingVibe.App\Assets\ConnectedHome.png` | Full master at 256 px | Identity row below the title bar (48 DIP) and About page icon (128 DIP) |
 | `connected-home.png` | Full master at 256 px | README logo (shown at 128 px) |
 
 The MkDocs header reuses `connected-home.png`. Its browser favicon,

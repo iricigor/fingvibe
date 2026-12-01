@@ -247,8 +247,19 @@
     $rootGrid = $shellDocument.SelectSingleNode("//*[@*[local-name()='Name']='RootGrid']")
     $ribbonArea = $shellDocument.SelectSingleNode("//*[@*[local-name()='Name']='BuildRibbonArea']")
     $navigation = $shellDocument.SelectSingleNode("//*[@*[local-name()='Name']='MainNavigation']")
-    if ($navigation.SelectSingleNode(".//*[local-name()='NavigationViewItem' and @Tag='RoomMap']")) {
-        throw "Room map must be reachable from its three entry points, never from a sidebar item."
+    $toolsItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='ToolsNavItem']")
+    $toolSubtabs = @($toolsItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']") |
+        ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
+    $shellCode = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
+    if (($toolSubtabs -join ";") -cne ("SQL editor=Tool:SqlEditor;Import from Fing=Tool:FingImport;Speed test=Tool:SpeedTest;" +
+            "Room map=Tool:RoomMap;Network health=Tool:NetworkHealth;Database backups=Tool:DatabaseBackups") -or
+        $navigation.SelectSingleNode(".//*[local-name()='NavigationViewItem' and @Tag='RoomMap']") -or
+        $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
+        $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
+        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 1 -or
+        $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.Tools\)' -or
+        $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
+        throw "Tools must follow People & rooms with exactly its six tools as subtabs (Room map opening with its Tools origin), shown only while Tools is open; no other item has subtabs."
     }
     if ($ribbonArea.ParentNode -ne $rootGrid -or $navigation.ParentNode -ne $rootGrid -or
         $rootGrid.LastChild -ne $ribbonArea) {
@@ -693,8 +704,8 @@
     $sharedHeaders = @(
         @{ Path = "Views\OverviewPageView.xaml"; Icon = "overview"; Title = "Overview" },
         @{ Path = "Views\NetworkPageView.xaml"; Icon = "network"; Title = "Network" },
-        @{ Path = "Views\DevicesPageView.xaml"; Icon = "devices"; Title = "Devices"; TitleName = "DevicesHeading" },
-        @{ Path = "Views\PeopleRoomsPageView.xaml"; Icon = "people-rooms"; Title = "People & rooms"; RowName = "PeopleRoomsHeadingRow" },
+        @{ Path = "Views\DevicesPageView.xaml"; Icon = "devices"; Title = "Devices"; TitleName = "DevicesHeading"; RowName = "DevicesHeaderRow"; Actions = "DevicesHeaderActions" },
+        @{ Path = "Views\PeopleRoomsPageView.xaml"; Icon = "people-rooms"; Title = "People & rooms"; RowName = "PeopleRoomsHeadingRow"; Actions = "PeopleRoomsSearchBox" },
         @{ Path = "Views\SettingsPageView.xaml"; Icon = "tools"; Title = "Settings" },
         @{ Path = "Tools\ToolsPage.xaml"; Icon = "tools"; Title = "Tools" },
         @{ Path = "Tools\SqlEditorPage.xaml"; Icon = "tools"; Title = "SQL editor"; Back = "Tools"; Click = "Back_Click" },
@@ -717,17 +728,31 @@
         $columns = if ($header) { @($header.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*")) }
         $hasBack = [bool]$entry.Back
         $expected = if ($hasBack) { @("PageBackButton", "PageHeaderIcon", "TextBlock") } else { @("PageHeaderIcon", "TextBlock") }
+        # #755: a page may put its own summary, search or filters beside the title; the view wraps them into the
+        # Auto row beneath the header when narrow, so the content then starts in row 2.
+        $contentRow = if ($entry.Actions) { "2" } else { "1" }
+        $headerAttributes = if ($entry.Actions) { @("Style", "Name", "VerticalAlignment") } else { @("Style", "Name") }
         if ($rows.Count -ne 1 -or $header.LocalName -cne "Grid" -or $headerHost.LocalName -cne "Grid" -or
-            $header.GetAttribute("Grid.Row") -notin @("", "0") -or $hostRows.Count -lt 2 -or
-            $hostRows[0].GetAttribute("Height") -cne "Auto" -or
+            $header.GetAttribute("Grid.Row") -notin @("", "0") -or $hostRows.Count -lt [int]$contentRow + 1 -or
+            @($hostRows | Select-Object -First $contentRow | Where-Object { $_.GetAttribute("Height") -cne "Auto" }).Count -ne 0 -or
             $header.SelectSingleNode("ancestor::*[local-name()='ScrollViewer']") -or
-            -not $headerHost.SelectSingleNode("./*[@Grid.Row='1']") -or
-            @($header.Attributes | Where-Object { $_.LocalName -notin @("Style", "Name") }).Count -ne 0 -or
+            -not $headerHost.SelectSingleNode("./*[@Grid.Row='$contentRow']") -or
+            @($header.Attributes | Where-Object { $_.LocalName -notin $headerAttributes }).Count -ne 0 -or
+            ($header.HasAttribute("VerticalAlignment") -and $header.GetAttribute("VerticalAlignment") -cne "Top") -or
             ($entry.RowName -and $header.GetAttribute("Name", $xamlNamespace) -cne $entry.RowName) -or
             (($children | ForEach-Object LocalName) -join ",") -cne ($expected -join ",") -or
             $columns.Count -ne $expected.Count -or
             (($columns | ForEach-Object { $_.GetAttribute("Width") }) -join ",") -cne ((@("Auto") * ($expected.Count - 1) + "*") -join ",")) {
             throw "$($entry.Path) must place exactly one shared page header (Back only on tool pages, then icon and title) in its own fixed Auto row above the content, with no local spacing, background or divider."
+        }
+        if ($entry.Actions) {
+            $actions = $headerHost.SelectSingleNode("./*[@*[local-name()='Name']='$($entry.Actions)']")
+            $hostColumns = @($headerHost.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*") | ForEach-Object { $_.GetAttribute("Width") })
+            if (-not $actions -or $actions.GetAttribute("Grid.Column") -cne "1" -or $actions.GetAttribute("Grid.Row") -notin @("", "0") -or
+                ($hostColumns -join ",") -cne "Auto,*" -or $headerHost.HasAttribute("RowSpacing") -or
+                -not $headerHost.GetAttribute("SizeChanged")) {
+                throw "$($entry.Path) must place '$($entry.Actions)' beside the shared header in an Auto,* host whose size handler wraps it beneath the title."
+            }
         }
         $icon = $children[$expected.Count - 2]
         $title = $children[$expected.Count - 1]

@@ -113,15 +113,17 @@ function Test-RoomMapEntries {
     $unassigned = Find-PeopleRoomsElement AutomationId RoomMapUnassigned RoomMapPage
     if ($unassigned.Current.IsKeyboardFocusable -ne $true) { throw 'The Room map unassigned strip must remain keyboard reachable.' }
     Invoke-RoomMapBack 'Back to Rooms'
-    $null = Find-PeopleRoomsElement Name 'Search people and rooms' PeopleRoomsPage
+    # #755: search shares the page header, outside the scrolling People & rooms body.
+    $null = Find-PeopleRoomsElement Name 'Search people and rooms'
 
     Select-SidebarPage 'Tools' 'View room map'
-    Invoke-PeopleRoomsElement Name 'View room map'
+    Invoke-PeopleRoomsElement AutomationId RoomMapCard
     Invoke-RoomMapBack 'Back to Tools'
     $null = Find-PeopleRoomsElement AutomationId RoomMapCard
 
-    Select-SidebarPage 'Tools' 'Network health'
-    Invoke-PeopleRoomsElement Name 'Network health'
+    Select-SidebarPage 'Tools' 'View room map'
+    # #755: "Network health" also names its Tools subtab, so open the landing card by its id.
+    Invoke-PeopleRoomsElement AutomationId NetworkHealthCard
     # The visible "Run diagnostics" button is exposed to UI Automation as "Run network diagnostics".
     $null = Find-PeopleRoomsElement AutomationId RunButton
     # Saved incident history sits above the manual diagnostic path, so scroll the entry into view like a user would.
@@ -443,7 +445,9 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 $entryY = $rootTop + $entryOffset
                 $visibleLength = [Math]::Min($entryY + 120 * $scale, $visibleBottom) -
                     [Math]::Max($entryY, $visibleTop)
-                if ($visibleLength -ge 40 * $scale) { break }
+                # #755: automation bounds can report the map extent rather than its clipped viewport, so keep the
+                # measured interval near the top of the viewport instead of trusting the reported bottom.
+                if ($visibleLength -ge 40 * $scale -and $entryY - $visibleTop -le 40 * $scale) { break }
                 $delta = $entryY - $visibleTop
                 $viewSize = $scroll.Current.VerticalViewSize
                 $visibleViewportHeight = $visibleBottom - $visibleTop
@@ -456,6 +460,7 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 $percent = [Math]::Max(0, [Math]::Min(100,
                     $previousPercent + 100 * $delta / $extent))
                 if ([Math]::Abs($percent - $previousPercent) -lt 0.01) {
+                    if ($visibleLength -ge 40 * $scale) { break }
                     throw "The Room map connection entry cannot reach the visible viewport for '$Name' " +
                         "(entry=$([Math]::Round($entryY, 2)), root=$([Math]::Round($rootTop, 2)), " +
                         "visible=$([Math]::Round($visibleTop, 2))-$([Math]::Round($visibleBottom, 2)), " +
@@ -539,7 +544,9 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
         $ratio = $inked / ($lastRow - $firstRow + 1)
         if ($ratio -lt 0.85) {
             throw "Room map connections must stay legible in '$Name'; only " +
-                "$([Math]::Round($ratio * 100))% of the visible trunk interval contrasts with the background."
+                "$([Math]::Round($ratio * 100))% of the visible trunk interval contrasts with the background. " +
+                "TrunkX=$trunkX; rows=$firstRow-$lastRow; background=$background; " +
+                "viewport=$($scrollViewer.Current.BoundingRectangle); page=$($page.Current.BoundingRectangle); window=$window; root=$bounds."
         }
     }
     finally { $bitmap.Dispose() }

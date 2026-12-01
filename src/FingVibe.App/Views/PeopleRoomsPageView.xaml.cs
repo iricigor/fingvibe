@@ -14,6 +14,19 @@ public sealed partial class PeopleRoomsPageView : UserControl
 
     public PeopleRoomsPageView() => InitializeComponent();
 
+    private void PeopleRoomsLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Keep search beside the title while it has a usable width, otherwise wrap it beneath at full width.
+        var available = e.NewSize.Width - PeopleRoomsHeadingRow.DesiredSize.Width - PeopleRoomsLayout.ColumnSpacing;
+        var beside = available >= 240 * _uiSettings.TextScaleFactor;
+        Grid.SetRow(PeopleRoomsSearchBox, beside ? 0 : 1);
+        Grid.SetColumn(PeopleRoomsSearchBox, beside ? 1 : 0);
+        Grid.SetColumnSpan(PeopleRoomsSearchBox, beside ? 1 : 2);
+        PeopleRoomsSearchBox.HorizontalAlignment = beside ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+        PeopleRoomsSearchBox.Width = beside ? Math.Min(320 * _uiSettings.TextScaleFactor, available) : double.NaN;
+        PeopleRoomsSearchBox.Margin = new Thickness(0, beside ? 0 : 12, 0, 0);
+    }
+
     public event RoutedEventHandler? AddRequested;
     public event RoutedEventHandler? AddRoomRequested;
     public event EventHandler<ManagedPerson>? PersonRequested;

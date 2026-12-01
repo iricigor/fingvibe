@@ -163,6 +163,7 @@ public sealed partial class MainWindow
                 : null;
         UpdateAppearanceShortcut();
         UpdateTitleBarColors();
+        UpdateHeaderArtwork();
     }
 
     private void UpdateTitleBarColors()
@@ -219,6 +220,10 @@ public sealed partial class MainWindow
         if (_accessibilitySettings.HighContrast)
         {
             brush.Color = isOverlay ? _uiSettings.GetColorValue(UIColorType.Background) : Color.FromArgb(0, 0, 0, 0);
+            ((SolidColorBrush)MainNavigation.Resources["NavigationViewContentBackground"]).Color =
+                _uiSettings.GetColorValue(UIColorType.Background);
+            ((SolidColorBrush)MainNavigation.Resources["NavigationViewContentGridBorderBrush"]).Color =
+                _uiSettings.GetColorValue(UIColorType.Foreground);
         }
         else
         {
@@ -229,6 +234,9 @@ public sealed partial class MainWindow
                 isOverlay || SystemBackdrop is null ? (byte)255 : (byte)0);
             SetAppearanceBrush(MainNavigation.Resources, "NavigationViewDefaultPaneBackground",
                 palette.Page, isOverlay ? (byte)255 : (byte)0);
+            // The rounded content surface is 70% opaque, so the header artwork shows faintly through it.
+            SetAppearanceBrush(MainNavigation.Resources, "NavigationViewContentBackground", palette.Card, 0xB3);
+            SetAppearanceBrush(MainNavigation.Resources, "NavigationViewContentGridBorderBrush", palette.Border, 0x80);
         }
     }
 
