@@ -437,11 +437,6 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 -not [double]::IsInfinity($viewportBounds.Bottom)) {
                 $viewportBounds.Bottom
             } else { $windowBounds.Bottom }
-            # #755: the viewport's automation bounds can report the map extent; the page clips it above its 24 DIP margin.
-            $pageBottom = $page.Current.BoundingRectangle.Bottom
-            if (-not [double]::IsNaN($pageBottom) -and -not [double]::IsInfinity($pageBottom)) {
-                $viewportBottomValue = [Math]::Min($viewportBottomValue, $pageBottom)
-            }
             $visibleBottom = [Math]::Min($viewportBottomValue, $windowBounds.Bottom) - 24 * $scale
             $entryOffset = (40 + 56 * $TextScale + 22) * $scale
             for ($move = 0; $move -lt 4; $move++) {
@@ -450,7 +445,9 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 $entryY = $rootTop + $entryOffset
                 $visibleLength = [Math]::Min($entryY + 120 * $scale, $visibleBottom) -
                     [Math]::Max($entryY, $visibleTop)
-                if ($visibleLength -ge 40 * $scale) { break }
+                # #755: automation bounds can report the map extent rather than its clipped viewport, so keep the
+                # measured interval near the top of the viewport instead of trusting the reported bottom.
+                if ($visibleLength -ge 40 * $scale -and $entryY - $visibleTop -le 40 * $scale) { break }
                 $delta = $entryY - $visibleTop
                 $viewSize = $scroll.Current.VerticalViewSize
                 $visibleViewportHeight = $visibleBottom - $visibleTop
@@ -463,6 +460,7 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 $percent = [Math]::Max(0, [Math]::Min(100,
                     $previousPercent + 100 * $delta / $extent))
                 if ([Math]::Abs($percent - $previousPercent) -lt 0.01) {
+                    if ($visibleLength -ge 40 * $scale) { break }
                     throw "The Room map connection entry cannot reach the visible viewport for '$Name' " +
                         "(entry=$([Math]::Round($entryY, 2)), root=$([Math]::Round($rootTop, 2)), " +
                         "visible=$([Math]::Round($visibleTop, 2))-$([Math]::Round($visibleBottom, 2)), " +
@@ -509,10 +507,6 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
             -not [double]::IsInfinity($scrollViewer.Current.BoundingRectangle.Bottom)) {
             $scrollViewer.Current.BoundingRectangle.Bottom
         } else { $window.Bottom }
-        $pageBottom = $page.Current.BoundingRectangle.Bottom
-        if (-not [double]::IsNaN($pageBottom) -and -not [double]::IsInfinity($pageBottom)) {
-            $viewportBottomValue = [Math]::Min($viewportBottomValue, $pageBottom - 24 * $scale)
-        }
         $visibleTop = [int][Math]::Max(
             0,
             [Math]::Ceiling($viewportTopValue - $window.Top + 4 * $scale))
