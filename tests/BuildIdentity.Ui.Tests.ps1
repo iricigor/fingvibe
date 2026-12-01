@@ -123,7 +123,7 @@ function Select-Page {
     param([string] $Name)
     $condition = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::NameProperty, $Name)
-    for ($attempt = 0; $attempt -lt 2; $attempt++) {
+    for ($attempt = 0; $attempt -lt 4; $attempt++) {
         $elements = $script:root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)
         foreach ($element in $elements) {
             $pattern = $null
@@ -133,12 +133,15 @@ function Select-Page {
                 return
             }
         }
-        if ($attempt -eq 1) { break }
+        if ($attempt -eq 3) { break }
+        # #755: a docked open pane replaces the menu button with its inline collapse button; its items may still be
+        # realizing after a resize, so wait rather than toggling.
         $toggleCondition = [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "TogglePaneButton")
         $toggle = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $toggleCondition)
-        if ($null -eq $toggle) { throw "Navigation toggle is unavailable for page: $Name" }
-        $toggle.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        if ($null -ne $toggle -and $attempt -eq 0) {
+            $toggle.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        }
         Start-Sleep -Milliseconds 300
     }
     throw "Missing selectable page: $Name"

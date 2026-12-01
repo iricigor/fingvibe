@@ -72,12 +72,13 @@ function Find-DeviceElement([string] $Id) {
     } else { $null }
     if ($ownerId -eq 'SettingsPage') {
         # #755: the identity row shortens the Settings viewport, so reveal the control rather than assuming the
-        # column-footer position also shows it.
+        # column-footer position also shows it. A unique name avoids the waits' $Condition parameter shadowing it.
+        $deviceSettingsCondition = $condition
         $null = Show-UiRegressionScrollTargets -Description "Settings '$Id'" -GetWindow { $root } `
             -GetViewport { Get-UiRegressionPageContainer -Root $root -PageMarkerId SettingsPage -ContainerId SettingsPage } `
             -GetTargets {
                 (Get-UiRegressionPageContainer -Root $root -PageMarkerId SettingsPage -ContainerId SettingsPage).FindFirst(
-                    [System.Windows.Automation.TreeScope]::Descendants, $condition)
+                    [System.Windows.Automation.TreeScope]::Descendants, $deviceSettingsCondition)
             }
     }
     Find-UiRegressionElement -Condition $condition -Description "visible device element '$Id'" -Container {

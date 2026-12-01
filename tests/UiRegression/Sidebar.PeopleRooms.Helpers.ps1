@@ -113,7 +113,8 @@ function Test-RoomMapEntries {
     $unassigned = Find-PeopleRoomsElement AutomationId RoomMapUnassigned RoomMapPage
     if ($unassigned.Current.IsKeyboardFocusable -ne $true) { throw 'The Room map unassigned strip must remain keyboard reachable.' }
     Invoke-RoomMapBack 'Back to Rooms'
-    $null = Find-PeopleRoomsElement Name 'Search people and rooms' PeopleRoomsPage
+    # #755: search shares the page header, outside the scrolling People & rooms body.
+    $null = Find-PeopleRoomsElement Name 'Search people and rooms'
 
     Select-SidebarPage 'Tools' 'View room map'
     Invoke-PeopleRoomsElement Name 'View room map'

@@ -27,7 +27,7 @@ if ($settings.Current.BoundingRectangle.Top -lt $windowBounds.Top + $windowBound
 # #755: Tools joins the main destinations directly after People & rooms; its subtabs show only while it is open.
 $toolsBounds = $tools.Current.BoundingRectangle
 if ([Math]::Abs($toolsBounds.Top - $peopleRooms.Current.BoundingRectangle.Bottom) -gt 8 * $scale -or
-    $toolsBounds.Bottom -gt $windowBounds.Top + $windowBounds.Height / 2) {
+    $toolsBounds.Bottom -gt $settings.Current.BoundingRectangle.Top - 40 * $scale) {
     throw "Tools must follow People & rooms in the main navigation group, with Settings alone at the bottom."
 }
 if ((Find-SidebarElement AutomationId SpeedTestToolNavItem -Optional) -or
