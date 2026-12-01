@@ -291,14 +291,17 @@ function Save-SidebarAppearance {
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path $path -MinimumWidth $MinimumWidth
     if (-not $AssertMatchingSolid) { return }
     $menuBounds = (Find-SidebarElement AutomationId NetworkNavItem).Current.BoundingRectangle
+    $identityBounds = (Find-SidebarElement AutomationId AppIdentityName).Current.BoundingRectangle
     $windowBounds = Get-UiReviewWindowBounds $windowHandle
     $bitmap = [System.Drawing.Bitmap]::new($path)
     try {
         $x = [int] ($menuBounds.Left - $windowBounds.Left + 80 * $scale)
-        $mainX = [int] ($windowBounds.Width - 20 * $scale)
         $y = [int] ($windowBounds.Height - 160 * $scale)
-        if ($bitmap.GetPixel($x, $y).ToArgb() -ne $bitmap.GetPixel($mainX, $y).ToArgb()) {
-            throw "The sidebar and main page background colors must match in '$Name'."
+        # #755: pages sit on their own rounded content surface; the sidebar keeps the window background of the identity row.
+        $identityX = [int] (8 * $scale)
+        $identityY = [int] (($identityBounds.Top + $identityBounds.Bottom) / 2 - $windowBounds.Top)
+        if ($bitmap.GetPixel($x, $y).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
+            throw "The sidebar and application identity row background colors must match in '$Name'."
         }
     }
     finally { $bitmap.Dispose() }
@@ -318,7 +321,9 @@ function Set-SidebarWindowWidth([int] $LogicalWidth) {
 }
 
 function Switch-SidebarPane {
-    $toggle = Find-SidebarElement AutomationId TogglePaneButton
+    # #755: an open pane collapses through its inline button; the native menu button only reopens a closed pane.
+    $toggle = Find-SidebarElement AutomationId NavigationCollapseButton -Optional
+    if (-not $toggle) { $toggle = Find-SidebarElement AutomationId TogglePaneButton }
     $toggle.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Start-Sleep -Milliseconds 500
 }
@@ -335,9 +340,9 @@ function Assert-SidebarPaneWidth([double] $Expected) {
         Save-SidebarAppearance "sidebar-resize-failure"
         throw "Expected a $Expected-DIP navigation pane; got $actual DIPs."
     }
-    $branding = Find-SidebarElement Name "LAN scanner" -Optional
-    if (($Expected -ge 160) -ne ($null -ne $branding)) {
-        throw "Navigation labels/branding must appear at 160 DIPs and disappear below the threshold."
+    $labels = (Find-SidebarElement AutomationId NetworkNavItem).Current.BoundingRectangle.Width / $scale -ge 80
+    if (($Expected -ge 160) -ne $labels -or -not (Find-SidebarElement Name "LAN scanner" -Optional)) {
+        throw "Navigation labels must appear at 160 DIPs and disappear below it, while the identity row keeps its branding."
     }
 }
 

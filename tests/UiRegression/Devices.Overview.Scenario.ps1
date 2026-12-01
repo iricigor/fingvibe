@@ -22,13 +22,13 @@ foreach ($id in @("OnlineChip", "OfflineChip", "UnknownChip", "FingOnlyChip")) {
         throw "Wide status totals must be compact, content-sized toggles in one horizontal row."
     }
 }
-$headingRowLeft = $heading.Left - (48 + 12) * $scale
-if ($heading.Bottom -ge $inventory.Top -or
-    [Math]::Abs($inventory.Left - $headingRowLeft - 16 * $scale) -gt 2 * $scale) {
-    throw "Devices title row must sit above the card contents, outside their 16-DIP inset."
+$headingRowTop = ($heading.Top + $heading.Bottom) / 2 - 24 * $scale
+# #755: at wide widths the status totals, search and filters share the header to the right of the title.
+if ($inventory.Left -lt $heading.Right + 22 * $scale -or
+    [Math]::Abs($inventory.Top - $headingRowTop) -gt 4 * $scale) {
+    throw "Devices status totals must sit beside the title in the shared header at wide widths."
 }
-if ($heading.Bottom -ge $deviceCount.Top -or $heading.Bottom -ge $scanSummary.Top -or
-    [Math]::Abs(($inventory.Top + $inventory.Bottom - $deviceCount.Top - $deviceCount.Bottom) / 2) -gt 2 * $scale -or
+if ([Math]::Abs(($inventory.Top + $inventory.Bottom - $deviceCount.Top - $deviceCount.Bottom) / 2) -gt 2 * $scale -or
     [Math]::Abs(($inventory.Top + $inventory.Bottom - $scanSummary.Top - $scanSummary.Bottom) / 2) -gt 2 * $scale) {
     throw "Inventory totals, Showing count, and Scan duration must share the summary row at wide widths."
 }

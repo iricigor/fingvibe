@@ -204,6 +204,50 @@ function Test-TitleBarInteractions {
     Test-TitleBarLayout
 }
 
+function Test-SidebarToolSubtabs {
+    $selected = {
+        param([string] $Id)
+        (Find-SidebarElement AutomationId $Id).GetCurrentPattern(
+            [System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
+    }
+    Select-SidebarPage Tools "Speed test"
+    $null = Find-SidebarElement AutomationId ToolsLanding
+    $tools = (Find-SidebarElement AutomationId ToolsNavItem).Current.BoundingRectangle
+    $previous = $tools
+    foreach ($id in @("SqlEditorToolNavItem", "FingImportToolNavItem", "SpeedTestToolNavItem",
+                      "RoomMapToolNavItem", "NetworkHealthToolNavItem", "DatabaseBackupsToolNavItem")) {
+        $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
+        if ($bounds.Top -lt $previous.Bottom - $scale -or $bounds.Left -lt $tools.Left + 8 * $scale) {
+            throw "Tools subtabs must follow Tools in order, indented beneath it ($id)."
+        }
+        $previous = $bounds
+    }
+    $subtab = (Find-SidebarElement AutomationId SqlEditorToolNavItem).GetCurrentPattern(
+        [System.Windows.Automation.SelectionItemPattern]::Pattern)
+    $subtab.Select()
+    $null = Find-SidebarElement Name "Back to Tools"
+    $null = Wait-UiRegressionState -Description 'SQL editor subtab selected' -Condition { & $selected SqlEditorToolNavItem }
+    Save-SidebarAppearance "sidebar-tools-subtab"
+    (Find-SidebarElement AutomationId ToolsNavItem).GetCurrentPattern(
+        [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $null = Find-SidebarElement AutomationId ToolsLanding
+    (Find-SidebarElement AutomationId DatabaseBackupsCard).GetCurrentPattern(
+        [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description 'tool card selects its subtab' -Condition { & $selected DatabaseBackupsToolNavItem }
+    (Find-SidebarElement Name "Back to Tools").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description 'Back to Tools selects Tools' -Condition { & $selected ToolsNavItem }
+    (Find-SidebarElement AutomationId RoomMapToolNavItem).GetCurrentPattern(
+        [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    (Find-SidebarElement Name "Back to Tools").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Find-SidebarElement AutomationId ToolsLanding
+    $null = Wait-UiRegressionState -Description 'Room map returns to Tools' -Condition { & $selected ToolsNavItem }
+    Select-SidebarPage Devices "Search devices"
+    $null = Wait-UiRegressionState -Description 'Tools subtabs hidden after leaving Tools' -Condition {
+        -not (Find-SidebarElement AutomationId SqlEditorToolNavItem -Optional)
+    }
+    Write-Host "Tools subtabs opened each destination, followed landing cards and Back, and hid after leaving Tools."
+}
+
 function Test-SidebarContentInset([string] $Page) {
     $grip = (Find-SidebarElement AutomationId NavigationResizeGrip).Current.BoundingRectangle
     $edge = $grip.Left + $grip.Width / 2
@@ -216,8 +260,9 @@ function Test-SidebarContentInset([string] $Page) {
     $heading = @($root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition) |
         Where-Object { -not $_.Current.IsOffscreen -and $_.Current.BoundingRectangle.Left -gt $edge })
     if ($heading.Count -ne 1) { throw "Expected one visible content heading for '$Page'; got $($heading.Count)." }
-    # Every main page's shared header (#657) places a 48-DIP icon and 12-DIP gap before the title; the row still starts at 12.
-    $headingInset = 12 + 48 + 12
+    # Every main page's shared header (#657) places a 48-DIP icon and 12-DIP gap before the title; since #755 the row
+    # starts 24 DIPs inside the rounded content surface.
+    $headingInset = 24 + 48 + 12
     foreach ($check in @(@{ Bounds = $heading[0].Current.BoundingRectangle; Inset = $headingInset })) {
         $bounds = $check.Bounds
         $inset = ($bounds.Left - $edge) / $scale
@@ -348,9 +393,9 @@ function Test-SidebarResizing {
     Assert-SidebarPaneWidth 320
     Resize-SidebarPane @(160)
     Assert-SidebarPaneWidth 160
-    $brand = Find-SidebarElement AutomationId NavigationBrandName
-    if ($brand.Current.Name -ne "FingVibe" -or $brand.Current.BoundingRectangle.Height / $scale -gt 30) {
-        throw "FingVibe must stay on one line at the minimum expanded width."
+    $brand = Find-SidebarElement AutomationId AppIdentityName
+    if ($brand.Current.Name -ne "FingVibe" -or $brand.Current.BoundingRectangle.Height / $scale -gt 48) {
+        throw "The FingVibe identity must stay on one line regardless of the navigation width."
     }
     $selection = (Find-SidebarElement AutomationId NetworkNavItem).GetCurrentPattern(
         [System.Windows.Automation.SelectionItemPattern]::Pattern)

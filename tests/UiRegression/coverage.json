@@ -804,7 +804,7 @@
             },
             {
               "assertions": [
-                "daeea8e28466c699c962b3ba7e8ab6c55f9998146aeba1e6a504fb98b635840b"
+                "41589e59b3684e529ed097ea821affacc64341208cc08bcba0bb9caa0782fbdf"
               ],
               "name": "Save-SidebarAppearance",
               "refactored": true,
@@ -822,7 +822,8 @@
             {
               "assertions": [],
               "name": "Switch-SidebarPane",
-              "refactored": false,
+              "refactored": true,
+              "changedBy": "#755: the open pane collapses through its inline Navigation collapse button, which replaces the native menu button until the pane closes.",
               "baselineSha256": "d8fe6be32dcb0f1c911f008658c763eb67071c83833aa7ed7b49a218ef8007ae"
             },
             {
@@ -837,7 +838,8 @@
                 "9d90b2cdbbd090c79e89ee229511d4423aad7f796ee232726c1d821afe93be37"
               ],
               "name": "Assert-SidebarPaneWidth",
-              "refactored": false,
+              "refactored": true,
+              "changedBy": "#755: branding moved from the pane to the always-visible identity row, so the threshold check verifies navigation labels instead.",
               "baselineSha256": "11a34c4d19b8da9b0d211a0b4060011171b5d449b68a58be0f138a0f2417c14c"
             },
             {
@@ -902,6 +904,11 @@
               "introducedBy": "#719: immediate pointer/keyboard appearance switching without a popup, retained focus, real title-bar dragging and double-click maximize/restore, custom caption pointer/keyboard actions and canceled maximize presses."
             },
             {
+              "name": "Test-SidebarToolSubtabs",
+              "refactored": true,
+              "introducedBy": "#755: Tools follows People & rooms with its six tools as inline subtabs shown only while Tools is open; each subtab, landing card, Room map and Back keeps the sidebar selection in sync."
+            },
+            {
               "assertions": [],
               "name": "Test-SidebarContentInset",
               "refactored": true
@@ -958,6 +965,7 @@
           "captures": [
             "b91cfe2380fa197c3af5413d8dd8868b7d2d915e9be0a6f8c85a3a4c80354e90",
             "300fa0e47d0c40d381d6d2dc4ef2a1f400713859c6c890888f11f6ce77a189f5",
+            "68ca4e377361d7cfd17417529a83a7f381a5f254b80463a46af2bda0a8fa16d5",
             "a481b8b7f56bffd1678135d6cc5e1d1e9a8c573443ee9aa7b76edc2bbf279625",
             "ed123854608cd41d2c690d75ec45fc7d1a3b5f83a05abbdc4d74c0dc25f06dd9",
             "bc967c064a7f1942f7d47501633c0e3b29caafb1d23a6c0b51a693441d50f8fe",
@@ -1514,6 +1522,7 @@
     "Explicit refactored functions migrate readiness, scoping, capture timing and process cleanup. Setup creates isolated fixtures; Test-DeviceRefresh rejects the normal user snapshot fallback. All other function bodies and scenarios remain byte-equivalent after normalization.",
     "The shared-state top-level modules run at entry script scope in original order. These structural checks supplement, and never replace, disposable native evidence.",
     "PeopleRooms is additional #284 coverage between Progress and Persistence; it preserves the relative order and assertions of every baseline scenario.",
-    "#302 adds Devices Refinements between Filters and Columns without changing the existing fixture or relative baseline order. It verifies exact Any/missing/unrestricted counts, exclusive selection, the assignment choice threshold, keyboard-opened usage evidence, a rendered final-column separator and fixed-width resizing. Test-RowDensity retains its original hashes/provenance, cases, assertions and captures; only UsageOnly's intended one-line height expectations change. The Interaction scenario's existing pixel/resize check now requires the final divider to be visible, following the user's explicit clarification; no capture or behavior case is removed."
+    "#302 adds Devices Refinements between Filters and Columns without changing the existing fixture or relative baseline order. It verifies exact Any/missing/unrestricted counts, exclusive selection, the assignment choice threshold, keyboard-opened usage evidence, a rendered final-column separator and fixed-width resizing.     Test-RowDensity retains its original hashes/provenance, cases, assertions and captures; only UsageOnly's intended one-line height expectations change. The Interaction scenario's existing pixel/resize check now requires the final divider to be visible, following the user's explicit clarification; no capture or behavior case is removed.",
+        "#755 (owner-directed shell refresh) gives pages a rounded, translucent content surface below a full-width identity row. Save-SidebarAppearance's matching-background assertion therefore compares the sidebar with the identity row's window background instead of the page body; the check, its captures and call sites are retained. The sidebar branding moved to the identity row, so pane-width checks now verify navigation labels while the branding stays visible."
   ]
 }
