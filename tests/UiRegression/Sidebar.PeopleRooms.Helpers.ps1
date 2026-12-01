@@ -310,6 +310,9 @@ function Test-RoomMapScale {
         $names[$mac] = "Scale device $($deviceIndex.ToString('D2'))"
         $assignments[$mac] = @{ roomId = $room }
     }
+    $devices['001122000000'].observations = @()
+    $devices['001122000000'].imported = @{ address = '127.0.0.1' }
+    $names['001122000001'] = 'Scale device 01 with a long name that needs two lines'
     $data = @{
         revision = [Guid]::NewGuid().ToString(); devices = $devices; names = $names; classifications = @{}
         peopleRooms = @{ people = @(); rooms = $rooms; assignments = $assignments }
@@ -348,9 +351,30 @@ function Test-RoomMapScale {
         }
         $shownIds = @($deviceElements | ForEach-Object { $_.Current.AutomationId })
         if ($shownIds -contains 'RoomMapDevice-001122000000') {
-            throw 'Only online exposed an offline Room map device.'
+            throw 'Only online exposed an unknown Room map device.'
         }
         if ($roomElements.Count -ne 10) { throw "The Room map must retain all ten saved rooms; found $($roomElements.Count)." }
+        $assertNamePresentation = {
+            $tile = Find-PeopleRoomsElement AutomationId 'RoomMapDevice-001122000001' RoomMapPage
+            if ($tile.Current.Name -notlike "$($names['001122000001']), Online,*") {
+                throw 'Room map must preserve the full long name and explicit Online status for screen readers.'
+            }
+            $label = $tile.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapDeviceName-001122000001'))
+            if (-not $label -or $label.Current.Name -cne $names['001122000001'] -or
+                $label.Current.BoundingRectangle.Height -le 20 * $scale) {
+                throw 'A long Room map name must occupy two rendered lines in either filter mode.'
+            }
+            $statusLabels = @($tile.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)) |
+                Where-Object { $_.Current.Name -in @('Online', 'Offline', 'Unknown') })
+            if ($statusLabels.Count -ne 0) { throw 'Room map tiles must not render a separate status text line.' }
+            $label.Current.BoundingRectangle.Size
+        }
+        $onlineNameSize = & $assertNamePresentation
+        Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory 'room-map-names-online.png')
         $onlineOnlyToggle.Toggle()
         $null = Wait-UiRegressionState -Description 'all Room map devices after disabling Only online' -Condition {
             $current = $page.FindAll([System.Windows.Automation.TreeScope]::Descendants,
@@ -366,6 +390,22 @@ function Test-RoomMapScale {
         if ($deviceElements.Count -ne 100) {
             throw "Turning off Only online must show all 100 relevant devices; found $($deviceElements.Count)."
         }
+        $allNameSize = & $assertNamePresentation
+        if ([Math]::Abs($onlineNameSize.Width - $allNameSize.Width) -gt 1.5 * $scale -or
+            [Math]::Abs($onlineNameSize.Height - $allNameSize.Height) -gt 1.5 * $scale) {
+            throw 'Only online must not change the rendered name dimensions of the same online device.'
+        }
+        foreach ($expected in @(
+            @{ Id = '001122000000'; Status = 'No local scan evidence' },
+            @{ Id = '001122000005'; Status = 'Offline' }
+        )) {
+            $tile = Find-PeopleRoomsElement AutomationId "RoomMapDevice-$($expected.Id)" RoomMapPage
+            if ($tile.Current.Name -notlike "*, $($expected.Status),*") {
+                throw "Room map must preserve explicit $($expected.Status) screen-reader status."
+            }
+            Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (
+                Join-Path $ScreenshotDirectory "room-map-status-$($expected.Id).png")
+        }
         $layoutClock.Stop()
         $last = Find-PeopleRoomsElement AutomationId 'RoomMapDevice-001122000063' RoomMapPage
         if ($last.Current.IsKeyboardFocusable -ne $true) { throw 'The last Room map device must remain keyboard reachable.' }
@@ -378,7 +418,7 @@ function Test-RoomMapScale {
             focusedFinalDevice = $last.Current.AutomationId
         } | ConvertTo-Json -Depth 4 |
             Set-Content -LiteralPath (Join-Path $ScreenshotDirectory 'room-map-scale.json') -Encoding UTF8
-        Write-Host "Room map rendered 10 rooms, hid 20 offline devices by default, restored all 100 devices, and reached the final keyboard target in $($layoutClock.Elapsed.TotalSeconds.ToString('F2')) seconds."
+        Write-Host "Room map rendered 10 rooms, hid 19 offline and one unknown device by default, restored all 100 devices, retained two-line names in both modes, and reached the final keyboard target in $($layoutClock.Elapsed.TotalSeconds.ToString('F2')) seconds."
     }
     finally {
         Stop-SidebarApp

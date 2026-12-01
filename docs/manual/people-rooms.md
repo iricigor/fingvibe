@@ -115,6 +115,12 @@ unknown rather than proving absence.
 
 ## View the Room map
 
+Device names use up to two lines in either filter mode. Below the device-type
+icon, a small cross marks an offline device and a small question mark marks a
+device with no local scan evidence. Online devices have no extra status icon.
+The existing colors remain, but status does not depend on color alone. Hover
+for the full name and status; screen readers also announce both.
+
 Open **People & rooms**, then choose **View room map** beside **Add room** in
 the **Rooms** heading. You can also open the same page from the **Room map** card in
 **Tools**, or from the **Network path and status** section in

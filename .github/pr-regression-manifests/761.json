@@ -1,0 +1,20 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 761,
+  "category": "ui",
+  "changedBehavior": "Room map device names wrap to two lines in both filter modes. Compact offline and unknown icons replace visible status text without changing filtering, device-type icons, status colors or accessible status.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-scan-flows"
+  ],
+  "expectedAssertions": [
+    "Long device names use two lines with no separate status text in both filter modes.",
+    "Offline devices show a small cross and unknown devices show a separate small question-mark status icon; online devices have no extra status icon.",
+    "Only online still hides offline and unknown devices while retaining all rooms and stable tile geometry.",
+    "Full names and explicit status remain available in tooltips and screen-reader names, with keyboard focus, high contrast and 200 percent text scaling preserved."
+  ]
+}
