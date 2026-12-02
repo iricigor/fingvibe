@@ -27,6 +27,7 @@ public sealed partial class RouteMapPage : UserControl
     private RouteAnalysis? _analysis;
     private AsyncSurfaceSession.Request? _liveRequest;
     private string? _lastDestination;
+    private string? _rejectedInput;
     private string _cancelMessage = "Trace cancelled. Hops measured so far are shown.";
 
     public RouteMapPage()
@@ -85,7 +86,12 @@ public sealed partial class RouteMapPage : UserControl
 
     private void DestinationBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
-        InputErrorText.Visibility = Visibility.Collapsed;
+        // AutoSuggestBox may deliver TextChanged after Trace validated the same text.
+        if (sender.Text != _rejectedInput)
+        {
+            _rejectedInput = null;
+            InputErrorText.Visibility = Visibility.Collapsed;
+        }
         UpdateTraceButtonText();
         if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
         var rows = RouteMapPresentation.SuggestionRows(_destinations.Search(sender.Text));
@@ -121,6 +127,7 @@ public sealed partial class RouteMapPage : UserControl
         if (HasActiveTest) return;
         if (!RouteDestination.TryParse(DestinationBox.Text, out var destination, out var error))
         {
+            _rejectedInput = DestinationBox.Text;
             InputErrorText.Text = error;
             InputErrorText.Visibility = Visibility.Visible;
             DestinationBox.Focus(FocusState.Programmatic);
