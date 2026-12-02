@@ -60,9 +60,9 @@ public sealed class DeviceClassifierTests
     [Theory]
     [InlineData("iPhone15,2", DeviceType.Phone, DeviceOperatingSystem.IOS)]
     [InlineData("iPad13,4", DeviceType.Tablet, DeviceOperatingSystem.IOS)]
-    [InlineData("MacBookPro18,1", DeviceType.Computer, DeviceOperatingSystem.MacOS)]
-    [InlineData("Macmini9,1", DeviceType.Computer, DeviceOperatingSystem.MacOS)]
-    [InlineData("AppleTV6,2", DeviceType.MediaDevice, DeviceOperatingSystem.Unknown)]
+    [InlineData("MacBookPro18,1", DeviceType.Laptop, DeviceOperatingSystem.MacOS)]
+    [InlineData("Macmini9,1", DeviceType.Desktop, DeviceOperatingSystem.MacOS)]
+    [InlineData("AppleTV6,2", DeviceType.StreamingPlayer, DeviceOperatingSystem.Unknown)]
     [InlineData("Apple", DeviceType.Unknown, DeviceOperatingSystem.Unknown)]
     public void AdvertisedModel_ProvidesSpecificButBestEffortIdentification(
         string model, DeviceType type, DeviceOperatingSystem os)
@@ -98,11 +98,61 @@ public sealed class DeviceClassifierTests
             new(["_ipp._tcp.local", "_googlecast._tcp.local"], "MacBookPro18,1"));
         Assert.Equal(DeviceOperatingSystem.Unknown, result.OperatingSystem);
         Assert.Contains("Conflicting", result.OperatingSystemEvidence);
-        Assert.Equal(DeviceType.Computer, result.Type);
+        Assert.Equal(DeviceType.Laptop, result.Type);
 
         result = DeviceClassifier.Classify(null, new(["_ipp._tcp.local", "_googlecast._tcp.local"]));
         Assert.Equal(DeviceType.Unknown, result.Type);
         Assert.Contains("Conflicting", result.TypeEvidence);
+    }
+
+    [Theory]
+    [InlineData("ShellyPlugS-123", DeviceType.SmartPlug)]
+    [InlineData("Smart bulb", DeviceType.SmartBulb)]
+    [InlineData("Temperature sensor", DeviceType.TemperatureSensor)]
+    [InlineData("Door window sensor", DeviceType.DoorWindowSensor)]
+    [InlineData("Door/window sensor", DeviceType.DoorWindowSensor)]
+    [InlineData("Alarm / siren", DeviceType.Alarm)]
+    [InlineData("Smart siren", DeviceType.Alarm)]
+    [InlineData("Smart curtains", DeviceType.Blinds)]
+    [InlineData("Carbon monoxide sensor", DeviceType.CarbonMonoxideDetector)]
+    [InlineData("Window contact sensor", DeviceType.DoorWindowSensor)]
+    [InlineData("Water leak sensor", DeviceType.WaterLeakSensor)]
+    [InlineData("CO detector", DeviceType.CarbonMonoxideDetector)]
+    [InlineData("Security camera", DeviceType.SecurityCamera)]
+    [InlineData("Smart lock", DeviceType.SmartLock)]
+    [InlineData("Smart home hub", DeviceType.SmartHomeHub)]
+    [InlineData("Nest Thermostat", DeviceType.Thermostat)]
+    [InlineData("HomePod14,1", DeviceType.SmartSpeaker)]
+    [InlineData("Raspberry Pi 5", DeviceType.SingleBoardComputer)]
+    [InlineData("Network switch", DeviceType.NetworkSwitch)]
+    [InlineData("Multifunction printer", DeviceType.MultifunctionPrinter)]
+    [InlineData("Washing machine", DeviceType.WashingMachine)]
+    [InlineData("Air purifier", DeviceType.AirPurifier)]
+    public void SpecificProductIdentitiesRefineBroadDetectionWithoutNewProbes(string model, DeviceType expected)
+    {
+        var result = DeviceClassifier.Classify(new(null, null, null, model, null), null);
+        Assert.Equal(expected, result.Type);
+        Assert.True(result.TypeIsInferred);
+        Assert.Contains(model, result.TypeEvidence);
+        Assert.Contains("heuristic", result.TypeEvidence);
+    }
+
+    [Fact]
+    public void GenericVendorAndServiceEvidenceDoesNotInventIotSubtypes()
+    {
+        var result = DeviceClassifier.ClassifyAdvertisements([], new(["_hap._tcp.local"]),
+            vendorName: "Tuya");
+        Assert.Equal(DeviceType.SmartDevice, result.Type);
+        Assert.NotEqual(DeviceType.Server, DeviceClassifier.Classify(
+            new("Living room media server", null, null, null, null), null).Type);
+        var conflict = DeviceClassifier.Classify(new("Smart plug and thermostat", null, null, null, null), null);
+        Assert.Equal(DeviceType.Unknown, conflict.Type);
+        Assert.Contains("Conflicting", conflict.TypeEvidence);
+        var printer = DeviceClassifier.Classify(new("Smart plug", "urn:schemas-upnp-org:device:Printer:1", null, null, null), null);
+        Assert.Equal(DeviceType.Printer, printer.Type);
+        Assert.Contains("Conflicting", printer.TypeEvidence);
+        Assert.Equal(DeviceType.Unknown, DeviceClassifier.Classify(null,
+            new([], "Smart plug", HasConflictingModels: true)).Type);
     }
 
     [Fact]

@@ -4,19 +4,34 @@ namespace FingVibe.Core.Import;
 
 public static class FingClassificationMapper
 {
-    public static DeviceType? Type(string? value) => value?.Trim().ToLowerInvariant() switch
+    public static DeviceType? Type(string? value)
     {
-        "computer" or "desktop" or "laptop" or "server" => DeviceType.Computer,
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var label = value.Trim();
+        foreach (var type in Enum.GetValues<DeviceType>())
+            if (string.Equals(label, type.Label(), StringComparison.OrdinalIgnoreCase)
+                || string.Equals(label, type.ToString(), StringComparison.OrdinalIgnoreCase))
+                return type;
+        return label.ToLowerInvariant() switch
+    {
+        "computer" => DeviceType.Computer,
         "mobile" or "phone" or "smartphone" => DeviceType.Phone,
         "tablet" => DeviceType.Tablet,
-        "router" or "wi-fi" or "access point" => DeviceType.Router,
+        "router" or "wi-fi" => DeviceType.Router,
         "printer" => DeviceType.Printer,
-        "tv" or "smart tv" or "speaker/amp" or "media player" or "voice assistant" => DeviceType.MediaDevice,
+        "tv" => DeviceType.SmartTv,
+        "speaker/amp" => DeviceType.Speaker,
+        "media player" => DeviceType.StreamingPlayer,
+        "voice assistant" => DeviceType.SmartSpeaker,
         "nas" or "storage" => DeviceType.Storage,
         "game console" => DeviceType.GameConsole,
-        "smart cleaner" or "smart device" or "smart appliance" => DeviceType.SmartDevice,
+        "smart cleaner" => DeviceType.RobotVacuum,
+        "smart device" or "smart appliance" or "other iot device" => DeviceType.SmartDevice,
+        "camera" or "ip camera" => DeviceType.SecurityCamera,
+        "wi-fi extender" or "wifi extender" => DeviceType.WifiExtender,
         _ => null
-    };
+        };
+    }
 
     public static DeviceOperatingSystem? OperatingSystem(string? value) => value?.Trim().ToLowerInvariant() switch
     {

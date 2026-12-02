@@ -10,6 +10,18 @@ namespace FingVibe.Core.Tests;
 
 public sealed class DeviceMatchSuggestionsTests : IDisposable
 {
+    [Theory]
+    [InlineData(DeviceType.Router, DeviceType.AccessPoint, false)]
+    [InlineData(DeviceType.MediaDevice, DeviceType.SmartSpeaker, false)]
+    [InlineData(DeviceType.Printer, DeviceType.MultifunctionPrinter, false)]
+    [InlineData(DeviceType.Laptop, DeviceType.Desktop, true)]
+    [InlineData(DeviceType.SmartPlug, DeviceType.SmartBulb, true)]
+    public void BroadTypesAndTheirSubtypesDoNotCreateFalseMatchConflicts(DeviceType broad, DeviceType specific, bool conflict)
+    {
+        Assert.Equal(conflict, DeviceMatchSuggestions.TypesConflict(broad, specific));
+        Assert.Equal(conflict, DeviceMatchSuggestions.TypesConflict(specific, broad));
+    }
+
     private const string A = "001122AA0001";
     private const string B = "001122AA0002";
     private const string C = "001122AA0003";

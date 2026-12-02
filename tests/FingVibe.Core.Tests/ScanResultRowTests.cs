@@ -8,6 +8,27 @@ namespace FingVibe.Core.Tests;
 
 public sealed class ScanResultRowTests
 {
+    [Fact]
+    public void IndependentArtworkSurvivesTypeChangesAndUnknownIdsRemainSaved()
+    {
+        var row = new ScanResultRow(new ScanResult(IPAddress.Parse("192.0.2.1"),
+            HostStatus.Alive, null, TimeSpan.Zero), 24);
+        row.SetClassificationOverride(new(Type: DeviceType.SmartPlug) { IconId = "fa-solid:bolt" });
+        Assert.Equal("Bolt", row.IconText);
+        Assert.Equal(DeviceIconCatalog.AwesomeFont, row.IconFontFamily);
+        row.SetClassificationOverride(row.ClassificationOverride! with { Type = DeviceType.Laptop });
+        Assert.Equal(DeviceType.Laptop, row.Type);
+        Assert.Equal("Bolt", row.IconText);
+        row.SetClassificationOverride(row.ClassificationOverride! with { IconId = null });
+        Assert.Equal(DeviceIconCatalog.ForType(DeviceType.Laptop).Glyph, row.IconGlyph);
+        row.SetClassificationOverride(new() { IconId = "future:icon" });
+        Assert.Equal("Unavailable saved icon (generic)", row.IconText);
+        Assert.Equal("future:icon", row.ClassificationOverride!.IconId);
+        row.SetClassificationOverride(new(Icon: DeviceType.Phone));
+        Assert.Equal(DeviceIconCatalog.FluentFont, row.IconFontFamily);
+        Assert.Equal(ScanResultRow.GetIconGlyph(DeviceType.Phone), row.IconGlyph);
+    }
+
     [Theory]
     [InlineData("192.168.0.1")]
     [InlineData("192.168.0.15")]
@@ -403,7 +424,7 @@ public sealed class ScanResultRowTests
     }
 
     [Fact]
-    public void AllDeviceTypes_HaveDistinctBuiltInIcons()
+    public void DeviceTypesKeepLegacyIconsAndProvideDefaultsForTheExpandedCatalog()
     {
         var row = CreateRow();
         var icons = Enum.GetValues<DeviceType>().Select(type =>
@@ -419,7 +440,14 @@ public sealed class ScanResultRowTests
             return row.IconGlyph;
         }).ToArray();
         Assert.All(icons, glyph => Assert.Single(glyph));
-        Assert.Equal(icons.Length, icons.Distinct().Count());
+        var legacy = Enum.GetValues<DeviceType>().Where(type => type <= DeviceType.SmartDevice)
+            .Select(ScanResultRow.GetIconGlyph).ToArray();
+        Assert.Equal(legacy.Length, legacy.Distinct().Count());
+        foreach (var type in Enum.GetValues<DeviceType>().Where(type => type > DeviceType.SmartDevice))
+        {
+            Assert.NotEqual(ScanResultRow.GetIconGlyph(DeviceType.Unknown), ScanResultRow.GetIconGlyph(type));
+            Assert.Equal(DeviceIconCatalog.AwesomeFont, DeviceIconCatalog.ForType(type).FontFamily);
+        }
     }
 
     [Fact]

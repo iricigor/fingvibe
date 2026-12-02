@@ -366,6 +366,19 @@
         $deviceRowCode -notmatch 'SearchExpandsMacAddresses') {
         throw "Devices must expose an in-row chevron, reusable MAC lines, remembered expansion state and hidden-search expansion without separate ListView items."
     }
+    $nameColumns = @($chevron.ParentNode.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*"))
+    $deviceIcon = $chevron.ParentNode.SelectSingleNode("./*[@*[local-name()='Name']='DeviceIcon']")
+    $deviceName = $chevron.ParentNode.SelectSingleNode(".//*[@*[local-name()='Name']='DeviceNameText']")
+    if ($nameColumns.Count -ne 4 -or $nameColumns[0].GetAttribute("Width") -cne "16" -or
+        $chevron.GetAttribute("Width") -cne "16" -or $chevron.GetAttribute("MinWidth") -cne "16" -or
+        $chevron.GetAttribute("Height") -cne "24" -or $chevron.GetAttribute("MinHeight") -cne "24" -or
+        $deviceIcon.GetAttribute("Grid.Column") -cne "1" -or
+        $deviceIcon.GetAttribute("Margin") -cne "0" -or
+        $chevron.ParentNode.GetAttribute("Margin") -cne "-8,0,12,0" -or
+        $chevron.ParentNode.ParentNode.GetAttribute("Padding") -cne "{x:Bind local:DeviceColumnLayoutHelpers.RowPadding(Columns.RowVerticalPadding), Mode=OneWay}" -or
+        $deviceName.ParentNode.GetAttribute("Grid.Column") -cne "2") {
+        throw "Devices must reserve a 16-by-24-DIP chevron at a 4-DIP effective left inset with no extra icon gap, without changing the shared row padding or other columns."
+    }
     $matchButton = $devicesDocument.SelectSingleNode("//*[@*[local-name()='Name']='DeviceMatchButton']")
     $matchTooltip = $matchButton.SelectSingleNode("./*[local-name()='ToolTipService.ToolTip']/*[local-name()='ToolTip']")
     if (-not $matchTooltip -or

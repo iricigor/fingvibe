@@ -396,10 +396,11 @@ public sealed partial class RoomMapPageView : UserControl
         };
         tileContent.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         tileContent.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var artwork = DeviceIconCatalog.Resolve(device.Icon, id: device.IconId, virtualDevice: device.IsVirtualIdentity);
         var icon = new FontIcon
         {
-            Glyph = ScanResultRow.GetIconGlyph(device.Icon),
-            FontFamily = new FontFamily("Segoe Fluent Icons"),
+            Glyph = artwork.Glyph,
+            FontFamily = DeviceIconFonts.Family(artwork.FontFamily),
             FontSize = 18,
             Foreground = foreground,
             VerticalAlignment = VerticalAlignment.Center

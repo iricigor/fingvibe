@@ -914,6 +914,34 @@ try {
     Start-LinkApp
     if ($Group -ne "matches") {
         Open-LinkDevice "Link plain"
+        $pickerWindow = $script:root.Current.BoundingRectangle
+        if (-not [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero,
+            $pickerWindow.X, $pickerWindow.Y, 740, 700, 0x0044)) { throw "Unable to resize for device-picker review." }
+        Invoke-Link DeviceClassificationEditButton
+        Invoke-Link DeviceTypePicker
+        Wait-Link { Find-Link DeviceTypeSearch -Optional } "large-text device type picker"
+        (Find-Link DeviceTypeSearch).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("Thermostat")
+        Wait-Link { Find-Link DeviceTypeOption-Thermostat -Optional } "large-text Thermostat choice"
+        $tile = Find-Link DeviceTypeOption-Thermostat
+        $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        $tile.SetFocus()
+        Wait-Link { -not (Find-Link DeviceTypeOption-Thermostat).Current.IsOffscreen } "visible large-text choice"
+        if (-not $script:root.Current.BoundingRectangle.Contains($tile.Current.BoundingRectangle)) {
+            throw "Device type tile is clipped at 200 percent text in a narrow window."
+        }
+        Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "device-picker-narrow-text-200.png")
+        [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+        Wait-Link { (Find-Link DeviceTypeUse).Current.HasKeyboardFocus } "reachable large-text picker confirmation"
+        if (-not $script:root.Current.BoundingRectangle.Contains((Find-Link DeviceTypeUse).Current.BoundingRectangle)) {
+            throw "Device picker confirmation is clipped at 200 percent text."
+        }
+        Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "device-picker-narrow-footer-200.png")
+        (Find-Link DeviceTypeCancel).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Invoke-Link DeviceClassificationCancelButton
+        if (-not [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero,
+            $pickerWindow.X, $pickerWindow.Y, $pickerWindow.Width, $pickerWindow.Height, 0x0044)) {
+            throw "Unable to restore the linking review window."
+        }
         Expand-LinkSection
         Open-LinkPicker "Other devices|Link declined*"
         Select-LinkPickerItem "Link declined"

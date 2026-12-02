@@ -46,7 +46,7 @@ public sealed record DeviceResultFilter(
         && (!UnassignedPersonOnly || row.PersonId is null)
         && (!UnassignedRoomOnly || row.RoomId is null)
         && (Statuses.Count == 0 || Statuses.Contains(row.Status))
-        && (AnyKnownType ? row.Type != DeviceType.Unknown : Types.Count == 0 || Types.Contains(row.Type))
+        && (AnyKnownType ? row.Type != DeviceType.Unknown : Types.Count == 0 || Types.Any(type => type.Includes(row.Type)))
         && (AnyKnownOperatingSystem ? row.OperatingSystem != DeviceOperatingSystem.Unknown
             : OperatingSystems.Count == 0 || OperatingSystems.Contains(row.OperatingSystem))
         && (AnyKnownVendor ? DeviceVendorPresentation.IsKnown(row.VendorText)

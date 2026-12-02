@@ -119,6 +119,7 @@ function Get-UiReviewCapturePlan {
                     NetworkActivityPageView = @("NetworkActivity")
                     DevicesPageView = @("Devices", "DevicesEmpty", "Settings")
                     DeviceDetailsPageView = @("DeviceDetails", "DeviceHistory")
+                    DeviceClassificationPicker = @("DeviceDetails", "Devices", "RoomMap")
                     PeopleRoomsPageView = @("People", "Rooms", "PersonDetails", "RoomDetails", "DeviceDetails", "RoomMap")
                     PeoplePageView = @("People", "PersonDetails", "DeviceDetails")
                     PersonDetailsPageView = @("PersonDetails", "People", "DeviceDetails")

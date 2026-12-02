@@ -39,6 +39,30 @@ from the hardware manufacturer and is not changed by a correction.
 FingVibe gathers local name and service evidence. It can also use a MAC prefix
 to find the registered vendor. This does not reliably identify every device.
 
+Choose **Edit** in **Device identification**, then open **Device type** or
+**Device icon**. Each picker has search, category chips, labeled tiles and a
+preview. Choose a tile and **Use type** / **Use icon**; **Cancel** leaves that
+field unchanged. **Save changes** saves the whole identification draft, while
+the editor's **Cancel** discards it.
+
+Types cover computers, mobile devices, networking, media, office devices,
+appliances, smart-home controls and sensors. For example, choose Laptop,
+Access point, Smart speaker, Robot vacuum or Water leak sensor rather than a
+generic category. Automatic detection can suggest these types from advertised
+product/model or discovered-name hints; it does not guess a subtype from a
+vendor or open port alone.
+
+The icon is independent of the actual type. **Follow device type** restores
+the type's default artwork (or the multiple-PC default for a virtual device).
+**Automatic** / **Use imported Fing type** removes only the type correction. Neither
+action erases the other field's choice. Saved icons and types survive scans
+and restarts; manually linked devices share the values chosen when linked.
+Existing Fluent icons remain available alongside the bundled monochrome Font
+Awesome Free icons. Some appliance/wearable choices use generic symbols, such
+as a clock for a smartwatch or snowflake for a refrigerator.
+An unavailable saved icon is retained and explicitly labeled, with generic
+artwork, until you choose a replacement.
+
 **(likely)** means the evidence suggests a classification but does not prove it.
 **Unknown** is an intentional result when evidence is absent or conflicting.
 Open **How this device was identified** to see why a value was selected.

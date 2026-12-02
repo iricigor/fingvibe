@@ -13,7 +13,6 @@ public static class DeviceColumnLayoutHelpers
     public static Thickness HeaderPrimaryMargin(double top) => new(0, top, 0, 0);
     public static Thickness HeaderTextMargin(double vertical) => new(0, vertical, 12, vertical);
     public static Thickness HeaderSecondaryMargin(double vertical) => new(0, vertical, 0, vertical);
-    public static Thickness MacExpansionIconMargin(bool visible) => new(visible ? 8 : 0, 0, 0, 0);
     public static string KnownMetadataText(string? value) =>
         string.IsNullOrWhiteSpace(value) || value is "Unknown" or "-" ? string.Empty : value;
 

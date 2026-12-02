@@ -5,6 +5,7 @@ namespace FingVibe.App;
 
 public sealed record DiscoveryDevice(string IdentityKey, string Mac, string Name, string Address, string IconGlyph)
 {
+    public string IconFontFamily { get; init; } = DeviceIconCatalog.FluentFont;
     public string AutomationId => $"Discovery-{Mac}";
     public string FormattedMac => string.Join("-", Enumerable.Range(0, 6).Select(i => Mac.Substring(i * 2, 2)));
     public string Addresses => Address is "" or "-" ? FormattedMac : $"{Address} \u00b7 {FormattedMac}";
@@ -13,7 +14,8 @@ public sealed record DiscoveryDevice(string IdentityKey, string Mac, string Name
         new(discovery.IdentityKey, discovery.Mac,
             row is null || string.IsNullOrWhiteSpace(row.NameText) || row.NameText == "-" || row.NameText == row.AddressText
                 ? "Unnamed device" : row.NameText,
-            row?.AddressText ?? "", row?.IconGlyph ?? "\uE9CE");
+            row?.AddressText ?? "", row?.IconGlyph ?? "\uE9CE")
+        { IconFontFamily = row?.IconFontFamily ?? DeviceIconCatalog.FluentFont };
 }
 
 public sealed record DiscoveryPopupItem(DiscoveryDevice Device, bool DetailsAvailable)
