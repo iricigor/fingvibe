@@ -12,12 +12,14 @@
     "documentation-tests",
     "native-pr-matrix",
     "native-sidebar-presentation",
+    "native-devices-presentation",
     "native-tools-utilities"
   ],
   "expectedAssertions": [
     "Network sidebar children are exactly Health followed by Activity, with unchanged route tags.",
     "Health opens Network health and Activity opens Activity, preserving automation IDs, contextual expansion and Back to Network.",
     "Network health and Service status capture navigation find the shortened Health sidebar label.",
-    "Existing page titles, health monitoring and activity behavior remain unchanged."
+    "Existing page titles, health monitoring and activity behavior remain unchanged.",
+    "Devices search reaches exactly Showing 0 of 80 devices and clearing it restores Showing 80 devices within the existing bounded state wait."
   ]
 }
