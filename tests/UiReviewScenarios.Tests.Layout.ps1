@@ -285,10 +285,10 @@
     $networkItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkNavItem']")
     $networkSubtabs = @($networkItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*") |
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
-    if (($networkSubtabs -join ";") -cne "Activity=NetworkActivity;Network health=Tool:NetworkHealth" -or
+    if (($networkSubtabs -join ";") -cne "Health=Tool:NetworkHealth;Activity=NetworkActivity" -or
         $shellCode -notmatch 'NetworkNavItem\.IsExpanded = networkLocation' -or
         $shellCode -notmatch 'NetworkActivityPage.SetActivityActive\(page == NetworkActivityPage\)') {
-        throw "Network must own Activity and Network health, with contextual expansion and Activity-only loading."
+        throw "Network must show Health before Activity, preserving their destinations, contextual expansion and Activity-only loading."
     }
     if ($ribbonArea.ParentNode -ne $rootGrid -or $navigation.ParentNode -ne $rootGrid -or
         $rootGrid.LastChild -ne $ribbonArea) {

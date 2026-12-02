@@ -254,7 +254,7 @@ function Show-UiReviewCaptureScenario {
         $null = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Activity']"
     }
     elseif ($Scenario -eq "NetworkHealth") {
-        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Network health']"
+        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Health']"
         Invoke-WebDriverElement -ElementId $cardId
         $null = Assert-VisibleUiReviewElement -Value "Back to Network"
         $null = Assert-VisibleUiReviewElement -Value "Monitoring off"
@@ -263,7 +263,7 @@ function Show-UiReviewCaptureScenario {
         $null = Find-WebDriverElement -Using name -Value "Router WAN IPv4 address"
     }
     elseif ($Scenario -eq "ServiceStatus") {
-        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Network health']"
+        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Health']"
         Invoke-WebDriverElement -ElementId $cardId
         $openId = Assert-VisibleUiReviewElement -Value "Open service status"
         Invoke-WebDriverElement -ElementId $openId

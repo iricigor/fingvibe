@@ -1,0 +1,24 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 769,
+  "category": "validation",
+  "changedBehavior": "Network sidebar children show Health before Activity. Health retains the existing Network health destination, automation ID and page title; Activity retains its existing destination. Dependent navigation automation and documentation use the new sidebar label.",
+  "selectors": [
+    "core-tests",
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-network-activity",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Network sidebar children are exactly Health followed by Activity, with unchanged route tags.",
+    "Health opens Network health and Activity opens Activity, preserving automation IDs, contextual expansion and Back to Network.",
+    "Network health and Service status capture navigation find the shortened Health sidebar label.",
+    "Existing page titles, health monitoring and activity behavior remain unchanged."
+  ]
+}

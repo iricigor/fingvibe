@@ -41,7 +41,7 @@
     function Find-WebDriverElement([string] $Using, [string] $Value) {
         if ($Value -eq "Completed backups, newest first") { throw "The collapsed backups table has no automation peer." }
         if ($Using -eq "xpath") {
-            if ($Value -eq "//ListItem[@Name='Network health']") { return "control-Network health" }
+            if ($Value -eq "//ListItem[@Name='Health']") { return "control-Network health" }
             if ($Value -eq "//ListItem[@Name='Activity']") { return "control-Network activity item" }
             if ($Value -match "^//ListItem\[@Name='(.+)'\]$") {
                 if ($Matches[1] -notin @("Overview", "Network", "Devices", "People & rooms", "Tools", "Settings")) {

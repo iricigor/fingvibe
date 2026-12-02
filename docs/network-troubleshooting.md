@@ -1,6 +1,6 @@
 # Network health
 
-Open **Network > Network health**, or choose **Open network health** in the
+Open **Network > Health**, or choose **Open network health** in the
 **Network health** section of the Network page; both open the same page.
 Review the LAN adapter context and select **Run diagnostics**. Use
 **Refresh adapters** after changing connections.

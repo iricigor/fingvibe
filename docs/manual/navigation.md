@@ -64,13 +64,13 @@ The **LAN address** includes the subnet prefix, such as `/24`.
 The **Public IP address** is the address internet services see.
 
 While Network or one of its subpages is open, two subordinate menu entries
-appear: **Activity** and **Network health**. In the icon rail, choose the
+appear in this order: **Health**, then **Activity**. In the icon rail, choose the
 Network icon to open the same destinations in a pop-up menu.
 The Network overview also links to both pages.
 
 **Activity** contains the device-activity history grid, period and room/type/category
 filters, hour grouping, refresh and scan-evidence details for the selected network.
-**Network health** contains monitoring, incidents and manual diagnostics; it is
+**Health** opens the existing **Network health** page with monitoring, incidents and manual diagnostics; it is
 no longer listed under Tools. Both pages return to **Network**.
 
 Public-IP, provider, and approximate location information needs internet access.
