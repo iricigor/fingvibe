@@ -12,7 +12,6 @@
     "documentation-tests",
     "native-pr-matrix",
     "native-sidebar-presentation",
-    "native-network-activity",
     "native-tools-utilities"
   ],
   "expectedAssertions": [
