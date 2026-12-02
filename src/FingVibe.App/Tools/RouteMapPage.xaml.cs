@@ -91,6 +91,7 @@ public sealed partial class RouteMapPage : UserControl
         {
             _rejectedInput = null;
             InputErrorText.Visibility = Visibility.Collapsed;
+            StatusText.Visibility = Visibility.Visible;
         }
         UpdateTraceButtonText();
         if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
@@ -130,10 +131,12 @@ public sealed partial class RouteMapPage : UserControl
             _rejectedInput = DestinationBox.Text;
             InputErrorText.Text = error;
             InputErrorText.Visibility = Visibility.Visible;
+            StatusText.Visibility = Visibility.Collapsed;
             DestinationBox.Focus(FocusState.Programmatic);
             return;
         }
         InputErrorText.Visibility = Visibility.Collapsed;
+        StatusText.Visibility = Visibility.Visible;
         if (ActivityCoordinator is null)
         {
             StatusText.Text = "Route map is unavailable because network activity coordination is not ready.";
@@ -392,6 +395,9 @@ public sealed partial class RouteMapPage : UserControl
         var stacked = e.NewSize.Width < 1000;
         HopsColumn.Width = stacked ? new GridLength(0) : new GridLength(360);
         RouteBody.ColumnSpacing = stacked ? 0 : 16;
+        Grid.SetColumn(DatabasePanel, stacked ? 0 : 1);
+        Grid.SetRow(DatabasePanel, stacked ? 1 : 0);
+        DatabasePanel.Margin = stacked ? new Thickness(0, 12, 0, 0) : new Thickness(0);
         Grid.SetColumn(HopsCard, stacked ? 0 : 1);
         Grid.SetRow(HopsCard, stacked ? 1 : 0);
         MapFrame.Height = Math.Clamp(e.NewSize.Height - 360, 360, 640);

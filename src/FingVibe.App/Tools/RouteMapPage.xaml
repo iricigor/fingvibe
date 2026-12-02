@@ -31,114 +31,124 @@
         <ScrollViewer x:Name="RouteMapScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="RouteMapScroll">
             <StackPanel Spacing="16" Padding="0,0,0,16">
-                <StackPanel Spacing="6">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="Destination" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Button Style="{StaticResource SubtleButtonStyle}" Padding="4" MinWidth="24" MinHeight="24"
-                                AutomationProperties.Name="How tracing works" ToolTipService.ToolTip="How tracing works">
-                            <FontIcon Glyph="&#xE946;" FontSize="14" />
-                            <Button.Flyout>
-                                <Flyout>
-                                    <TextBlock MaxWidth="320" TextWrapping="Wrap"
-                                               Text="FingVibe sends ICMP probes from this PC, up to 30 hops with three probes per hop. A trace takes at most about 68 seconds." />
-                                </Flyout>
-                            </Button.Flyout>
-                        </Button>
-                    </StackPanel>
-                    <Grid ColumnSpacing="8" RowSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" MaxWidth="560" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <AutoSuggestBox x:Name="DestinationBox"
-                                        PlaceholderText="Country, organization, hostname or IPv4 address"
-                                        TextMemberPath="Hostname" UpdateTextOnSelect="True"
-                                        TextChanged="DestinationBox_TextChanged"
-                                        SuggestionChosen="DestinationBox_SuggestionChosen"
-                                        QuerySubmitted="DestinationBox_QuerySubmitted"
-                                        AutomationProperties.AutomationId="RouteMapDestinationBox"
-                                        AutomationProperties.Name="Destination hostname or IPv4 address">
-                            <AutoSuggestBox.ItemContainerStyle>
-                                <Style TargetType="ListViewItem">
-                                    <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}" />
-                                </Style>
-                            </AutoSuggestBox.ItemContainerStyle>
-                            <AutoSuggestBox.ItemTemplate>
-                                <DataTemplate x:DataType="local:RouteSuggestionRow">
-                                    <StackPanel Padding="0,4" Spacing="2">
-                                        <Grid Visibility="{x:Bind local:RouteMapPage.VisibleWhen(GroupHeader)}" ColumnSpacing="12"
-                                              Margin="0,4,0,4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Bind GroupHeader}" Style="{StaticResource CaptionTextBlockStyle}"
-                                                       FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind GroupNote}" Style="{StaticResource CaptionTextBlockStyle}"
-                                                       TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"
-                                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                                        </Grid>
-                                        <Grid ColumnSpacing="12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Bind Hostname}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind Detail}"
-                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        </Grid>
-                                        <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis"
-                                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </AutoSuggestBox.ItemTemplate>
-                        </AutoSuggestBox>
-                        <Button x:Name="TraceButton" Grid.Column="1" Click="TraceButton_Click"
-                                Style="{ThemeResource AccentButtonStyle}"
-                                AutomationProperties.AutomationId="RouteMapTraceButton">
-                            <TextBlock x:Name="TraceButtonText" Text="Trace" />
-                        </Button>
-                        <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" Click="CancelButton_Click"
-                                IsEnabled="False" AutomationProperties.AutomationId="RouteMapCancelButton"
-                                AutomationProperties.Name="Cancel trace" />
-                    </Grid>
-                    <TextBlock Text="Choose a suggestion or enter a hostname or IPv4 address, then select Trace."
-                               TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock x:Name="InputErrorText" Visibility="Collapsed" TextWrapping="Wrap"
-                               Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                               AutomationProperties.AutomationId="RouteMapInputError"
-                               AutomationProperties.LiveSetting="Assertive" />
-                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Text="Ready. Enter a destination, then select Trace."
-                               AutomationProperties.AutomationId="RouteMapStatusText"
-                               AutomationProperties.LiveSetting="Polite" />
-                    <ProgressBar x:Name="TraceProgress" Visibility="Collapsed" Height="5" Maximum="30" MaxWidth="560"
-                                 HorizontalAlignment="Stretch" AutomationProperties.Name="Trace progress" />
-                </StackPanel>
-
-                <TextBlock x:Name="DatabaseSummary" TextWrapping="Wrap" Visibility="Collapsed"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <Border x:Name="DatabaseCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                        AutomationProperties.AutomationId="RouteMapDatabaseCard">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Location databases" FontWeight="SemiBold" />
-                        <TextBlock x:Name="DatabaseText" TextWrapping="Wrap"
-                                   AutomationProperties.AutomationId="RouteMapDatabaseText"
-                                   AutomationProperties.LiveSetting="Polite" />
-                        <ProgressBar x:Name="DownloadProgress" Visibility="Collapsed" Height="5" Maximum="1" MaxWidth="560"
-                                     HorizontalAlignment="Stretch" AutomationProperties.Name="Database download progress"
-                                     AutomationProperties.AutomationId="RouteMapDownloadProgress" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="DatabaseUpdateButton" Click="DatabaseUpdateButton_Click" Visibility="Collapsed"
-                                    AutomationProperties.AutomationId="RouteMapDatabaseUpdateButton">
-                                <TextBlock x:Name="DatabaseUpdateButtonText" Text="Download databases" TextWrapping="Wrap" />
+                <Grid ColumnSpacing="{Binding ColumnSpacing, ElementName=RouteBody}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{Binding Width, ElementName=HopsColumn}" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="Destination" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource SubtleButtonStyle}" Padding="4" MinWidth="24" MinHeight="24"
+                                    AutomationProperties.Name="How tracing works" ToolTipService.ToolTip="How tracing works">
+                                <FontIcon Glyph="&#xE946;" FontSize="14" />
+                                <Button.Flyout>
+                                    <Flyout>
+                                        <TextBlock MaxWidth="320" TextWrapping="Wrap"
+                                                   Text="FingVibe sends ICMP probes from this PC, up to 30 hops with three probes per hop. A trace takes at most about 68 seconds." />
+                                    </Flyout>
+                                </Button.Flyout>
                             </Button>
-                            <Button x:Name="DownloadCancelButton" Content="Cancel download" Click="DownloadCancelButton_Click"
-                                    Visibility="Collapsed" AutomationProperties.AutomationId="RouteMapDownloadCancelButton" />
                         </StackPanel>
+                        <Grid ColumnSpacing="8" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MaxWidth="560" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <AutoSuggestBox x:Name="DestinationBox"
+                                            PlaceholderText="Country, organization, hostname or IPv4 address"
+                                            TextMemberPath="Hostname" UpdateTextOnSelect="True"
+                                            TextChanged="DestinationBox_TextChanged"
+                                            SuggestionChosen="DestinationBox_SuggestionChosen"
+                                            QuerySubmitted="DestinationBox_QuerySubmitted"
+                                            AutomationProperties.AutomationId="RouteMapDestinationBox"
+                                            AutomationProperties.Name="Destination hostname or IPv4 address">
+                                <AutoSuggestBox.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}" />
+                                    </Style>
+                                </AutoSuggestBox.ItemContainerStyle>
+                                <AutoSuggestBox.ItemTemplate>
+                                    <DataTemplate x:DataType="local:RouteSuggestionRow">
+                                        <StackPanel Padding="0,4" Spacing="2">
+                                            <Grid Visibility="{x:Bind local:RouteMapPage.VisibleWhen(GroupHeader)}" ColumnSpacing="12"
+                                                  Margin="0,4,0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind GroupHeader}" Style="{StaticResource CaptionTextBlockStyle}"
+                                                           FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind GroupNote}" Style="{StaticResource CaptionTextBlockStyle}"
+                                                           TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"
+                                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                            </Grid>
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind Hostname}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind Detail}"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </Grid>
+                                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis"
+                                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </AutoSuggestBox.ItemTemplate>
+                            </AutoSuggestBox>
+                            <Button x:Name="TraceButton" Grid.Column="1" Click="TraceButton_Click"
+                                    Style="{ThemeResource AccentButtonStyle}"
+                                    AutomationProperties.AutomationId="RouteMapTraceButton">
+                                <TextBlock x:Name="TraceButtonText" Text="Trace" />
+                            </Button>
+                            <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" Click="CancelButton_Click"
+                                    IsEnabled="False" AutomationProperties.AutomationId="RouteMapCancelButton"
+                                    AutomationProperties.Name="Cancel trace" />
+                        </Grid>
+                        <TextBlock x:Name="InputErrorText" Visibility="Collapsed" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                   AutomationProperties.AutomationId="RouteMapInputError"
+                                   AutomationProperties.LiveSetting="Assertive" />
+                        <TextBlock x:Name="StatusText" TextWrapping="Wrap" Text="Choose a suggestion or enter a hostname or IPv4 address, then select Trace."
+                                   AutomationProperties.AutomationId="RouteMapStatusText"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <ProgressBar x:Name="TraceProgress" Visibility="Collapsed" Height="5" Maximum="30" MaxWidth="560"
+                                     HorizontalAlignment="Stretch" AutomationProperties.Name="Trace progress" />
                     </StackPanel>
-                </Border>
+
+                    <Border x:Name="DatabasePanel" Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource ScannerSummaryCardStyle}">
+                        <Grid>
+                            <TextBlock x:Name="DatabaseSummary" TextWrapping="Wrap" Visibility="Collapsed"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel x:Name="DatabaseCard" Spacing="8"
+                                AutomationProperties.AutomationId="RouteMapDatabaseCard">
+                                <TextBlock Text="Location databases" FontWeight="SemiBold" />
+                                <TextBlock x:Name="DatabaseText" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="RouteMapDatabaseText"
+                                           AutomationProperties.LiveSetting="Polite" />
+                                <ProgressBar x:Name="DownloadProgress" Visibility="Collapsed" Height="5" Maximum="1" MaxWidth="560"
+                                             HorizontalAlignment="Stretch" AutomationProperties.Name="Database download progress"
+                                             AutomationProperties.AutomationId="RouteMapDownloadProgress" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="DatabaseUpdateButton" Click="DatabaseUpdateButton_Click" Visibility="Collapsed"
+                                            AutomationProperties.AutomationId="RouteMapDatabaseUpdateButton">
+                                        <TextBlock x:Name="DatabaseUpdateButtonText" Text="Download databases" TextWrapping="Wrap" />
+                                    </Button>
+                                    <Button x:Name="DownloadCancelButton" Content="Cancel download" Click="DownloadCancelButton_Click"
+                                            Visibility="Collapsed" AutomationProperties.AutomationId="RouteMapDownloadCancelButton" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
 
                 <StackPanel x:Name="RouteHeader" Spacing="4" Visibility="Collapsed">
                     <Grid ColumnSpacing="16">
