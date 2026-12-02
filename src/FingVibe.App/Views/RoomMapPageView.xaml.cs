@@ -704,9 +704,44 @@ public sealed partial class RoomMapPageView : UserControl
         Canvas.SetLeft(strip, layout.UnassignedBounds.X);
         Canvas.SetTop(strip, layout.UnassignedBounds.Y);
         RoomMapCanvas.Children.Add(strip);
-        foreach (var device in layout.UnassignedDevices)
+        foreach (var group in layout.UnassignedGroups)
         {
-            AddDevice(device, onlyOnline);
+            var visibleCount = onlyOnline
+                ? group.Devices.Count(device => device.Device.Status == RoomMapDeviceStatus.Online)
+                : group.Devices.Count;
+            var groupHeader = new StackPanel { Spacing = 2, Width = group.Bounds.Width - 28 };
+            var title = new TextBlock
+            {
+                Text = $"{group.Name} · {visibleCount} {(visibleCount == 1 ? "device" : "devices")}"
+                    + (onlyOnline ? $" of {group.Devices.Count} shown online" : string.Empty),
+                FontSize = 14,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                TextWrapping = TextWrapping.Wrap
+            };
+            AutomationProperties.SetAutomationId(title,
+                group.IsPersonal ? "RoomMapPersonalDevices" : "RoomMapNonPersonalDevices");
+            AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level3);
+            groupHeader.Children.Add(title);
+            groupHeader.Children.Add(new TextBlock
+            {
+                Text = group.Devices.Count == 0
+                    ? "No devices in this group."
+                    : visibleCount == 0
+                        ? "No online devices in this group. Turn off Only online to show them."
+                        : group.IsPersonal
+                            ? "Assigned to a person; this does not establish presence or usage."
+                            : "No person assigned; this does not describe device usage.",
+                FontSize = 11,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = Brush("TextFillColorSecondaryBrush")
+            });
+            Canvas.SetLeft(groupHeader, group.Bounds.X + 14);
+            Canvas.SetTop(groupHeader, group.Bounds.Y);
+            RoomMapCanvas.Children.Add(groupHeader);
+            foreach (var device in group.Devices)
+            {
+                AddDevice(device, onlyOnline);
+            }
         }
     }
 

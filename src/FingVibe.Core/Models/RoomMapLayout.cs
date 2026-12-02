@@ -23,6 +23,7 @@ public sealed record RoomMapDevice(
     bool IsGateway,
     bool IsLocal)
 {
+    public Guid? PersonId { get; init; }
     public string? IconId { get; init; }
     public bool IsVirtualIdentity { get; init; }
     public bool IsRouter => Type == DeviceType.Router;
@@ -216,6 +217,7 @@ public sealed record RoomMapProjection(
                 IsAddress(network.GatewayAddress, address),
                 IsAddress(network.LocalAddress, address))
             {
+                PersonId = assignment?.PersonId,
                 IconId = linked is null ? correction?.IconId : linked.Identification.IconId
             });
         }
@@ -237,6 +239,7 @@ public sealed record RoomMapProjection(
                 IsAddress(network.GatewayAddress, observation.Address),
                 IsAddress(network.LocalAddress, observation.Address))
             {
+                PersonId = slot.Assignment?.PersonId,
                 IconId = slot.Classification?.IconId,
                 IsVirtualIdentity = slot.Classification?.Icon is null && slot.Classification?.IconId is null
             });
@@ -309,6 +312,14 @@ public sealed record RoomMapRoomPlacement(
     IReadOnlyList<RoomMapDevicePlacement> Devices,
     IReadOnlyList<RoomMapAnchorPlacement> Anchors);
 
+public sealed record RoomMapUnassignedGroup(
+    bool IsPersonal,
+    RoomMapBounds Bounds,
+    IReadOnlyList<RoomMapDevicePlacement> Devices)
+{
+    public string Name => IsPersonal ? "Personal devices" : "Non-personal devices";
+}
+
 public sealed record RoomMapLayout(
     double Width,
     double Height,
@@ -322,6 +333,8 @@ public sealed record RoomMapLayout(
     IReadOnlyList<RoomMapDevicePlacement> UnassignedDevices,
     IReadOnlyList<RoomMapConnection> Connections)
 {
+    public IReadOnlyList<RoomMapUnassignedGroup> UnassignedGroups { get; init; } = [];
+
     private const double MinimumWidth = 720;
     private const double Margin = 8;
     private const double ColumnGap = 24;
@@ -405,13 +418,22 @@ public sealed record RoomMapLayout(
             globeBounds.Bottom);
         var unassignedTop = contentBottom + RowGap;
         var unassignedWidth = width - Margin * 2;
-        var unassignedPlacements = PlaceUnassigned(
-            projection.UnassignedDevices, Margin, unassignedTop, unassignedWidth, metrics);
-        var unassignedHeight = unassignedPlacements.Height;
+        var groups = new List<RoomMapUnassignedGroup>();
+        var groupTop = unassignedTop + metrics.UnassignedHeaderHeight + 8;
+        foreach (var isPersonal in new[] { true, false })
+        {
+            var groupDevices = projection.UnassignedDevices
+                .Where(device => device.PersonId.HasValue == isPersonal).ToArray();
+            var placed = PlaceUnassigned(groupDevices, Margin, groupTop, unassignedWidth, metrics);
+            groups.Add(new(isPersonal, new(Margin, groupTop, unassignedWidth, placed.Height), placed.Devices));
+            groupTop += placed.Height + DeviceGap;
+        }
+        var unassignedDevices = groups.SelectMany(group => group.Devices).ToArray();
+        var unassignedHeight = groupTop - unassignedTop;
         var unassignedBounds = new RoomMapBounds(Margin, unassignedTop, unassignedWidth, unassignedHeight);
-        var connections = RouteConnections(placements, unassignedBounds, unassignedPlacements.Devices.Count);
+        var connections = RouteConnections(placements, unassignedBounds, unassignedDevices.Length);
 
-        return new(
+        return new RoomMapLayout(
             width,
             unassignedTop + unassignedHeight + Margin,
             projection,
@@ -421,8 +443,11 @@ public sealed record RoomMapLayout(
             rootBottom,
             globeBounds.Y - 4,
             unassignedBounds,
-            unassignedPlacements.Devices,
-            connections);
+            unassignedDevices,
+            connections)
+        {
+            UnassignedGroups = groups
+        };
     }
 
     private static int SizeTier(RoomMapRoom room) =>

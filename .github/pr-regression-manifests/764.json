@@ -1,0 +1,21 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 764,
+  "category": "ui",
+  "changedBehavior": "Room map splits No room assigned into Personal devices and Non-personal devices using effective saved Person assignments, with per-group counts and stable online filtering.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-scan-flows"
+  ],
+  "expectedAssertions": [
+    "Saved effective Person assignments, including shared linked and virtual assignments, determine no-room groups independently of usage, type and status.",
+    "Network scope, identity deduplication, saved rooms and gateway root treatment remain unchanged.",
+    "Both groups retain headings and accurate visible counts, with distinct empty and online-filtered states.",
+    "Only online hides offline and unknown devices without changing group membership or remaining tile geometry.",
+    "Native mixed-group coverage retains compact status icons, two-line names, keyboard and device-details return, high contrast and enlarged-text checks."
+  ]
+}

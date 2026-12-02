@@ -103,6 +103,7 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
     public void ProjectionUsesVirtualDeviceAssignmentOnceForRotatingPrivateMacs()
     {
         var room = new ManagedRoom(Guid.NewGuid(), "Office", "O");
+        var person = new ManagedPerson(Guid.NewGuid(), "Alex", "A");
         var result = new ScanResult(
             IPAddress.Parse("192.168.50.40"),
             HostStatus.Alive,
@@ -116,8 +117,8 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
         var slot = Assert.Single(data.VirtualDevices);
         data = data with
         {
-            VirtualDevices = [slot with { Assignment = new(RoomId: room.Id) }],
-            PeopleRooms = new PeopleRoomsData([], [room])
+            VirtualDevices = [slot with { Assignment = new(person.Id, room.Id) }],
+            PeopleRooms = new PeopleRoomsData([person], [room])
         };
 
         var projection = RoomMapProjection.Create(data, Network, "selected-network");
@@ -125,7 +126,111 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
         var device = Assert.Single(projection.Devices);
         Assert.Equal(slot.Id.ToString("D"), device.IdentityKey);
         Assert.Equal(room.Id, device.RoomId);
+        Assert.Equal(person.Id, device.PersonId);
         Assert.DoesNotContain(projection.Devices, item => item.IdentityKey == "D0C907000001");
+
+        data = data with { VirtualDevices = [slot with { Assignment = new(person.Id) }] };
+        var layout = RoomMapLayout.Create(RoomMapProjection.Create(data, Network, "selected-network"), 1024);
+        var personal = Assert.Single(layout.UnassignedGroups, group => group.IsPersonal);
+        Assert.Equal(slot.Id.ToString("D"), Assert.Single(personal.Devices).Device.IdentityKey);
+        Assert.Empty(Assert.Single(layout.UnassignedGroups, group => !group.IsPersonal).Devices);
+    }
+
+    [Fact]
+    public void NoRoomGroupsUseEffectivePersonAssignmentsNotUsageTypeOrStatus()
+    {
+        var person = new ManagedPerson(Guid.NewGuid(), "Alex", "A");
+        var room = new ManagedRoom(Guid.NewGuid(), "Office", "O");
+        var linkedId = Guid.NewGuid();
+        var data = new DeviceInventoryData(
+            Guid.NewGuid(),
+            new Dictionary<string, InventoryDevice>
+            {
+                ["001122334401"] = Device("001122334401", "Gateway", "192.168.50.1", DeviceType.Router, true),
+                ["001122334402"] = Device("001122334402", "Shared", "192.168.50.30", DeviceType.Phone, true)
+                    with { UsageCategoryOverride = DeviceUsageCategory.Personal },
+                ["001122334403"] = Device("001122334403", "Personal printer", "192.168.50.31", DeviceType.Printer, false),
+                ["001122334404"] = Device("001122334404", "Room device", "192.168.50.32", DeviceType.Computer, true),
+                ["001122334405"] = Device("001122334405", "Member A", "192.168.50.33", DeviceType.Computer, true),
+                ["001122334406"] = Device("001122334406", "Member B", "192.168.50.34", DeviceType.Computer, true),
+                ["001122334407"] = new("001122334407", new(Name: "Unknown personal", Address: "192.168.50.35"), []),
+                ["001122334408"] = Device("001122334408", "Elsewhere", "10.0.0.1", DeviceType.Phone, true,
+                    "other-network", "10.0.0.0/24")
+            },
+            new Dictionary<string, string>(),
+            new Dictionary<string, DeviceClassificationOverride>(),
+            new PeopleRoomsData([person], [room], new Dictionary<string, DeviceAssignment>
+            {
+                ["001122334401"] = new(person.Id),
+                ["001122334403"] = new(person.Id),
+                ["001122334404"] = new(person.Id, room.Id),
+                ["001122334405"] = new(RoomId: room.Id),
+                ["001122334407"] = new(person.Id),
+                ["001122334408"] = new(person.Id)
+            }))
+        {
+            LinkedDevices = [new(linkedId,
+                [new("001122334405", DateTimeOffset.UtcNow), new("001122334406", DateTimeOffset.UtcNow)],
+                "Linked personal", new(), new("Linked personal", new()), new(person.Id))]
+        };
+
+        var projection = RoomMapProjection.Create(data, Network, "selected-network");
+        var layout = RoomMapLayout.Create(projection, 1024);
+        var personal = Assert.Single(layout.UnassignedGroups, group => group.IsPersonal);
+        Assert.Equal(
+            new[] { linkedId.ToString("D"), "001122334403", "001122334407" },
+            personal.Devices.Select(item => item.Device.IdentityKey));
+        Assert.All(personal.Devices, item => Assert.Equal(person.Id, item.Device.PersonId));
+        var nonPersonal = Assert.Single(layout.UnassignedGroups, group => !group.IsPersonal);
+        Assert.Equal("Shared", Assert.Single(nonPersonal.Devices).Device.Name);
+        Assert.True(Assert.Single(projection.RootRoom!.Devices).IsGateway);
+        Assert.Single(projection.Rooms.Single(item => item.Id == room.Id).Devices);
+        Assert.Equal(6, projection.Devices.Count);
+        Assert.Equal(6, projection.Devices.Select(item => item.IdentityKey).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(480, 1)]
+    [InlineData(1024, 2)]
+    [InlineData(1280, 3)]
+    public void NoRoomGroupsKeepSeparateStableGeometryIncludingEmptyGroups(double width, double textScale)
+    {
+        var personId = Guid.NewGuid();
+        var devices = Enumerable.Range(0, 17).Select(index =>
+            DeviceSource($"U-{index:D2}", $"Unassigned {index:D2}", DeviceType.Phone) with
+            {
+                PersonId = index % 2 == 0 ? personId : null,
+                Status = index % 3 == 0 ? RoomMapDeviceStatus.Online : RoomMapDeviceStatus.Offline
+            }).ToArray();
+        var projection = new RoomMapProjection(Network.DisplayLabel, Network, "network", [], devices);
+        var layout = RoomMapLayout.Create(projection, width, textScale);
+        var statusChanged = RoomMapLayout.Create(projection with
+        {
+            UnassignedDevices = devices.Select(device => device with { Status = RoomMapDeviceStatus.Unknown }).ToArray()
+        }, width, textScale);
+
+        Assert.Equal(2, layout.UnassignedGroups.Count);
+        Assert.True(layout.UnassignedGroups[0].IsPersonal);
+        Assert.False(layout.UnassignedGroups[1].IsPersonal);
+        Assert.False(layout.UnassignedGroups[0].Bounds.Intersects(layout.UnassignedGroups[1].Bounds));
+        Assert.Equal(layout.UnassignedBounds, statusChanged.UnassignedBounds);
+        Assert.Equal(layout.UnassignedDevices.Select(item => (item.Device.IdentityKey, item.Bounds)),
+            statusChanged.UnassignedDevices.Select(item => (item.Device.IdentityKey, item.Bounds)));
+        Assert.All(layout.UnassignedGroups, group =>
+        {
+            Assert.All(group.Devices, item =>
+            {
+                Assert.Equal(group.IsPersonal, item.Device.PersonId.HasValue);
+                Assert.True(item.Bounds.Y >= group.Bounds.Y + 20 + 28 * textScale);
+                Assert.True(item.Bounds.Bottom <= group.Bounds.Bottom);
+                Assert.True(item.Bounds.X >= group.Bounds.X);
+                Assert.True(item.Bounds.Right <= group.Bounds.Right);
+            });
+        });
+        var empty = RoomMapLayout.Create(projection with { UnassignedDevices = [] }, width, textScale);
+        Assert.Equal(2, empty.UnassignedGroups.Count);
+        Assert.All(empty.UnassignedGroups, group => Assert.Empty(group.Devices));
+        Assert.False(empty.UnassignedGroups[0].Bounds.Intersects(empty.UnassignedGroups[1].Bounds));
     }
 
     [Fact]
