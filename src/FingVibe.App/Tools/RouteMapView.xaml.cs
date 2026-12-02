@@ -379,7 +379,8 @@ public sealed partial class RouteMapView : UserControl
         AutomationProperties.SetItemStatus(this, mapped == 0
             ? "No hop could be located, so the map shows no route."
             : $"{drawing.Stops.Count} stops for {mapped} located hops."
-              + (excluded > 0 ? $" {excluded} suspicious location{(excluded == 1 ? " is" : "s are")} excluded." : string.Empty));
+              + (excluded > 0 ? $" {excluded} suspicious location{(excluded == 1 ? " is" : "s are")} excluded." : string.Empty)
+              + (_smooth ? " Smoothed links." : " Straight links."));
         return occupied;
     }
 

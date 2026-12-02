@@ -214,8 +214,7 @@ try {
     $exclude.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $smooth = Find-RouteElement AutomationId RouteMapSmoothSwitch
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
-    $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapSmoothSwitch).GetCurrentPattern(
-        [System.Windows.Automation.TogglePattern]::Pattern).Current.ToggleState -eq 'Off' } 'Smooth corners off'
+    $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapCanvas).Current.ItemStatus -like '* Straight links.' } 'straight links rendered'
     Save-RouteScreenshot 'straight-links'
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     if ((Get-RouteRequest) -ne $request) { throw 'Map switches must not trace again.' }
