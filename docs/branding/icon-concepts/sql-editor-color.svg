@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">FingVibe - SQL editor</title><desc id="desc">A funnel over result rows</desc>
+<defs><linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="16" y1="16" x2="240" y2="240"><stop stop-color="#173967"/><stop offset="1" stop-color="#101B34"/></linearGradient></defs>
+<rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)" stroke="none"/>
+<path d="M42.456 72.447 A102 102 0 0 1 157.822 30.457" fill="none" stroke="#50739B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M54 52 H202 L150 112 H106 Z" fill="#1B304D" stroke="#FFEB9A" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="118,112 118,140" fill="none" stroke="#FFEB9A" stroke-width="6" stroke-linecap="round"/>
+<polyline points="138,112 138,140" fill="none" stroke="#FFEB9A" stroke-width="6" stroke-linecap="round"/>
+<polyline points="64,164 192,164" fill="none" stroke="#4DF0D3" stroke-width="8" stroke-linecap="round"/>
+<polyline points="80,188 176,188" fill="none" stroke="#80D5FF" stroke-width="8" stroke-linecap="round"/>
+<polyline points="96,212 160,212" fill="none" stroke="#4DF0D3" stroke-width="8" stroke-linecap="round"/>
+</svg>

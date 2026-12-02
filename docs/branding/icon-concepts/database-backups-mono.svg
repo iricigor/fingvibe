@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">FingVibe - Database backups, single color</title><desc id="desc">A database cylinder centered in a shield, with no tick</desc>
+<path d="M128 36 L200 64 L200 124 Q200 184 128 214 Q56 184 56 124 L56 64 Z" fill="none" stroke="#4DF0D3" stroke-width="10" stroke-linejoin="round"/>
+<ellipse cx="128" cy="104" rx="40" ry="15" fill="none" stroke="#4DF0D3" stroke-width="8"/>
+<polyline points="88,104 88,160" fill="none" stroke="#4DF0D3" stroke-width="8" stroke-linecap="round"/>
+<polyline points="168,104 168,160" fill="none" stroke="#4DF0D3" stroke-width="8" stroke-linecap="round"/>
+<path d="M88 132 A40 13 0 0 0 168 132" fill="none" stroke="#4DF0D3" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="128" cy="160" rx="40" ry="15" fill="none" stroke="#4DF0D3" stroke-width="8"/>
+</svg>

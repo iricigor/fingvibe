@@ -40,7 +40,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <local:PageHeaderIcon Icon="tools" />
+                            <local:PageHeaderIcon Icon="sql-editor" />
                             <TextBlock Grid.Column="1" Text="SQL editor" Style="{ThemeResource SubtitleTextBlockStyle}"
                                        VerticalAlignment="Center" TextWrapping="Wrap" />
                         </Grid>
@@ -139,7 +139,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <local:PageHeaderIcon Icon="tools" />
+                            <local:PageHeaderIcon Icon="database-backups" />
                             <TextBlock Grid.Column="1" Text="Database backups" Style="{ThemeResource SubtitleTextBlockStyle}"
                                        VerticalAlignment="Center" TextWrapping="Wrap" />
                         </Grid>
@@ -163,7 +163,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <local:PageHeaderIcon Icon="network" />
+                            <local:PageHeaderIcon Icon="route-map" />
                             <TextBlock Grid.Column="1" Text="Route map" Style="{ThemeResource SubtitleTextBlockStyle}"
                                        VerticalAlignment="Center" TextWrapping="Wrap" />
                         </Grid>

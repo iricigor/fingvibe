@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">FingVibe - Database backups</title><desc id="desc">A database cylinder centered in a shield, with no tick</desc>
+<defs><linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="16" y1="16" x2="240" y2="240"><stop stop-color="#173967"/><stop offset="1" stop-color="#101B34"/></linearGradient></defs>
+<rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)" stroke="none"/>
+<path d="M42.456 72.447 A102 102 0 0 1 157.822 30.457" fill="none" stroke="#50739B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M128 36 L200 64 L200 124 Q200 184 128 214 Q56 184 56 124 L56 64 Z" fill="#1B304D" stroke="#FFEB9A" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="128" cy="104" rx="42" ry="16" fill="none" stroke="#4DF0D3" stroke-width="6"/>
+<polyline points="86,104 86,162" fill="none" stroke="#4DF0D3" stroke-width="6" stroke-linecap="round"/>
+<polyline points="170,104 170,162" fill="none" stroke="#4DF0D3" stroke-width="6" stroke-linecap="round"/>
+<path d="M86 132 A42 14 0 0 0 170 132" fill="none" stroke="#80D5FF" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="128" cy="162" rx="42" ry="16" fill="none" stroke="#4DF0D3" stroke-width="6"/>
+</svg>

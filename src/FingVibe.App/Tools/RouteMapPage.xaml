@@ -25,7 +25,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <local:PageBackButton Destination="Tools" BackRequested="BackButton_Click" />
-            <local:PageHeaderIcon Grid.Column="1" Icon="network" />
+            <local:PageHeaderIcon Grid.Column="1" Icon="route-map" />
             <TextBlock Grid.Column="2" Text="Route map" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer x:Name="RouteMapScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"

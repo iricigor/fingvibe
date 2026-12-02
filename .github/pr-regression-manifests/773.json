@@ -1,0 +1,22 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 773,
+  "category": "ui",
+  "changedBehavior": "SQL editor, Database backups and Route map use their own page icons on the Tools cards and page headers. Settings, the Tools parent, Room map, Import, Speed test and Network health keep their current icons.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-tools-sql-speed",
+    "native-tools-maintenance"
+  ],
+  "expectedAssertions": [
+    "The SQL editor card and page header use the funnel icon, not the toolbox.",
+    "The Database backups card and page header use the shield-and-cylinder icon, with no tick.",
+    "The Route map card and page header use the hop-and-pin icon, not the Network globe.",
+    "Each new icon has matching color and single-color assets, and high contrast still uses the single-color mask.",
+    "Tools, Settings, Room map, Import, Speed test and Network health keep their current icons."
+  ]
+}

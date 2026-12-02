@@ -23,8 +23,10 @@ implementation work copies this selected family into
 usage where concepts already exist. Page headers and Tools cards use the shared
 `PageHeaderIcon` control: full-color art in light/dark themes and the matching
 theme-colored single-color variant in Windows high contrast, at the same 48-DIP
-size and position. Dedicated concepts for Settings, SQL editor and
-Database backups are still pending separate design additions to this record.
+size and position. A dedicated Settings concept is still pending.
+SQL editor, Database backups and Route map were added by
+[task #773](https://github.com/iricigor/fingvibe/issues/773), selected by
+@iricigor on **2026-12-02**.
 
 [Task #589](https://github.com/iricigor/fingvibe/issues/589) adds the combined
 **People & rooms** design selected by @iricigor on **2026-11-22** (concept
@@ -61,6 +63,9 @@ history represents scan observations, not continuous monitoring.
 | Troubleshooting | Magnifying glass inspecting a network response | [PNG](troubleshooting-mono.png) / [SVG](troubleshooting-mono.svg) | [PNG](troubleshooting-color.png) / [SVG](troubleshooting-color.svg) |
 | About | Information mark with circular accents | [PNG](about-mono.png) / [SVG](about-mono.svg) | [PNG](about-color.png) / [SVG](about-color.svg) |
 | People & rooms | **S1-P2**: a person with a taller torso beside a three-room floor plan, as separate symbols on one baseline; [32 px navigation mask SVG](people-rooms-mono-32.svg) | [PNG](people-rooms-mono.png) / [SVG](people-rooms-mono.svg) | [PNG](people-rooms-color.png) / [SVG](people-rooms-color.svg) |
+| SQL editor | **Funnel**: a filter over three result rows | [PNG](sql-editor-mono.png) / [SVG](sql-editor-mono.svg) | [PNG](sql-editor-color.png) / [SVG](sql-editor-color.svg) |
+| Database backups | **Protected copy**: a database cylinder centered in a shield, with no tick | [PNG](database-backups-mono.png) / [SVG](database-backups-mono.svg) | [PNG](database-backups-color.png) / [SVG](database-backups-color.svg) |
+| Route map | **Hop path**: two hops on a rising path ending in a destination pin, with no globe | [PNG](route-map-mono.png) / [SVG](route-map-mono.svg) | [PNG](route-map-color.png) / [SVG](route-map-color.svg) |
 
 ## Visual language and assets
 
@@ -74,7 +79,7 @@ history represents scan observations, not continuous monitoring.
 
 Each subject has two self-contained SVG masters with `width="256"`,
 `height="256"`, and `viewBox="0 0 256 256"`, plus corresponding transparent
-256px PNG exports: **24 SVGs and 24 individual PNGs**, with one additional
+256px PNG exports: **30 SVGs and 30 individual PNGs**, with one additional
 comparison PNG. People & rooms also has a simplified 32 px navigation-mask
 master, `people-rooms-mono-32.svg`. The 24-DIP sidebar uses separate 48 px
 navigation masks described below. The SVG artwork
