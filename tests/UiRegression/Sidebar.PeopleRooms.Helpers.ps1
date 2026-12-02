@@ -423,10 +423,10 @@ function Test-RoomMapScale {
                     [System.Windows.Automation.PropertyCondition]::new(
                         [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $group.Id))
                 $count = if ($OnlyOnline) { 4 } else { $group.Total }
-                $expectedName = "$($group.Name) · $count devices" +
+                $expectedName = "$($group.Name) $([char]0x00b7) $count devices" +
                     $(if ($OnlyOnline) { " of $($group.Total) shown online" } else { '' })
                 if (-not $heading -or $heading.Current.Name -cne $expectedName) {
-                    throw "No-room group must show '$expectedName'."
+                    throw "No-room group must show '$expectedName'; found '$($heading.Current.Name)'."
                 }
                 foreach ($index in $group.Indices) {
                     $id = 'RoomMapDevice-001122{0:X6}' -f $index
@@ -473,7 +473,7 @@ function Test-RoomMapScale {
             $heading = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                 [System.Windows.Automation.PropertyCondition]::new(
                     [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPersonalDevices'))
-            $heading -and $heading.Current.Name -eq 'Personal devices · 6 devices'
+            $heading -and $heading.Current.Name -eq "Personal devices $([char]0x00b7) 6 devices"
         }
         $layoutClock.Stop()
         $last = Find-PeopleRoomsElement AutomationId 'RoomMapDevice-001122000063' RoomMapPage
