@@ -1,7 +1,7 @@
 {
   "schema": "fingvibe-pr-regression-v1",
   "issue": 776,
-  "category": "ui",
+  "category": "validation",
   "changedBehavior": "Room map displays personal and non-personal no-room devices in separate equal-width side-by-side containers below the rooms. Speed test uses a gauge-first layout: provider line with Start/Cancel, a larger Download gauge with value beside the dial, compact Upload with value below and HTTP latency, thicker colored arcs, final results kept on the gauges and explanatory text in a collapsed About expander. Navigation: People & rooms lists Rooms before People with View room map above; Room map is a People & rooms sidebar subtab; Service status is a Network subtab; the Tools landing separates five native tools from Room map, Network health and Service status shortcuts; sidebar sub-items are compact. Page icons decode at their displayed size. SQL editor replaces the Schema and examples expander with a Schema/Examples sidebar: grouped expandable views with KEY and join markers, a filter, insert-on-select and examples that load without running.",
   "selectors": [
     "core-tests",
@@ -13,7 +13,9 @@
     "native-tools-sql-speed",
     "native-sidebar-presentation",
     "native-tools-utilities",
-    "sql-editor"
+    "sql-editor",
+    "pr-validation",
+    "native-validation"
   ],
   "expectedAssertions": [
     "The two no-room containers share a top edge, width and height, with a visible gap at narrow and wide map widths and enlarged text scales.",
