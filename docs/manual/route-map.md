@@ -15,7 +15,13 @@ address and shows estimated hop locations on a zoomable world map.
 2. Enter a hostname, such as `www.example.com`, or an IPv4 address. You can
    also type a country, organization or hostname and choose a
    [suggestion](#destination-suggestions).
-3. Choose **Trace**, or press Enter. Choose **Cancel** to stop.
+3. Choose **Trace**, or press Enter. The same button becomes **Cancel trace**
+   while running and **Trace again** when the trace ends.
+
+On narrow windows the action button sits below the destination field.
+During a trace, progress shows the destination and current hop; a resolved
+IPv4 address appears beside the hostname. **Measured hops** counts how many
+hops replied. An em dash in the RTT column means no probe received a reply.
 
 FingVibe resolves a hostname **once**, then traces and locates that exact IPv4
 address. Large websites can answer from different addresses depending on your
@@ -161,6 +167,8 @@ no borders at the closest zoom.
 
 ### Exclude suspicious hops
 
+This switch appears on the map only when the route has flagged locations.
+
 A location is **suspicious** when it is physically impossible for the measured
 RTT. FingVibe computes a lenient light-speed minimum from the start,
 `2 × max(0, distance − 200 km) ÷ 299.79 km/ms`, and flags a hop when that
@@ -177,6 +185,8 @@ would need at least 43 ms.
 This is a heuristic: locations that aren't flagged are not verified.
 
 ### Smooth corners
+
+Open **Map options** to change this setting.
 
 - **On** (default): curves pass through every stop without loops or overshoot
   and bend around unrelated stops.

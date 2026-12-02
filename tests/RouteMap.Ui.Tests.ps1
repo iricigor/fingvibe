@@ -248,6 +248,7 @@ try {
     }
     $hops = @(Get-RouteHopNames)
     if ($hops.Count -ne 18) { throw "The hop list must show all 18 measured hops, got $($hops.Count)." }
+    if ((Get-RouteText RouteMapHopSummary) -cne "18 measured $dot 16 replied") { throw 'The summary must count responding hops, not probes.' }
     Assert-RouteHop 1 'Hop 1, 192.168.1.1, private, round trip 4*'
     Assert-RouteHop 2 'Hop 2, 100.64.0.1, shared CGNAT*'
     Assert-RouteHop 6 'Hop 6, 62.115.32.254, Newark, excluded, location is suspicious: needs at least 43 ms*'
@@ -272,7 +273,9 @@ try {
     Save-RouteScreenshot 'suspicious-shown'
     $exclude.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $null = Wait-UiRegressionState { (Get-RouteText RouteMapSuspiciousTitle) -ceq '1 suspicious location excluded from the map' } 'suspicious hops excluded again'
-    $smooth = Find-RouteElement AutomationId RouteMapSmoothSwitch
+    Show-RouteTargets @('RouteMapOptionsButton') 'Map options'
+    Invoke-RouteElement (Find-RouteElement AutomationId RouteMapOptionsButton)
+    $smooth = Wait-RouteElement AutomationId RouteMapSmoothSwitch 'Smooth corners option'
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapCanvas).Current.ItemStatus -like '* Straight links.' } 'straight links rendered'
     # The status proves the redraw; let composition present it before the evidence capture.
@@ -280,6 +283,7 @@ try {
     Save-RouteScreenshot 'straight-links'
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     if ((Get-RouteRequest) -ne $request) { throw 'Map switches must not trace again.' }
+    [SidebarReviewKeyboard]::Tap(0x1B)
 
     $phase = Step-UiRegressionPhase $phase 'RouteMap/zoom-keyboard' -Directory $ScreenshotDirectory
     Assert-RouteZoomLimit 'Pointer'
@@ -319,7 +323,8 @@ try {
     $null = Wait-UiRegressionSurfaceState -GetElement { Find-RouteElement AutomationId RouteMapHopList } -Description 'Route map hops' `
         -State Loading -Selection 'unreachable.example.net' -After $before
     $null = Wait-UiRegressionState { @(Get-RouteHopNames).Count -ge 2 } 'hops measured before cancellation'
-    $cancel = Find-RouteElement AutomationId RouteMapCancelButton
+    $cancel = Find-RouteElement AutomationId RouteMapTraceButton
+    if ($cancel.Current.Name -cne 'Cancel trace') { throw 'The trace action must change to Cancel trace.' }
     if (-not $cancel.Current.IsEnabled -or -not $cancel.Current.IsKeyboardFocusable) { throw 'Cancel must be enabled and keyboard reachable while tracing.' }
     Invoke-RouteElement $cancel
     $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapHopList).Current.ItemStatus -eq 'Idle' } 'cancelled trace'

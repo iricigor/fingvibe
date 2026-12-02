@@ -57,7 +57,7 @@ internal static class RouteMapPresentation
             _ => hop.Location.Label
         };
         var cdn = hop.Cdn is { } provider ? $"CDN · {provider.ShortName}" : null;
-        var roundtrip = RouteAnalyzer.FormatRoundtripRange(hop.Hop);
+        var roundtrip = responders.Count == 0 ? "—" : RouteAnalyzer.FormatRoundtripRange(hop.Hop);
         var spoken = new List<string> { $"Hop {hop.Number}" };
         spoken.Add(responders.Count == 0 ? "no response" : string.Join(", ", responders));
         if (place.Length > 0) spoken.Add(place.Replace(" · ", ", ", StringComparison.Ordinal));

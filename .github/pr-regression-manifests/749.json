@@ -18,6 +18,7 @@
     "Search matches country, organization and hostname ignoring case and accents, keeps groups together and ranks prefix matches first.",
     "Suggestion rows head each group, show city or dated market value and give screen readers the whole suggestion.",
     "The initial world view spans the panel width; resizing a manually zoomed map preserves the visible longitude range.",
+    "The trace action changes to Cancel trace and back to Trace again, the hop summary counts replying hops, and Map options changes smoothing without retracing.",
     "Every bundled hostname resolves to an A or AAAA record, and each failure names the hostname and error.",
     "Catalog or curation-tool changes require the route-destinations DNS selector.",
     "Native Route map coverage types queries, chooses Spain and company suggestions by keyboard without starting a trace, and traces only on request."
