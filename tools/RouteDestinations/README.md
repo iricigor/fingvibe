@@ -67,7 +67,7 @@ pwsh -File tools\RouteDestinations\Update-RouteDestinations.ps1
 pwsh -File tools\RouteDestinations\Update-RouteDestinations.ps1 -Country ES,PT   # report only
 ```
 
-It needs PowerShell 7 and the DB-IP Lite databases that Route map downloads to
+It needs PowerShell 7.6 or newer and the DB-IP Lite databases that Route map downloads to
 `%LOCALAPPDATA%\FingVibe\RouteMap`. Results depend on the curator's network and
 date; commit the report with the catalog. `core-tests` checks the catalog offline
 and `tests\RouteDestinations.Dns.Tests.ps1` checks that every hostname resolves.

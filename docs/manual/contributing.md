@@ -5,9 +5,14 @@ This is the smaller contributor section. App users can start with
 
 ## Build prerequisites
 
-Use Windows 11, the .NET 8 SDK, and Visual Studio 2022 with the
+Use Windows 11, the .NET 10 SDK, and Visual Studio 2026 (MSBuild 18) with the
 **Windows application development** workload or equivalent Windows SDK tools.
 The desktop UI is native WinUI 3.
+
+`global.json` selects .NET 10 and rolls forward to the latest installed 10.0 SDK
+feature band, not to .NET 11. CI and release publishing also use .NET 10 and
+MSBuild 18. Core/script checks use PowerShell 7.6 or newer to load the .NET 10
+assemblies; Windows PowerShell remains in use for the existing native UI checks.
 
 From the repository root:
 

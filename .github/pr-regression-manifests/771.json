@@ -1,0 +1,28 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 771,
+  "category": "validation",
+  "changedBehavior": "Retarget all five projects and active build/validation/release SDKs to .NET 10, require MSBuild 18 for WinUI publishing, and load script fixtures and route-destination tooling from net10.0 outputs without changing Windows support or self-contained deployment.",
+  "selectors": [
+    "core-tests",
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "usage-category",
+    "device-activity",
+    "network-activity",
+    "equipment-activity",
+    "route-destinations",
+    "installer-script",
+    "documentation-tests",
+    "documentation-publish",
+    "native-pr-matrix"
+  ],
+  "expectedAssertions": [
+    "All projects restore and build with the .NET 10 SDK, preserving Windows target versions and architectures.",
+    "Core tests and script fixtures load the net10.0 Release assemblies and native SQLite assets without net8.0 output directories.",
+    "PR, independent native validation, release and security workflows provision .NET 10 while preserving full validation and ui-ux-review gates.",
+    "The self-contained Windows x64 payload retains its embedded build identity, application icons and installer/update lifecycle behavior."
+  ]
+}

@@ -183,7 +183,8 @@ public sealed partial class DeviceInventoryStore
             };
             Validate(data);
         }
-        if (!before.SequenceEqual(await FingerprintsAsync(paths, cancellationToken)))
+        var after = await FingerprintsAsync(paths, cancellationToken);
+        if (!before.SequenceEqual(after))
             throw new InvalidOperationException("Legacy saved data changed during migration. Restart before migrating it.");
         return data is null ? null : new(data, paths, before);
     }
@@ -233,9 +234,12 @@ public sealed partial class DeviceInventoryStore
                 transaction.Commit();
             }
             cancellationToken.ThrowIfCancellationRequested();
-            if (migration is not null && !migration.Fingerprints.SequenceEqual(
-                    await FingerprintsAsync(migration.Paths, cancellationToken)))
-                throw new InvalidOperationException("Legacy saved data changed during migration. Restart before migrating it.");
+            if (migration is not null)
+            {
+                var fingerprints = await FingerprintsAsync(migration.Paths, cancellationToken);
+                if (!migration.Fingerprints.SequenceEqual(fingerprints))
+                    throw new InvalidOperationException("Legacy saved data changed during migration. Restart before migrating it.");
+            }
             File.Move(temporary, _databasePath, overwrite: false);
         }
         finally

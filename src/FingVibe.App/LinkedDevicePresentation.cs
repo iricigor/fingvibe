@@ -117,7 +117,7 @@ public sealed class LinkedDeviceDraft
     public ScanResultRow Device { get; }
     public ScanResultRow Other { get; }
     public IReadOnlyList<LinkedFieldDraft> Fields { get; }
-    public int UnresolvedCount => Fields.Count(field => !field.IsResolved);
+    public int UnresolvedCount => Fields.Count(item => !item.IsResolved);
     public bool CanMerge => UnresolvedCount == 0;
     public LinkedFieldDraft? this[LinkedField field] => Fields.FirstOrDefault(item => item.Field == field);
 

@@ -94,8 +94,9 @@ the 16-DIP resize hit target and interaction behavior are unchanged.
 Prerequisites:
 
 - Windows 11
-- .NET 8 SDK
-- Visual Studio 2022 with the **Windows application development** workload, or the equivalent Windows SDK build tools
+- .NET 10 SDK (`global.json` rolls forward within .NET 10 only)
+- Visual Studio 2026 (MSBuild 18) with the **Windows application development** workload, or the equivalent Windows SDK build tools
+- PowerShell 7.6 or newer for Core/script checks that load .NET 10 assemblies; existing Windows PowerShell native UI checks are unchanged
 
 ```powershell
 dotnet restore FingVibe.sln
@@ -1992,7 +1993,7 @@ Manual runs of **🔨 Pull request build** force tests, build, and UI validation
 After `ui-ux-review` passes, the `ready-for-review` job marks an eligible draft PR **ready for review** (`.github/scripts/Set-PrReadyForReview.ps1`). It runs only on the first attempt of a `pull_request` run triggered by `opened` or `synchronize`. Re-runs (including failed-job re-runs), `reopened` and manual runs never promote, even when they pass. It requires a same-repository PR from a trusted author (the same rule as native UI review), so a skipped restricted check never grants eligibility; Dependabot runs are excluded. Immediately before the transition the job re-reads the PR. It changes nothing when the PR is closed, merged or already ready, when its head differs from the validated revision, or when its current title contains a `WIP` token. The token match is case-insensitive (`WIP`, `[WIP]`, `WIP:`, `wip`) and ignores words such as `wipe`. No title-edit trigger exists, so removing `WIP` alone does not promote a draft: the next commit's own first validation run must pass. Failed, cancelled or superseded runs never reach the job. It holds only `contents: write` (required by GitHub's ready-for-review API for the workflow token; Git credentials are not persisted) and `pull-requests: write`. It never merges, pushes, or edits titles or other metadata, and fails visibly if the GitHub API request fails or the PR is still a draft afterwards. Agent drafts keep `WIP` in their titles until finalization, so this automation does not promote them.
 
 CI, release, and security-review JavaScript actions use maintained Node.js 24
-releases; this is their execution runtime, not a change to FingVibe's .NET 8 SDK.
+releases; this is their execution runtime, separate from FingVibe's .NET 10 SDK.
 They require Actions Runner 2.327.1 or newer, supplied by the existing hosted
 Windows images. Artifact uploads remain zipped with the same names and retention;
 downloads extract into the existing destinations and now fail on digest mismatch
