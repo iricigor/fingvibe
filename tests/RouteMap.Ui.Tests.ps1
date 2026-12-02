@@ -228,7 +228,7 @@ try {
     foreach ($character in 'SPAIN'.ToCharArray()) { [SidebarReviewKeyboard]::Tap([int]$character) }
     $null = Wait-UiRegressionState { @(Get-RouteSuggestionNames | Where-Object { $_ -like '*, Spain' }).Count -eq 5 } 'five Spain suggestions'
     if ((Get-RouteSuggestionNames)[0] -cne $spain) { throw "Spain suggestions must start with RedIRIS, got '$((Get-RouteSuggestionNames)[0])'." }
-    if (-not (Find-RouteElement Name "Representative destinations $dot located in Spain")) { throw 'The Spain group must be labelled.' }
+    if ((Find-RouteElement Name $spain).Current.HelpText -cne "Representative destinations $dot located in Spain") { throw 'The Spain group must be labelled.' }
     Save-RouteScreenshot 'suggestions'
     [SidebarReviewKeyboard]::Tap(0x1B)
     Select-RouteSuggestion 'complutense' 'www.ucm.es, Complutense University of Madrid, Madrid, Spain'

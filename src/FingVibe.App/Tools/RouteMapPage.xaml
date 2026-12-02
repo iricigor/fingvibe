@@ -47,6 +47,12 @@
                                         QuerySubmitted="DestinationBox_QuerySubmitted"
                                         AutomationProperties.AutomationId="RouteMapDestinationBox"
                                         AutomationProperties.Name="Destination hostname or IPv4 address">
+                            <AutoSuggestBox.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}" />
+                                    <Setter Property="AutomationProperties.HelpText" Value="{Binding GroupNote}" />
+                                </Style>
+                            </AutoSuggestBox.ItemContainerStyle>
                             <AutoSuggestBox.ItemTemplate>
                                 <DataTemplate x:DataType="local:RouteSuggestionRow">
                                     <StackPanel Padding="0,4" Spacing="2">
