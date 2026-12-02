@@ -221,7 +221,7 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
             Assert.All(group.Devices, item =>
             {
                 Assert.Equal(group.IsPersonal, item.Device.PersonId.HasValue);
-                Assert.True(item.Bounds.Y >= group.Bounds.Y + 20 + 28 * textScale);
+                Assert.True(item.Bounds.Y >= group.Bounds.Y + 20 + 28 * textScale + 48 * (textScale - 1));
                 Assert.True(item.Bounds.Bottom <= group.Bounds.Bottom);
                 Assert.True(item.Bounds.X >= group.Bounds.X);
                 Assert.True(item.Bounds.Right <= group.Bounds.Right);

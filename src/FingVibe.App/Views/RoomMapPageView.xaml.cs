@@ -690,7 +690,7 @@ public sealed partial class RoomMapPageView : UserControl
             Text = visibleDeviceCount == 0 && layout.UnassignedDevices.Count > 0 && onlyOnline
                 ? "No online devices. Turn off Only online to show every unassigned device."
                 : layout.UnassignedDevices.Count == 0
-                ? "Every mapped device has a saved room."
+                ? "No other mapped devices are without a saved room."
                 : "These devices remain on the selected network but have no saved room assignment.",
             FontSize = 11,
             TextWrapping = TextWrapping.Wrap,
