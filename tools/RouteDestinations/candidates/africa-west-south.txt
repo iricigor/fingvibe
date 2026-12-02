@@ -15,7 +15,6 @@ www.unam.edu.na|University of Namibia|University
 www.nust.na|Namibia University of Science and Technology|University
 www.bon.com.na|Bank of Namibia|Central bank
 nsa.org.na|Namibia Statistics Agency|Statistics office
-www.parliament.na|Parliament of Namibia|Parliament
 www.nbc.na|NBC|Broadcaster
 www.iul.ac.na|International University of Management|University
 www.gov.na|Government of Namibia|Government

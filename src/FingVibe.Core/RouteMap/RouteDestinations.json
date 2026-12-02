@@ -4070,17 +4070,17 @@
           "verified": "2026-12-02"
         },
         {
-          "hostname": "www.parliament.na",
-          "name": "Parliament of Namibia",
-          "category": "Parliament",
+          "hostname": "www.nbc.na",
+          "name": "NBC",
+          "category": "Broadcaster",
           "city": "Windhoek",
           "source": "Curated; DB-IP Lite 2026-12",
           "verified": "2026-12-02"
         },
         {
-          "hostname": "www.nbc.na",
-          "name": "NBC",
-          "category": "Broadcaster",
+          "hostname": "www.gov.na",
+          "name": "Government of Namibia",
+          "category": "Government",
           "city": "Windhoek",
           "source": "Curated; DB-IP Lite 2026-12",
           "verified": "2026-12-02"

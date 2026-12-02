@@ -50,10 +50,6 @@ function Get-RouteDestinationEdit {
             [System.Windows.Automation.ControlType]::Edit))
 }
 
-function Get-RouteDestinationValue {
-    (Get-RouteDestinationEdit).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
-}
-
 function Get-RouteSuggestionItems {
     # WinUI exposes the popup twice in the window tree; enumerate a single list.
     $list = Find-RouteElement AutomationId SuggestionsList
@@ -70,17 +66,20 @@ function Get-RouteSuggestionNames {
 
 function Select-RouteSuggestion([string] $Query, [string] $Expected) {
     $edit = Get-RouteDestinationEdit
-    $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('')
+    $value = $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $value.SetValue('')
     $edit.SetFocus()
     $null = Wait-UiRegressionState { (Get-RouteDestinationEdit).Current.HasKeyboardFocus } 'destination keyboard focus'
     foreach ($character in $Query.ToUpperInvariant().ToCharArray()) { [SidebarReviewKeyboard]::Tap([int]$character) }
-    $null = Wait-UiRegressionState { (Get-RouteSuggestionNames) -contains $Expected } "suggestion '$Expected'"
+    $null = Wait-UiRegressionState {
+        $value.Current.Value -ieq $Query -and @(Get-RouteSuggestionNames)[0] -ceq $Expected
+    } "first suggestion '$Expected' for '$Query'"
     $before = Get-RouteRequest
     $status = Get-RouteText RouteMapStatusText
     [SidebarReviewKeyboard]::Tap(0x28)
     [SidebarReviewKeyboard]::Tap(0x0D)
     $hostname = $Expected.Split(',')[0]
-    $null = Wait-UiRegressionState { (Get-RouteDestinationValue) -ceq $hostname } "destination filled with $hostname"
+    $null = Wait-UiRegressionState { $value.Current.Value -ceq $hostname } "destination filled with $hostname"
     Start-Sleep -Milliseconds 500
     if ((Get-RouteRequest) -ne $before -or (Get-RouteText RouteMapStatusText) -cne $status) {
         throw "Choosing the '$hostname' suggestion must only fill the destination, not start a trace."

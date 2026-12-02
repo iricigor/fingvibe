@@ -236,10 +236,10 @@ NA,www.unam.edu.na,University of Namibia,University,37.148.203.136,NL,Amsterdam,
 NA,www.nust.na,Namibia University of Science and Technology,University,196.216.167.172,NA,Windhoek,8086,188.3,52.6,accepted,,True
 NA,www.bon.com.na,Bank of Namibia,Central bank,160.242.110.18,NA,Okahandja,8022,155.8,52.2,accepted,,True
 NA,nsa.org.na,Namibia Statistics Agency,Statistics office,197.188.48.33,NA,Windhoek,8087,158.9,52.6,accepted,,True
-NA,www.parliament.na,Parliament of Namibia,Parliament,154.0.202.153,NA,Windhoek,8086,158.5,52.6,accepted,,True
+NA,www.parliament.na,Parliament of Namibia,Parliament,154.0.202.153,NA,Windhoek,8086,158.5,52.6,rejected,Intermittent DNSSEC validation failures on public resolvers.,False
 NA,www.nbc.na,NBC,Broadcaster,41.219.71.253,NA,Windhoek,8093,189.4,52.7,accepted,,True
 NA,www.iul.ac.na,International University of Management,University,,,,,,,rejected,No such host is known.,False
-NA,www.gov.na,Government of Namibia,Government,154.0.193.166,NA,Windhoek,8087,159,52.6,accepted,,False
+NA,www.gov.na,Government of Namibia,Government,154.0.193.166,NA,Windhoek,8087,159,52.6,accepted,,True
 BW,www.ub.bw,University of Botswana,University,196.2.2.78,ZA,Johannesburg,8592,195.5,56,rejected,DB-IP locates an address in ZA.,False
 BW,www.biust.ac.bw,Botswana International University of Science and Technology,University,13.134.12.129,GB,London,1034,20.2,5.6,rejected,DB-IP locates an address in GB.,False
 BW,www.bankofbotswana.bw,Bank of Botswana,Central bank,83.143.25.198,BW,Gaborone,8391,199.2,54.6,accepted,,True
