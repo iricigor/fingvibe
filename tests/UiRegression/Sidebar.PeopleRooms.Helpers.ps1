@@ -181,47 +181,48 @@ function Test-RoomMapDetailsRoundTrip {
             throw 'Returning from Room Details must restore focus to the originating room-name action.'
         }
 
-        $device = Find-PeopleRoomsElement AutomationId 'RoomMapDevice-001122000063' RoomMapPage
-        $scrollViewer = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapScroll')) `
-            -Description 'Room map round-trip scroll viewer' -Container {
-                $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                    [System.Windows.Automation.PropertyCondition]::new(
-                        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage'))
+        foreach ($deviceId in @('RoomMapDevice-00112200005C', 'RoomMapDevice-001122000063')) {
+            $device = Find-PeopleRoomsElement AutomationId $deviceId RoomMapPage
+            $scrollViewer = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapScroll')) `
+                -Description 'Room map round-trip scroll viewer' -Container {
+                    $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                        [System.Windows.Automation.PropertyCondition]::new(
+                            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage'))
+                }
+            $scroll = $scrollViewer.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+            $horizontal = $scroll.Current.HorizontalScrollPercent
+            $vertical = $scroll.Current.VerticalScrollPercent
+            if ($horizontal -le 0 -and $vertical -le 0) {
+                throw 'The round-trip test must begin from a scrolled Room map position.'
             }
-        $scroll = $scrollViewer.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
-        $horizontal = $scroll.Current.HorizontalScrollPercent
-        $vertical = $scroll.Current.VerticalScrollPercent
-        if ($horizontal -le 0 -and $vertical -le 0) {
-            throw 'The round-trip test must begin from a scrolled Room map position.'
-        }
-        $device.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-        $deviceBack = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::NameProperty, 'Back to Room map')) `
-            -Description 'Device details return to Room map' -Container { $root }
-        if ($deviceBack.Current.AutomationId -ne 'DeviceBackButton') {
-            throw "Device Details must expose the origin-aware Room map Back action."
-        }
-        $deviceBack.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-        $returnedDevice = Wait-UiRegressionState -Description 'Room map device origin restored' -Condition {
-            $candidate = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new(
-                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty,
-                    'RoomMapDevice-001122000063'))
-            if ($candidate -and -not $candidate.Current.IsOffscreen) { $candidate }
-        }
-        $restoredViewer = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapScroll')) `
-            -Description 'restored Room map scroll viewer' -Container {
-                $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                    [System.Windows.Automation.PropertyCondition]::new(
-                        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage'))
+            $device.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $deviceBack = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty, 'Back to Room map')) `
+                -Description 'Device details return to Room map' -Container { $root }
+            if ($deviceBack.Current.AutomationId -ne 'DeviceBackButton') {
+                throw "Device Details must expose the origin-aware Room map Back action."
             }
-        $restoredScroll = $restoredViewer.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
-        if (-not $returnedDevice.Current.HasKeyboardFocus -or
-            [Math]::Abs($restoredScroll.Current.HorizontalScrollPercent - $horizontal) -gt 1 -or
-            [Math]::Abs($restoredScroll.Current.VerticalScrollPercent - $vertical) -gt 1) {
-            throw 'Returning from Device Details must restore the originating device focus and Room map scroll position.'
+            $deviceBack.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $returnedDevice = Wait-UiRegressionState -Description 'Room map device origin restored' -Condition {
+                $candidate = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $deviceId))
+                if ($candidate -and -not $candidate.Current.IsOffscreen) { $candidate }
+            }
+            $restoredViewer = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapScroll')) `
+                -Description 'restored Room map scroll viewer' -Container {
+                    $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                        [System.Windows.Automation.PropertyCondition]::new(
+                            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage'))
+                }
+            $restoredScroll = $restoredViewer.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+            if (-not $returnedDevice.Current.HasKeyboardFocus -or
+                [Math]::Abs($restoredScroll.Current.HorizontalScrollPercent - $horizontal) -gt 1 -or
+                [Math]::Abs($restoredScroll.Current.VerticalScrollPercent - $vertical) -gt 1) {
+                throw 'Returning from Device Details must restore the originating device focus and Room map scroll position.'
+            }
         }
         Invoke-RoomMapBack 'Back to Tools'
         $null = Find-PeopleRoomsElement AutomationId RoomMapCard
@@ -286,6 +287,7 @@ function Test-RoomMapScale {
     $assignments = @{}
     $devices = @{}
     $names = @{}
+    $personId = '00000000-0000-0000-0000-000000000101'
     for ($roomIndex = 0; $roomIndex -lt 10; $roomIndex++) {
         $id = "00000000-0000-0000-0000-{0:D12}" -f ($roomIndex + 1)
         $rooms += @{ id = $id; name = "Scale room $roomIndex"; shortName = "R$($roomIndex.ToString('D2'))" }
@@ -308,14 +310,17 @@ function Test-RoomMapScale {
             scanHistory = @()
         }
         $names[$mac] = "Scale device $($deviceIndex.ToString('D2'))"
-        $assignments[$mac] = @{ roomId = $room }
+        $assignments[$mac] = if ($deviceIndex -ge 90 -or $deviceIndex -eq 0) {
+            if ($deviceIndex % 2 -eq 0) { @{ personId = $personId } } else { @{} }
+        } else { @{ roomId = $room } }
     }
     $devices['001122000000'].observations = @()
     $devices['001122000000'].imported = @{ address = '127.0.0.1' }
     $names['001122000001'] = 'Scale device 01 with a long name that needs two lines'
     $data = @{
         revision = [Guid]::NewGuid().ToString(); devices = $devices; names = $names; classifications = @{}
-        peopleRooms = @{ people = @(); rooms = $rooms; assignments = $assignments }
+        peopleRooms = @{ people = @(@{ id = $personId; name = 'Scale person'; shortName = 'SP' })
+            rooms = $rooms; assignments = $assignments }
         virtualDevices = @(); discoveryBaselines = @()
     }
     Stop-SidebarApp
@@ -405,6 +410,70 @@ function Test-RoomMapScale {
             }
             Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (
                 Join-Path $ScreenshotDirectory "room-map-status-$($expected.Id).png")
+        }
+        $assertNoRoomGroups = {
+            param([bool] $OnlyOnline)
+            $null = Find-PeopleRoomsElement AutomationId 'RoomMapDevice-001122000063' RoomMapPage
+            $geometry = @{}
+            foreach ($group in @(
+                @{ Id = 'RoomMapPersonalDevices'; Name = 'Personal devices'; Total = 6; Indices = @(0, 90, 92, 94, 96, 98) },
+                @{ Id = 'RoomMapNonPersonalDevices'; Name = 'Non-personal devices'; Total = 5; Indices = @(91, 93, 95, 97, 99) }
+            )) {
+                $heading = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $group.Id))
+                $count = if ($OnlyOnline) { 4 } else { $group.Total }
+                $expectedName = "$($group.Name) $([char]0x00b7) $count devices" +
+                    $(if ($OnlyOnline) { " of $($group.Total) shown online" } else { '' })
+                if (-not $heading -or $heading.Current.Name -cne $expectedName) {
+                    throw "No-room group must show '$expectedName'; found '$($heading.Current.Name)'."
+                }
+                foreach ($index in $group.Indices) {
+                    $id = 'RoomMapDevice-001122{0:X6}' -f $index
+                    $tile = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                        [System.Windows.Automation.PropertyCondition]::new(
+                            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
+                    if ($OnlyOnline -and $index % 5 -eq 0) {
+                        if ($tile) { throw "Only online exposed offline/unknown no-room tile $id." }
+                        continue
+                    }
+                    if (-not $tile) { throw "Missing no-room tile $id." }
+                    $bounds = $tile.Current.BoundingRectangle
+                    $offset = $bounds.Top - $heading.Current.BoundingRectangle.Top
+                    if ($offset -lt $heading.Current.BoundingRectangle.Height) {
+                        throw "No-room tile $id overlaps or precedes its group heading."
+                    }
+                    if ($index % 5 -ne 0) {
+                        $geometry[$id] = @($bounds.Left, $offset, $bounds.Width, $bounds.Height)
+                    }
+                }
+            }
+            $geometry
+        }
+        $allGroupGeometry = & $assertNoRoomGroups $false
+        Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory 'room-map-groups-all.png')
+        $onlineOnlyToggle.Toggle()
+        $null = Wait-UiRegressionState -Description 'online no-room group counts' -Condition {
+            $heading = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPersonalDevices'))
+            $heading -and $heading.Current.Name -like '*4 devices of 6 shown online'
+        }
+        $onlineGroupGeometry = & $assertNoRoomGroups $true
+        foreach ($id in $allGroupGeometry.Keys) {
+            for ($dimension = 0; $dimension -lt 4; $dimension++) {
+                if ([Math]::Abs($allGroupGeometry[$id][$dimension] - $onlineGroupGeometry[$id][$dimension]) -gt 1.5 * $scale) {
+                    throw "Only online changed no-room tile geometry for $id."
+                }
+            }
+        }
+        Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory 'room-map-groups-online.png')
+        $onlineOnlyToggle.Toggle()
+        $null = Wait-UiRegressionState -Description 'restored all no-room group counts' -Condition {
+            $heading = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPersonalDevices'))
+            $heading -and $heading.Current.Name -eq "Personal devices $([char]0x00b7) 6 devices"
         }
         $layoutClock.Stop()
         $last = Find-PeopleRoomsElement AutomationId 'RoomMapDevice-001122000063' RoomMapPage

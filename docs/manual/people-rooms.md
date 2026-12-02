@@ -135,7 +135,16 @@ Workstation's Ethernet and Wi-Fi MACs count once; its highlight identifies
 [Screenshot sources](screenshots.md).*
 
 The map includes all saved rooms, their assigned devices, and a separate
-**No room assigned** area. Empty saved rooms remain visible. Room and device
+**No room assigned** area. Empty saved rooms remain visible.
+The no-room area has two groups: **Personal devices** have a saved Person
+assignment; **Non-personal devices** do not. This grouping does not use the
+inferred Personal usage category or imply physical presence. Each group shows
+its visible count and explains empty or online-filtered states. **Only online**
+hides offline/unknown tiles without moving the remaining tiles between groups
+or changing their positions. An identified gateway keeps its separate root
+treatment even when it has no saved room.
+
+Room and device
 sizes use bounded tiers, so counts do not turn into a proportional floor plan.
 Orthogonal lines connect each router or fallback room anchor to the root
 gateway entry; the **No room assigned** area uses a dashed line. Additional

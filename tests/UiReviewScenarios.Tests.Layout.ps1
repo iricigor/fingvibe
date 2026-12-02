@@ -107,6 +107,15 @@
         $roomMapCode -notmatch 'SetAutomationId\(strip, "RoomMapUnassigned"\)') {
         throw "Room map must keep the unassigned summary as static text and the focusable strip as RoomMapUnassigned."
     }
+    if ($roomMapCode -notmatch 'foreach \(var group in layout.UnassignedGroups\)' -or
+        $roomMapCode -notmatch '"RoomMapPersonalDevices"' -or
+        $roomMapCode -notmatch '"RoomMapNonPersonalDevices"' -or
+        $roomMapCode -notmatch 'AutomationHeadingLevel.Level3' -or
+        $roomMapCode -notmatch 'No online devices in this group' -or
+        $roomMapLayoutCode -notmatch 'PersonId = assignment\?\.PersonId' -or
+        $roomMapLayoutCode -notmatch 'PersonId = slot.Assignment\?\.PersonId') {
+        throw "Room map must expose separate accessible no-room group headings, filter states and effective ordinary/linked/virtual Person assignments."
+    }
     $peopleRoomsDocument = [xml](Get-Content (Join-Path $appDirectory "Views\PeopleRoomsPageView.xaml") -Raw)
     $peopleRoomsCode = Get-Content (Join-Path $appDirectory "Views\PeopleRoomsPageView.xaml.cs") -Raw
     $headingRow = $peopleRoomsDocument.SelectSingleNode("//*[@*[local-name()='Name']='PeopleRoomsHeadingRow']")
