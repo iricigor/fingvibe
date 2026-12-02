@@ -11,6 +11,7 @@ $UiReviewScenarios = [ordered]@{
     RoomMap = @{ Label = "Room map - saved rooms and devices"; FileName = "fingvibe-room-map.png"; Page = "RoomMapPage" }
     Tools = @{ Label = "Tools"; FileName = "fingvibe-tools.png"; Page = "ToolsPage" }
     SpeedTest = @{ Label = "Speed test"; FileName = "fingvibe-speed-test.png"; Page = "ToolsPage" }
+    RouteMap = @{ Label = "Route map - synthetic multi-country trace"; FileName = "fingvibe-route-map.png"; Page = "ToolsPage" }
     NetworkHealth = @{ Label = "Network health"; FileName = "fingvibe-network-health.png"; Page = "ToolsPage" }
     ServiceStatus = @{ Label = "Service status - controlled provider reports"; FileName = "fingvibe-service-status.png"; Page = "ToolsPage" }
     About = @{ Label = "About FingVibe"; FileName = "fingvibe-about.png"; Page = "SettingsPage" }
@@ -104,7 +105,7 @@ function Get-UiReviewCapturePlan {
             }
             elseif ($path -eq 'src/FingVibe.App/PageBackButton.cs') {
                 # The shared Back control (#658); its implicit style lives in App.xaml (all scenarios).
-                Add-Scenarios @("NetworkActivity", "About", "DatabaseBackups", "FingImport", "NetworkHealth", "ServiceStatus", "SpeedTest", "SqlEditor",
+                Add-Scenarios @("NetworkActivity", "About", "DatabaseBackups", "FingImport", "NetworkHealth", "ServiceStatus", "SpeedTest", "RouteMap", "SqlEditor",
                     "RoomMap", "DeviceDetails", "DeviceHistory", "PersonDetails", "RoomDetails") "$path changed the shared Back control used by every tool and detail page."
             }
             elseif ($path -eq 'tests/PageHeaders.Ui.Helpers.ps1') {
@@ -206,7 +207,7 @@ function Get-UiReviewCapturePlan {
                 Add-Scenarios @("Devices", "DevicesEmpty", "Settings") "$path changed results, filtering, or table controls."
             }
             elseif ($path -match '^src/FingVibe.App/.+Page\.xaml$' -and
-                [System.IO.Path]::GetFileName($path) -notin @("ToolsPage.xaml", "SpeedTestPage.xaml", "AboutPage.xaml", "NetworkHealthPage.xaml", "NetworkTroubleshootingPage.xaml", "ServiceStatusPage.xaml", "FingImportPage.xaml", "SqlEditorPage.xaml", "DatabaseBackupsPage.xaml")) {
+                [System.IO.Path]::GetFileName($path) -notin @("ToolsPage.xaml", "SpeedTestPage.xaml", "RouteMapPage.xaml", "AboutPage.xaml", "NetworkHealthPage.xaml", "NetworkTroubleshootingPage.xaml", "ServiceStatusPage.xaml", "FingImportPage.xaml", "SqlEditorPage.xaml", "DatabaseBackupsPage.xaml")) {
                 throw "View '$path' has no selection rule. Extend the scenario catalog, selection, navigation, and tests."
             }
             elseif ($path -match '^src/FingVibe.App/(Tools/AboutPage(\.Updates\.cs|\.xaml(\.cs)?)|MainWindow\.Updates\.cs|Updates/.+\.cs)$' -or
@@ -238,7 +239,11 @@ function Get-UiReviewCapturePlan {
                 Add-Scenarios @("Tools", "NetworkHealth", "ServiceStatus") "$path changed Service status."
             }
             elseif ($path -match '^src/FingVibe.App/Tools/ToolsPage\.xaml(\.cs)?$') {
-                Add-Scenarios @("Tools", "SpeedTest", "NetworkHealth", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomMap") "$path changed the Tools landing page."
+                Add-Scenarios @("Tools", "SpeedTest", "RouteMap", "NetworkHealth", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomMap") "$path changed the Tools landing page."
+            }
+            elseif ($path -match '^src/FingVibe.App/(Tools/RouteMap[A-Za-z]*\.(xaml(\.cs)?|cs)|Assets/RouteMap/.+)$' -or
+                $path -match '^src/FingVibe.Core/RouteMap/' -or $path -eq 'tests/UiRegression/Tools.RouteMap.Scenario.ps1') {
+                Add-Scenarios @("Tools", "RouteMap") "$path changed Route map."
             }
             elseif ($path -match '^src/FingVibe.App/(Tools/|Assets/SpeedTest/)' -or $path -eq 'tests/SpeedTest.Ui.Tests.ps1') {
                 Add-Scenarios @("Tools", "SpeedTest", "NetworkHealth", "About", "FingImport", "SqlEditor", "DatabaseBackups") "$path changed Tools or the speed test."
@@ -264,7 +269,7 @@ function Get-UiReviewCapturePlan {
             elseif ($path -match '^src/FingVibe.App/PageHeaderIcon\.xaml(\.cs)?$') {
                 # The shared page-header styles live in App.xaml (all scenarios); the 48-DIP icon selects every header consumer.
                 Add-Scenarios @("Overview", "Network", "NetworkActivity", "Devices", "DevicesEmpty", "People", "Rooms", "Settings", "Tools",
-                    "SqlEditor", "FingImport", "SpeedTest", "RoomMap", "NetworkHealth", "ServiceStatus", "DatabaseBackups", "About",
+                    "SqlEditor", "FingImport", "SpeedTest", "RouteMap", "RoomMap", "NetworkHealth", "ServiceStatus", "DatabaseBackups", "About",
                     "PersonDetails", "RoomDetails") "$path changed the shared 48-DIP page-header icon used by main, tool and People/Room detail headers."
             }
             elseif ($path -match '^src/FingVibe.App/(App.xaml|AppearancePalette.cs|MainWindow.Appearance.cs)$') {

@@ -94,6 +94,7 @@ internal static class NetworkMonitorPresentation
         NetworkActivityKind.InternetSpeedTest => "a Cloudflare speed test",
         NetworkActivityKind.NetworkTroubleshooting => "network diagnostics",
         NetworkActivityKind.DeviceServiceScan => "a device service scan",
+        NetworkActivityKind.RouteTrace => "a Route map trace",
         _ => "another network measurement"
     };
 

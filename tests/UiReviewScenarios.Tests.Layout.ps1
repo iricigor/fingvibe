@@ -264,14 +264,14 @@
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
     $shellCode = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
     if (($toolSubtabs -join ";") -cne ("SQL editor=Tool:SqlEditor;Import from Fing=Tool:FingImport;Speed test=Tool:SpeedTest;" +
-            "Room map=Tool:RoomMap;Database backups=Tool:DatabaseBackups") -or
+            "Room map=Tool:RoomMap;Database backups=Tool:DatabaseBackups;Route map=Tool:RouteMap") -or
         $navigation.SelectSingleNode(".//*[local-name()='NavigationViewItem' and @Tag='RoomMap']") -or
         $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
         $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
         @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 2 -or
         $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.Tools\)' -or
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
-        throw "Tools must expose its five tools, excluding Network health, and preserve Room map origin and contextual expansion."
+        throw "Tools must expose its six tools, excluding Network health, and preserve Room map origin and contextual expansion."
     }
     $networkItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkNavItem']")
     $networkSubtabs = @($networkItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*") |
@@ -442,7 +442,7 @@
         throw "Tools cards must share two equal-width grid columns."
     }
     Assert-Equal @($cards | ForEach-Object { $_.GetAttribute("x:Name") }) `
-        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RoomMapCard", "DatabaseBackupsCard") `
+        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RoomMapCard", "DatabaseBackupsCard", "RouteMapCard") `
         "Tools visual and keyboard row order"
     foreach ($card in $cards) {
         if ($card.GetAttribute("Grid.ColumnSpan") -notin @("", "1") -or
@@ -747,6 +747,7 @@
         @{ Path = "Tools\SqlEditorPage.xaml"; Icon = "tools"; Title = "SQL editor"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\FingImportPage.xaml"; Icon = "import"; Title = "Import from Fing"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Icon = "speed-test"; Title = "Speed test"; Back = "Tools"; Click = "BackButton_Click" },
+        @{ Path = "Tools\RouteMapPage.xaml"; Icon = "network"; Title = "Route map"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton" },
         @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network health"; Click = "BackButton_Click" },
@@ -1007,6 +1008,7 @@
         @{ Path = "Views\NetworkActivityPageView.xaml"; Destination = "Network"; Handler = "BackButton_Click" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Destination = "Network health"; Handler = "BackButton_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Destination = "Tools"; Handler = "BackButton_Click" },
+        @{ Path = "Tools\RouteMapPage.xaml"; Destination = "Tools"; Handler = "BackButton_Click" },
         @{ Path = "Tools\SqlEditorPage.xaml"; Destination = "Tools"; Handler = "Back_Click" },
         @{ Path = "Views\RoomMapPageView.xaml"; Destination = "Rooms"; Handler = "BackToRoomsButton_Click"; Name = "RoomMapBackButton"; AutomationId = "RoomMapBackButton" },
         @{ Path = "Views\DeviceDetailsPageView.xaml"; Destination = "Devices"; Spoken = "devices"; Handler = "BackToDevicesButton_Click"; Name = "DeviceBackButton"; AutomationId = "DeviceBackButton" },

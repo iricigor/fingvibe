@@ -1,0 +1,69 @@
+<UserControl
+    x:Class="FingVibe.App.RouteMapView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="True"
+    UseSystemFocusVisuals="True"
+    AutomationProperties.AutomationId="RouteMapCanvas"
+    AutomationProperties.Name="Route map. Use arrow keys to pan, plus and minus to zoom, and Home to fit the route.">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="RouteMapWaterBrush" Color="#FF1B2533" />
+                    <SolidColorBrush x:Key="RouteMapLandBrush" Color="#FF2E3B4E" />
+                    <SolidColorBrush x:Key="RouteMapBorderBrush" Color="#FF55657C" />
+                    <SolidColorBrush x:Key="RouteMapCountryLabelBrush" Color="#FFAAB6C8" />
+                    <SolidColorBrush x:Key="RouteMapRouteBrush" Color="#FF8FB4FF" />
+                    <SolidColorBrush x:Key="RouteMapCasingBrush" Color="#E0101722" />
+                    <SolidColorBrush x:Key="RouteMapSuspiciousBrush" Color="#FFF5B841" />
+                    <SolidColorBrush x:Key="RouteMapCdnBrush" Color="#FFC39BFF" />
+                    <SolidColorBrush x:Key="RouteMapReachedBrush" Color="#FF6CCB8A" />
+                    <SolidColorBrush x:Key="RouteMapLabelBackgroundBrush" Color="#F01A2230" />
+                    <SolidColorBrush x:Key="RouteMapLabelBorderBrush" Color="#FF55657C" />
+                    <SolidColorBrush x:Key="RouteMapLabelForegroundBrush" Color="#FFF2F5FA" />
+                    <SolidColorBrush x:Key="RouteMapSelectionBrush" Color="#FFFFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="RouteMapWaterBrush" Color="#FFDCE8F4" />
+                    <SolidColorBrush x:Key="RouteMapLandBrush" Color="#FFF6F3EC" />
+                    <SolidColorBrush x:Key="RouteMapBorderBrush" Color="#FF9AA5B4" />
+                    <SolidColorBrush x:Key="RouteMapCountryLabelBrush" Color="#FF4F5B6B" />
+                    <SolidColorBrush x:Key="RouteMapRouteBrush" Color="#FF2458C9" />
+                    <SolidColorBrush x:Key="RouteMapCasingBrush" Color="#E0FFFFFF" />
+                    <SolidColorBrush x:Key="RouteMapSuspiciousBrush" Color="#FFB86E00" />
+                    <SolidColorBrush x:Key="RouteMapCdnBrush" Color="#FF7A3CD6" />
+                    <SolidColorBrush x:Key="RouteMapReachedBrush" Color="#FF16803C" />
+                    <SolidColorBrush x:Key="RouteMapLabelBackgroundBrush" Color="#F5FFFFFF" />
+                    <SolidColorBrush x:Key="RouteMapLabelBorderBrush" Color="#FF9AA5B4" />
+                    <SolidColorBrush x:Key="RouteMapLabelForegroundBrush" Color="#FF1A1F27" />
+                    <SolidColorBrush x:Key="RouteMapSelectionBrush" Color="#FF1A1F27" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="RouteMapWaterBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="RouteMapLandBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="RouteMapBorderBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+                    <SolidColorBrush x:Key="RouteMapCountryLabelBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+                    <SolidColorBrush x:Key="RouteMapRouteBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="RouteMapCasingBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="RouteMapSuspiciousBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="RouteMapCdnBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="RouteMapReachedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="RouteMapLabelBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="RouteMapLabelBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="RouteMapLabelForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="RouteMapSelectionBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid x:Name="MapRoot" SizeChanged="MapRoot_SizeChanged" Background="Transparent"
+          PointerPressed="MapRoot_PointerPressed" PointerMoved="MapRoot_PointerMoved"
+          PointerReleased="MapRoot_PointerReleased" PointerCanceled="MapRoot_PointerReleased"
+          PointerCaptureLost="MapRoot_PointerReleased" PointerWheelChanged="MapRoot_PointerWheelChanged"
+          DoubleTapped="MapRoot_DoubleTapped">
+        <Path x:Name="LandPath" StrokeThickness="0.8" AutomationProperties.AccessibilityView="Raw" />
+        <Canvas x:Name="CountryLabelLayer" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+        <Canvas x:Name="RouteLayer" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+    </Grid>
+</UserControl>

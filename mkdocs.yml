@@ -92,6 +92,7 @@ nav:
       - SQL reports: manual/sql.md
       - Network health: manual/network-checks.md
       - Speed test: manual/speed-test.md
+      - Route map: manual/route-map.md
   - Help:
       - Privacy and network requests: manual/privacy.md
       - Saved data and backups: manual/data.md

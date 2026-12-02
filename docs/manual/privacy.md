@@ -15,6 +15,8 @@ Some features contact external services as explained below.
 | Configured provider logos | Logo.dev | Provider name and your public source IP, not LAN inventory or scan results. |
 | Speed test | `speed.cloudflare.com` | Measurement traffic, public source IP, and default engine result reporting after per-run confirmation. |
 | Network health diagnostics | Local checkpoints, public IP targets, and DNS resolvers | Ping/traceroute traffic and DNS queries for `example.com`. |
+| Route map traces | Windows DNS, the destination you enter and each router on the path | One DNS lookup of the hostname, then up to 30 hops of three ICMP probes each toward that exact IPv4 address. Locations and network operators are looked up only in local databases; traced addresses are never sent to an online lookup service. |
+| Route map location databases | `download.db-ip.com` | Downloads of DB-IP's IP to City Lite and IP to ASN Lite databases (about 65 MB) after you confirm on first use, then every 30 days. Automatic refreshes use only unmetered connections. Public source IP and ordinary HTTP headers; no traced addresses, LAN inventory or saved scans. |
 | Optional background network monitoring | Selected LAN gateway, `1.1.1.1`, `8.8.8.8`, Windows DNS, and public DNS resolvers; after a confirmed incident, also loopback, this PC's address and a traceroute toward `1.1.1.1` | Five one-second-spaced ICMP probes per target every 60 seconds plus DNS queries for `example.com`, and one automatic deeper check (at most 45 seconds) per confirmed incident. Raw check results stay in the app's live state; confirmed incidents and their deeper-check evidence are saved only in the local inventory database and never uploaded. |
 | Service status provider reports | Official Microsoft Azure, AWS, Google, Cloudflare and GitHub status endpoints | Ordinary public GET requests for provider status data and your public source IP; no LAN inventory, selected adapter, credentials, local diagnostic results or monitoring history is sent. Results are held only in memory for five minutes. |
 | Stable-release update checks and downloads | `api.github.com`, GitHub Releases and its asset CDN | Public source IP and ordinary HTTP headers; no LAN inventory or saved scans are sent. Verified installed stable builds can download Setup in the background on an unmetered connection. |
@@ -24,6 +26,9 @@ Public lookup and provider logos are optional displays. Missing configuration
 or service failure does not prevent local scanning.
 The speed test is manual and asks for confirmation before each run.
 Manual Network health probes start only when you choose **Run diagnostics**.
+Route map probes start only when you choose **Trace**. Its location databases
+download only after you confirm, and you can trace without them. See
+[Route map](route-map.md#location-databases).
 Background monitoring is separately opt-in from Background activity Settings and
 is off by default. The option discloses its targets and cadence before use.
 Official stable builds check for updates automatically while open. Verified

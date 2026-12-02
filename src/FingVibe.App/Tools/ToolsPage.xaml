@@ -150,12 +150,37 @@
                     <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
                     </Grid>
                 </Button>
+                <Button x:Name="RouteMapCard" Click="RouteMapCard_Click"
+                        Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="Route map">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <local:PageHeaderIcon Icon="network" />
+                            <TextBlock Grid.Column="1" Text="Route map" Style="{ThemeResource SubtitleTextBlockStyle}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Text="Trace the route to any website or IPv4 address and see estimated hop locations on a world map."
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="Open route map" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
+                    </Grid>
+                </Button>
             </Grid>
             </ScrollViewer>
         </Grid>
         <local:SpeedTestPage x:Name="SpeedTestView"
                              Visibility="Collapsed"
                              BackRequested="SpeedTestView_BackRequested" />
+        <local:RouteMapPage x:Name="RouteMapToolView" Visibility="Collapsed" BackRequested="RouteMapToolView_BackRequested" />
         <local:NetworkHealthPage x:Name="NetworkHealthView" Visibility="Collapsed"
                                  BackRequested="NetworkHealthView_BackRequested"
                                  RoomMapRequested="NetworkHealthView_RoomMapRequested"
