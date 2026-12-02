@@ -1369,6 +1369,10 @@ background timer; initial/incomplete/failed checkpoints do not trigger it.
 Manual backup shares the same creation/publication/pruning path without the
 delay. A cross-process file lock serializes the backup set; competing requests
 defer. SQLite locking and disk contention can still affect foreground saves.
+When SQLite reports a busy or locked source during copying, backup waits
+cancelably for up to the existing five-second connection timeout. Persistent
+contention remains an explicit failure; no partial copy is published or old
+backup pruned.
 Shutdown cancels pending work and requests supported cancellation, without
 waiting for a final backup. Manual outcomes show a muted green **Backed up** or
 muted red **Backup failed**, disabling the button for one minute after the

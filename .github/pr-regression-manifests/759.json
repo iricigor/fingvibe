@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 759,
   "category": "validation",
-  "changedBehavior": "Persist optional multiline device notes with Save/Cancel, shared linked-device notes, non-destructive link/unlink handling, and stable virtual-device notes.",
+  "changedBehavior": "Persist optional multiline device notes with Save/Cancel, shared linked-device notes, non-destructive link/unlink handling, and stable virtual-device notes. Handle transient SQLite contention during backup without publishing partial copies.",
   "selectors": [
     "core-tests",
     "pr-validation",
@@ -13,13 +13,15 @@
     "native-details-linking",
     "native-details-link-matches",
     "native-details-identity",
-    "native-details-observations"
+    "native-details-observations",
+    "native-tools-maintenance"
   ],
   "expectedAssertions": [
     "Notes round-trip without truncation, preserve Unicode and line breaks, and survive restart, scans and Fing imports; inventories without notes remain editable.",
     "Linked member views share one note across representative changes, merge drafts include both source notes, and unlink restores detached notes while retaining the shared note on the remainder.",
     "Virtual-device notes follow the stable virtual identity across MAC rotation.",
     "Native Save/Cancel, clearing, failed-save retry, tab retention and restarted shared-note editing preserve saved and draft values correctly.",
-    "The native notes controls remain reachable with keyboard focus, high contrast, large text and narrow windows."
+    "The native notes controls remain reachable with keyboard focus, high contrast, large text and narrow windows.",
+    "Backups recover from transient SQLite contention; persistent locks and cancellation report failures without publishing partial copies or pruning prior backups."
   ]
 }
