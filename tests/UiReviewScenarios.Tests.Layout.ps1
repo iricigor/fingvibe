@@ -609,8 +609,9 @@
         @{ Page = "NetworkHealthPage"; Title = "Network health"; Card = "NetworkHealthCard"; Click = "NetworkHealthCard_Click"; Icon = "troubleshooting" },
         @{ Page = "AboutPage"; Title = "About FingVibe"; Card = "AboutCard"; Click = "AboutCard_Click"; Icon = "about" },
         @{ Page = "FingImportPage"; Title = "Import from Fing"; Card = "FingImportCard"; Click = "FingImportCard_Click"; Icon = "import" },
-        @{ Page = "SqlEditorPage"; Title = "SQL editor"; Card = "SqlEditorCard"; Click = "SqlEditorCard_Click"; Icon = "tools" },
-        @{ Page = "DatabaseBackupsPage"; Title = "Database backups"; Card = "DatabaseBackupsCard"; Click = "DatabaseBackupsCard_Click"; Icon = "tools" }
+        @{ Page = "SqlEditorPage"; Title = "SQL editor"; Card = "SqlEditorCard"; Click = "SqlEditorCard_Click"; Icon = "sql-editor" },
+        @{ Page = "DatabaseBackupsPage"; Title = "Database backups"; Card = "DatabaseBackupsCard"; Click = "DatabaseBackupsCard_Click"; Icon = "database-backups" },
+        @{ Page = "RouteMapPage"; Title = "Route map"; Card = "RouteMapCard"; Click = "RouteMapCard_Click"; Icon = "route-map" }
     )
     $headerIcon = [System.Xml.XmlDocument]::new()
     $headerIcon.Load((Join-Path $appDirectory "PageHeaderIcon.xaml"))
@@ -753,14 +754,14 @@
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Icon = "people-rooms"; Title = "People & rooms"; RowName = "PeopleRoomsHeadingRow"; Actions = "PeopleRoomsSearchBox" },
         @{ Path = "Views\SettingsPageView.xaml"; Icon = "tools"; Title = "Settings" },
         @{ Path = "Tools\ToolsPage.xaml"; Icon = "tools"; Title = "Tools" },
-        @{ Path = "Tools\SqlEditorPage.xaml"; Icon = "tools"; Title = "SQL editor"; Back = "Tools"; Click = "Back_Click" },
+        @{ Path = "Tools\SqlEditorPage.xaml"; Icon = "sql-editor"; Title = "SQL editor"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\FingImportPage.xaml"; Icon = "import"; Title = "Import from Fing"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Icon = "speed-test"; Title = "Speed test"; Back = "Tools"; Click = "BackButton_Click" },
-        @{ Path = "Tools\RouteMapPage.xaml"; Icon = "network"; Title = "Route map"; Back = "Tools"; Click = "BackButton_Click" },
+        @{ Path = "Tools\RouteMapPage.xaml"; Icon = "route-map"; Title = "Route map"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton" },
         @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network health"; Click = "BackButton_Click" },
-        @{ Path = "Tools\DatabaseBackupsPage.xaml"; Icon = "tools"; Title = "Database backups"; Back = "Tools"; Click = "Back_Click"; BackName = "BackupsBackButton" },
+        @{ Path = "Tools\DatabaseBackupsPage.xaml"; Icon = "database-backups"; Title = "Database backups"; Back = "Tools"; Click = "Back_Click"; BackName = "BackupsBackButton" },
         @{ Path = "Tools\AboutPage.xaml"; Icon = "about"; Title = "About FingVibe"; Back = "Settings"; Click = "Back_Click"; BackName = "BackToSettingsButton"; TitleName = "PageHeading" }
     )
     $xamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml"

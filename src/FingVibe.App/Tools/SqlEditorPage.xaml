@@ -15,7 +15,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <local:PageBackButton Destination="Tools" BackRequested="Back_Click" />
-            <local:PageHeaderIcon Grid.Column="1" Icon="tools" />
+            <local:PageHeaderIcon Grid.Column="1" Icon="sql-editor" />
             <TextBlock Grid.Column="2" Text="SQL editor" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer x:Name="SqlPageScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">

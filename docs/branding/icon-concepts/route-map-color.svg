@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">FingVibe - Route map</title><desc id="desc">Hops on a rising path, ending in a destination pin</desc>
+<defs><linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="16" y1="16" x2="240" y2="240"><stop stop-color="#173967"/><stop offset="1" stop-color="#101B34"/></linearGradient></defs>
+<rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)" stroke="none"/>
+<path d="M42.456 72.447 A102 102 0 0 1 157.822 30.457" fill="none" stroke="#50739B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M78 176 C96 170 108 154 114 144 C132 124 156 120 184 118" fill="none" stroke="#4DF0D3" stroke-width="6" stroke-linecap="round"/>
+<circle cx="64" cy="188" r="15" fill="#1B304D" stroke="#FFEB9A" stroke-width="6"/>
+<circle cx="122" cy="136" r="15" fill="#1B304D" stroke="#FFEB9A" stroke-width="6"/>
+<path d="M188 42 C210 42 224 58 224 78 C224 98 188 126 188 126 C188 126 152 98 152 78 C152 58 166 42 188 42 Z" fill="#1B304D" stroke="#4DF0D3" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="188" cy="74" r="8" fill="#FFEB9A"/>
+</svg>

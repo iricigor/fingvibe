@@ -64,7 +64,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <local:PageBackButton x:Name="BackupsBackButton" Destination="Tools" BackRequested="Back_Click" />
-            <local:PageHeaderIcon Grid.Column="1" Icon="tools" />
+            <local:PageHeaderIcon Grid.Column="1" Icon="database-backups" />
             <TextBlock Grid.Column="2" Text="Database backups" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer x:Name="BackupsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">

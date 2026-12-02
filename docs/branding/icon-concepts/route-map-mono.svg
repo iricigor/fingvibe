@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">FingVibe - Route map, single color</title><desc id="desc">Hops on a rising path, ending in a destination pin</desc>
+<path d="M78 176 C96 170 108 154 114 144 C132 124 156 120 184 118" fill="none" stroke="#4DF0D3" stroke-width="10" stroke-linecap="round"/>
+<circle cx="64" cy="188" r="16" fill="none" stroke="#4DF0D3" stroke-width="10"/>
+<circle cx="122" cy="136" r="16" fill="none" stroke="#4DF0D3" stroke-width="10"/>
+<path d="M188 42 C210 42 224 58 224 78 C224 98 188 126 188 126 C188 126 152 98 152 78 C152 58 166 42 188 42 Z" fill="none" stroke="#4DF0D3" stroke-width="10" stroke-linejoin="round"/>
+</svg>
