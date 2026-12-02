@@ -55,18 +55,12 @@ function Get-RouteDestinationValue {
 }
 
 function Get-RouteSuggestionItems {
-    # WinUI can host the suggestions popup in a separate window from the page.
-    $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,
-        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $script:process.Id))
-    foreach ($window in $windows) {
-        $list = $window.FindFirst([System.Windows.Automation.TreeScope]::Subtree,
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'SuggestionsList'))
-        if ($list -and -not $list.Current.IsOffscreen) {
-            $list.FindAll([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-                    [System.Windows.Automation.ControlType]::ListItem))
-            return
-        }
+    # WinUI exposes the popup twice in the window tree; enumerate a single list.
+    $list = Find-RouteElement AutomationId SuggestionsList
+    if ($list -and -not $list.Current.IsOffscreen) {
+        $list.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                [System.Windows.Automation.ControlType]::ListItem))
     }
 }
 
@@ -240,7 +234,7 @@ try {
     foreach ($character in 'SPAIN'.ToCharArray()) { [SidebarReviewKeyboard]::Tap([int]$character) }
     $null = Wait-UiRegressionState { @(Get-RouteSuggestionNames | Where-Object { $_ -like '*, Spain' }).Count -eq 5 } 'five Spain suggestions'
     if ((Get-RouteSuggestionNames)[0] -cne $spain) { throw "Spain suggestions must start with RedIRIS, got '$((Get-RouteSuggestionNames)[0])'." }
-    if (@(Get-RouteSuggestionItems)[0].Current.HelpText -cne "Representative destinations $dot located in Spain") { throw 'The Spain group must be labelled.' }
+    if (-not (Find-RouteElement Name "Representative destinations $dot located in Spain")) { throw 'The Spain group must be labelled.' }
     Save-RouteScreenshot 'suggestions'
     [SidebarReviewKeyboard]::Tap(0x1B)
     Select-RouteSuggestion 'complutense' 'www.ucm.es, Complutense University of Madrid, Madrid, Spain'

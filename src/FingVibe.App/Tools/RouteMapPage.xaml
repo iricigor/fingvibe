@@ -50,7 +50,6 @@
                             <AutoSuggestBox.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}" />
-                                    <Setter Property="AutomationProperties.HelpText" Value="{Binding GroupNote}" />
                                 </Style>
                             </AutoSuggestBox.ItemContainerStyle>
                             <AutoSuggestBox.ItemTemplate>
