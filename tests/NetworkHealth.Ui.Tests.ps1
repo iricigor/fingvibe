@@ -306,7 +306,7 @@ try {
     }
     Assert-MonitorIndicatorContained
     Select-Page Network
-    Select-Page "Network health"
+    Select-Page "Health"
     foreach ($heading in @("Monitoring off", "Manual diagnostics", "Connection and checks", "Network path and status", "Detailed checkpoint diagnostics", "Traceroute")) {
         $null = Find-Control $heading ([System.Windows.Automation.ControlType]::Text)
     }
@@ -523,7 +523,7 @@ try {
     $scroll.SetScrollPercent(-1, 0)
     Start-Sleep -Milliseconds 400
     Invoke-Control "Back to Network"
-    Select-Page "Network health"
+    Select-Page "Health"
     if ((Find-Control "Router WAN IPv4 address" ([System.Windows.Automation.ControlType]::Edit)).
         GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ne "") {
         throw "UI-review mode reused an unsaved WAN value."
@@ -548,7 +548,7 @@ try {
     Invoke-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)
     $summaryRun = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "Network summary opens Network health with keyboard focus" -Condition { $summaryRun.Current.HasKeyboardFocus }
-    if (-not (Find-Control "Network health" ([System.Windows.Automation.ControlType]::ListItem)).
+    if (-not (Find-Control "Health" ([System.Windows.Automation.ControlType]::ListItem)).
         GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
         throw "Open network health must open the single Network health destination, selected under Network."
     }
@@ -560,7 +560,7 @@ try {
         Select-Page Settings
         Set-UiReviewAppearanceChoice -Root $script:root -Picker ModePicker -Choice $mode
         Select-Page Network
-        Select-Page "Network health"
+        Select-Page "Health"
         Show-Controls @("Selected peer")
         Invoke-Control "Run network diagnostics"
         $null = Find-Control "Selected LAN peer: 192.0.2.42; Responded - 3 ms" ([System.Windows.Automation.ControlType]::Text)
@@ -598,7 +598,7 @@ try {
             }
             Start-ReviewProcess
             Select-Page Network
-            Select-Page "Network health"
+            Select-Page "Health"
             $null = Find-Control "Monitoring off" ([System.Windows.Automation.ControlType]::Text)
             Show-Controls @("Selected peer")
             Invoke-Control "Run network diagnostics"
@@ -699,7 +699,7 @@ try {
         $null = Wait-UiRegressionState -Description "monitoring dot keyboard focus" -Condition { $indicator.Current.HasKeyboardFocus }
         $indicator.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         $null = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
-        if (-not (Find-Control "Network health" ([System.Windows.Automation.ControlType]::ListItem)).
+        if (-not (Find-Control "Health" ([System.Windows.Automation.ControlType]::ListItem)).
             GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
             throw "The monitoring dot must open Network health, selected under Network."
         }

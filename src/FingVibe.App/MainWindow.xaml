@@ -353,8 +353,8 @@
                                     Style="{ThemeResource SidebarNetworkIconStyle}" />
                     </NavigationViewItem.Icon>
                     <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="NetworkHealthToolNavItem" Content="Health" Tag="Tool:NetworkHealth" />
                         <NavigationViewItem x:Name="NetworkActivityNavItem" Content="Activity" Tag="NetworkActivity" />
-                        <NavigationViewItem x:Name="NetworkHealthToolNavItem" Content="Network health" Tag="Tool:NetworkHealth" />
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="DevicesNavItem" Content="Devices" Tag="Devices">

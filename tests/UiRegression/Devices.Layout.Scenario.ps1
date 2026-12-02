@@ -72,9 +72,12 @@ $toggle.Toggle()
 [DevicesReviewInput]::Tap(0x1B)
 $search = (Find-DeviceElement ResultSearchBox).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
 $search.SetValue("no-matching-fixture")
-Start-Sleep -Milliseconds 200
-if ((Find-DeviceElement ResultCountText).Current.Name -ne "Showing 0 of 80 devices") { throw "Search count regressed." }
+$null = Wait-UiRegressionState -Description "Search shows no matching devices" -Condition {
+    (Find-DeviceElement ResultCountText).Current.Name -eq "Showing 0 of 80 devices"
+}
 $search.SetValue("")
-Start-Sleep -Milliseconds 200
+$null = Wait-UiRegressionState -Description "Clearing search restores all devices" -Condition {
+    (Find-DeviceElement ResultCountText).Current.Name -eq "Showing 80 devices"
+}
 Set-DeviceFilterChoice InventoryStatusFilter Online
 Set-DeviceFilterChoice RoomFilter Unassigned
