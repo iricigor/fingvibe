@@ -153,6 +153,10 @@ public sealed partial class MainWindow : Window
             {
                 _ = OpenToolAsync(tag[ToolTagPrefix.Length..]);
             }
+            else if (tag == "RoomMap")
+            {
+                OpenRoomMap(RoomMapOrigin.PeopleRooms);
+            }
             else
             {
                 var wasTools = ToolsPage.Visibility == Visibility.Visible;
@@ -180,6 +184,11 @@ public sealed partial class MainWindow : Window
                      || RoomMapPage.Visibility == Visibility.Visible))
         {
             ShowPage(PeopleRoomsPage);
+            DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
+        }
+        else if (args.InvokedItemContainer == PeopleRoomsNavItem)
+        {
+            DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
         }
         else if (args.InvokedItemContainer == NetworkNavItem)
         {
@@ -189,8 +198,7 @@ public sealed partial class MainWindow : Window
         else if (args.InvokedItemContainer == ToolsNavItem)
         {
             if (RoomMapPage.Visibility == Visibility.Visible) ShowPage(ToolsPage);
-            else if (ToolsPage.Visibility == Visibility.Visible
-                     && ToolsPage.CurrentDestination == ToolDestination.NetworkHealth)
+            else if (ToolsPage.Visibility == Visibility.Visible && IsNetworkDestination(ToolsPage.CurrentDestination))
                 _ = ToolsPage.ShowAsync(ToolDestination.Landing);
             // Invoking a parent toggles its subtabs; while Tools is open they stay visible.
             DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
@@ -200,14 +208,12 @@ public sealed partial class MainWindow : Window
     private const string ToolTagPrefix = "Tool:";
     private bool _syncingNavigationSelection;
 
+    // Network health and Service status are hosted by ToolsPage but navigate under Network.
+    private static bool IsNetworkDestination(ToolDestination destination) =>
+        destination is ToolDestination.NetworkHealth or ToolDestination.ServiceStatus;
+
     private async Task OpenToolAsync(string tool)
     {
-        if (tool == "RoomMap")
-        {
-            OpenRoomMap(RoomMapOrigin.Tools);
-            return;
-        }
-
         var destination = Enum.Parse<ToolDestination>(tool);
         if (ToolsPage.Visibility != Visibility.Visible) ShowPage(ToolsPage);
         await ToolsPage.ShowAsync(destination);
@@ -237,15 +243,15 @@ public sealed partial class MainWindow : Window
             ToolDestination.SpeedTest => SpeedTestToolNavItem,
             ToolDestination.RouteMap => RouteMapToolNavItem,
             ToolDestination.NetworkHealth => NetworkHealthToolNavItem,
+            ToolDestination.ServiceStatus => ServiceStatusToolNavItem,
             ToolDestination.DatabaseBackups => DatabaseBackupsToolNavItem,
             _ => ToolsNavItem
         });
         UpdateToolsNavigationExpansion();
     }
 
-    private bool IsToolsLocation => (ToolsPage.Visibility == Visibility.Visible
-            && ToolsPage.CurrentDestination != ToolDestination.NetworkHealth)
-        || (RoomMapPage.Visibility == Visibility.Visible && _roomMapOrigin != RoomMapOrigin.PeopleRooms);
+    private bool IsToolsLocation => ToolsPage.Visibility == Visibility.Visible
+        && !IsNetworkDestination(ToolsPage.CurrentDestination);
 
     private void UpdateToolsNavigationExpansion()
     {
@@ -256,10 +262,16 @@ public sealed partial class MainWindow : Window
             ToolsNavItem.IsExpanded = IsToolsLocation && inline;
         var networkLocation = NetworkPage.Visibility == Visibility.Visible
             || NetworkActivityPage.Visibility == Visibility.Visible
-            || (ToolsPage.Visibility == Visibility.Visible
-                && ToolsPage.CurrentDestination == ToolDestination.NetworkHealth);
+            || (ToolsPage.Visibility == Visibility.Visible && IsNetworkDestination(ToolsPage.CurrentDestination));
         if (inline || !networkLocation)
             NetworkNavItem.IsExpanded = networkLocation && inline;
+        // Room map is a People & rooms subtab whichever page opened it.
+        var peopleRoomsLocation = PeopleRoomsPage.Visibility == Visibility.Visible
+            || PersonDetailPage.Visibility == Visibility.Visible
+            || RoomDetailPage.Visibility == Visibility.Visible
+            || RoomMapPage.Visibility == Visibility.Visible;
+        if (inline || !peopleRoomsLocation)
+            PeopleRoomsNavItem.IsExpanded = peopleRoomsLocation && inline;
     }
 
     private UIElement GetPage(string tag) => tag switch

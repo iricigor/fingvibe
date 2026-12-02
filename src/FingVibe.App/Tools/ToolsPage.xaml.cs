@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace FingVibe.App;
 
 /// <summary>A hosted destination; Network health and Service status navigate under Network.</summary>
-internal enum ToolDestination { Landing, SqlEditor, FingImport, SpeedTest, NetworkHealth, DatabaseBackups, RouteMap }
+internal enum ToolDestination { Landing, SqlEditor, FingImport, SpeedTest, NetworkHealth, ServiceStatus, DatabaseBackups, RouteMap }
 
 public sealed partial class ToolsPage : UserControl
 {
@@ -23,17 +23,21 @@ public sealed partial class ToolsPage : UserControl
     public ToolsPage()
     {
         InitializeComponent();
-        var index = 0;
-        var columns = ToolsLandingGrid.ColumnDefinitions.Count;
-        foreach (var child in ToolsLandingGrid.Children)
+        // Native tools and shortcuts to other sections each fill their own two-column grid in source order.
+        foreach (var grid in new[] { ToolsLandingGrid, ToolsShortcutsGrid })
         {
-            if (child is not Button card) continue;
-            var row = index / columns;
-            if (row >= ToolsLandingGrid.RowDefinitions.Count)
-                ToolsLandingGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Grid.SetRow(card, row);
-            Grid.SetColumn(card, index % columns);
-            index++;
+            var index = 0;
+            var columns = grid.ColumnDefinitions.Count;
+            foreach (var child in grid.Children)
+            {
+                if (child is not Button card) continue;
+                var row = index / columns;
+                if (row >= grid.RowDefinitions.Count)
+                    grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                Grid.SetRow(card, row);
+                Grid.SetColumn(card, index % columns);
+                index++;
+            }
         }
     }
 
@@ -112,8 +116,8 @@ public sealed partial class ToolsPage : UserControl
         : FingImportView.Visibility == Visibility.Visible ? ToolDestination.FingImport
         : SpeedTestView.Visibility == Visibility.Visible ? ToolDestination.SpeedTest
         : RouteMapToolView.Visibility == Visibility.Visible ? ToolDestination.RouteMap
-        : NetworkHealthView.Visibility == Visibility.Visible || ServiceStatusView.Visibility == Visibility.Visible
-            ? ToolDestination.NetworkHealth
+        : NetworkHealthView.Visibility == Visibility.Visible ? ToolDestination.NetworkHealth
+        : ServiceStatusView.Visibility == Visibility.Visible ? ToolDestination.ServiceStatus
         : DatabaseBackupsView.Visibility == Visibility.Visible ? ToolDestination.DatabaseBackups
         : ToolDestination.Landing;
 
@@ -129,6 +133,7 @@ public sealed partial class ToolsPage : UserControl
             case ToolDestination.SpeedTest: ShowSpeedTest(); break;
             case ToolDestination.RouteMap: ShowRouteMap(); break;
             case ToolDestination.NetworkHealth: await OpenNetworkHealthAsync(); break;
+            case ToolDestination.ServiceStatus: await OpenServiceStatusAsync(); break;
             case ToolDestination.DatabaseBackups: ShowDatabaseBackups(); break;
             default: DestinationChanged?.Invoke(this, ToolDestination.Landing); break;
         }
@@ -184,16 +189,31 @@ public sealed partial class ToolsPage : UserControl
         NetworkOverviewRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    private async void NetworkHealthView_ServiceStatusRequested(object? sender, EventArgs e)
+    private async void NetworkHealthView_ServiceStatusRequested(object? sender, EventArgs e) =>
+        await OpenServiceStatusAsync();
+
+    private async Task OpenServiceStatusAsync()
     {
-        await NetworkHealthView.StopForNavigationAsync();
-        NetworkHealthView.Visibility = Visibility.Collapsed;
+        ToolsLandingContainer.Visibility = Visibility.Collapsed;
+        if (NetworkHealthView.Visibility == Visibility.Visible)
+        {
+            await NetworkHealthView.StopForNavigationAsync();
+            NetworkHealthView.Visibility = Visibility.Collapsed;
+        }
         ServiceStatusView.Visibility = Visibility.Visible;
+        DestinationChanged?.Invoke(this, ToolDestination.ServiceStatus);
         await ServiceStatusView.OpenAsync();
     }
 
     private async void ServiceStatusView_BackRequested(object? sender, EventArgs e) =>
         await OpenNetworkHealthAsync(focusServiceStatus: true);
+
+    // Shortcut cards below the separator open pages that belong to other sections.
+    private async void NetworkHealthShortcutCard_Click(object sender, RoutedEventArgs e) =>
+        await ShowAsync(ToolDestination.NetworkHealth);
+
+    private async void ServiceStatusShortcutCard_Click(object sender, RoutedEventArgs e) =>
+        await ShowAsync(ToolDestination.ServiceStatus);
 
     private void ShowSpeedTest()
     {

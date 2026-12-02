@@ -19,6 +19,9 @@
             </Grid>
             <ScrollViewer x:Name="ToolsLanding" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
                           AutomationProperties.AutomationId="ToolsLanding">
+            <!-- Native tools (also Tools sidebar subtabs) above the separator; shortcuts to pages owned by other
+                 sections below it. -->
+            <StackPanel Spacing="16">
             <Grid x:Name="ToolsLandingGrid" RowSpacing="16" ColumnSpacing="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -102,30 +105,6 @@
                     <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
                     </Grid>
                 </Button>
-                <Button x:Name="RoomMapCard" Click="RoomMapCard_Click"
-                        Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="View room map">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="8">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <local:PageHeaderIcon Icon="rooms" />
-                            <TextBlock Grid.Column="1" Text="Room map" Style="{ThemeResource SubtitleTextBlockStyle}"
-                                       VerticalAlignment="Center" TextWrapping="Wrap" />
-                        </Grid>
-                        <TextBlock Text="See saved room assignments, device status, and the conceptual gateway layout."
-                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="View room map" TextWrapping="Wrap" />
-                    </StackPanel>
-                    <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
-                    </Grid>
-                </Button>
                 <Button x:Name="DatabaseBackupsCard" Click="DatabaseBackupsCard_Click"
                         Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="Database backups">
                     <Grid>
@@ -175,6 +154,91 @@
                     </Grid>
                 </Button>
             </Grid>
+            <Border x:Name="ToolsSectionSeparator" Height="1" Margin="0,8"
+                    Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    AutomationProperties.AccessibilityView="Raw" />
+            <Grid x:Name="ToolsShortcutsGrid" RowSpacing="16" ColumnSpacing="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="RoomMapCard" Click="RoomMapCard_Click"
+                        Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="View room map">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <local:PageHeaderIcon Icon="rooms" />
+                            <TextBlock Grid.Column="1" Text="Room map" Style="{ThemeResource SubtitleTextBlockStyle}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Text="See saved room assignments, device status, and the conceptual gateway layout."
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="View room map" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
+                    </Grid>
+                </Button>
+                <Button x:Name="NetworkHealthShortcutCard" Click="NetworkHealthShortcutCard_Click"
+                        Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="Network health">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <local:PageHeaderIcon Icon="troubleshooting" />
+                            <TextBlock Grid.Column="1" Text="Network health" Style="{ThemeResource SubtitleTextBlockStyle}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Text="Check connectivity, review saved incidents and run diagnostics."
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="Open network health" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
+                    </Grid>
+                </Button>
+                <Button x:Name="ServiceStatusShortcutCard" Click="ServiceStatusShortcutCard_Click"
+                        Style="{StaticResource ScannerSummaryButtonStyle}" AutomationProperties.Name="Service status">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <local:PageHeaderIcon Icon="network" />
+                            <TextBlock Grid.Column="1" Text="Service status" Style="{ThemeResource SubtitleTextBlockStyle}"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </Grid>
+                        <TextBlock Text="See provider-reported status for popular online services."
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="Open service status" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <FontIcon Grid.Column="1" Style="{StaticResource NavigationChevronIconStyle}" />
+                    </Grid>
+                </Button>
+            </Grid>
+            </StackPanel>
             </ScrollViewer>
         </Grid>
         <local:SpeedTestPage x:Name="SpeedTestView"

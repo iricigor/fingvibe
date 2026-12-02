@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 776,
   "category": "ui",
-  "changedBehavior": "Room map displays personal and non-personal no-room devices in separate equal-width side-by-side containers below the rooms. Speed test uses a gauge-first layout: provider line with Start/Cancel, a larger Download gauge with value beside the dial, compact Upload with value below and HTTP latency, thicker colored arcs, final results kept on the gauges and explanatory text in a collapsed About expander.",
+  "changedBehavior": "Room map displays personal and non-personal no-room devices in separate equal-width side-by-side containers below the rooms. Speed test uses a gauge-first layout: provider line with Start/Cancel, a larger Download gauge with value beside the dial, compact Upload with value below and HTTP latency, thicker colored arcs, final results kept on the gauges and explanatory text in a collapsed About expander. Navigation: People & rooms lists Rooms before People with View room map above; Room map is a People & rooms sidebar subtab; Service status is a Network subtab; the Tools landing separates five native tools from Room map, Network health and Service status shortcuts; sidebar sub-items are compact. Page icons decode at their displayed size.",
   "selectors": [
     "core-tests",
     "ui-review-scenarios",
@@ -10,7 +10,9 @@
     "documentation-tests",
     "native-pr-matrix",
     "native-sidebar-scan-flows",
-    "native-tools-sql-speed"
+    "native-tools-sql-speed",
+    "native-sidebar-presentation",
+    "native-tools-utilities"
   ],
   "expectedAssertions": [
     "The two no-room containers share a top edge, width and height, with a visible gap at narrow and wide map widths and enlarged text scales.",
@@ -19,6 +21,9 @@
     "Existing network scoping, linked and virtual identities, gateway treatment and device-details round trips remain unchanged.",
     "Speed test shows provider, Start and a hidden-until-running Cancel above the gauges, with About this test collapsed.",
     "Completed runs keep final Download, Upload and latency values on the gauges; cancel and failure clear them.",
-    "Download value sits beside its larger dial, Upload value below its dial, latency beneath, and narrow windows stack without horizontal scrolling."
+    "Download value sits beside its larger dial, Upload value below its dial, latency beneath, and narrow windows stack without horizontal scrolling.",
+    "Sidebar subtabs: Tools lists five native tools, People & rooms shows Room map, Network shows Health, Activity and Service status, each selecting and returning correctly.",
+    "Tools landing shows five native cards, a separator and Room map, Network health and Service status shortcuts in row and keyboard order.",
+    "People & rooms shows Rooms before People with View room map above Rooms."
   ]
 }

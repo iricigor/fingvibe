@@ -15,8 +15,8 @@ Page icons, titles and Back actions stay fixed while the page body scrolls.
 | <span aria-hidden="true">:material-view-dashboard-outline:</span> Overview | Read the displayed scan summary and open its device results. |
 | <span aria-hidden="true">:material-lan:</span> Network | See local addressing, network size, and available public-IP/provider details. |
 | <span aria-hidden="true">:material-devices:</span> Devices | Browse the persistent device inventory and start a LAN scan. |
-| <span aria-hidden="true">:material-account-group:</span> People & rooms | Create people and rooms, manage equipment assignments, and open the Room map. |
-| <span aria-hidden="true">:material-tools:</span> Tools | Open import, SQL reports, Room map, speed test and database backups. |
+| <span aria-hidden="true">:material-account-group:</span> People & rooms | Create rooms and people, manage equipment assignments, and open the Room map. |
+| <span aria-hidden="true">:material-tools:</span> Tools | Open import, SQL reports, speed test, database backups and route map, plus shortcuts to Room map, Network health and Service status. |
 | <span aria-hidden="true">:material-cog-outline:</span> Settings | Change appearance, device-table options and background activity; open About and updates. |
 
 These manual icons are visual hints, not exact copies of every Windows glyph.
@@ -25,21 +25,28 @@ The text labels remain the instructions.
 ## Tools
 
 **Tools** follows **People & rooms** in the menu; **Settings** stays at the
-bottom. While Tools or one of its tools is open, the menu lists the six tools
+bottom. While Tools or one of its tools is open, the menu lists the five tools
 beneath it, so you can switch tools directly. The list hides again when you open
 another page. When the menu is an icon rail, choose the Tools icon to show the
-same list as a pop-up menu.
+same list as a pop-up menu. Menu sub-items use slightly shorter rows than the
+main items, so each group stays compact.
 
 Tool cards fill two equal-width columns, read left to right:
 **SQL editor** and **Import from Fing**, then **Speed test** and
-**Room map**, then **Database backups** and **Route map**.
-Scroll down in a small window to reach later cards. Keyboard focus follows
-that same order.
+**Database backups**, then **Route map**. A separator follows, then shortcut
+cards for pages that belong to other sections: **Room map** and
+**Network health**, then **Service status**. The shortcuts open those pages in
+their own menu sections. Scroll down in a small window to reach later cards.
+Keyboard focus follows that same order.
 
-Open the Room map from **Tools** (its menu item or card), from the Rooms
-section of **People & rooms**, or from the Network health diagram.
-Its Back action names the page where you opened it: **Rooms**, **Tools**, or
-**Network health**. It keeps that destination after a visit to device or room details.
+**Room map** is a menu sub-item of **People & rooms**. You can also open it
+from the **View room map** link above Rooms on **People & rooms**, the Tools
+shortcut card, or the Network health diagram. Its Back action names the page
+where you opened it: **Rooms**, **Tools**, or **Network health**. It keeps that
+destination after a visit to device or room details.
+
+**Network** lists **Health**, **Activity** and **Service status** as menu
+sub-items.
 
 ## Overview
 

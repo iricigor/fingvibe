@@ -121,11 +121,12 @@ device with no local scan evidence. Online devices have no extra status icon.
 The existing colors remain, but status does not depend on color alone. Hover
 for the full name and status; screen readers also announce both.
 
-Open **People & rooms**, then choose **View room map** beside **Add room** in
-the **Rooms** heading. You can also open the same page from the **Room map** card in
-**Tools**, or from the **Network path and status** section in
-**Network health**. **Back** returns to the page where you opened the map
-and names it, even after you visit a room or device from the map.
+Open **People & rooms**, then choose **View room map** above the **Rooms**
+section, or choose **Room map** under **People & rooms** in the menu. You can
+also open the same page from the **Room map** shortcut card in **Tools**, or from
+the **Network path and status** section in **Network health**. **Back** returns
+to the page where you opened the map and names it, even after you visit a room
+or device from the map.
 
 [![Room map with three populated rooms, Home router as gateway, a highlighted linked Workstation and two unassigned devices](../screenshots/manual/room-map.png)](../screenshots/manual/room-map.png)
 

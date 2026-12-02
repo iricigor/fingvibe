@@ -22,7 +22,14 @@ public sealed partial class PageHeaderIcon : UserControl
     {
         if (sender is PageHeaderIcon control && args.NewValue is string { Length: > 0 } icon)
         {
-            control.ColorIcon.Source = new BitmapImage(new Uri($"ms-appx:///Assets/PageIcons/{icon}-color.png"));
+            // Decode the 256-px source at the displayed 48-DIP size (DPI-aware) so every placement shows the same
+            // high-quality downscale instead of a position-dependent compositor resample of the full image.
+            control.ColorIcon.Source = new BitmapImage
+            {
+                DecodePixelType = DecodePixelType.Logical,
+                DecodePixelWidth = 48,
+                UriSource = new Uri($"ms-appx:///Assets/PageIcons/{icon}-color.png")
+            };
             control.MonochromeIcon.UriSource = new Uri($"ms-appx:///Assets/PageIcons/{icon}-mono.png");
         }
     }

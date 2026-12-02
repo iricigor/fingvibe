@@ -102,7 +102,7 @@ public sealed partial class PeopleRoomsPageView : UserControl
 
     private void RoomsHeadingRow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        // The title, count, View room map and Add room share one row until it would crowd the title.
+        // The title, count and Add room share one row until it would crowd the title.
         var inline = e.NewSize.Width >= 420 * _uiSettings.TextScaleFactor;
         Grid.SetRow(RoomsActions, inline ? 0 : 1);
         Grid.SetColumn(RoomsActions, inline ? 3 : 0);

@@ -29,7 +29,11 @@ function Assert-ToolsLandingLayout {
         [int] $Height = 720,
         [Parameter(Mandatory)][string] $Variant
     )
-    $ids = @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RoomMapCard", "DatabaseBackupsCard", "RouteMapCard")
+    # Native tools fill the first grid; Room map, Network health and Service status shortcuts follow the separator.
+    $rows = @(
+        @("SqlEditorCard", "FingImportCard"), @("SpeedTestCard", "DatabaseBackupsCard"), @(, "RouteMapCard"),
+        @("RoomMapCard", "NetworkHealthShortcutCard"), @(, "ServiceStatusShortcutCard"))
+    $ids = @($rows | ForEach-Object { $_ })
     # An active landing must not depend on sidebar peers being realized during resize.
     if (-not (Get-ToolsLandingElement "ToolsLanding" -Optional)) { Select-Page "Tools" }
     $bounds = Get-UiReviewWindowBounds -WindowHandle $process.MainWindowHandle
@@ -50,10 +54,9 @@ function Assert-ToolsLandingLayout {
     if ($scroll.Current.VerticallyScrollable) { $scroll.SetScrollPercent(-1, 0) }
     $firstRow = $null
     $previousRowPlacement = $null
-    for ($index = 0; $index -lt $ids.Count; $index += 2) {
-        $rowIds = @($ids[$index])
-        if ($index + 1 -lt $ids.Count) { $rowIds += $ids[$index + 1] }
-        $null = Show-UiRegressionScrollTargets -Description "$Variant Tools row $($index / 2) [$($rowIds -join ', ')]" `
+    for ($index = 0; $index -lt $rows.Count; $index++) {
+        $rowIds = @($rows[$index])
+        $null = Show-UiRegressionScrollTargets -Description "$Variant Tools row $index [$($rowIds -join ', ')]" `
             -GetViewport { Get-ToolsLandingElement "ToolsLanding" } -GetWindow { $script:root } `
             -GetTargets { Get-ToolsLandingRowTargets $rowIds }
         $rectangles = @($rowIds | ForEach-Object { (Get-ToolsLandingElement $_).Current.BoundingRectangle })
@@ -92,7 +95,7 @@ function Assert-ToolsLandingLayout {
             $rectangles[1].Left -le $rectangles[0].Right)) {
             throw "$Variant Tools cards must form aligned, separated pairs at width $Width."
         }
-        if ($ScreenshotDirectory -and $index -in @(0, 4)) {
+        if ($ScreenshotDirectory -and $index -in @(0, ($rows.Count - 1))) {
             $null = New-Item -ItemType Directory -Path $ScreenshotDirectory -Force
             $edge = if ($index -eq 0) { "top" } else { "bottom" }
             Save-UiRegressionScreenshot -WindowHandle $process.MainWindowHandle -MinimumWidth 480 `
