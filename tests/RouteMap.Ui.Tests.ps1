@@ -212,9 +212,12 @@ try {
     if ((Find-RouteElement AutomationId RouteMapCanvas).Current.ItemStatus -like '*excluded*') { throw 'Shown suspicious hops are not excluded.' }
     Save-RouteScreenshot 'suspicious-shown'
     $exclude.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    $null = Wait-UiRegressionState { (Get-RouteText RouteMapSuspiciousTitle) -ceq '1 suspicious location excluded from the map' } 'suspicious hops excluded again'
     $smooth = Find-RouteElement AutomationId RouteMapSmoothSwitch
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapCanvas).Current.ItemStatus -like '* Straight links.' } 'straight links rendered'
+    # The status proves the redraw; let composition present it before the evidence capture.
+    Start-Sleep -Milliseconds 500
     Save-RouteScreenshot 'straight-links'
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     if ((Get-RouteRequest) -ne $request) { throw 'Map switches must not trace again.' }
