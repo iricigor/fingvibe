@@ -1,0 +1,259 @@
+= AF Afghanistan
+ku.edu.af|Kabul University|University
+www.kpu.edu.af|Kabul Polytechnic University|University
+www.dab.gov.af|Da Afghanistan Bank|Central bank
+www.nsia.gov.af|National Statistics and Information Authority|Statistics office
+www.auaf.edu.af|American University of Afghanistan|University
+www.hu.edu.af|Herat University|University
+www.bakhtarnews.af|Bakhtar News Agency|News agency
+www.rta.af|Radio Television Afghanistan|Broadcaster
+= PK Pakistan
+www.pern.edu.pk|PERN research network|Research network
+www.nust.edu.pk|National University of Sciences and Technology|University
+www.lums.edu.pk|Lahore University of Management Sciences|University
+pu.edu.pk|University of the Punjab|University
+www.qau.edu.pk|Quaid-i-Azam University|University
+www.sbp.org.pk|State Bank of Pakistan|Central bank
+www.pbs.gov.pk|Pakistan Bureau of Statistics|Statistics office
+www.uet.edu.pk|University of Engineering and Technology, Lahore|University
+www.uok.edu.pk|University of Karachi|University
+www.hec.gov.pk|Higher Education Commission|Government
+= IN India
+www.ernet.in|ERNET India research network|Research network
+www.iitb.ac.in|IIT Bombay|University
+www.iitd.ac.in|IIT Delhi|University
+www.iitm.ac.in|IIT Madras|University
+iisc.ac.in|Indian Institute of Science|University
+www.iitk.ac.in|IIT Kanpur|University
+www.du.ac.in|University of Delhi|University
+www.jnu.ac.in|Jawaharlal Nehru University|University
+www.tifr.res.in|Tata Institute of Fundamental Research|Research
+www.rbi.org.in|Reserve Bank of India|Central bank
+www.iitkgp.ac.in|IIT Kharagpur|University
+= BD Bangladesh
+www.bdren.net.bd|BdREN research network|Research network
+www.du.ac.bd|University of Dhaka|University
+www.buet.ac.bd|Bangladesh University of Engineering and Technology|University
+www.bb.org.bd|Bangladesh Bank|Central bank
+bbs.gov.bd|Bangladesh Bureau of Statistics|Statistics office
+www.ju.edu.bd|Jahangirnagar University|University
+www.cu.ac.bd|University of Chittagong|University
+www.ru.ac.bd|University of Rajshahi|University
+www.northsouth.edu|North South University|University
+www.bracu.ac.bd|BRAC University|University
+= NP Nepal
+www.tribhuvan-university.edu.np|Tribhuvan University|University
+ku.edu.np|Kathmandu University|University
+www.nrb.org.np|Nepal Rastra Bank|Central bank
+nsonepal.gov.np|National Statistics Office|Statistics office
+www.parliament.gov.np|Federal Parliament of Nepal|Parliament
+www.pu.edu.np|Pokhara University|University
+www.ioe.edu.np|Institute of Engineering|University
+www.nast.gov.np|Nepal Academy of Science and Technology|Research
+www.nren.net.np|NREN Nepal|Research network
+= BT Bhutan
+www.rub.edu.bt|Royal University of Bhutan|University
+www.rma.org.bt|Royal Monetary Authority of Bhutan|Central bank
+www.nsb.gov.bt|National Statistics Bureau|Statistics office
+www.bbs.bt|Bhutan Broadcasting Service|Broadcaster
+www.kgumsb.edu.bt|Khesar Gyalpo University of Medical Sciences|University
+www.gov.bt|Government of Bhutan|Government
+www.kuenselonline.com|Kuensel|Newspaper
+= LK Sri Lanka
+www.learn.ac.lk|LEARN research network|Research network
+www.cmb.ac.lk|University of Colombo|University
+www.pdn.ac.lk|University of Peradeniya|University
+uom.lk|University of Moratuwa|University
+www.kln.ac.lk|University of Kelaniya|University
+www.sjp.ac.lk|University of Sri Jayewardenepura|University
+www.cbsl.gov.lk|Central Bank of Sri Lanka|Central bank
+www.statistics.gov.lk|Department of Census and Statistics|Statistics office
+www.ou.ac.lk|Open University of Sri Lanka|University
+= MV Maldives
+www.mnu.edu.mv|Maldives National University|University
+www.mma.gov.mv|Maldives Monetary Authority|Central bank
+www.statisticsmaldives.gov.mv|Maldives Bureau of Statistics|Statistics office
+www.majlis.gov.mv|People's Majlis|Parliament
+www.presidency.gov.mv|President's Office|Government
+www.psm.mv|Public Service Media|Broadcaster
+www.villacollege.edu.mv|Villa College|University
+www.ium.edu.mv|Islamic University of Maldives|University
+= MM Myanmar
+www.uy.edu.mm|University of Yangon|University
+www.cbm.gov.mm|Central Bank of Myanmar|Central bank
+www.mmrenet.edu.mm|Myanmar research and education network|Research network
+www.ytu.edu.mm|Yangon Technological University|University
+www.uit.edu.mm|University of Information Technology|University
+www.mdy.edu.mm|University of Mandalay|University
+www.mrtv.gov.mm|MRTV|Broadcaster
+www.ucsy.edu.mm|University of Computer Studies, Yangon|University
+= TH Thailand
+www.uni.net.th|UniNet research network|Research network
+www.chula.ac.th|Chulalongkorn University|University
+www.mahidol.ac.th|Mahidol University|University
+www.ku.ac.th|Kasetsart University|University
+www.cmu.ac.th|Chiang Mai University|University
+www.kmutt.ac.th|King Mongkut's University of Technology Thonburi|University
+www.tu.ac.th|Thammasat University|University
+www.bot.or.th|Bank of Thailand|Central bank
+www.psu.ac.th|Prince of Songkla University|University
+www.kku.ac.th|Khon Kaen University|University
+= LA Laos
+www.nuol.edu.la|National University of Laos|University
+www.bol.gov.la|Bank of the Lao PDR|Central bank
+www.lsb.gov.la|Lao Statistics Bureau|Statistics office
+www.na.gov.la|National Assembly of Laos|Parliament
+kpl.gov.la|Khaosan Pathet Lao|News agency
+www.su.edu.la|Souphanouvong University|University
+www.laoren.edu.la|LaoREN research network|Research network
+www.mof.gov.la|Ministry of Finance of Laos|Government
+= KH Cambodia
+www.rupp.edu.kh|Royal University of Phnom Penh|University
+www.itc.edu.kh|Institute of Technology of Cambodia|University
+www.nbc.gov.kh|National Bank of Cambodia|Central bank
+www.nis.gov.kh|National Institute of Statistics|Statistics office
+www.nac.org.kh|National Assembly of Cambodia|Parliament
+www.rua.edu.kh|Royal University of Agriculture|University
+www.puc.edu.kh|Pannasastra University of Cambodia|University
+www.akp.gov.kh|Agence Kampuchea Presse|News agency
+= VN Vietnam
+www.vnu.edu.vn|Vietnam National University, Hanoi|University
+hust.edu.vn|Hanoi University of Science and Technology|University
+www.hcmut.edu.vn|Ho Chi Minh City University of Technology|University
+vnuhcm.edu.vn|Vietnam National University, Ho Chi Minh City|University
+www.sbv.gov.vn|State Bank of Vietnam|Central bank
+www.gso.gov.vn|General Statistics Office of Vietnam|Statistics office
+www.vast.gov.vn|Vietnam Academy of Science and Technology|Research
+www.hcmus.edu.vn|University of Science, Ho Chi Minh City|University
+www.ctu.edu.vn|Can Tho University|University
+www.hueuni.edu.vn|Hue University|University
+= MY Malaysia
+www.myren.net.my|MYREN research network|Research network
+www.um.edu.my|Universiti Malaya|University
+www.ukm.my|National University of Malaysia|University
+www.usm.my|Universiti Sains Malaysia|University
+www.upm.edu.my|Universiti Putra Malaysia|University
+www.utm.my|Universiti Teknologi Malaysia|University
+www.bnm.gov.my|Bank Negara Malaysia|Central bank
+www.dosm.gov.my|Department of Statistics Malaysia|Statistics office
+www.uitm.edu.my|Universiti Teknologi MARA|University
+= SG Singapore
+www.singaren.net.sg|SingAREN research network|Research network
+www.nus.edu.sg|National University of Singapore|University
+www.ntu.edu.sg|Nanyang Technological University|University
+www.smu.edu.sg|Singapore Management University|University
+www.sutd.edu.sg|Singapore University of Technology and Design|University
+www.mas.gov.sg|Monetary Authority of Singapore|Central bank
+www.singstat.gov.sg|Singapore Department of Statistics|Statistics office
+www.a-star.edu.sg|A*STAR|Research
+www.nlb.gov.sg|National Library Board|Library
+= BN Brunei
+ubd.edu.bn|Universiti Brunei Darussalam|University
+www.utb.edu.bn|Universiti Teknologi Brunei|University
+www.unissa.edu.bn|Sultan Sharif Ali Islamic University|University
+www.bdcb.gov.bn|Brunei Darussalam Central Bank|Central bank
+deps.mofe.gov.bn|Department of Economic Planning and Statistics|Statistics office
+www.pmo.gov.bn|Prime Minister's Office|Government
+www.rtb.gov.bn|Radio Television Brunei|Broadcaster
+www.gov.bn|Government of Brunei|Government
+= ID Indonesia
+www.ui.ac.id|University of Indonesia|University
+www.itb.ac.id|Bandung Institute of Technology|University
+ugm.ac.id|Gadjah Mada University|University
+www.its.ac.id|Sepuluh Nopember Institute of Technology|University
+www.ipb.ac.id|IPB University|University
+www.unair.ac.id|Airlangga University|University
+www.bi.go.id|Bank Indonesia|Central bank
+www.bps.go.id|Statistics Indonesia|Statistics office
+www.brin.go.id|National Research and Innovation Agency|Research
+www.undip.ac.id|Diponegoro University|University
+= TL Timor-Leste
+www.untl.edu.tl|National University of Timor Lorosa'e|University
+www.bancocentral.tl|Central Bank of Timor-Leste|Central bank
+www.statistics.gov.tl|General Directorate of Statistics|Statistics office
+www.parlamento.tl|National Parliament of Timor-Leste|Parliament
+www.timor-leste.gov.tl|Government of Timor-Leste|Government
+www.unpaz.edu.tl|Universidade da Paz|University
+www.dit.edu.tl|Dili Institute of Technology|University
+www.rtk.tl|RTTL|Broadcaster
+= PH Philippines
+www.preginet.net|PREGINET research network|Research network
+up.edu.ph|University of the Philippines|University
+www.ateneo.edu|Ateneo de Manila University|University
+www.dlsu.edu.ph|De La Salle University|University
+www.ust.edu.ph|University of Santo Tomas|University
+www.bsp.gov.ph|Bangko Sentral ng Pilipinas|Central bank
+psa.gov.ph|Philippine Statistics Authority|Statistics office
+www.dost.gov.ph|Department of Science and Technology|Research
+www.mapua.edu.ph|Mapúa University|University
+= CN China
+www.edu.cn|CERNET research network|Research network
+www.tsinghua.edu.cn|Tsinghua University|University
+www.pku.edu.cn|Peking University|University
+www.fudan.edu.cn|Fudan University|University
+www.sjtu.edu.cn|Shanghai Jiao Tong University|University
+www.zju.edu.cn|Zhejiang University|University
+www.ustc.edu.cn|University of Science and Technology of China|University
+www.cas.cn|Chinese Academy of Sciences|Research
+www.nju.edu.cn|Nanjing University|University
+www.whu.edu.cn|Wuhan University|University
+= HK Hong Kong
+www.hku.hk|University of Hong Kong|University
+www.cuhk.edu.hk|Chinese University of Hong Kong|University
+hkust.edu.hk|Hong Kong University of Science and Technology|University
+www.polyu.edu.hk|Hong Kong Polytechnic University|University
+www.cityu.edu.hk|City University of Hong Kong|University
+www.hkbu.edu.hk|Hong Kong Baptist University|University
+www.hkma.gov.hk|Hong Kong Monetary Authority|Central bank
+www.censtatd.gov.hk|Census and Statistics Department|Statistics office
+www.ln.edu.hk|Lingnan University|University
+= MO Macao
+www.um.edu.mo|University of Macau|University
+www.mpu.edu.mo|Macao Polytechnic University|University
+www.must.edu.mo|Macau University of Science and Technology|University
+www.amcm.gov.mo|Monetary Authority of Macao|Central bank
+www.dsec.gov.mo|Statistics and Census Service|Statistics office
+www.al.gov.mo|Legislative Assembly of Macao|Parliament
+www.usj.edu.mo|University of Saint Joseph|University
+www.cityu.edu.mo|City University of Macau|University
+= TW Taiwan
+www.twaren.net|TWAREN research network|Research network
+www.ntu.edu.tw|National Taiwan University|University
+www.nthu.edu.tw|National Tsing Hua University|University
+www.nycu.edu.tw|National Yang Ming Chiao Tung University|University
+www.ncku.edu.tw|National Cheng Kung University|University
+www.sinica.edu.tw|Academia Sinica|Research
+www.cbc.gov.tw|Central Bank of the Republic of China (Taiwan)|Central bank
+www.ncl.edu.tw|National Central Library|Library
+www.ncu.edu.tw|National Central University|University
+= KR South Korea
+www.kreonet.net|KREONET research network|Research network
+www.snu.ac.kr|Seoul National University|University
+www.kaist.ac.kr|KAIST|University
+www.postech.ac.kr|POSTECH|University
+www.yonsei.ac.kr|Yonsei University|University
+www.korea.ac.kr|Korea University|University
+www.bok.or.kr|Bank of Korea|Central bank
+kostat.go.kr|Statistics Korea|Statistics office
+www.skku.edu|Sungkyunkwan University|University
+www.nl.go.kr|National Library of Korea|Library
+= KP North Korea
+www.kcna.kp|Korean Central News Agency|News agency
+www.rodong.rep.kp|Rodong Sinmun|Newspaper
+www.naenara.com.kp|Naenara|Government
+www.friend.com.kp|Korea Publications Exchange Association|Government
+www.vok.rep.kp|Voice of Korea|Broadcaster
+www.kut.edu.kp|Kim Chaek University of Technology|University
+www.star-co.net.kp|Star JV|Telecom
+= JP Japan
+www.sinet.ad.jp|SINET research network|Research network
+www.u-tokyo.ac.jp|University of Tokyo|University
+www.kyoto-u.ac.jp|Kyoto University|University
+www.osaka-u.ac.jp|Osaka University|University
+www.tohoku.ac.jp|Tohoku University|University
+www.titech.ac.jp|Institute of Science Tokyo|University
+www.nagoya-u.ac.jp|Nagoya University|University
+www.kyushu-u.ac.jp|Kyushu University|University
+www.hokudai.ac.jp|Hokkaido University|University
+www.riken.jp|RIKEN|Research
+www.ndl.go.jp|National Diet Library|Library

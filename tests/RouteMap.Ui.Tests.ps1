@@ -41,6 +41,51 @@ function Show-RouteTargets([string[]] $Ids, [string] $Description) {
 
 function Get-RouteText([string] $Id) { (Find-RouteElement AutomationId $Id).Current.Name }
 
+# The destination is an AutoSuggestBox; its inner edit carries the value and keyboard focus.
+function Get-RouteDestinationEdit {
+    $box = Find-RouteElement AutomationId RouteMapDestinationBox
+    if (-not $box) { return $null }
+    $box.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+            [System.Windows.Automation.ControlType]::Edit))
+}
+
+function Get-RouteSuggestionItems {
+    # WinUI exposes the popup twice in the window tree; enumerate a single list.
+    $list = Find-RouteElement AutomationId SuggestionsList
+    if ($list -and -not $list.Current.IsOffscreen) {
+        $list.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                [System.Windows.Automation.ControlType]::ListItem))
+    }
+}
+
+function Get-RouteSuggestionNames {
+    Get-RouteSuggestionItems | ForEach-Object { $_.Current.Name }
+}
+
+function Select-RouteSuggestion([string] $Query, [string] $Expected) {
+    $edit = Get-RouteDestinationEdit
+    $value = $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $value.SetValue('')
+    $edit.SetFocus()
+    $null = Wait-UiRegressionState { (Get-RouteDestinationEdit).Current.HasKeyboardFocus } 'destination keyboard focus'
+    foreach ($character in $Query.ToUpperInvariant().ToCharArray()) { [SidebarReviewKeyboard]::Tap([int]$character) }
+    $null = Wait-UiRegressionState {
+        $value.Current.Value -ieq $Query -and @(Get-RouteSuggestionNames)[0] -ceq $Expected
+    } "first suggestion '$Expected' for '$Query'"
+    $before = Get-RouteRequest
+    $status = Get-RouteText RouteMapStatusText
+    [SidebarReviewKeyboard]::Tap(0x28)
+    [SidebarReviewKeyboard]::Tap(0x0D)
+    $hostname = $Expected.Split(',')[0]
+    $null = Wait-UiRegressionState { $value.Current.Value -ceq $hostname } "destination filled with $hostname"
+    Start-Sleep -Milliseconds 500
+    if ((Get-RouteRequest) -ne $before -or (Get-RouteText RouteMapStatusText) -cne $status) {
+        throw "Choosing the '$hostname' suggestion must only fill the destination, not start a trace."
+    }
+}
+
 function Get-RouteHopNames {
     $list = Find-RouteElement AutomationId RouteMapHopList
     $items = $list.FindAll([System.Windows.Automation.TreeScope]::Children,
@@ -92,11 +137,11 @@ function Open-RouteMapPage {
 
 function Start-RouteTrace([string] $Destination, [switch] $UseEnter) {
     $before = Get-RouteRequest
-    $box = Find-RouteElement AutomationId RouteMapDestinationBox
+    $box = Get-RouteDestinationEdit
     $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Destination)
     if ($UseEnter) {
         $box.SetFocus()
-        $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapDestinationBox).Current.HasKeyboardFocus } 'destination keyboard focus'
+        $null = Wait-UiRegressionState { (Get-RouteDestinationEdit).Current.HasKeyboardFocus } 'destination keyboard focus'
         [SidebarReviewKeyboard]::Tap(0x0D)
     }
     else {
@@ -180,6 +225,20 @@ try {
     }
     if ((Get-RouteRequest) -ne $before) { throw 'Invalid input must not start a trace.' }
 
+    $phase = Step-UiRegressionPhase $phase 'RouteMap/suggestions' -Directory $ScreenshotDirectory
+    $spain = 'www.rediris.es, RedIRIS research and education network, Madrid, Spain'
+    $edit = Get-RouteDestinationEdit
+    $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('')
+    $edit.SetFocus()
+    foreach ($character in 'SPAIN'.ToCharArray()) { [SidebarReviewKeyboard]::Tap([int]$character) }
+    $null = Wait-UiRegressionState { @(Get-RouteSuggestionNames | Where-Object { $_ -like '*, Spain' }).Count -eq 5 } 'five Spain suggestions'
+    if ((Get-RouteSuggestionNames)[0] -cne $spain) { throw "Spain suggestions must start with RedIRIS, got '$((Get-RouteSuggestionNames)[0])'." }
+    if (-not (Find-RouteElement Name "Representative destinations $dot located in Spain")) { throw 'The Spain group must be labelled.' }
+    Save-RouteScreenshot 'suggestions'
+    [SidebarReviewKeyboard]::Tap(0x1B)
+    Select-RouteSuggestion 'complutense' 'www.ucm.es, Complutense University of Madrid, Madrid, Spain'
+    Select-RouteSuggestion 'apple' ('www.apple.com, Apple, number 1 of the world' + "'" + 's largest companies, market value 5.2 trillion US dollars on 14 November 2026')
+
     $phase = Step-UiRegressionPhase $phase 'RouteMap/multi-country' -Directory $ScreenshotDirectory
     $before = Start-RouteTrace 'www.rediris.es' -UseEnter
     Wait-RouteResult $before 'www.rediris.es' "Reached $dot 18 hops $dot 40 ms"
@@ -189,6 +248,7 @@ try {
     }
     $hops = @(Get-RouteHopNames)
     if ($hops.Count -ne 18) { throw "The hop list must show all 18 measured hops, got $($hops.Count)." }
+    if ((Get-RouteText RouteMapHopSummary) -cne "18 measured $dot 16 replied") { throw 'The summary must count responding hops, not probes.' }
     Assert-RouteHop 1 'Hop 1, 192.168.1.1, private, round trip 4*'
     Assert-RouteHop 2 'Hop 2, 100.64.0.1, shared CGNAT*'
     Assert-RouteHop 6 'Hop 6, 62.115.32.254, Newark, excluded, location is suspicious: needs at least 43 ms*'
@@ -213,7 +273,9 @@ try {
     Save-RouteScreenshot 'suspicious-shown'
     $exclude.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $null = Wait-UiRegressionState { (Get-RouteText RouteMapSuspiciousTitle) -ceq '1 suspicious location excluded from the map' } 'suspicious hops excluded again'
-    $smooth = Find-RouteElement AutomationId RouteMapSmoothSwitch
+    Show-RouteTargets @('RouteMapOptionsButton') 'Map options'
+    Invoke-RouteElement (Find-RouteElement AutomationId RouteMapOptionsButton)
+    $smooth = Wait-RouteElement AutomationId RouteMapSmoothSwitch 'Smooth corners option'
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapCanvas).Current.ItemStatus -like '* Straight links.' } 'straight links rendered'
     # The status proves the redraw; let composition present it before the evidence capture.
@@ -221,6 +283,7 @@ try {
     Save-RouteScreenshot 'straight-links'
     $smooth.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
     if ((Get-RouteRequest) -ne $request) { throw 'Map switches must not trace again.' }
+    [SidebarReviewKeyboard]::Tap(0x1B)
 
     $phase = Step-UiRegressionPhase $phase 'RouteMap/zoom-keyboard' -Directory $ScreenshotDirectory
     Assert-RouteZoomLimit 'Pointer'
@@ -240,7 +303,9 @@ try {
     $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapZoomInButton).Current.IsEnabled } 'Fit route'
 
     $phase = Step-UiRegressionPhase $phase 'RouteMap/cdn' -Directory $ScreenshotDirectory
-    $before = Start-RouteTrace 'www.amazon.com'
+    Select-RouteSuggestion 'amazon' ('www.amazon.com, Amazon, number 3 of the world' + "'" + 's largest companies, market value 2.9 trillion US dollars on 14 November 2026')
+    $before = Get-RouteRequest
+    Invoke-RouteElement (Find-RouteElement AutomationId RouteMapTraceButton)
     Wait-RouteResult $before 'www.amazon.com' "Reached $dot 10 hops $dot 2 ms"
     if ((Get-RouteText RouteMapTitle) -cne "Prague $arrow www.amazon.com") { throw 'The CDN route must start in Prague.' }
     Assert-RouteHop 10 'Hop 10, 13.227.224.215, Prague, content delivery network, Amazon CloudFront, *'
@@ -258,7 +323,8 @@ try {
     $null = Wait-UiRegressionSurfaceState -GetElement { Find-RouteElement AutomationId RouteMapHopList } -Description 'Route map hops' `
         -State Loading -Selection 'unreachable.example.net' -After $before
     $null = Wait-UiRegressionState { @(Get-RouteHopNames).Count -ge 2 } 'hops measured before cancellation'
-    $cancel = Find-RouteElement AutomationId RouteMapCancelButton
+    $cancel = Find-RouteElement AutomationId RouteMapTraceButton
+    if ($cancel.Current.Name -cne 'Cancel trace') { throw 'The trace action must change to Cancel trace.' }
     if (-not $cancel.Current.IsEnabled -or -not $cancel.Current.IsKeyboardFocusable) { throw 'Cancel must be enabled and keyboard reachable while tracing.' }
     Invoke-RouteElement $cancel
     $null = Wait-UiRegressionState { (Find-RouteElement AutomationId RouteMapHopList).Current.ItemStatus -eq 'Idle' } 'cancelled trace'
@@ -320,6 +386,18 @@ catch {
     Write-Host $failure
     Write-Host $failure.ScriptStackTrace
     if ($script:process -and -not $script:process.HasExited) {
+        try {
+            $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $script:process.Id))
+            foreach ($window in $windows) {
+                Write-Host "Route window: $($window.Current.ClassName)"
+                foreach ($node in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
+                    if ($node.Current.ControlType.ProgrammaticName -match 'List|Edit' -or $node.Current.Name -match 'Spain|RedIRIS') {
+                        Write-Host "$($node.Current.ControlType.ProgrammaticName) '$($node.Current.AutomationId)' '$($node.Current.Name)'"
+                    }
+                }
+            }
+        } catch { Write-Warning "Could not capture Route map automation tree: $_" }
         try { Save-RouteScreenshot 'failure' }
         catch { Write-Warning "Could not capture Route map failure: $_" }
     }

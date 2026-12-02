@@ -419,6 +419,22 @@ public sealed class RouteMapGeometryTests
     }
 
     [Fact]
+    public void WorldFillsTheWidthAndResizePreservesTheViewedLongitudeRange()
+    {
+        var world = MapViewport.Fit([], 900, 520, 48);
+        Assert.Equal(0d, world.ToScreen(new(0, 0.5)).X, 8);
+        Assert.Equal(900d, world.ToScreen(new(1, 0.5)).X, 8);
+
+        var zoomed = world.ZoomBy(2).PanBy(80, 30);
+        foreach (var width in new[] { 1400d, 640d })
+        {
+            var resized = zoomed.Resize(width, 520);
+            Assert.Equal(zoomed.ToWorld(new(0, 260)), resized.ToWorld(new(0, 260)));
+            Assert.Equal(zoomed.ToWorld(new(900, 260)), resized.ToWorld(new(width, 260)));
+        }
+    }
+
+    [Fact]
     public void ZoomKeepsTheAnchorPointFixed()
     {
         var viewport = MapViewport.World(800, 600) with { Scale = 2000 };

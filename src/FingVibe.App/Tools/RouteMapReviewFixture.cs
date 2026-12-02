@@ -30,6 +30,35 @@ internal sealed class RouteMapReviewFixture : IRouteProbe, IRouteResolver, IRout
 
     public static IReadOnlyList<string> Names { get; } = ["multi-country", "cdn", "unreached"];
 
+    /// <summary>A small fixed suggestion catalog, so review checks don't depend on the curated bundled lists.</summary>
+    public static RouteDestinationCatalog Destinations { get; } = new(RouteDestinationCatalog.Schema,
+    [
+        new("CZ", "Czechia",
+        [
+            Suggestion("www.cesnet.cz", "CESNET research network", "Research network", "Prague"),
+            Suggestion("cuni.cz", "Charles University", "University", "Prague")
+        ]),
+        new("ES", "Spain",
+        [
+            Suggestion("www.rediris.es", "RedIRIS research and education network", "Research network", "Madrid"),
+            Suggestion("www.upm.es", "Technical University of Madrid", "University", "Madrid"),
+            Suggestion("www.ucm.es", "Complutense University of Madrid", "University", "Madrid"),
+            Suggestion("www.uv.es", "University of Valencia", "University", "Burjassot"),
+            Suggestion("www.us.es", "University of Seville", "University", "Seville")
+        ])
+    ],
+    [
+        Company(1, "www.apple.com", "Apple", 5_177_000_000_000, "2026-11-14"),
+        Company(2, "www.microsoft.com", "Microsoft", 3_890_000_000_000, "2026-11-14"),
+        Company(3, "www.amazon.com", "Amazon", 2_883_000_000_000, "2026-11-14")
+    ]);
+
+    private static RouteDestinationEntry Suggestion(string hostname, string name, string category, string city) =>
+        new(hostname, name, category, city, "UI review fixture", "2026-11-25");
+
+    private static RouteDestinationEntry Company(int rank, string hostname, string name, long value, string date) =>
+        new(hostname, name, "Company", null, "UI review fixture", "2026-11-25", rank, value, date);
+
     public static RouteMapReviewFixture Create(string name, TimeSpan? probeDelay = null)
     {
         var delay = probeDelay ?? TimeSpan.FromMilliseconds(15);

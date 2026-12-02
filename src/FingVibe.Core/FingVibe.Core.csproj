@@ -11,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="RouteMap\CdnRanges.txt" LogicalName="FingVibe.Core.RouteMap.CdnRanges.txt" />
+    <EmbeddedResource Include="RouteMap\RouteDestinations.json" LogicalName="FingVibe.Core.RouteMap.RouteDestinations.json" />
   </ItemGroup>
 </Project>

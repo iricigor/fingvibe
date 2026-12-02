@@ -1,0 +1,26 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 749,
+  "category": "validation",
+  "changedBehavior": "Route map's destination box suggests bundled, dated destinations (up to five per country and the 100 largest companies by Wikidata market value) by country, organization or hostname; choosing a suggestion only fills the box. Catalog changes run offline checks and a live DNS check.",
+  "selectors": [
+    "core-tests",
+    "pr-validation",
+    "route-destinations",
+    "documentation-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "native-tools-sql-speed"
+  ],
+  "expectedAssertions": [
+    "The bundled catalog passes schema, ISO country code, required field, duplicate, five-per-country and 100-company checks; broken catalogs name every failing rule.",
+    "Search matches country, organization and hostname ignoring case and accents, keeps groups together and ranks prefix matches first.",
+    "Suggestion rows head each group, show city or dated market value and give screen readers the whole suggestion.",
+    "The initial world view spans the panel width; resizing a manually zoomed map preserves the visible longitude range.",
+    "The trace action changes to Cancel trace and back to Trace again, the hop summary counts replying hops, and Map options changes smoothing without retracing.",
+    "Every bundled hostname resolves to an A or AAAA record, and each failure names the hostname and error.",
+    "Catalog or curation-tool changes require the route-destinations DNS selector.",
+    "Native Route map coverage types queries, chooses Spain and company suggestions by keyboard without starting a trace, and traces only on request."
+  ]
+}

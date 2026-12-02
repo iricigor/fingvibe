@@ -2029,6 +2029,16 @@ unsupported/nonexistent selectors, zero file/matrix matches and failed selected
 tests fail the authoritative gate. PR `edited` events are included so changing
 the reference cannot preserve a stale result; commits use a fresh head SHA.
 
+Changes to the Route map destination catalog
+(`src/FingVibe.Core/RouteMap/RouteDestinations.json`) or its curation tool
+(`tools/RouteDestinations/`) also require the `route-destinations` selector. It
+runs `tests\RouteDestinations.Dns.Tests.ps1`, a live check that every suggested
+hostname still resolves to an A or AAAA record, with bounded concurrency and a
+10-second timeout per lookup. Failures are retried once against public
+resolvers, because Windows caches negative answers. Each remaining failure
+names the hostname and error. The offline catalog checks run in `core-tests`. Curation is described in
+`tools/RouteDestinations/README.md`.
+
 Native selector IDs are allowlisted matrix jobs rather than commands. Phase 1
 delegates them to the existing complete native regression matrix and preserves
 `ui-ux-review`, its failure/publication dependencies, build/core/script/security/

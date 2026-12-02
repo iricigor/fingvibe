@@ -14,6 +14,7 @@ public sealed partial class RouteMapPage : UserControl
     private static readonly Uri LiteLicenseUri = new("https://db-ip.com/db/lite.php");
     private readonly AsyncSurfaceSession _session = new();
     private readonly CdnClassifier _cdn = CdnClassifier.LoadBundled();
+    private readonly RouteDestinationCatalog _destinations = IsUiReview ? RouteMapReviewFixture.Destinations : RouteDestinationCatalog.LoadBundled();
     private DbIpDatabaseStore? _store;
     private CancellationTokenSource? _traceCancellation;
     private Task? _traceTask;
@@ -26,6 +27,7 @@ public sealed partial class RouteMapPage : UserControl
     private RouteAnalysis? _analysis;
     private AsyncSurfaceSession.Request? _liveRequest;
     private string? _lastDestination;
+    private string? _rejectedInput;
     private string _cancelMessage = "Trace cancelled. Hops measured so far are shown.";
 
     public RouteMapPage()
@@ -46,6 +48,8 @@ public sealed partial class RouteMapPage : UserControl
         || _foregroundDownload && _downloadTask is { IsCompleted: false };
 
     public static Visibility VisibleWhen(string? text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+    public static Visibility ShowIf(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+    public static Visibility HideIf(bool value) => ShowIf(!value);
 
     private DbIpDatabaseStore Store => _store ??= new DbIpDatabaseStore();
 
@@ -80,25 +84,49 @@ public sealed partial class RouteMapPage : UserControl
 
     private void BackButton_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 
-    private async void TraceButton_Click(object sender, RoutedEventArgs e) => await StartTraceAsync();
-
-    private async void DestinationBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    private async void TraceButton_Click(object sender, RoutedEventArgs e)
     {
-        if (e.Key != Windows.System.VirtualKey.Enter) return;
-        e.Handled = true;
-        await StartTraceAsync();
+        if (_traceCancellation is { } cancellation)
+        {
+            _cancelMessage = "Trace cancelled. Hops measured so far are shown.";
+            cancellation.Cancel();
+        }
+        else await StartTraceAsync();
     }
 
-    private void DestinationBox_TextChanged(object sender, TextChangedEventArgs e)
+    private void DestinationBox_SizeChanged(object sender, SizeChangedEventArgs e) => TraceProgress.Width = e.NewSize.Width;
+
+    private void DestinationBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
-        InputErrorText.Visibility = Visibility.Collapsed;
+        // AutoSuggestBox may deliver TextChanged after Trace validated the same text.
+        if (sender.Text != _rejectedInput)
+        {
+            _rejectedInput = null;
+            InputErrorText.Visibility = Visibility.Collapsed;
+            StatusText.Visibility = Visibility.Visible;
+        }
         UpdateTraceButtonText();
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+        var rows = RouteMapPresentation.SuggestionRows(_destinations.Search(sender.Text));
+        sender.ItemsSource = rows.Count == 0 ? null : rows;
     }
 
-    private void CancelButton_Click(object sender, RoutedEventArgs e)
+    private void DestinationBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
     {
-        _cancelMessage = "Trace cancelled. Hops measured so far are shown.";
-        _traceCancellation?.Cancel();
+        if (args.SelectedItem is RouteSuggestionRow row) sender.Text = row.Hostname;
+    }
+
+    private async void DestinationBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        // Choosing a suggestion only fills the box; Enter on typed text or Trace starts the trace.
+        if (args.ChosenSuggestion is RouteSuggestionRow row)
+        {
+            sender.Text = row.Hostname;
+            sender.ItemsSource = null;
+            return;
+        }
+        sender.ItemsSource = null;
+        await StartTraceAsync();
     }
 
     private async Task StartTraceAsync()
@@ -106,12 +134,15 @@ public sealed partial class RouteMapPage : UserControl
         if (HasActiveTest) return;
         if (!RouteDestination.TryParse(DestinationBox.Text, out var destination, out var error))
         {
+            _rejectedInput = DestinationBox.Text;
             InputErrorText.Text = error;
             InputErrorText.Visibility = Visibility.Visible;
+            StatusText.Visibility = Visibility.Collapsed;
             DestinationBox.Focus(FocusState.Programmatic);
             return;
         }
         InputErrorText.Visibility = Visibility.Collapsed;
+        StatusText.Visibility = Visibility.Visible;
         if (ActivityCoordinator is null)
         {
             StatusText.Text = "Route map is unavailable because network activity coordination is not ready.";
@@ -185,15 +216,14 @@ public sealed partial class RouteMapPage : UserControl
                 return;
             }
 
-            StatusText.Text = destination == target.ToString()
-                ? $"Tracing {target}..."
-                : $"Tracing {target}, resolved once from {destination}...";
+            LiveAddress.Text = destination == target.ToString() ? string.Empty : target.ToString();
+            StatusText.Text = $"Tracing {destination}...";
             var progress = new Progress<RouteHop>(hop =>
             {
                 if (!ReferenceEquals(_liveRequest, request)) return;
                 hops.Add(hop);
                 TraceProgress.Value = hop.Number;
-                StatusText.Text = $"Tracing {target} · hop {hop.Number} of up to {RouteTracer.MaximumHops}...";
+                StatusText.Text = $"Tracing {destination} · hop {hop.Number} of {RouteTracer.MaximumHops}";
                 var partial = RouteAnalyzer.Analyze(new RouteTraceResult(destination, target, hops.ToArray(), RouteTraceOutcome.NotReached), lookup, _cdn);
                 ShowRows(partial);
             });
@@ -211,7 +241,7 @@ public sealed partial class RouteMapPage : UserControl
             {
                 ShowResult(analysis);
                 StatusText.Text = result.Outcome == RouteTraceOutcome.Reached
-                    ? $"Trace complete. Reached {target} in {result.Hops.Count} hops."
+                    ? $"Trace complete. Reached {target} in {result.Hops.Count} {(result.Hops.Count == 1 ? "hop" : "hops")}."
                     : $"Trace complete. {target} did not answer within {RouteTracer.MaximumHops} hops.";
             });
         }
@@ -224,9 +254,10 @@ public sealed partial class RouteMapPage : UserControl
         finally
         {
             ReleaseLease();
-            SetRunning(false);
+            _traceCancellation?.Dispose();
+            _traceCancellation = null;
             _lastDestination = destination;
-            UpdateTraceButtonText();
+            SetRunning(false);
         }
     }
 
@@ -247,8 +278,15 @@ public sealed partial class RouteMapPage : UserControl
 
     private void SetRunning(bool running)
     {
-        TraceButton.IsEnabled = !running;
-        CancelButton.IsEnabled = running;
+        TraceButton.Style = (Style)Application.Current.Resources[running ? "DefaultButtonStyle" : "AccentButtonStyle"];
+        UpdateTraceButtonText();
+        LiveAddress.Text = string.Empty;
+        MapWaiting.Visibility = ShowIf(running);
+        if (!running && _analysis is null)
+        {
+            MapEmptyText.Text = "No route to display.";
+            MapEmptyText.Visibility = Visibility.Visible;
+        }
         TraceProgress.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         TraceProgress.Value = 0;
         DatabaseUpdateButton.IsEnabled = !running && _downloadTask is not { IsCompleted: false };
@@ -258,7 +296,7 @@ public sealed partial class RouteMapPage : UserControl
     {
         var same = _lastDestination is not null && RouteDestination.TryParse(DestinationBox.Text, out var current, out _)
             && current == _lastDestination;
-        TraceButtonText.Text = same ? "Trace again" : "Trace";
+        TraceButtonText.Text = _traceCancellation is not null ? "Cancel trace" : same ? "Trace again" : "Trace";
     }
 
     private void ClearResults()
@@ -268,8 +306,9 @@ public sealed partial class RouteMapPage : UserControl
         HopListEmptyText.Visibility = Visibility.Visible;
         RouteHeader.Visibility = Visibility.Collapsed;
         MapView.SetRoute(null);
-        MapEmptyText.Text = "Tracing... the map appears when the trace finishes.";
-        MapEmptyText.Visibility = Visibility.Visible;
+        MapEmptyText.Visibility = Visibility.Collapsed;
+        ExcludeOverlay.Visibility = Visibility.Collapsed;
+        HopSummary.Visibility = Visibility.Collapsed;
         CdnNote.Visibility = Visibility.Collapsed;
         SuspiciousNote.Visibility = Visibility.Collapsed;
         SilentHopsText.Visibility = Visibility.Collapsed;
@@ -290,6 +329,7 @@ public sealed partial class RouteMapPage : UserControl
         }];
         TracedAddressText.Text = RouteMapPresentation.TracedAddress(analysis.Trace);
         ShowRows(analysis);
+        ExcludeOverlay.Visibility = ShowIf(analysis.Suspicious.Count != 0);
         MapView.SetOptions(ExcludeSuspiciousSwitch.IsOn, SmoothCornersSwitch.IsOn);
         MapView.SetRoute(analysis);
         var mapped = analysis.MappedHops(ExcludeSuspiciousSwitch.IsOn).Count;
@@ -305,6 +345,8 @@ public sealed partial class RouteMapPage : UserControl
         var selected = (HopList.SelectedItem as RouteHopRow)?.Number;
         var rows = analysis.Hops.Select(hop => RouteMapPresentation.Row(hop, ExcludeSuspiciousSwitch.IsOn)).ToList();
         HopList.ItemsSource = rows;
+        HopSummary.Text = $"{rows.Count} measured · {rows.Count(row => row.IsAnswered)} replied";
+        HopSummary.Visibility = ShowIf(rows.Count != 0);
         HopListEmptyText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (selected is { } number) HopList.SelectedItem = rows.FirstOrDefault(row => row.Number == number);
         CdnFootnote.Visibility = rows.Any(row => row.CdnTag is not null) ? Visibility.Visible : Visibility.Collapsed;
@@ -368,8 +410,16 @@ public sealed partial class RouteMapPage : UserControl
     private void RouteMapPage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         var stacked = e.NewSize.Width < 1000;
+        var stackAction = e.NewSize.Width < 600;
+        Grid.SetRow(TraceButton, stackAction ? 1 : 0);
+        Grid.SetColumn(TraceButton, stackAction ? 0 : 1);
+        DestinationActions.RowSpacing = stackAction ? 6 : 0;
+        DestinationActions.ColumnSpacing = stackAction ? 0 : 8;
         HopsColumn.Width = stacked ? new GridLength(0) : new GridLength(360);
         RouteBody.ColumnSpacing = stacked ? 0 : 16;
+        Grid.SetColumn(DatabasePanel, stacked ? 0 : 1);
+        Grid.SetRow(DatabasePanel, stacked ? 1 : 0);
+        DatabasePanel.Margin = stacked ? new Thickness(0, 12, 0, 0) : new Thickness(0);
         Grid.SetColumn(HopsCard, stacked ? 0 : 1);
         Grid.SetRow(HopsCard, stacked ? 1 : 0);
         MapFrame.Height = Math.Clamp(e.NewSize.Height - 360, 360, 640);
@@ -400,6 +450,8 @@ public sealed partial class RouteMapPage : UserControl
         if (kinds.Count == 0) return;
         _foregroundDownload = foreground;
         DownloadWasCancelled = false;
+        DatabaseSummary.Visibility = Visibility.Collapsed;
+        DatabaseCard.Visibility = Visibility.Visible;
         _downloadCancellation = new CancellationTokenSource();
         DownloadProgress.Visibility = Visibility.Visible;
         DownloadProgress.Value = 0;
@@ -462,9 +514,14 @@ public sealed partial class RouteMapPage : UserControl
               + "They're downloaded on first use (about 65 MB, about 130 MB on disk) and refreshed every 30 days.";
         DatabaseText.Text = outcome is null ? status : $"{outcome} {status}";
         var due = city.IsDue(now) || asn.IsDue(now) || city.LastError is not null || asn.LastError is not null;
+        var compact = installed && !due && outcome is null && _downloadTask is not { IsCompleted: false };
+        var month = new[] { city.BuildDate, asn.BuildDate }.Where(date => date is not null).Max();
+        DatabaseEdition.Text = month is { } edition ? $"City & ASN · {edition.ToString("MMM yyyy", CultureInfo.CurrentCulture)}" : "City & ASN";
+        DatabaseDetails.Text = status;
+        DatabaseSummary.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        DatabaseCard.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         DatabaseUpdateButton.Visibility = due ? Visibility.Visible : Visibility.Collapsed;
         DatabaseUpdateButtonText.Text = installed ? "Update now" : "Download databases";
-        var month = new[] { city.BuildDate, asn.BuildDate }.Where(date => date is not null).Max();
         AttributionText.Text = (month is { } built
             ? $"DB-IP Lite databases ({built.ToString("MMMM yyyy", CultureInfo.CurrentCulture)}), " : "DB-IP Lite databases, ")
             + "CC BY 4.0, looked up only on this PC · Basemap: Natural Earth (public domain)";

@@ -1,0 +1,295 @@
+= US United States
+www.internet2.edu|Internet2 research network|Research network
+www.mit.edu|Massachusetts Institute of Technology|University
+www.stanford.edu|Stanford University|University
+www.berkeley.edu|University of California, Berkeley|University
+www.harvard.edu|Harvard University|University
+www.caltech.edu|California Institute of Technology|University
+www.umich.edu|University of Michigan|University
+www.illinois.edu|University of Illinois Urbana-Champaign|University
+www.utexas.edu|University of Texas at Austin|University
+www.loc.gov|Library of Congress|Library
+www.cmu.edu|Carnegie Mellon University|University
+www.wisc.edu|University of Wisconsin-Madison|University
+= CA Canada
+www.canarie.ca|CANARIE research network|Research network
+www.utoronto.ca|University of Toronto|University
+www.ubc.ca|University of British Columbia|University
+www.mcgill.ca|McGill University|University
+uwaterloo.ca|University of Waterloo|University
+www.ualberta.ca|University of Alberta|University
+www.umontreal.ca|Université de Montréal|University
+www.queensu.ca|Queen's University|University
+www.bankofcanada.ca|Bank of Canada|Central bank
+www.ucalgary.ca|University of Calgary|University
+= MX Mexico
+www.cudi.edu.mx|CUDI research network|Research network
+www.unam.mx|National Autonomous University of Mexico|University
+www.ipn.mx|National Polytechnic Institute|University
+www.udg.mx|University of Guadalajara|University
+www.uam.mx|Metropolitan Autonomous University|University
+www.banxico.org.mx|Bank of Mexico|Central bank
+www.inegi.org.mx|INEGI|Statistics office
+www.cinvestav.mx|Cinvestav|Research
+www.buap.mx|Meritorious Autonomous University of Puebla|University
+www.uanl.mx|Autonomous University of Nuevo León|University
+= GT Guatemala
+www.usac.edu.gt|University of San Carlos of Guatemala|University
+www.uvg.edu.gt|Universidad del Valle de Guatemala|University
+www.banguat.gob.gt|Bank of Guatemala|Central bank
+www.ine.gob.gt|National Statistics Institute|Statistics office
+www.congreso.gob.gt|Congress of Guatemala|Parliament
+www.url.edu.gt|Rafael Landívar University|University
+www.galileo.edu|Galileo University|University
+www.ufm.edu|Francisco Marroquín University|University
+= BZ Belize
+www.ub.edu.bz|University of Belize|University
+www.centralbank.org.bz|Central Bank of Belize|Central bank
+sib.org.bz|Statistical Institute of Belize|Statistics office
+www.nationalassembly.gov.bz|National Assembly of Belize|Parliament
+www.gov.bz|Government of Belize|Government
+www.galen.edu.bz|Galen University|University
+www.btl.net|Belize Telemedia|Telecom
+= SV El Salvador
+www.ues.edu.sv|University of El Salvador|University
+www.uca.edu.sv|Central American University José Simeón Cañas|University
+www.bcr.gob.sv|Central Reserve Bank of El Salvador|Central bank
+www.asamblea.gob.sv|Legislative Assembly of El Salvador|Parliament
+www.presidencia.gob.sv|Presidency of El Salvador|Government
+www.udb.edu.sv|Don Bosco University|University
+www.ufg.edu.sv|Francisco Gavidia University|University
+www.esen.edu.sv|ESEN|University
+= HN Honduras
+www.unah.edu.hn|National Autonomous University of Honduras|University
+www.bch.hn|Central Bank of Honduras|Central bank
+www.ine.gob.hn|National Statistics Institute|Statistics office
+www.congresonacional.hn|National Congress of Honduras|Parliament
+www.zamorano.edu|Zamorano|University
+www.unitec.edu|UNITEC|University
+www.upnfm.edu.hn|National Pedagogical University|University
+= NI Nicaragua
+www.unan.edu.ni|National Autonomous University of Nicaragua|University
+www.uni.edu.ni|National University of Engineering|University
+www.bcn.gob.ni|Central Bank of Nicaragua|Central bank
+www.inide.gob.ni|INIDE|Statistics office
+www.asamblea.gob.ni|National Assembly of Nicaragua|Parliament
+www.uca.edu.ni|Central American University, Nicaragua|University
+www.unica.edu.ni|Catholic University of Nicaragua|University
+= CR Costa Rica
+www.ucr.ac.cr|University of Costa Rica|University
+www.tec.ac.cr|Costa Rica Institute of Technology|University
+www.una.ac.cr|National University of Costa Rica|University
+www.bccr.fi.cr|Central Bank of Costa Rica|Central bank
+www.inec.cr|INEC Costa Rica|Statistics office
+www.asamblea.go.cr|Legislative Assembly of Costa Rica|Parliament
+www.uned.ac.cr|UNED Costa Rica|University
+www.cenat.ac.cr|CeNAT|Research
+= PA Panama
+www.up.ac.pa|University of Panama|University
+www.utp.ac.pa|Technological University of Panama|University
+www.inec.gob.pa|INEC Panama|Statistics office
+www.asamblea.gob.pa|National Assembly of Panama|Parliament
+www.senacyt.gob.pa|SENACYT|Research
+www.redcyt.org.pa|RedCLARA Panama research network|Research network
+www.usma.ac.pa|Santa María La Antigua Catholic University|University
+www.bnp.gob.pa|Banco Nacional de Panamá|Bank
+= CU Cuba
+www.uh.cu|University of Havana|University
+www.cujae.edu.cu|CUJAE|University
+www.bc.gob.cu|Central Bank of Cuba|Central bank
+www.onei.gob.cu|ONEI|Statistics office
+www.parlamentocubano.gob.cu|National Assembly of People's Power|Parliament
+www.uclv.edu.cu|Central University of Las Villas|University
+www.uci.cu|University of Informatics Sciences|University
+www.uo.edu.cu|University of Oriente|University
+www.bnjm.cu|José Martí National Library|Library
+= JM Jamaica
+www.mona.uwi.edu|University of the West Indies, Mona|University
+www.utech.edu.jm|University of Technology, Jamaica|University
+boj.org.jm|Bank of Jamaica|Central bank
+statinja.gov.jm|Statistical Institute of Jamaica|Statistics office
+www.japarliament.gov.jm|Houses of Parliament|Parliament
+www.ncu.edu.jm|Northern Caribbean University|University
+www.nlj.gov.jm|National Library of Jamaica|Library
+www.opm.gov.jm|Office of the Prime Minister|Government
+= HT Haiti
+www.ueh.edu.ht|State University of Haiti|University
+www.brh.ht|Bank of the Republic of Haiti|Central bank
+www.ihsi.ht|IHSI|Statistics office
+www.quisqueya.edu.ht|Quisqueya University|University
+www.mef.gouv.ht|Ministry of Economy and Finance|Government
+www.natcom.com.ht|Natcom|Telecom
+= DO Dominican Republic
+www.uasd.edu.do|Autonomous University of Santo Domingo|University
+www.intec.edu.do|INTEC|University
+www.pucmm.edu.do|Pontificia Universidad Católica Madre y Maestra|University
+www.bancentral.gov.do|Central Bank of the Dominican Republic|Central bank
+www.one.gob.do|National Statistics Office|Statistics office
+www.camaradediputados.gob.do|Chamber of Deputies|Parliament
+www.unibe.edu.do|UNIBE|University
+www.unphu.edu.do|UNPHU|University
+= PR Puerto Rico
+www.upr.edu|University of Puerto Rico|University
+www.uprrp.edu|University of Puerto Rico, Río Piedras|University
+www.uprm.edu|University of Puerto Rico at Mayagüez|University
+www.inter.edu|Inter American University of Puerto Rico|University
+www.pucpr.edu|Pontifical Catholic University of Puerto Rico|University
+www.estadisticas.pr|Puerto Rico Institute of Statistics|Statistics office
+www.pr.gov|Government of Puerto Rico|Government
+www.sagrado.edu|Universidad del Sagrado Corazón|University
+= BS Bahamas
+www.ub.edu.bs|University of The Bahamas|University
+www.centralbankbahamas.com|Central Bank of The Bahamas|Central bank
+www.bahamas.gov.bs|Government of The Bahamas|Government
+www.btcbahamas.com|BTC|Telecom
+www.znsbahamas.com|ZNS|Broadcaster
+= BB Barbados
+www.cavehill.uwi.edu|University of the West Indies, Cave Hill|University
+www.centralbank.org.bb|Central Bank of Barbados|Central bank
+www.barstats.gov.bb|Barbados Statistical Service|Statistics office
+www.barbadosparliament.com|Parliament of Barbados|Parliament
+www.gov.bb|Government of Barbados|Government
+www.barbadoscommunitycollege.edu.bb|Barbados Community College|University
+= TT Trinidad and Tobago
+sta.uwi.edu|University of the West Indies, St. Augustine|University
+www.u.tt|University of Trinidad and Tobago|University
+www.central-bank.org.tt|Central Bank of Trinidad and Tobago|Central bank
+www.ttparliament.org|Parliament of Trinidad and Tobago|Parliament
+www.ttconnect.gov.tt|Government of Trinidad and Tobago|Government
+www.usc.edu.tt|University of the Southern Caribbean|University
+www.costaatt.edu.tt|COSTAATT|University
+www.nalis.gov.tt|NALIS|Library
+= GD Grenada
+www.gov.gd|Government of Grenada|Government
+www.sgu.edu|St. George's University|University
+www.tamcc.edu.gd|T. A. Marryshow Community College|University
+www.gtv.gd|GBN Grenada|Broadcaster
+www.grenadaparliament.gd|Parliament of Grenada|Parliament
+= LC Saint Lucia
+www.govt.lc|Government of Saint Lucia|Government
+www.stats.gov.lc|Central Statistics Office|Statistics office
+www.salcc.edu.lc|Sir Arthur Lewis Community College|University
+www.parliament.lc|Parliament of Saint Lucia|Parliament
+= VC Saint Vincent and the Grenadines
+www.gov.vc|Government of Saint Vincent and the Grenadines|Government
+www.svgcc.vc|SVG Community College|University
+www.stats.gov.vc|Statistical Office|Statistics office
+www.discoversvg.com|SVG Tourism Authority|Government
+www.searchlight.vc|Searchlight|Newspaper
+= AG Antigua and Barbuda
+ab.gov.ag|Government of Antigua and Barbuda|Government
+www.abs.ag|ABS|Broadcaster
+www.auamed.org|American University of Antigua|University
+www.apua.ag|APUA|Utility
+= KN Saint Kitts and Nevis
+www.gov.kn|Government of Saint Kitts and Nevis|Government
+www.cfbc.edu.kn|Clarence Fitzroy Bryant College|University
+www.rossu.edu|Ross University School of Veterinary Medicine|University
+www.nia.gov.kn|Nevis Island Administration|Government
+www.sknis.gov.kn|SKNIS|News agency
+= DM Dominica
+www.dominica.gov.dm|Government of Dominica|Government
+www.dsc.dm|Dominica State College|University
+www.dbs.dm|DBS Radio|Broadcaster
+www.discoverdominica.com|Discover Dominica Authority|Government
+www.dowasco.dm|DOWASCO|Utility
+= AI Anguilla
+www.gov.ai|Government of Anguilla|Government
+www.ivisitanguilla.com|Anguilla Tourist Board|Government
+www.anguillafsc.com|Anguilla Financial Services Commission|Government
+www.anglec.com|ANGLEC|Utility
+www.saintjamesmed.edu|Saint James School of Medicine|University
+= MS Montserrat
+www.gov.ms|Government of Montserrat|Government
+www.zjb.gov.ms|ZJB Radio|Broadcaster
+www.mvo.ms|Montserrat Volcano Observatory|Research
+www.visitmontserrat.com|Montserrat Tourism|Government
+www.montserratmuseum.ms|Montserrat National Trust|Museum
+= VG British Virgin Islands
+www.bvi.gov.vg|Government of the Virgin Islands|Government
+www.hlscc.edu.vg|H. Lavity Stoutt Community College|University
+www.bvifsc.vg|BVI Financial Services Commission|Government
+www.bvitourism.com|BVI Tourist Board|Government
+www.bviports.org|BVI Ports Authority|Government
+= VI U.S. Virgin Islands
+www.uvi.edu|University of the Virgin Islands|University
+www.vi.gov|Government of the U.S. Virgin Islands|Government
+www.legvi.org|Legislature of the Virgin Islands|Parliament
+www.usviber.org|USVI Bureau of Economic Research|Statistics office
+www.viwapa.vi|WAPA|Utility
+= KY Cayman Islands
+www.gov.ky|Cayman Islands Government|Government
+www.ucci.edu.ky|University College of the Cayman Islands|University
+www.cima.ky|Cayman Islands Monetary Authority|Central bank
+www.eso.ky|Economics and Statistics Office|Statistics office
+www.caymanairports.com|Cayman Islands Airports Authority|Government
+= TC Turks and Caicos Islands
+www.gov.tc|Government of the Turks and Caicos Islands|Government
+www.tcifsc.tc|TCI Financial Services Commission|Government
+www.tcicc.tc|TCI Community College|University
+www.visittci.com|Turks and Caicos Tourist Board|Government
+= BM Bermuda
+www.gov.bm|Government of Bermuda|Government
+www.college.bm|Bermuda College|University
+www.bma.bm|Bermuda Monetary Authority|Central bank
+www.parliament.bm|Parliament of Bermuda|Parliament
+www.bermudanationaltrust.bm|Bermuda National Trust|Museum
+= AW Aruba
+www.ua.aw|University of Aruba|University
+www.cbaruba.org|Central Bank of Aruba|Central bank
+www.cbs.aw|Central Bureau of Statistics Aruba|Statistics office
+www.overheid.aw|Government of Aruba|Government
+www.parlamento.aw|Parliament of Aruba|Parliament
+www.setar.aw|Setar|Telecom
+= CW Curaçao
+www.uoc.cw|University of Curaçao|University
+www.centralbank.cw|Central Bank of Curaçao and Sint Maarten|Central bank
+www.cbs.cw|Central Bureau of Statistics Curaçao|Statistics office
+www.gobiernu.cw|Government of Curaçao|Government
+www.parlamento.cw|Parliament of Curaçao|Parliament
+www.curacao-airport.com|Curaçao Airport|Airport
+= SX Sint Maarten
+www.sintmaartengov.org|Government of Sint Maarten|Government
+www.usm.sx|University of St. Martin|University
+www.stats.sx|Department of Statistics Sint Maarten|Statistics office
+www.sxmparliament.org|Parliament of Sint Maarten|Parliament
+www.sxmairport.com|Princess Juliana International Airport|Airport
+= BQ Caribbean Netherlands
+www.rijksdienstcn.com|Rijksdienst Caribisch Nederland|Government
+www.bonairegov.com|Public Entity Bonaire|Government
+www.statiagov.com|Public Entity St. Eustatius|Government
+www.sabagov.nl|Public Entity Saba|Government
+www.saba.edu|Saba University School of Medicine|University
+= GP Guadeloupe
+www.univ-antilles.fr|University of the Antilles|University
+www.regionguadeloupe.fr|Guadeloupe Regional Council|Government
+www.guadeloupe.gouv.fr|Prefecture of Guadeloupe|Government
+www.cg971.fr|Guadeloupe Departmental Council|Government
+www.chu-guadeloupe.fr|CHU de la Guadeloupe|Hospital
+www.ac-guadeloupe.fr|Académie de Guadeloupe|Government
+= MQ Martinique
+www.collectivitedemartinique.mq|Territorial Collectivity of Martinique|Government
+www.martinique.gouv.fr|Prefecture of Martinique|Government
+www.chu-martinique.fr|CHU de Martinique|Hospital
+www.ac-martinique.fr|Académie de Martinique|Government
+www.fortdefrance.fr|City of Fort-de-France|Government
+= GF French Guiana
+www.univ-guyane.fr|University of French Guiana|University
+www.ctguyane.fr|Territorial Collectivity of French Guiana|Government
+www.guyane.gouv.fr|Prefecture of French Guiana|Government
+www.ac-guyane.fr|Académie de Guyane|Government
+www.ch-cayenne.fr|Cayenne Hospital Centre|Hospital
+www.ville-cayenne.fr|City of Cayenne|Government
+= BL Saint Barthélemy
+www.comstbarth.fr|Collectivity of Saint Barthélemy|Government
+www.saintbarth-tourisme.com|Saint Barthélemy Tourism|Government
+www.journaldesaintbarth.com|Journal de Saint-Barth|Newspaper
+= MF Saint Martin
+www.com-saint-martin.fr|Collectivity of Saint Martin|Government
+www.iledesaintmartin.org|Saint Martin Tourism Office|Government
+www.saint-barth-saint-martin.gouv.fr|Prefecture of Saint Barthélemy and Saint Martin|Government
+= PM Saint Pierre and Miquelon
+www.spm-ct975.fr|Territorial Collectivity of Saint Pierre and Miquelon|Government
+www.saint-pierre-et-miquelon.gouv.fr|Prefecture of Saint Pierre and Miquelon|Government
+www.ville-saint-pierre.fr|City of Saint-Pierre|Government
+www.spm-tourisme.fr|Saint Pierre and Miquelon Tourism|Government

@@ -116,6 +116,16 @@ function Test-PrRegressionNativeImpact {
     return $false
 }
 
+function Test-PrRegressionRouteDestinations {
+    param([Parameter(Mandatory)][string[]] $Paths)
+    foreach ($path in $Paths) {
+        if ($path.Replace('\', '/') -match '^(src/FingVibe\.Core/RouteMap/RouteDestinations\.json|tools/RouteDestinations/)') {
+            return $true
+        }
+    }
+    return $false
+}
+
 function Get-PrRegressionSelectorCatalog {
     param([Parameter(Mandatory)][string] $Path)
     $catalog = Read-PrRegressionJson $Path
@@ -271,6 +281,8 @@ function Get-PrRegressionPlan {
     $minimum = @(Get-PrRegressionMinimumSelectors -Category $category)
     $nativeImpact = Test-PrRegressionNativeImpact -Paths $normalizedPaths
     if ($nativeImpact) { $minimum += "native-pr-matrix" }
+    # Destination suggestions must still resolve; the live DNS check runs whenever the catalog or its curation changes.
+    if (Test-PrRegressionRouteDestinations -Paths $normalizedPaths) { $minimum += "route-destinations" }
     $selected = @($minimum + @($manifest.selectors) | Select-Object -Unique)
     if (-not $nativeImpact -and @($selected | Where-Object {
         $catalogById[$_].runner -in @("native-matrix", "native-suite")

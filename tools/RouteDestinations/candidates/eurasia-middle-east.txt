@@ -1,0 +1,247 @@
+= UA Ukraine
+knu.ua|Taras Shevchenko National University of Kyiv|University
+kpi.ua|Igor Sikorsky Kyiv Polytechnic Institute|University
+lpnu.ua|Lviv Polytechnic National University|University
+www.univer.kharkov.ua|V. N. Karazin Kharkiv National University|University
+lnu.edu.ua|Ivan Franko National University of Lviv|University
+bank.gov.ua|National Bank of Ukraine|Central bank
+www.ukma.edu.ua|National University of Kyiv-Mohyla Academy|University
+www.nbuv.gov.ua|Vernadsky National Library of Ukraine|Library
+onu.edu.ua|Odesa I. I. Mechnikov National University|University
+= BY Belarus
+bsu.by|Belarusian State University|University
+bntu.by|Belarusian National Technical University|University
+www.bsuir.by|Belarusian State University of Informatics and Radioelectronics|University
+www.nbrb.by|National Bank of the Republic of Belarus|Central bank
+www.belstat.gov.by|National Statistical Committee of Belarus|Statistics office
+www.nlb.by|National Library of Belarus|Library
+www.grsu.by|Yanka Kupala State University of Grodno|University
+www.bsmu.by|Belarusian State Medical University|University
+= RU Russia
+www.msu.ru|Lomonosov Moscow State University|University
+spbu.ru|Saint Petersburg State University|University
+www.hse.ru|HSE University|University
+www.nsu.ru|Novosibirsk State University|University
+mipt.ru|Moscow Institute of Physics and Technology|University
+www.ras.ru|Russian Academy of Sciences|Research
+www.itmo.ru|ITMO University|University
+www.rsl.ru|Russian State Library|Library
+kpfu.ru|Kazan Federal University|University
+urfu.ru|Ural Federal University|University
+= GE Georgia
+www.tsu.ge|Ivane Javakhishvili Tbilisi State University|University
+gtu.ge|Georgian Technical University|University
+www.iliauni.edu.ge|Ilia State University|University
+www.nbg.gov.ge|National Bank of Georgia|Central bank
+www.geostat.ge|National Statistics Office of Georgia|Statistics office
+www.parliament.ge|Parliament of Georgia|Parliament
+www.nplg.gov.ge|National Parliamentary Library of Georgia|Library
+www.grena.ge|GRENA research network|Research network
+= AM Armenia
+www.asnet.am|ASNET-AM research network|Research network
+www.ysu.am|Yerevan State University|University
+polytech.am|National Polytechnic University of Armenia|University
+www.aua.am|American University of Armenia|University
+www.cba.am|Central Bank of Armenia|Central bank
+armstat.am|Statistical Committee of Armenia|Statistics office
+www.parliament.am|National Assembly of Armenia|Parliament
+www.nla.am|National Library of Armenia|Library
+www.sci.am|National Academy of Sciences of Armenia|Research
+= AZ Azerbaijan
+bsu.edu.az|Baku State University|University
+www.ada.edu.az|ADA University|University
+www.cbar.az|Central Bank of Azerbaijan|Central bank
+www.stat.gov.az|State Statistical Committee of Azerbaijan|Statistics office
+www.meclis.gov.az|National Assembly of Azerbaijan|Parliament
+www.anl.az|National Library of Azerbaijan|Library
+www.science.gov.az|Azerbaijan National Academy of Sciences|Research
+www.aztu.edu.az|Azerbaijan Technical University|University
+= KZ Kazakhstan
+www.kaznu.kz|Al-Farabi Kazakh National University|University
+nu.edu.kz|Nazarbayev University|University
+www.enu.kz|L. N. Gumilyov Eurasian National University|University
+satbayev.university|Satbayev University|University
+www.nationalbank.kz|National Bank of Kazakhstan|Central bank
+stat.gov.kz|Bureau of National Statistics|Statistics office
+www.parlam.kz|Parliament of Kazakhstan|Parliament
+www.kbtu.edu.kz|Kazakh-British Technical University|University
+www.kazrena.kz|KazRENA research network|Research network
+= UZ Uzbekistan
+nuu.uz|National University of Uzbekistan|University
+tuit.uz|Tashkent University of Information Technologies|University
+www.inha.uz|Inha University in Tashkent|University
+cbu.uz|Central Bank of Uzbekistan|Central bank
+stat.uz|Statistics Agency of Uzbekistan|Statistics office
+parliament.gov.uz|Oliy Majlis|Parliament
+www.natlib.uz|National Library of Uzbekistan|Library
+www.wiut.uz|Westminster International University in Tashkent|University
+samdu.uz|Samarkand State University|University
+= KG Kyrgyzstan
+www.knu.kg|Kyrgyz National University|University
+www.auca.kg|American University of Central Asia|University
+www.manas.edu.kg|Kyrgyz-Turkish Manas University|University
+www.nbkr.kg|National Bank of the Kyrgyz Republic|Central bank
+www.stat.kg|National Statistical Committee|Statistics office
+www.kenesh.kg|Jogorku Kenesh|Parliament
+www.krsu.kg|Kyrgyz-Russian Slavic University|University
+www.ktrk.kg|KTRK|Broadcaster
+= TJ Tajikistan
+tnu.tj|Tajik National University|University
+www.nbt.tj|National Bank of Tajikistan|Central bank
+www.stat.tj|Statistics Agency of Tajikistan|Statistics office
+www.parlament.tj|Majlisi Oli|Parliament
+www.ttu.tj|Tajik Technical University|University
+www.rtsu.tj|Russian-Tajik Slavonic University|University
+www.president.tj|President of Tajikistan|Government
+www.khovar.tj|Khovar|News agency
+= TM Turkmenistan
+www.cbt.tm|Central Bank of Turkmenistan|Central bank
+www.stat.gov.tm|State Committee of Statistics|Statistics office
+www.mfa.gov.tm|Ministry of Foreign Affairs of Turkmenistan|Government
+www.science.gov.tm|Academy of Sciences of Turkmenistan|Research
+www.tdu.edu.tm|Magtymguly Turkmen State University|University
+www.mejlis.gov.tm|Mejlis|Parliament
+www.tdh.gov.tm|Turkmen State News Agency|News agency
+= MN Mongolia
+www.num.edu.mn|National University of Mongolia|University
+www.must.edu.mn|Mongolian University of Science and Technology|University
+www.mongolbank.mn|Bank of Mongolia|Central bank
+www.nso.mn|National Statistics Office of Mongolia|Statistics office
+www.parliament.mn|State Great Khural|Parliament
+www.mas.ac.mn|Mongolian Academy of Sciences|Research
+www.msue.edu.mn|Mongolian State University of Education|University
+www.mnb.mn|Mongolian National Broadcaster|Broadcaster
+= IL Israel
+www.iucc.ac.il|IUCC research network|Research network
+www.huji.ac.il|Hebrew University of Jerusalem|University
+www.tau.ac.il|Tel Aviv University|University
+www.technion.ac.il|Technion|University
+www.weizmann.ac.il|Weizmann Institute of Science|Research
+www.bgu.ac.il|Ben-Gurion University of the Negev|University
+www.biu.ac.il|Bar-Ilan University|University
+www.haifa.ac.il|University of Haifa|University
+www.boi.org.il|Bank of Israel|Central bank
+www.nli.org.il|National Library of Israel|Library
+= PS Palestine
+www.birzeit.edu|Birzeit University|University
+www.najah.edu|An-Najah National University|University
+www.iugaza.edu.ps|Islamic University of Gaza|University
+www.alquds.edu|Al-Quds University|University
+www.pma.ps|Palestine Monetary Authority|Central bank
+www.pcbs.gov.ps|Palestinian Central Bureau of Statistics|Statistics office
+www.bethlehem.edu|Bethlehem University|University
+www.aaup.edu|Arab American University|University
+www.ppu.edu|Palestine Polytechnic University|University
+= LB Lebanon
+www.aub.edu.lb|American University of Beirut|University
+www.usj.edu.lb|Saint Joseph University of Beirut|University
+www.lau.edu.lb|Lebanese American University|University
+www.ul.edu.lb|Lebanese University|University
+www.bdl.gov.lb|Banque du Liban|Central bank
+www.cas.gov.lb|Central Administration of Statistics|Statistics office
+www.lebarmy.gov.lb|Lebanese Army|Government
+www.ndu.edu.lb|Notre Dame University-Louaize|University
+www.cnrs.edu.lb|National Council for Scientific Research|Research
+= JO Jordan
+www.ju.edu.jo|University of Jordan|University
+www.just.edu.jo|Jordan University of Science and Technology|University
+www.yu.edu.jo|Yarmouk University|University
+www.psut.edu.jo|Princess Sumaya University for Technology|University
+www.cbj.gov.jo|Central Bank of Jordan|Central bank
+dosweb.dos.gov.jo|Department of Statistics|Statistics office
+www.hu.edu.jo|Hashemite University|University
+www.mutah.edu.jo|Mutah University|University
+www.jaeri.org.jo|Jordan Atomic Energy Commission|Research
+= SY Syria
+www.damascusuniversity.edu.sy|Damascus University|University
+www.alepuniv.edu.sy|University of Aleppo|University
+www.cb.gov.sy|Central Bank of Syria|Central bank
+cbssyr.sy|Central Bureau of Statistics|Statistics office
+www.parliament.gov.sy|People's Assembly of Syria|Parliament
+www.sana.sy|SANA|News agency
+www.tishreen.edu.sy|Tishreen University|University
+www.svu.edu.sy|Syrian Virtual University|University
+= IQ Iraq
+uobaghdad.edu.iq|University of Baghdad|University
+uotechnology.edu.iq|University of Technology, Iraq|University
+uomosul.edu.iq|University of Mosul|University
+www.uobasrah.edu.iq|University of Basrah|University
+cbi.iq|Central Bank of Iraq|Central bank
+cosit.gov.iq|Central Statistical Organization|Statistics office
+iq.parliament.iq|Council of Representatives of Iraq|Parliament
+www.uokufa.edu.iq|University of Kufa|University
+su.edu.krd|Salahaddin University-Erbil|University
+= IR Iran
+ut.ac.ir|University of Tehran|University
+www.sharif.edu|Sharif University of Technology|University
+aut.ac.ir|Amirkabir University of Technology|University
+www.iust.ac.ir|Iran University of Science and Technology|University
+www.cbi.ir|Central Bank of Iran|Central bank
+www.amar.org.ir|Statistical Centre of Iran|Statistics office
+www.nlai.ir|National Library of Iran|Library
+www.um.ac.ir|Ferdowsi University of Mashhad|University
+www.shirazu.ac.ir|Shiraz University|University
+www.ipm.ac.ir|Institute for Research in Fundamental Sciences|Research
+= SA Saudi Arabia
+www.kaust.edu.sa|King Abdullah University of Science and Technology|University
+www.ksu.edu.sa|King Saud University|University
+www.kfupm.edu.sa|King Fahd University of Petroleum and Minerals|University
+www.kau.edu.sa|King Abdulaziz University|University
+www.sama.gov.sa|Saudi Central Bank|Central bank
+www.stats.gov.sa|General Authority for Statistics|Statistics office
+www.kacst.gov.sa|King Abdulaziz City for Science and Technology|Research
+www.iau.edu.sa|Imam Abdulrahman Bin Faisal University|University
+www.kfnl.gov.sa|King Fahad National Library|Library
+= AE United Arab Emirates
+www.uaeu.ac.ae|United Arab Emirates University|University
+www.ku.ac.ae|Khalifa University|University
+www.aus.edu|American University of Sharjah|University
+www.zu.ac.ae|Zayed University|University
+www.centralbank.ae|Central Bank of the UAE|Central bank
+www.sharjah.ac.ae|University of Sharjah|University
+www.ankabut.ac.ae|Ankabut research network|Research network
+www.hct.ac.ae|Higher Colleges of Technology|University
+= QA Qatar
+www.qu.edu.qa|Qatar University|University
+www.hbku.edu.qa|Hamad Bin Khalifa University|University
+www.qcb.gov.qa|Qatar Central Bank|Central bank
+www.psa.gov.qa|Planning and Statistics Authority|Statistics office
+www.qnl.qa|Qatar National Library|Library
+www.qf.org.qa|Qatar Foundation|Research
+www.udst.edu.qa|University of Doha for Science and Technology|University
+www.qnrf.org|Qatar National Research Fund|Research
+= BH Bahrain
+www.uob.edu.bh|University of Bahrain|University
+www.agu.edu.bh|Arabian Gulf University|University
+www.cbb.gov.bh|Central Bank of Bahrain|Central bank
+www.iga.gov.bh|Information and eGovernment Authority|Government
+www.polytechnic.bh|Bahrain Polytechnic|University
+www.derasat.org.bh|Derasat|Research
+www.ahlia.edu.bh|Ahlia University|University
+www.nbb.gov.bh|Bahrain National Archives|Library
+= KW Kuwait
+www.ku.edu.kw|Kuwait University|University
+www.cbk.gov.kw|Central Bank of Kuwait|Central bank
+www.csb.gov.kw|Central Statistical Bureau|Statistics office
+www.kisr.edu.kw|Kuwait Institute for Scientific Research|Research
+www.auk.edu.kw|American University of Kuwait|University
+www.gust.edu.kw|Gulf University for Science and Technology|University
+www.kna.kw|National Assembly of Kuwait|Parliament
+www.paaet.edu.kw|PAAET|University
+= OM Oman
+www.squ.edu.om|Sultan Qaboos University|University
+www.cbo.gov.om|Central Bank of Oman|Central bank
+www.ncsi.gov.om|National Centre for Statistics and Information|Statistics office
+www.utas.edu.om|University of Technology and Applied Sciences|University
+www.unizwa.edu.om|University of Nizwa|University
+www.du.edu.om|Dhofar University|University
+www.gutech.edu.om|German University of Technology in Oman|University
+= YE Yemen
+www.su.edu.ye|Sanaa University|University
+www.aden-univ.net|University of Aden|University
+www.centralbank.gov.ye|Central Bank of Yemen|Central bank
+www.cso-ye.org|Central Statistical Organization|Statistics office
+www.ust.edu|University of Science and Technology, Yemen|University
+www.hu.edu.ye|Hadhramout University|University
+www.taizu.edu.ye|Taiz University|University
+www.saba.ye|Saba News Agency|News agency

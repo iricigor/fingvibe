@@ -1,0 +1,255 @@
+= DK Denmark
+www.deic.dk|DeiC research network|Research network
+www.ku.dk|University of Copenhagen|University
+www.au.dk|Aarhus University|University
+www.dtu.dk|Technical University of Denmark|University
+www.sdu.dk|University of Southern Denmark|University
+www.aau.dk|Aalborg University|University
+www.kb.dk|Royal Danish Library|Library
+www.ruc.dk|Roskilde University|University
+www.dst.dk|Statistics Denmark|Statistics office
+= NO Norway
+www.sikt.no|Sikt research network|Research network
+www.uio.no|University of Oslo|University
+www.ntnu.no|Norwegian University of Science and Technology|University
+www.uib.no|University of Bergen|University
+uit.no|UiT The Arctic University of Norway|University
+www.nb.no|National Library of Norway|Library
+www.ssb.no|Statistics Norway|Statistics office
+www.nmbu.no|Norwegian University of Life Sciences|University
+www.uis.no|University of Stavanger|University
+= SE Sweden
+www.sunet.se|SUNET research network|Research network
+www.kth.se|KTH Royal Institute of Technology|University
+www.uu.se|Uppsala University|University
+www.lu.se|Lund University|University
+www.su.se|Stockholm University|University
+www.gu.se|University of Gothenburg|University
+www.chalmers.se|Chalmers University of Technology|University
+www.kb.se|National Library of Sweden|Library
+www.umu.se|Umeå University|University
+www.liu.se|Linköping University|University
+= FI Finland
+www.funet.fi|Funet research network|Research network
+www.helsinki.fi|University of Helsinki|University
+www.aalto.fi|Aalto University|University
+www.tuni.fi|Tampere University|University
+www.utu.fi|University of Turku|University
+www.oulu.fi|University of Oulu|University
+www.jyu.fi|University of Jyväskylä|University
+www.csc.fi|CSC IT Center for Science|Research
+www.stat.fi|Statistics Finland|Statistics office
+= AX Åland Islands
+www.regeringen.ax|Government of Åland|Government
+www.lagtinget.ax|Parliament of Åland|Parliament
+www.asub.ax|Statistics and Research Åland|Statistics office
+www.ha.ax|Åland University of Applied Sciences|University
+www.bibliotek.ax|Mariehamn City Library|Library
+www.alandstrafiken.ax|Ålandstrafiken|Government
+www.mariehamn.ax|City of Mariehamn|Government
+= EE Estonia
+www.eenet.ee|EENet research network|Research network
+www.ut.ee|University of Tartu|University
+taltech.ee|Tallinn University of Technology|University
+www.tlu.ee|Tallinn University|University
+www.emu.ee|Estonian University of Life Sciences|University
+www.nlib.ee|National Library of Estonia|Library
+www.stat.ee|Statistics Estonia|Statistics office
+www.eestipank.ee|Bank of Estonia|Central bank
+www.riigikogu.ee|Riigikogu|Parliament
+= LV Latvia
+www.lu.lv|University of Latvia|University
+www.rtu.lv|Riga Technical University|University
+www.lnb.lv|National Library of Latvia|Library
+www.bank.lv|Bank of Latvia|Central bank
+www.stat.gov.lv|Official Statistics Portal of Latvia|Statistics office
+www.saeima.lv|Saeima|Parliament
+www.rsu.lv|Rīga Stradiņš University|University
+www.lbtu.lv|Latvia University of Life Sciences and Technologies|University
+www.lsm.lv|Latvian Public Broadcasting|Broadcaster
+= LT Lithuania
+www.litnet.lt|LITNET research network|Research network
+www.vu.lt|Vilnius University|University
+ktu.edu|Kaunas University of Technology|University
+www.vdu.lt|Vytautas Magnus University|University
+vilniustech.lt|Vilnius Gediminas Technical University|University
+www.lnb.lt|Martynas Mažvydas National Library of Lithuania|Library
+www.lb.lt|Bank of Lithuania|Central bank
+www.lrs.lt|Seimas|Parliament
+www.lrt.lt|LRT|Broadcaster
+= PL Poland
+www.pionier.net.pl|PIONIER research network|Research network
+www.uw.edu.pl|University of Warsaw|University
+www.uj.edu.pl|Jagiellonian University|University
+www.pw.edu.pl|Warsaw University of Technology|University
+www.agh.edu.pl|AGH University of Krakow|University
+amu.edu.pl|Adam Mickiewicz University|University
+www.bn.org.pl|National Library of Poland|Library
+www.pwr.edu.pl|Wrocław University of Science and Technology|University
+www.uni.lodz.pl|University of Łódź|University
+= CZ Czechia
+www.cesnet.cz|CESNET research network|Research network
+cuni.cz|Charles University|University
+www.cvut.cz|Czech Technical University in Prague|University
+www.muni.cz|Masaryk University|University
+www.vut.cz|Brno University of Technology|University
+www.nkp.cz|National Library of the Czech Republic|Library
+www.upol.cz|Palacký University Olomouc|University
+www.vsb.cz|VSB - Technical University of Ostrava|University
+www.zcu.cz|University of West Bohemia|University
+= SK Slovakia
+www.sanet.sk|SANET research network|Research network
+uniba.sk|Comenius University Bratislava|University
+www.stuba.sk|Slovak University of Technology|University
+www.tuke.sk|Technical University of Košice|University
+www.upjs.sk|Pavol Jozef Šafárik University|University
+www.uniza.sk|University of Žilina|University
+www.snk.sk|Slovak National Library|Library
+www.nbs.sk|National Bank of Slovakia|Central bank
+www.sav.sk|Slovak Academy of Sciences|Research
+= HU Hungary
+www.kifu.gov.hu|KIFÜ research network|Research network
+www.elte.hu|Eötvös Loránd University|University
+www.bme.hu|Budapest University of Technology and Economics|University
+www.u-szeged.hu|University of Szeged|University
+unideb.hu|University of Debrecen|University
+www.pte.hu|University of Pécs|University
+www.oszk.hu|National Széchényi Library|Library
+www.mnb.hu|Hungarian National Bank|Central bank
+www.ksh.hu|Hungarian Central Statistical Office|Statistics office
+= SI Slovenia
+www.arnes.si|ARNES research network|Research network
+www.uni-lj.si|University of Ljubljana|University
+www.um.si|University of Maribor|University
+www.upr.si|University of Primorska|University
+www.ijs.si|Jožef Stefan Institute|Research
+www.nuk.uni-lj.si|National and University Library|Library
+www.bsi.si|Bank of Slovenia|Central bank
+www.stat.si|Statistical Office of Slovenia|Statistics office
+www.dz-rs.si|National Assembly of Slovenia|Parliament
+= HR Croatia
+www.carnet.hr|CARNET research network|Research network
+www.unizg.hr|University of Zagreb|University
+www.fer.unizg.hr|Faculty of Electrical Engineering and Computing, Zagreb|University
+www.unist.hr|University of Split|University
+uniri.hr|University of Rijeka|University
+www.unios.hr|University of Osijek|University
+www.nsk.hr|National and University Library in Zagreb|Library
+www.hnb.hr|Croatian National Bank|Central bank
+www.irb.hr|Ruđer Bošković Institute|Research
+= RS Serbia
+www.amres.ac.rs|AMRES research network|Research network
+www.bg.ac.rs|University of Belgrade|University
+www.uns.ac.rs|University of Novi Sad|University
+www.ni.ac.rs|University of Niš|University
+www.kg.ac.rs|University of Kragujevac|University
+www.nb.rs|National Bank of Serbia|Central bank
+www.etf.bg.ac.rs|School of Electrical Engineering, Belgrade|University
+www.stat.gov.rs|Statistical Office of Serbia|Statistics office
+www.rts.rs|RTS|Broadcaster
+= BA Bosnia and Herzegovina
+www.unsa.ba|University of Sarajevo|University
+www.unibl.org|University of Banja Luka|University
+www.untz.ba|University of Tuzla|University
+www.sum.ba|University of Mostar|University
+www.cbbh.ba|Central Bank of Bosnia and Herzegovina|Central bank
+www.bhas.gov.ba|Agency for Statistics of Bosnia and Herzegovina|Statistics office
+www.parlament.ba|Parliamentary Assembly of Bosnia and Herzegovina|Parliament
+www.bhrt.ba|BHRT|Broadcaster
+= ME Montenegro
+www.ucg.ac.me|University of Montenegro|University
+www.udg.edu.me|University of Donja Gorica|University
+www.cbcg.me|Central Bank of Montenegro|Central bank
+www.monstat.org|MONSTAT|Statistics office
+www.skupstina.me|Parliament of Montenegro|Parliament
+www.gov.me|Government of Montenegro|Government
+www.rtcg.me|RTCG|Broadcaster
+www.nb-cg.me|National Library of Montenegro|Library
+= MK North Macedonia
+www.ukim.edu.mk|Ss. Cyril and Methodius University|University
+www.finki.ukim.mk|Faculty of Computer Science and Engineering, Skopje|University
+www.uklo.edu.mk|University St. Kliment Ohridski|University
+www.ugd.edu.mk|Goce Delčev University|University
+www.nbrm.mk|National Bank of North Macedonia|Central bank
+www.stat.gov.mk|State Statistical Office|Statistics office
+www.sobranie.mk|Assembly of North Macedonia|Parliament
+www.mrt.com.mk|MRT|Broadcaster
+= AL Albania
+www.unitir.edu.al|University of Tirana|University
+www.upt.al|Polytechnic University of Tirana|University
+www.uamd.edu.al|Aleksandër Moisiu University|University
+www.bankofalbania.org|Bank of Albania|Central bank
+www.instat.gov.al|INSTAT|Statistics office
+www.parlament.al|Parliament of Albania|Parliament
+www.rtsh.al|RTSH|Broadcaster
+www.bksh.al|National Library of Albania|Library
+= XK Kosovo
+www.uni-pr.edu|University of Prishtina|University
+www.bqk-kos.org|Central Bank of Kosovo|Central bank
+www.ask.rks-gov.net|Kosovo Agency of Statistics|Statistics office
+www.kuvendikosoves.org|Assembly of Kosovo|Parliament
+www.rtklive.com|RTK|Broadcaster
+www.uni-prizren.com|University of Prizren|University
+www.ubt-uni.net|UBT|University
+www.uni-gjk.org|University of Gjakova|University
+= BG Bulgaria
+www.uni-sofia.bg|Sofia University|University
+www.tu-sofia.bg|Technical University of Sofia|University
+www.uni-plovdiv.bg|University of Plovdiv|University
+www.tu-varna.bg|Technical University of Varna|University
+www.bas.bg|Bulgarian Academy of Sciences|Research
+www.bnb.bg|Bulgarian National Bank|Central bank
+www.nsi.bg|National Statistical Institute|Statistics office
+www.parliament.bg|National Assembly of Bulgaria|Parliament
+www.nationallibrary.bg|National Library of Bulgaria|Library
+= RO Romania
+www.roedu.net|RoEduNet research network|Research network
+unibuc.ro|University of Bucharest|University
+www.upb.ro|Politehnica University of Bucharest|University
+www.ubbcluj.ro|Babeș-Bolyai University|University
+www.uaic.ro|Alexandru Ioan Cuza University|University
+www.uvt.ro|West University of Timișoara|University
+www.bnr.ro|National Bank of Romania|Central bank
+www.insse.ro|National Institute of Statistics|Statistics office
+www.utcluj.ro|Technical University of Cluj-Napoca|University
+= MD Moldova
+www.renam.md|RENAM research network|Research network
+usm.md|Moldova State University|University
+utm.md|Technical University of Moldova|University
+www.bnm.md|National Bank of Moldova|Central bank
+statistica.gov.md|National Bureau of Statistics|Statistics office
+www.parlament.md|Parliament of Moldova|Parliament
+www.ase.md|Academy of Economic Studies of Moldova|University
+www.trm.md|TRM|Broadcaster
+www.bnrm.md|National Library of Moldova|Library
+= GR Greece
+www.grnet.gr|GRNET research network|Research network
+www.uoa.gr|National and Kapodistrian University of Athens|University
+www.auth.gr|Aristotle University of Thessaloniki|University
+www.ntua.gr|National Technical University of Athens|University
+www.upatras.gr|University of Patras|University
+www.uoc.gr|University of Crete|University
+www.uoi.gr|University of Ioannina|University
+www.bankofgreece.gr|Bank of Greece|Central bank
+www.nlg.gr|National Library of Greece|Library
+= CY Cyprus
+www.cynet.ac.cy|CYNET research network|Research network
+www.ucy.ac.cy|University of Cyprus|University
+www.cut.ac.cy|Cyprus University of Technology|University
+www.ouc.ac.cy|Open University of Cyprus|University
+www.unic.ac.cy|University of Nicosia|University
+www.centralbank.cy|Central Bank of Cyprus|Central bank
+www.cystat.gov.cy|Cyprus Statistical Service|Statistics office
+www.parliament.cy|House of Representatives|Parliament
+www.cyi.ac.cy|The Cyprus Institute|Research
+= TR Türkiye
+www.ulakbim.gov.tr|ULAKBİM research network|Research network
+www.metu.edu.tr|Middle East Technical University|University
+www.itu.edu.tr|Istanbul Technical University|University
+www.boun.edu.tr|Boğaziçi University|University
+www.bilkent.edu.tr|Bilkent University|University
+www.hacettepe.edu.tr|Hacettepe University|University
+www.ankara.edu.tr|Ankara University|University
+www.istanbul.edu.tr|Istanbul University|University
+www.ege.edu.tr|Ege University|University
+www.tubitak.gov.tr|TÜBİTAK|Research

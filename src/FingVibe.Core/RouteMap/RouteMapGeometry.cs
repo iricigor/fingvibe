@@ -69,7 +69,7 @@ public readonly record struct MapViewport(double CenterX, double CenterY, double
     public static double MinimumScale(double width, double height) => Math.Max(1, Math.Min(width, height));
 
     public static MapViewport World(double width, double height) =>
-        new(0.5, 0.5, MinimumScale(width, height), width, height);
+        new(0.5, 0.5, Math.Max(1, width), width, height);
 
     public MapViewport Clamp()
     {
@@ -78,7 +78,8 @@ public readonly record struct MapViewport(double CenterX, double CenterY, double
         return this with { CenterX = Math.Clamp(CenterX, 0, 1), CenterY = y, Scale = scale };
     }
 
-    public MapViewport Resize(double width, double height) => (this with { Width = width, Height = height }).Clamp();
+    public MapViewport Resize(double width, double height) =>
+        (this with { Scale = Scale * width / Math.Max(1, Width), Width = width, Height = height }).Clamp();
 
     /// <summary>Zooms around a screen anchor so the world point under it stays put, within the zoom limits.</summary>
     public MapViewport ZoomBy(double factor, MapPoint? anchor = null)

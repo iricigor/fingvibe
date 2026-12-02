@@ -1,0 +1,284 @@
+= CO Colombia
+www.renata.edu.co|RENATA research network|Research network
+unal.edu.co|National University of Colombia|University
+uniandes.edu.co|University of the Andes|University
+www.udea.edu.co|University of Antioquia|University
+www.javeriana.edu.co|Pontifical Xavierian University|University
+www.univalle.edu.co|University of Valle|University
+www.banrep.gov.co|Bank of the Republic|Central bank
+www.dane.gov.co|DANE|Statistics office
+www.uis.edu.co|Industrial University of Santander|University
+www.eafit.edu.co|EAFIT University|University
+= VE Venezuela
+www.ucv.ve|Central University of Venezuela|University
+www.usb.ve|Simón Bolívar University|University
+www.ula.ve|University of the Andes, Venezuela|University
+www.luz.edu.ve|University of Zulia|University
+www.bcv.org.ve|Central Bank of Venezuela|Central bank
+www.ine.gov.ve|National Statistics Institute|Statistics office
+www.ivic.gob.ve|IVIC|Research
+www.ucab.edu.ve|Andrés Bello Catholic University|University
+www.uc.edu.ve|University of Carabobo|University
+= EC Ecuador
+www.cedia.edu.ec|CEDIA research network|Research network
+www.epn.edu.ec|National Polytechnic School|University
+www.espol.edu.ec|ESPOL|University
+www.uce.edu.ec|Central University of Ecuador|University
+www.usfq.edu.ec|San Francisco de Quito University|University
+www.bce.fin.ec|Central Bank of Ecuador|Central bank
+www.ecuadorencifras.gob.ec|INEC Ecuador|Statistics office
+www.ucuenca.edu.ec|University of Cuenca|University
+www.puce.edu.ec|Pontifical Catholic University of Ecuador|University
+www.utpl.edu.ec|Private Technical University of Loja|University
+= PE Peru
+www.unmsm.edu.pe|National University of San Marcos|University
+www.pucp.edu.pe|Pontifical Catholic University of Peru|University
+www.uni.edu.pe|National University of Engineering|University
+www.bcrp.gob.pe|Central Reserve Bank of Peru|Central bank
+www.inei.gob.pe|INEI|Statistics office
+www.up.edu.pe|University of the Pacific|University
+www.cayetano.edu.pe|Cayetano Heredia University|University
+www.unsa.edu.pe|National University of San Agustín|University
+www.lamolina.edu.pe|La Molina National Agrarian University|University
+www.raap.org.pe|RAAP research network|Research network
+= BO Bolivia
+www.umsa.bo|Higher University of San Andrés|University
+www.umss.edu.bo|Higher University of San Simón|University
+www.bcb.gob.bo|Central Bank of Bolivia|Central bank
+www.ine.gob.bo|National Statistics Institute|Statistics office
+www.uagrm.edu.bo|Gabriel René Moreno Autonomous University|University
+www.ucb.edu.bo|Bolivian Catholic University|University
+www.diputados.bo|Chamber of Deputies|Parliament
+www.usfx.bo|San Francisco Xavier University|University
+= BR Brazil
+www.rnp.br|RNP research network|Research network
+www5.usp.br|University of São Paulo|University
+www.unicamp.br|University of Campinas|University
+ufrj.br|Federal University of Rio de Janeiro|University
+www.ufmg.br|Federal University of Minas Gerais|University
+www.ufrgs.br|Federal University of Rio Grande do Sul|University
+www.unb.br|University of Brasília|University
+www.bcb.gov.br|Central Bank of Brazil|Central bank
+www.ibge.gov.br|IBGE|Statistics office
+www.unesp.br|São Paulo State University|University
+www.ufsc.br|Federal University of Santa Catarina|University
+= PY Paraguay
+www.una.py|National University of Asunción|University
+www.uca.edu.py|Catholic University of Asunción|University
+www.bcp.gov.py|Central Bank of Paraguay|Central bank
+www.ine.gov.py|National Statistics Institute|Statistics office
+www.diputados.gov.py|Chamber of Deputies|Parliament
+www.conacyt.gov.py|CONACYT|Research
+www.pol.una.py|Polytechnic Faculty, UNA|University
+www.uaa.edu.py|Universidad Autónoma de Asunción|University
+www.copaco.com.py|COPACO|Telecom
+= UY Uruguay
+www.rau.edu.uy|RAU research network|Research network
+www.udelar.edu.uy|University of the Republic|University
+www.fing.edu.uy|Faculty of Engineering, Udelar|University
+www.bcu.gub.uy|Central Bank of Uruguay|Central bank
+www.ine.gub.uy|National Statistics Institute|Statistics office
+www.parlamento.gub.uy|Parliament of Uruguay|Parliament
+www.ort.edu.uy|ORT University Uruguay|University
+www.ucu.edu.uy|Catholic University of Uruguay|University
+www.um.edu.uy|University of Montevideo|University
+= AR Argentina
+www.innova-red.net|InnovaRed research network|Research network
+www.uba.ar|University of Buenos Aires|University
+unlp.edu.ar|National University of La Plata|University
+www.unc.edu.ar|National University of Córdoba|University
+www.bcra.gob.ar|Central Bank of Argentina|Central bank
+www.indec.gob.ar|INDEC|Statistics office
+www.conicet.gov.ar|CONICET|Research
+www.itba.edu.ar|ITBA|University
+www.utn.edu.ar|National Technological University|University
+www.unr.edu.ar|National University of Rosario|University
+= CL Chile
+www.reuna.cl|REUNA research network|Research network
+www.uchile.cl|University of Chile|University
+www.uc.cl|Pontifical Catholic University of Chile|University
+www.usach.cl|University of Santiago, Chile|University
+www.udec.cl|University of Concepción|University
+www.bcentral.cl|Central Bank of Chile|Central bank
+www.ine.gob.cl|National Statistics Institute|Statistics office
+www.usm.cl|Federico Santa María Technical University|University
+www.uv.cl|University of Valparaíso|University
+www.uach.cl|Austral University of Chile|University
+= GY Guyana
+www.uog.edu.gy|University of Guyana|University
+www.bankofguyana.org.gy|Bank of Guyana|Central bank
+statisticsguyana.gov.gy|Bureau of Statistics Guyana|Statistics office
+parliament.gov.gy|Parliament of Guyana|Parliament
+www.op.gov.gy|Office of the President|Government
+www.dpi.gov.gy|Department of Public Information|Government
+www.gtt.co.gy|GTT|Telecom
+= SR Suriname
+www.uvs.edu|Anton de Kom University of Suriname|University
+www.cbvs.sr|Central Bank of Suriname|Central bank
+www.statistics-suriname.org|General Bureau of Statistics|Statistics office
+www.dna.sr|National Assembly of Suriname|Parliament
+www.gov.sr|Government of Suriname|Government
+www.telesur.sr|Telesur|Telecom
+= FK Falkland Islands
+www.falklands.gov.fk|Falkland Islands Government|Government
+www.falklandislands.com|Falkland Islands Tourist Board|Government
+www.fitv.co.fk|FITV|Broadcaster
+www.saeri.ac.fk|South Atlantic Environmental Research Institute|Research
+www.sure.co.fk|Sure Falklands|Telecom
+www.falklands-museum.com|Falkland Islands Museum|Museum
+= AU Australia
+www.aarnet.edu.au|AARNet research network|Research network
+www.unimelb.edu.au|University of Melbourne|University
+www.sydney.edu.au|University of Sydney|University
+www.anu.edu.au|Australian National University|University
+www.uq.edu.au|University of Queensland|University
+www.unsw.edu.au|UNSW Sydney|University
+www.monash.edu|Monash University|University
+www.uwa.edu.au|University of Western Australia|University
+www.adelaide.edu.au|University of Adelaide|University
+www.csiro.au|CSIRO|Research
+www.rba.gov.au|Reserve Bank of Australia|Central bank
+= NZ New Zealand
+www.reannz.co.nz|REANNZ research network|Research network
+www.auckland.ac.nz|University of Auckland|University
+www.otago.ac.nz|University of Otago|University
+www.canterbury.ac.nz|University of Canterbury|University
+www.wgtn.ac.nz|Victoria University of Wellington|University
+www.massey.ac.nz|Massey University|University
+www.waikato.ac.nz|University of Waikato|University
+www.rbnz.govt.nz|Reserve Bank of New Zealand|Central bank
+www.stats.govt.nz|Stats NZ|Statistics office
+www.natlib.govt.nz|National Library of New Zealand|Library
+= PG Papua New Guinea
+www.upng.ac.pg|University of Papua New Guinea|University
+www.unitech.ac.pg|PNG University of Technology|University
+www.bankpng.gov.pg|Bank of Papua New Guinea|Central bank
+www.nso.gov.pg|National Statistical Office|Statistics office
+www.parliament.gov.pg|National Parliament of PNG|Parliament
+www.dwu.ac.pg|Divine Word University|University
+www.pngdatabank.gov.pg|PNG Data Bank|Government
+www.uog.ac.pg|University of Goroka|University
+= FJ Fiji
+www.usp.ac.fj|University of the South Pacific|University
+www.fnu.ac.fj|Fiji National University|University
+www.rbf.gov.fj|Reserve Bank of Fiji|Central bank
+www.statsfiji.gov.fj|Fiji Bureau of Statistics|Statistics office
+www.parliament.gov.fj|Parliament of Fiji|Parliament
+www.fiji.gov.fj|Government of Fiji|Government
+www.unifiji.ac.fj|University of Fiji|University
+www.fbcnews.com.fj|FBC|Broadcaster
+= SB Solomon Islands
+www.sinu.edu.sb|Solomon Islands National University|University
+www.cbsi.com.sb|Central Bank of Solomon Islands|Central bank
+www.statistics.gov.sb|National Statistics Office|Statistics office
+www.parliament.gov.sb|National Parliament|Parliament
+www.solomons.gov.sb|Government of Solomon Islands|Government
+www.sibconline.com.sb|SIBC|Broadcaster
+www.ourtelekom.com.sb|Our Telekom|Telecom
+= VU Vanuatu
+www.rbv.gov.vu|Reserve Bank of Vanuatu|Central bank
+www.vnso.gov.vu|Vanuatu National Statistics Office|Statistics office
+www.parliament.gov.vu|Parliament of Vanuatu|Parliament
+www.gov.vu|Government of Vanuatu|Government
+www.vnu.edu.vu|Vanuatu National University|University
+www.vbtc.vu|VBTC|Broadcaster
+= NC New Caledonia
+www.unc.nc|University of New Caledonia|University
+www.gouv.nc|Government of New Caledonia|Government
+www.isee.nc|ISEE|Statistics office
+www.congres.nc|Congress of New Caledonia|Parliament
+www.opt.nc|OPT-NC|Telecom
+www.ville-noumea.nc|City of Nouméa|Government
+= PF French Polynesia
+www.upf.pf|University of French Polynesia|University
+www.presidence.pf|Presidency of French Polynesia|Government
+www.ispf.pf|ISPF|Statistics office
+www.assemblee.pf|Assembly of French Polynesia|Parliament
+www.ilm.pf|Louis Malardé Institute|Research
+www.opt.pf|OPT Polynésie|Telecom
+= WF Wallis and Futuna
+www.wallis-et-futuna.gouv.fr|Prefecture of Wallis and Futuna|Government
+www.wallis-et-futuna.wf|Territorial Assembly|Government
+www.spt.wf|SPT|Telecom
+= WS Samoa
+www.nus.edu.ws|National University of Samoa|University
+www.cbs.gov.ws|Central Bank of Samoa|Central bank
+www.sbs.gov.ws|Samoa Bureau of Statistics|Statistics office
+www.palemene.ws|Legislative Assembly of Samoa|Parliament
+www.samoagovt.ws|Government of Samoa|Government
+www.mof.gov.ws|Ministry of Finance|Government
+= AS American Samoa
+www.amsamoa.edu|American Samoa Community College|University
+www.americansamoa.gov|Government of American Samoa|Government
+www.aspower.com|American Samoa Power Authority|Utility
+www.blueskynet.as|Bluesky|Telecom
+= TO Tonga
+www.reservebank.to|National Reserve Bank of Tonga|Central bank
+www.tongastats.gov.to|Tonga Statistics Department|Statistics office
+www.parliament.gov.to|Legislative Assembly of Tonga|Parliament
+www.pmo.gov.to|Prime Minister's Office|Government
+www.tnu.edu.to|Tonga National University|University
+www.tcc.to|Tonga Communications Corporation|Telecom
+= KI Kiribati
+www.president.gov.ki|Office of the President|Government
+www.nso.gov.ki|Kiribati National Statistics Office|Statistics office
+www.parliament.gov.ki|Parliament of Kiribati|Parliament
+www.mfed.gov.ki|Ministry of Finance|Government
+www.ataikiribati.com|ATH Kiribati|Telecom
+= TV Tuvalu
+www.tuvalu.tv|Government of Tuvalu|Government
+www.stats.gov.tv|Central Statistics Division|Statistics office
+www.tuvaluaudit.tv|Tuvalu National Audit Office|Government
+www.tuvalu-legislation.tv|Tuvalu Legislation|Government
+= NR Nauru
+www.naurugov.nr|Government of Nauru|Government
+www.cenpac.net.nr|CenPac|Telecom
+www.ronlaw.gov.nr|Nauru Online Legal Database|Government
+= MH Marshall Islands
+www.rmigovernment.org|Government of the Marshall Islands|Government
+www.cmi.edu|College of the Marshall Islands|University
+www.ntamar.net|National Telecommunications Authority|Telecom
+www.rmiparliament.org|Nitijela|Parliament
+= FM Micronesia
+www.comfsm.fm|College of Micronesia-FSM|University
+www.gov.fm|Government of the FSM|Government
+www.fsmstats.fm|FSM Statistics|Statistics office
+www.cfsm.gov.fm|Congress of the FSM|Parliament
+www.fsmtc.fm|FSM Telecommunications|Telecom
+www.fsmpio.fm|FSM Public Information Office|Government
+= PW Palau
+www.palau.edu|Palau Community College|University
+www.palaugov.pw|Government of Palau|Government
+www.palaunationalcongress.org|Palau National Congress|Parliament
+www.pnccpalau.com|PNCC|Telecom
+www.pristineparadisepalau.com|Palau Visitors Authority|Government
+= GU Guam
+www.uog.edu|University of Guam|University
+www.guamcc.edu|Guam Community College|University
+www.guam.gov|Government of Guam|Government
+www.guamlegislature.com|Guam Legislature|Parliament
+www.guamwaterworks.org|Guam Waterworks Authority|Utility
+www.guampowerauthority.com|Guam Power Authority|Utility
+= MP Northern Mariana Islands
+www.marianas.edu|Northern Marianas College|University
+www.gov.mp|CNMI Government|Government
+www.cnmileg.net|CNMI Legislature|Parliament
+www.cucgov.org|Commonwealth Utilities Corporation|Utility
+www.mymarianas.com|Marianas Visitors Authority|Government
+= CK Cook Islands
+www.mfem.gov.ck|Ministry of Finance and Economic Management|Government
+www.parliament.gov.ck|Parliament of the Cook Islands|Parliament
+www.cookislands.travel|Cook Islands Tourism|Government
+www.cookislandsnews.com|Cook Islands News|Newspaper
+www.vodafone.co.ck|Vodafone Cook Islands|Telecom
+= NU Niue
+www.gov.nu|Government of Niue|Government
+www.niueisland.com|Niue Tourism|Government
+www.niuetelecom.nu|Telecom Niue|Telecom
+= NF Norfolk Island
+www.norfolkisland.gov.nf|Norfolk Island Regional Council|Government
+www.norfolkisland.com.au|Norfolk Island Tourism|Government
+www.norfolkonlinenews.com|Norfolk Online News|News
+= PN Pitcairn Islands
+www.government.pn|Government of the Pitcairn Islands|Government
+www.visitpitcairn.pn|Visit Pitcairn|Government

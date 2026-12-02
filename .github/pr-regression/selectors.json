@@ -20,6 +20,7 @@
     { "id": "installer-script", "runner": "powershell", "target": "tests\\Installer.Script.Tests.ps1" },
     { "id": "gitleaks-download", "runner": "powershell", "target": "tests\\GitleaksDownload.Tests.ps1" },
     { "id": "download-release", "runner": "powershell", "target": "tests\\DownloadRelease.Tests.ps1" },
+    { "id": "route-destinations", "runner": "powershell", "target": "tests\\RouteDestinations.Dns.Tests.ps1" },
     { "id": "native-pr-matrix", "runner": "native-matrix", "target": ".github\\workflows\\ci.yml" },
     { "id": "native-sidebar-presentation", "runner": "native-suite", "target": "sidebar-presentation" },
     { "id": "native-sidebar-scan-flows", "runner": "native-suite", "target": "sidebar-scan-flows" },

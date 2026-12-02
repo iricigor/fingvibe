@@ -12,15 +12,24 @@ address and shows estimated hop locations on a zoomable world map.
 ## Trace a destination
 
 1. Open **Tools > Route map**.
-2. Enter a hostname, such as `www.example.com`, or an IPv4 address.
-3. Choose **Trace**, or press Enter. Choose **Cancel** to stop.
+2. Enter a hostname, such as `www.example.com`, or an IPv4 address. You can
+   also type a country, organization or hostname and choose a
+   [suggestion](#destination-suggestions).
+3. Choose **Trace**, or press Enter. The same button becomes **Cancel trace**
+   while running and **Trace again** when the trace ends.
+
+On narrow windows the action button sits below the destination field.
+During a trace, progress shows the destination and current hop; a resolved
+IPv4 address appears beside the hostname. **Measured hops** counts how many
+hops replied. An em dash in the RTT column means no probe received a reply.
 
 FingVibe resolves a hostname **once**, then traces and locates that exact IPv4
 address. Large websites can answer from different addresses depending on your
 resolver, location and time, so the traced address is shown in the header.
 IPv6 tracing isn't supported.
 
-A trace sends ICMP probes with increasing time-to-live values: up to **30 hops**
+Select the info button beside **Destination** for a quick explanation. A trace
+sends ICMP probes with increasing time-to-live values: up to **30 hops**
 with **three probes** each and a 750 ms timeout per probe. A trace that never
 reaches its destination takes at most about **68 seconds**.
 
@@ -29,6 +38,53 @@ the speed test, so they never overlap. If another measurement is running, the
 trace is refused with an explanation; it isn't queued. Leaving the page, Back
 and closing FingVibe stop the probes. A cancelled trace keeps the hops measured
 so far.
+
+## Destination suggestions
+
+As you type in the destination box, Route map suggests destinations from a
+list bundled with FingVibe. Search matches the country, organization or
+hostname, ignoring case and accents. Suggestions are grouped by country, with
+one more group, **World's largest companies**.
+
+- Use the arrow keys to move through suggestions, and Enter or a click to
+  choose one. Escape closes the list. Screen readers announce each suggestion's
+  hostname, organization, place and group.
+- Choosing a suggestion only fills the destination box. The trace starts when
+  you choose **Trace** or press Enter again.
+- You can still enter any hostname or IPv4 address.
+
+### How suggestions are chosen
+
+**Countries:** up to five representative destinations likely hosted in each
+country, such as research networks, universities, central banks, statistics
+offices and parliaments. They aren't the most popular sites used there, and
+there are no country versions of global brands. Each entry was kept only when,
+at curation time:
+
+- every IPv4 address it resolved to was located by DB-IP Lite in that country;
+- none of those addresses belonged to a known CDN; and
+- the connection time from the curator's PC was physically possible for that
+  location, using the same light-speed limit as
+  [suspicious hops](#exclude-suspicious-hops). The curator's own location is
+  estimated from their public address, so a VPN exit counts.
+
+Many large sites answer from CDN copies or are hosted abroad, so some countries
+have fewer than five entries and some have none.
+
+**World's largest companies:** the 100 largest publicly traded companies by
+market value, according to each company's most recent market value in
+Wikidata. The suggestion shows that value and its date; dates range from 2014
+to 2026, so this is a dated snapshot, not a live ranking. Values in other
+currencies were converted to US dollars at European Central Bank reference
+rates on 1 December 2026, for ranking only. The list was reviewed by hand:
+exchanges, cryptocurrencies, delisted or dissolved companies, duplicates,
+undated values and clearly impossible values were removed. Most of these
+websites answer from a nearby CDN copy, which the map labels.
+
+Each entry records its source and verification date. Pull requests that change
+the list check that every hostname still resolves in DNS; they don't recheck
+hosting location or CDN use. Sources: **IP Geolocation by DB-IP** (CC BY 4.0)
+for curation checks, and **Wikidata** (CC0) for the company list.
 
 ## Location databases
 
@@ -98,6 +154,9 @@ not at the site's own servers. Addresses outside this known set get no label.
 - **Pan:** drag the map, or use the arrow keys.
 - **Fit route:** the button, or Home.
 
+With no mapped hops, the world spans the width of the map panel. If you have
+panned or zoomed, resizing the window keeps the same horizontal area in view.
+
 The closest zoom shows about **1,000 km across**, so at least one whole country
 stays visible. **Fit route** never zooms closer. At the limit **+** is disabled
 and **Closest zoom reached** appears. A scale bar shows distance. Markers and
@@ -107,6 +166,8 @@ Known limitation: in very large countries, a route far from any border may show
 no borders at the closest zoom.
 
 ### Exclude suspicious hops
+
+This switch appears on the map only when the route has flagged locations.
 
 A location is **suspicious** when it is physically impossible for the measured
 RTT. FingVibe computes a lenient light-speed minimum from the start,
@@ -125,6 +186,8 @@ This is a heuristic: locations that aren't flagged are not verified.
 
 ### Smooth corners
 
+Open **Map options** to change this setting.
+
 - **On** (default): curves pass through every stop without loops or overshoot
   and bend around unrelated stops.
 - **Off:** straight links between consecutive stops.
@@ -133,5 +196,5 @@ Both switches only change the drawing; they don't trace again. Links are dashed
 across unknown or excluded hops.
 
 See [Privacy](privacy.md) for the requests involved, and the notices in
-`Assets\RouteMap\THIRD_PARTY_NOTICES.txt` for DB-IP, Natural Earth and the
+`Assets\RouteMap\THIRD_PARTY_NOTICES.txt` for DB-IP, Natural Earth, Wikidata and the
 MaxMind DB reader.
