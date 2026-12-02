@@ -1403,6 +1403,27 @@ The detected MAC vendor is separate supporting registry evidence; it can differ
 from the hardware manufacturer and is not changed by a correction.</p>
 <p>FingVibe gathers local name and service evidence. It can also use a MAC prefix
 to find the registered vendor. This does not reliably identify every device.</p>
+<p>Choose <strong>Edit</strong> in <strong>Device identification</strong>, then open <strong>Device type</strong> or
+<strong>Device icon</strong>. Each picker has search, category chips, labeled tiles and a
+preview. Choose a tile and <strong>Use type</strong> / <strong>Use icon</strong>; <strong>Cancel</strong> leaves that
+field unchanged. <strong>Save changes</strong> saves the whole identification draft, while
+the editor's <strong>Cancel</strong> discards it.</p>
+<p>Types cover computers, mobile devices, networking, media, office devices,
+appliances, smart-home controls and sensors. For example, choose Laptop,
+Access point, Smart speaker, Robot vacuum or Water leak sensor rather than a
+generic category. Automatic detection can suggest these types from advertised
+product/model or discovered-name hints; it does not guess a subtype from a
+vendor or open port alone.</p>
+<p>The icon is independent of the actual type. <strong>Follow device type</strong> restores
+the type's default artwork (or the multiple-PC default for a virtual device).
+<strong>Automatic</strong> / <strong>Use imported Fing type</strong> removes only the type correction. Neither
+action erases the other field's choice. Saved icons and types survive scans
+and restarts; manually linked devices share the values chosen when linked.
+Existing Fluent icons remain available alongside the bundled monochrome Font
+Awesome Free icons. Some appliance/wearable choices use generic symbols, such
+as a clock for a smartwatch or snowflake for a refrigerator.
+An unavailable saved icon is retained and explicitly labeled, with generic
+artwork, until you choose a replacement.</p>
 <p><strong>(likely)</strong> means the evidence suggests a classification but does not prove it.
 <strong>Unknown</strong> is an intentional result when evidence is absent or conflicting.
 Open <strong>How this device was identified</strong> to see why a value was selected.
