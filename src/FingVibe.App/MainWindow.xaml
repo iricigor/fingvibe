@@ -434,6 +434,7 @@
                         BackRequested="BackToDevicesButton_Click"
                         NameChanged="DeviceNameInput_TextChanged"
                         NameSaveRequested="DeviceNameSaveButton_Click"
+                        NotesSaveRequested="DeviceNotesSaveRequested"
                         NameResetRequested="DeviceNameResetButton_Click"
                         PortScanRequested="DevicePortScanButton_Click"
                         FullPortScanRequested="DeviceFullPortScanRequested"
