@@ -191,8 +191,10 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
 
     [Theory]
     [InlineData(480, 1)]
+    [InlineData(480, 3)]
     [InlineData(1024, 2)]
     [InlineData(1280, 3)]
+    [InlineData(1600, 1)]
     public void NoRoomGroupsKeepSeparateStableGeometryIncludingEmptyGroups(double width, double textScale)
     {
         var personId = Guid.NewGuid();
@@ -212,12 +214,21 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
         Assert.Equal(2, layout.UnassignedGroups.Count);
         Assert.True(layout.UnassignedGroups[0].IsPersonal);
         Assert.False(layout.UnassignedGroups[1].IsPersonal);
+        var personalBounds = layout.UnassignedGroups[0].Bounds;
+        var nonPersonalBounds = layout.UnassignedGroups[1].Bounds;
+        Assert.Equal(personalBounds.Y, nonPersonalBounds.Y);
+        Assert.Equal(personalBounds.Width, nonPersonalBounds.Width);
+        Assert.Equal(personalBounds.Height, nonPersonalBounds.Height);
+        Assert.True(personalBounds.Right < nonPersonalBounds.X);
+        Assert.Equal(layout.UnassignedBounds.X, personalBounds.X);
+        Assert.Equal(layout.UnassignedBounds.Right, nonPersonalBounds.Right);
         Assert.False(layout.UnassignedGroups[0].Bounds.Intersects(layout.UnassignedGroups[1].Bounds));
         Assert.Equal(layout.UnassignedBounds, statusChanged.UnassignedBounds);
         Assert.Equal(layout.UnassignedDevices.Select(item => (item.Device.IdentityKey, item.Bounds)),
             statusChanged.UnassignedDevices.Select(item => (item.Device.IdentityKey, item.Bounds)));
         Assert.All(layout.UnassignedGroups, group =>
         {
+            Assert.True(group.Bounds.Bottom <= layout.UnassignedBounds.Bottom);
             Assert.All(group.Devices, item =>
             {
                 Assert.Equal(group.IsPersonal, item.Device.PersonId.HasValue);
@@ -226,11 +237,23 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
                 Assert.True(item.Bounds.X >= group.Bounds.X);
                 Assert.True(item.Bounds.Right <= group.Bounds.Right);
             });
+            foreach (var (item, index) in group.Devices.Select((item, index) => (item, index)))
+            {
+                Assert.All(group.Devices.Skip(index + 1), other =>
+                    Assert.False(item.Bounds.Intersects(other.Bounds)));
+            }
         });
         var empty = RoomMapLayout.Create(projection with { UnassignedDevices = [] }, width, textScale);
         Assert.Equal(2, empty.UnassignedGroups.Count);
         Assert.All(empty.UnassignedGroups, group => Assert.Empty(group.Devices));
         Assert.False(empty.UnassignedGroups[0].Bounds.Intersects(empty.UnassignedGroups[1].Bounds));
+        var oneGroup = RoomMapLayout.Create(projection with
+        {
+            UnassignedDevices = devices.Select(device => device with { PersonId = null }).ToArray()
+        }, width, textScale);
+        Assert.Empty(oneGroup.UnassignedGroups[0].Devices);
+        Assert.Equal(oneGroup.UnassignedGroups[0].Bounds.Height, oneGroup.UnassignedGroups[1].Bounds.Height);
+        Assert.Equal(oneGroup.UnassignedGroups[0].Bounds.Y, oneGroup.UnassignedGroups[1].Bounds.Y);
     }
 
     [Fact]

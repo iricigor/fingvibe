@@ -1,0 +1,20 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 776,
+  "category": "ui",
+  "changedBehavior": "Room map displays personal and non-personal no-room devices in separate equal-width side-by-side containers below the rooms, preserving filtering and navigation.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-scan-flows"
+  ],
+  "expectedAssertions": [
+    "The two no-room containers share a top edge, width and height, with a visible gap at narrow and wide map widths and enlarged text scales.",
+    "Empty or uneven groups retain separate containers and all tiles remain inside their own group without overlapping.",
+    "Only online changes counts and tile visibility without changing group membership or retained tile geometry.",
+    "Existing network scoping, linked and virtual identities, gateway treatment and device-details round trips remain unchanged."
+  ]
+}

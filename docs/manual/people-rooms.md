@@ -136,7 +136,9 @@ Workstation's Ethernet and Wi-Fi MACs count once; its highlight identifies
 
 The map includes all saved rooms, their assigned devices, and a separate
 **No room assigned** area. Empty saved rooms remain visible.
-The no-room area has two groups: **Personal devices** have a saved Person
+At the bottom of the map, the no-room area has two separate, equal-width
+containers side by side, with Personal devices on the left and Non-personal
+devices on the right. **Personal devices** have a saved Person
 assignment; **Non-personal devices** do not. This grouping does not use the
 inferred Personal usage category or imply physical presence. Each group shows
 its visible count and explains empty or online-filtered states. **Only online**

@@ -421,16 +421,24 @@ public sealed record RoomMapLayout(
         var unassignedWidth = width - Margin * 2;
         var groups = new List<RoomMapUnassignedGroup>();
         var groupTop = unassignedTop + metrics.UnassignedHeaderHeight + 8;
+        var groupWidth = (unassignedWidth - ColumnGap) / 2;
+        // Half-width headings/counts and guidance can wrap to twice as many lines.
+        var groupMetrics = metrics with { UnassignedHeaderHeight = metrics.UnassignedHeaderHeight * 2 };
         foreach (var isPersonal in new[] { true, false })
         {
             var groupDevices = projection.UnassignedDevices
                 .Where(device => device.PersonId.HasValue == isPersonal).ToArray();
-            var placed = PlaceUnassigned(groupDevices, Margin, groupTop, unassignedWidth, metrics);
-            groups.Add(new(isPersonal, new(Margin, groupTop, unassignedWidth, placed.Height), placed.Devices));
-            groupTop += placed.Height + DeviceGap;
+            var groupLeft = Margin + groups.Count * (groupWidth + ColumnGap);
+            var placed = PlaceUnassigned(groupDevices, groupLeft, groupTop, groupWidth, groupMetrics);
+            groups.Add(new(isPersonal, new(groupLeft, groupTop, groupWidth, placed.Height), placed.Devices));
         }
+        var groupHeight = groups.Max(group => group.Bounds.Height);
+        groups = groups.Select(group => group with
+        {
+            Bounds = group.Bounds with { Height = groupHeight }
+        }).ToList();
         var unassignedDevices = groups.SelectMany(group => group.Devices).ToArray();
-        var unassignedHeight = groupTop - unassignedTop;
+        var unassignedHeight = groupTop + groupHeight - unassignedTop;
         var unassignedBounds = new RoomMapBounds(Margin, unassignedTop, unassignedWidth, unassignedHeight);
         var connections = RouteConnections(placements, unassignedBounds, unassignedDevices.Length);
 
