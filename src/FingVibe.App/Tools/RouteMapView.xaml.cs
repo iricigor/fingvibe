@@ -26,6 +26,7 @@ public sealed partial class RouteMapView : UserControl
     private const double PanStep = 80;
     private const double FitPadding = 64;
     private const double WheelZoom = 1.25;
+    private const double CountryLabelAcrossKm = 3000;
     private static IReadOnlyList<BasemapCountry>? s_countries;
     private static string? s_basemapError;
 
@@ -69,6 +70,15 @@ public sealed partial class RouteMapView : UserControl
 
     public (double Km, double Pixels) ScaleBar(double maximumPixels) => _viewport.ScaleBar(maximumPixels);
 
+    /// <summary>Controls drawn over the map; fitting and labels keep clear of them.</summary>
+    public IList<FrameworkElement> Overlays { get; } = new List<FrameworkElement>();
+
+    public void OverlaysChanged()
+    {
+        if (_userMoved) Render();
+        else FitRoute();
+    }
+
     public void SetRoute(RouteAnalysis? analysis)
     {
         _analysis = analysis;
@@ -97,8 +107,41 @@ public sealed partial class RouteMapView : UserControl
             .Select(hop => MapProjection.Project(hop.Location!.Latitude, hop.Location.Longitude)).ToArray() ?? [];
         _viewport = points.Length == 0
             ? MapViewport.World(_viewport.Width, _viewport.Height)
-            : MapViewport.Fit(points, _viewport.Width, _viewport.Height, FitPadding);
+            : MapViewport.Fit(points, _viewport.Width, _viewport.Height, FitArea());
         Render();
+    }
+
+    private MapRect FitArea()
+    {
+        double width = _viewport.Width, height = _viewport.Height;
+        double top = FitPadding, bottom = height - FitPadding;
+        foreach (var overlay in OverlayRects())
+        {
+            if (overlay.Top < height / 2) top = Math.Max(top, overlay.Bottom + 16);
+            else bottom = Math.Min(bottom, overlay.Top - 16);
+        }
+        // Small maps keep symmetric padding rather than squeezing the route into a sliver between controls.
+        if (bottom - top < height / 3) (top, bottom) = (FitPadding, height - FitPadding);
+        return new MapRect(FitPadding, top, Math.Max(1, width - 2 * FitPadding), Math.Max(1, bottom - top));
+    }
+
+    private IReadOnlyList<MapRect> OverlayRects()
+    {
+        var rects = new List<MapRect>();
+        foreach (var overlay in Overlays)
+        {
+            if (overlay.Visibility != Visibility.Visible || overlay.ActualWidth < 1 || overlay.ActualHeight < 1) continue;
+            try
+            {
+                var bounds = overlay.TransformToVisual(MapRoot).TransformBounds(new Rect(0, 0, overlay.ActualWidth, overlay.ActualHeight));
+                rects.Add(new MapRect(bounds.X, bounds.Y, bounds.Width, bounds.Height));
+            }
+            catch (ArgumentException)
+            {
+                // An overlay that is not yet in the same visual tree has no bounds to avoid.
+            }
+        }
+        return rects;
     }
 
     public void ZoomIn() => Apply(_viewport.ZoomBy(MapViewport.ZoomStep));
@@ -225,15 +268,17 @@ public sealed partial class RouteMapView : UserControl
         var origin = _viewport.ToScreen(default);
         var scale = _viewport.Scale / GeometryUnits;
         _landTransform.Matrix = new Matrix(scale, 0, 0, scale, origin.X, origin.Y);
-        RenderCountryLabels();
-        RenderRoute();
+        var occupied = RenderRoute();
+        RenderCountryLabels(occupied);
         ViewportChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void RenderCountryLabels()
+    /// <summary>Names countries when zoomed in, hiding names that would collide with the route or map controls.</summary>
+    private void RenderCountryLabels(IReadOnlyList<MapRect> occupied)
     {
         var visible = new HashSet<string>();
-        if (s_countries is not null && _viewport.AcrossKm < 6000)
+        var placed = new List<MapRect>(occupied);
+        if (s_countries is not null && _viewport.AcrossKm < CountryLabelAcrossKm)
         {
             foreach (var country in s_countries)
             {
@@ -253,8 +298,12 @@ public sealed partial class RouteMapView : UserControl
                 }
                 label.Foreground = Brush("RouteMapCountryLabelBrush");
                 label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                Canvas.SetLeft(label, point.X - label.DesiredSize.Width / 2);
-                Canvas.SetTop(label, point.Y - label.DesiredSize.Height / 2);
+                var bounds = new MapRect(point.X - label.DesiredSize.Width / 2, point.Y - label.DesiredSize.Height / 2,
+                    label.DesiredSize.Width, label.DesiredSize.Height);
+                if (placed.Any(other => other.Intersects(bounds))) continue;
+                placed.Add(bounds);
+                Canvas.SetLeft(label, bounds.Left);
+                Canvas.SetTop(label, bounds.Top);
                 visible.Add(country.Name);
             }
         }
@@ -262,14 +311,16 @@ public sealed partial class RouteMapView : UserControl
             label.Visibility = visible.Contains(name) ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void RenderRoute()
+    /// <summary>Draws the route and returns the screen areas its markers, labels and map controls occupy.</summary>
+    private IReadOnlyList<MapRect> RenderRoute()
     {
         RouteLayer.Children.Clear();
         Drawing = null;
+        var occupied = new List<MapRect>(OverlayRects());
         if (_analysis is null)
         {
             AutomationProperties.SetItemStatus(this, "No route traced yet.");
-            return;
+            return occupied;
         }
         var drawing = RouteStopLayout.Build(_analysis, _excludeSuspicious,
             location => _viewport.ToScreen(MapProjection.Project(location.Latitude, location.Longitude)),
@@ -301,7 +352,11 @@ public sealed partial class RouteMapView : UserControl
                 label.DesiredSize.Width, label.DesiredSize.Height)));
         }
         var ordered = labelRequests.OrderBy(item => item.Stop.IsEmphasized ? 0 : 1).ToArray();
-        var placements = MapLabelLayout.Place(ordered.Select(item => item.Request).ToArray(), _viewport.Width, _viewport.Height);
+        var placements = MapLabelLayout.Place(ordered.Select(item => item.Request).ToArray(), _viewport.Width, _viewport.Height,
+            occupied.ToArray());
+        occupied.AddRange(placements.Select(placement => placement.Bounds));
+        occupied.AddRange(ordered.Select(item => new MapRect(item.Request.Marker.X - item.Request.MarkerRadius,
+            item.Request.Marker.Y - item.Request.MarkerRadius, 2 * item.Request.MarkerRadius, 2 * item.Request.MarkerRadius)));
         for (var index = 0; index < ordered.Length; index++)
         {
             var placement = placements[index];
@@ -325,6 +380,7 @@ public sealed partial class RouteMapView : UserControl
             ? "No hop could be located, so the map shows no route."
             : $"{drawing.Stops.Count} stops for {mapped} located hops."
               + (excluded > 0 ? $" {excluded} suspicious location{(excluded == 1 ? " is" : "s are")} excluded." : string.Empty));
+        return occupied;
     }
 
     private static Path LinkPath(CubicSegment segment, Brush brush, double thickness, double[]? dashes)

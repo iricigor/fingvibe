@@ -465,6 +465,32 @@ public sealed class RouteMapGeometryTests
     }
 
     [Fact]
+    public void FitKeepsTheRouteInsideTheAreaClearOfMapControls()
+    {
+        MapPoint[] points = [MapProjection.Project(50, 14), MapProjection.Project(40, -3.7)];
+        var area = new MapRect(64, 120, 872, 400);
+
+        var fitted = MapViewport.Fit(points, 1000, 600, area);
+
+        Assert.All(points.Select(fitted.ToScreen), point =>
+        {
+            Assert.InRange(point.X, area.Left - 0.5, area.Right + 0.5);
+            Assert.InRange(point.Y, area.Top - 0.5, area.Bottom + 0.5);
+        });
+    }
+
+    [Fact]
+    public void LabelsAvoidReservedMapControls()
+    {
+        var controls = new MapRect(560, 0, 240, 120);
+        var request = new MapLabelRequest(new(600, 80), 6, 120, 24);
+
+        var placement = Assert.Single(MapLabelLayout.Place([request], 800, 600, [controls]));
+
+        Assert.False(placement.Bounds.Intersects(controls));
+    }
+
+    [Fact]
     public void BundledBasemapParsesCountryOutlines()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "countries-50m.txt");

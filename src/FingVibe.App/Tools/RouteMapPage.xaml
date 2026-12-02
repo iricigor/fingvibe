@@ -120,8 +120,8 @@
                         <Border CornerRadius="8" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                             <Grid x:Name="MapFrame" Height="500">
                                 <local:RouteMapView x:Name="MapView" ViewportChanged="MapView_ViewportChanged" />
-                                <Border Style="{StaticResource RouteMapOverlayStyle}" HorizontalAlignment="Right"
-                                        VerticalAlignment="Top" Margin="12">
+                                <Border x:Name="SwitchesOverlay" Style="{StaticResource RouteMapOverlayStyle}" HorizontalAlignment="Right"
+                                        VerticalAlignment="Top" Margin="12" SizeChanged="MapOverlay_SizeChanged">
                                     <StackPanel>
                                         <ToggleSwitch x:Name="ExcludeSuspiciousSwitch" IsOn="True" Toggled="MapSwitch_Toggled"
                                                       OnContent="Exclude suspicious hops" OffContent="Exclude suspicious hops"
@@ -133,8 +133,8 @@
                                                       AutomationProperties.Name="Smooth corners" />
                                     </StackPanel>
                                 </Border>
-                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left"
-                                            VerticalAlignment="Bottom" Margin="12">
+                                <StackPanel x:Name="ZoomPanel" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left"
+                                            VerticalAlignment="Bottom" Margin="12" SizeChanged="MapOverlay_SizeChanged">
                                     <Button x:Name="ZoomInButton" Click="ZoomInButton_Click" Width="36" Height="36" Padding="0"
                                             AutomationProperties.AutomationId="RouteMapZoomInButton"
                                             AutomationProperties.Name="Zoom in" ToolTipService.ToolTip="Zoom in">
@@ -152,8 +152,8 @@
                                         <TextBlock Text="Closest zoom reached" AutomationProperties.AutomationId="RouteMapClosestZoomText" />
                                     </Border>
                                 </StackPanel>
-                                <Border Style="{StaticResource RouteMapOverlayStyle}" HorizontalAlignment="Right"
-                                        VerticalAlignment="Bottom" Margin="12">
+                                <Border x:Name="ScaleOverlay" Style="{StaticResource RouteMapOverlayStyle}" HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom" Margin="12" SizeChanged="MapOverlay_SizeChanged">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <Border x:Name="ScaleBar" Height="6" BorderThickness="1.5,0,1.5,1.5" VerticalAlignment="Center"
                                                 BorderBrush="{ThemeResource TextFillColorPrimaryBrush}" />
@@ -175,13 +175,15 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <FontIcon Glyph="&#xE946;" VerticalAlignment="Top" />
-                                <TextBlock x:Name="CdnNoteText" Grid.Column="1" TextWrapping="Wrap" />
+                                <TextBlock x:Name="CdnNoteText" Grid.Column="1" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="RouteMapCdnNoteText" />
                             </Grid>
                         </Border>
                         <Border x:Name="SuspiciousNote" Visibility="Collapsed" Style="{StaticResource ScannerSummaryCardStyle}"
                                 AutomationProperties.AutomationId="RouteMapSuspiciousNote">
                             <StackPanel Spacing="4">
                                 <TextBlock x:Name="SuspiciousTitleText" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="RouteMapSuspiciousTitle"
                                            AutomationProperties.HeadingLevel="Level3" />
                                 <StackPanel x:Name="SuspiciousDetailsPanel" Spacing="2" />
                             </StackPanel>

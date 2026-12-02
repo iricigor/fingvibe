@@ -117,7 +117,13 @@ function Assert-RouteHop([int] $Number, [string] $Pattern) {
     if ($name -notlike $Pattern) { throw "Hop $Number must match '$Pattern', got '$name'." }
 }
 
+function Wait-RouteText([string] $Id, [string] $Expected) {
+    $null = Wait-UiRegressionState { $element = Find-RouteElement AutomationId $Id; $element -and $element.Current.Name -ceq $Expected } "$Id '$Expected'"
+    Show-RouteTargets @($Id) "Route map '$Id'"
+}
+
 function Assert-RouteZoomLimit([string] $Description) {
+    Show-RouteTargets @('RouteMapZoomInButton', 'RouteMapFitButton') "$Description zoom controls"
     $zoomIn = Find-RouteElement AutomationId RouteMapZoomInButton
     for ($step = 0; $step -lt 30 -and $zoomIn.Current.IsEnabled; $step++) {
         Invoke-RouteElement $zoomIn
@@ -188,7 +194,7 @@ try {
     Assert-RouteHop 6 'Hop 6, 62.115.32.254, Newark, excluded, location is suspicious: needs at least 43 ms*'
     Assert-RouteHop 7 'Hop 7, no response, 3 of 3 probes timed out'
     Assert-RouteHop 15 'Hop 15, 149.14.241.18, Madrid, round trip 40 ms, 1 of 3 probes timed out'
-    $null = Wait-RouteElement Name '1 suspicious location excluded from the map' 'excluded suspicious note'
+    Wait-RouteText RouteMapSuspiciousTitle '1 suspicious location excluded from the map'
     if ((Get-RouteText RouteMapSilentHopsNote) -notlike 'Hops 7, 17 did not answer; later hops and the destination did.*') {
         throw 'Unanswered hops followed by replies must be explained.'
     }
@@ -201,7 +207,7 @@ try {
     $request = Get-RouteRequest
     $exclude = Find-RouteElement AutomationId RouteMapExcludeSwitch
     $exclude.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
-    $null = Wait-RouteElement Name '1 suspicious location shown with amber dashed links' 'shown suspicious note'
+    Wait-RouteText RouteMapSuspiciousTitle '1 suspicious location shown with amber dashed links'
     Assert-RouteHop 6 'Hop 6, 62.115.32.254, Newark, suspicious, *'
     if ((Find-RouteElement AutomationId RouteMapCanvas).Current.ItemStatus -like '*excluded*') { throw 'Shown suspicious hops are not excluded.' }
     Save-RouteScreenshot 'suspicious-shown'
@@ -225,6 +231,7 @@ try {
         [SidebarReviewKeyboard]::Tap(0x6B)
         Start-Sleep -Milliseconds 50
     }
+    Show-RouteTargets @('RouteMapZoomInButton', 'RouteMapFitButton') 'keyboard zoom controls'
     $null = Wait-RouteElement AutomationId RouteMapClosestZoomText 'keyboard closest zoom'
     foreach ($key in @(0x25, 0x26, 0x27, 0x28)) { [SidebarReviewKeyboard]::Tap($key) }
     Invoke-RouteElement (Find-RouteElement AutomationId RouteMapFitButton)
@@ -236,10 +243,10 @@ try {
     if ((Get-RouteText RouteMapTitle) -cne "Prague $arrow www.amazon.com") { throw 'The CDN route must start in Prague.' }
     Assert-RouteHop 10 'Hop 10, 13.227.224.215, Prague, content delivery network, Amazon CloudFront, *'
     Assert-RouteHop 3 'Hop 3, 185.8.164.3, St*kov, round trip*'
-    $null = Wait-RouteElement AutomationId RouteMapCdnNote 'CDN explanation'
-    $null = Wait-RouteElement Name ('www.amazon.com answered from Amazon CloudFront, a content delivery network (CDN), 2 ms away in Prague. ' +
-        "CDNs keep copies of large websites close to visitors, so this route ends at the nearest copy, not at the site's own servers.") 'CDN explanation text'
+    Wait-RouteText RouteMapCdnNoteText ('www.amazon.com answered from Amazon CloudFront, a content delivery network (CDN), 2 ms away in Prague. ' +
+        "CDNs keep copies of large websites close to visitors, so this route ends at the nearest copy, not at the site's own servers.")
     $null = Wait-UiRegressionState { -not (Find-RouteElement AutomationId RouteMapZoomInButton).Current.IsEnabled } 'single-city fit at the closest zoom'
+    Show-RouteTargets @('RouteMapZoomInButton', 'RouteMapFitButton') 'single-city zoom controls'
     $null = Wait-RouteElement AutomationId RouteMapClosestZoomText 'single-city closest zoom notice'
     Show-RouteTargets @('RouteMapCanvas') 'CDN map'
     Save-RouteScreenshot 'cdn'
@@ -260,7 +267,7 @@ try {
     Wait-RouteResult $before 'unreachable.example.net' "Not reached $dot 30 hops"
     if ((Find-RouteElement AutomationId RouteMapTraceButton).Current.Name -cne 'Trace again') { throw 'The same destination offers Trace again.' }
     Assert-RouteHop 5 'Hop 5, 195.66.224.31, London, *'
-    if (Test-UiRegressionElementVisible (Find-RouteElement AutomationId RouteMapSilentHopsNote)) { throw 'Trailing unanswered hops are not followed by replies.' }
+    if (Find-RouteElement AutomationId RouteMapSilentHopsNote) { throw 'Trailing unanswered hops are not followed by replies.' }
     Save-RouteScreenshot 'unreached'
 
     $phase = Step-UiRegressionPhase $phase 'RouteMap/busy-lease' -Directory $ScreenshotDirectory

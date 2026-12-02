@@ -219,7 +219,7 @@ public static class ToolsLandingTestWindow
                 }
                 $focusState.Calls++
             }
-            $ids = @('SqlEditorCard', 'FingImportCard', 'SpeedTestCard', 'RouteMapCard', 'RoomMapCard', 'DatabaseBackupsCard')
+            $ids = @('SqlEditorCard', 'FingImportCard', 'SpeedTestCard', 'RoomMapCard', 'DatabaseBackupsCard', 'RouteMapCard')
             $Variant = 'high-contrast'
             $lookupState.Id = $ids[0]
             $rowGeometry.Top = 10

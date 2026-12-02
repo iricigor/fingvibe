@@ -20,8 +20,8 @@
     "DB-IP downloads fall back to the previous month, validate the database type and a sample record, refresh after 30 days, and keep the previous copy after truncated, invalid, wrong-type or failed downloads.",
     "CloudFront and Azure Front Door are labelled only from their published ranges, Google Cloud ranges are excluded from Google, and unknown networks get no CDN label.",
     "Smoothed links pass through every stop with handles capped at 40% of the shorter segment, never loop or overshoot, bend around unrelated stops on the less bundled side, and straight mode draws straight links.",
-    "Fit route and zoom stop at about 1,000 km across, zoom keeps its anchor fixed, and labels avoid each other and every marker.",
-    "Tools lists Route map between Speed test and Room map as a card and subtab, and the Route map capture traces the synthetic reference route.",
+    "Fit route and zoom stop at about 1,000 km across, zoom keeps its anchor fixed, the fitted route stays clear of map controls, and labels avoid each other, every marker and the controls.",
+    "Tools lists Route map after Database backups as its last card and subtab, so existing cards keep their places, and the Route map capture traces the synthetic reference route.",
     "The native Route map check covers invalid input, keyboard tracing, both map switches without retracing, pointer and keyboard zoom limits, the CDN route, cancellation, an unreached destination, a rejected busy trace, the narrow layout and high contrast."
   ]
 }

@@ -388,9 +388,9 @@
                         <NavigationViewItem x:Name="SqlEditorToolNavItem" Content="SQL editor" Tag="Tool:SqlEditor" />
                         <NavigationViewItem x:Name="FingImportToolNavItem" Content="Import from Fing" Tag="Tool:FingImport" />
                         <NavigationViewItem x:Name="SpeedTestToolNavItem" Content="Speed test" Tag="Tool:SpeedTest" />
-                        <NavigationViewItem x:Name="RouteMapToolNavItem" Content="Route map" Tag="Tool:RouteMap" />
                         <NavigationViewItem x:Name="RoomMapToolNavItem" Content="Room map" Tag="Tool:RoomMap" />
                         <NavigationViewItem x:Name="DatabaseBackupsToolNavItem" Content="Database backups" Tag="Tool:DatabaseBackups" />
+                        <NavigationViewItem x:Name="RouteMapToolNavItem" Content="Route map" Tag="Tool:RouteMap" />
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
             </NavigationView.MenuItems>

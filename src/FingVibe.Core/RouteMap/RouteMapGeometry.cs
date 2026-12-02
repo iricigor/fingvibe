@@ -94,7 +94,11 @@ public readonly record struct MapViewport(double CenterX, double CenterY, double
         (this with { CenterX = CenterX - dx / Scale, CenterY = CenterY - dy / Scale }).Clamp();
 
     /// <summary>Fits world points with padding; never zooms closer than the closest zoom.</summary>
-    public static MapViewport Fit(IReadOnlyCollection<MapPoint> points, double width, double height, double padding)
+    public static MapViewport Fit(IReadOnlyCollection<MapPoint> points, double width, double height, double padding) =>
+        Fit(points, width, height, new MapRect(padding, padding, width - 2 * padding, height - 2 * padding));
+
+    /// <summary>Fits world points inside <paramref name="area"/>, for example clear of map overlays.</summary>
+    public static MapViewport Fit(IReadOnlyCollection<MapPoint> points, double width, double height, MapRect area)
     {
         if (points.Count == 0) return World(width, height);
         var left = points.Min(point => point.X);
@@ -102,12 +106,14 @@ public readonly record struct MapViewport(double CenterX, double CenterY, double
         var top = points.Min(point => point.Y);
         var bottom = points.Max(point => point.Y);
         var centerY = (top + bottom) / 2;
-        var usableWidth = Math.Max(1, width - 2 * padding);
-        var usableHeight = Math.Max(1, height - 2 * padding);
+        var usableWidth = Math.Max(1, area.Width);
+        var usableHeight = Math.Max(1, area.Height);
         var scale = Math.Min(right - left < 1e-12 ? double.MaxValue : usableWidth / (right - left),
             bottom - top < 1e-12 ? double.MaxValue : usableHeight / (bottom - top));
-        scale = Math.Min(scale, MaximumScaleAt(centerY, width));
-        return new MapViewport((left + right) / 2, centerY, scale, width, height).Clamp();
+        scale = Math.Clamp(scale, MinimumScale(width, height), Math.Max(MinimumScale(width, height), MaximumScaleAt(centerY, width)));
+        var offsetX = area.Left + area.Width / 2 - width / 2;
+        var offsetY = area.Top + area.Height / 2 - height / 2;
+        return new MapViewport((left + right) / 2 - offsetX / scale, centerY - offsetY / scale, scale, width, height).Clamp();
     }
 
     /// <summary>A 1, 2 or 5 × 10ⁿ km bar no wider than <paramref name="maximumPixels"/>.</summary>
@@ -237,11 +243,12 @@ public static class MapLabelLayout
         [(1, -1), (1, 1), (-1, -1), (-1, 1), (1, 0), (-1, 0), (0, -1), (0, 1)];
 
     /// <summary>
-    /// Places each label in order without overlapping earlier labels or any marker, preferring nearby positions inside
-    /// the map. Leaders run from the marker edge to the label's nearest point.
+    /// Places each label in order without overlapping earlier labels, any marker or a reserved area (such as map
+    /// controls), preferring nearby positions inside the map. Leaders run from the marker edge to the label's
+    /// nearest point.
     /// </summary>
     public static IReadOnlyList<MapLabelPlacement> Place(IReadOnlyList<MapLabelRequest> requests, double width, double height,
-        double markerGap = 3)
+        IReadOnlyList<MapRect>? reserved = null, double markerGap = 3)
     {
         var placed = new List<MapRect>();
         var result = new List<MapLabelPlacement>();
@@ -256,6 +263,7 @@ public static class MapLabelLayout
                     var rect = Candidate(request, dx, dy, distance);
                     var penalty = placed.Sum(other => rect.OverlapArea(other))
                         + requests.Sum(marker => rect.IntersectsCircle(marker.Marker, marker.MarkerRadius + markerGap) ? 10_000 : 0)
+                        + (reserved?.Sum(area => rect.Intersects(area) ? 5_000 + rect.OverlapArea(area) : 0) ?? 0)
                         + Outside(rect, width, height) * 100;
                     if (penalty < leastPenalty)
                     {

@@ -263,8 +263,8 @@
     $toolSubtabs = @($toolsItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']") |
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
     $shellCode = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
-    if (($toolSubtabs -join ";") -cne ("SQL editor=Tool:SqlEditor;Import from Fing=Tool:FingImport;Speed test=Tool:SpeedTest;Route map=Tool:RouteMap;" +
-            "Room map=Tool:RoomMap;Database backups=Tool:DatabaseBackups") -or
+    if (($toolSubtabs -join ";") -cne ("SQL editor=Tool:SqlEditor;Import from Fing=Tool:FingImport;Speed test=Tool:SpeedTest;" +
+            "Room map=Tool:RoomMap;Database backups=Tool:DatabaseBackups;Route map=Tool:RouteMap") -or
         $navigation.SelectSingleNode(".//*[local-name()='NavigationViewItem' and @Tag='RoomMap']") -or
         $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
         $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
@@ -442,7 +442,7 @@
         throw "Tools cards must share two equal-width grid columns."
     }
     Assert-Equal @($cards | ForEach-Object { $_.GetAttribute("x:Name") }) `
-        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RouteMapCard", "RoomMapCard", "DatabaseBackupsCard") `
+        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RoomMapCard", "DatabaseBackupsCard", "RouteMapCard") `
         "Tools visual and keyboard row order"
     foreach ($card in $cards) {
         if ($card.GetAttribute("Grid.ColumnSpan") -notin @("", "1") -or

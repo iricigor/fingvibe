@@ -32,7 +32,7 @@ same list as a pop-up menu.
 
 Tool cards fill two equal-width columns, read left to right:
 **SQL editor** and **Import from Fing**, then **Speed test** and
-**Route map**, then **Room map** and **Database backups**.
+**Room map**, then **Database backups** and **Route map**.
 Scroll down in a small window to reach later cards. Keyboard focus follows
 that same order.
 
