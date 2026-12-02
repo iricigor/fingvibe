@@ -1176,9 +1176,13 @@
 <p>This is the smaller contributor section. App users can start with
 <a href="../install/">Install and update</a> instead.</p>
 <h2 id="build-prerequisites">Build prerequisites<a class="headerlink" href="#build-prerequisites" title="Permanent link">&para;</a></h2>
-<p>Use Windows 11, the .NET 8 SDK, and Visual Studio 2022 with the
+<p>Use Windows 11, the .NET 10 SDK, and Visual Studio 2026 (MSBuild 18) with the
 <strong>Windows application development</strong> workload or equivalent Windows SDK tools.
 The desktop UI is native WinUI 3.</p>
+<p><code>global.json</code> selects .NET 10 and rolls forward to the latest installed 10.0 SDK
+feature band, not to .NET 11. CI and release publishing also use .NET 10 and
+MSBuild 18. Core/script checks use PowerShell 7.6 or newer to load the .NET 10
+assemblies; Windows PowerShell remains in use for the existing native UI checks.</p>
 <p>From the repository root:</p>
 <div class="highlight"><pre><span></span><code><span class="n">dotnet</span> <span class="n">restore</span> <span class="n">FingVibe</span><span class="p">.</span><span class="n">sln</span>
 <span class="n">dotnet</span> <span class="n">run</span> <span class="p">-</span><span class="n">-project</span> <span class="n">src</span><span class="p">\</span><span class="n">FingVibe</span><span class="p">.</span><span class="n">App</span><span class="p">\</span><span class="n">FingVibe</span><span class="p">.</span><span class="n">App</span><span class="p">.</span><span class="n">csproj</span> <span class="n">-p</span><span class="p">:</span><span class="n">Platform</span><span class="p">=</span><span class="n">x64</span>
