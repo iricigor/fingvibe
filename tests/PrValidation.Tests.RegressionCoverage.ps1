@@ -22,6 +22,13 @@ Assert-Equal (Get-PrRegressionCategory -Paths @(
 foreach ($selector in @("pr-validation", "native-validation", "ui-review-scenarios", "native-pr-matrix")) {
     Assert-Equal ($plan.selectors.id -contains $selector) $true "CI-owned selector $selector cannot be removed"
 }
+Assert-Equal ($plan.requiredSelectors -contains "route-destinations") $false "Unrelated changes skip the destination DNS check"
+foreach ($destinationPath in @("src/FingVibe.Core/RouteMap/RouteDestinations.json", "tools/RouteDestinations/companies.json")) {
+    $destinationPlan = Get-PrRegressionPlan -RepositoryPath $repositoryPath -PullRequestBody $body `
+        -ChangedPaths @(".github/pr-regression-manifests/256.json", ".github/scripts/PrRegressionCoverage.ps1", $destinationPath) `
+        -CatalogPath $catalogPath
+    Assert-Equal ($destinationPlan.requiredSelectors -contains "route-destinations") $true "$destinationPath requires the destination DNS check"
+}
 Assert-Throws {
     Assert-PrRegressionNativeDispatch `
         -Selector ([pscustomobject]@{ id = "native-details-summary"; target = "details-summary" }) `

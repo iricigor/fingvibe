@@ -1,0 +1,263 @@
+= ZA South Africa
+www.tenet.ac.za|TENET research network|Research network
+www.uct.ac.za|University of Cape Town|University
+www.wits.ac.za|University of the Witwatersrand|University
+www.sun.ac.za|Stellenbosch University|University
+www.up.ac.za|University of Pretoria|University
+www.ukzn.ac.za|University of KwaZulu-Natal|University
+www.uj.ac.za|University of Johannesburg|University
+www.resbank.co.za|South African Reserve Bank|Central bank
+www.statssa.gov.za|Statistics South Africa|Statistics office
+www.csir.co.za|CSIR|Research
+www.ru.ac.za|Rhodes University|University
+= NA Namibia
+www.unam.edu.na|University of Namibia|University
+www.nust.na|Namibia University of Science and Technology|University
+www.bon.com.na|Bank of Namibia|Central bank
+nsa.org.na|Namibia Statistics Agency|Statistics office
+www.parliament.na|Parliament of Namibia|Parliament
+www.nbc.na|NBC|Broadcaster
+www.iul.ac.na|International University of Management|University
+www.gov.na|Government of Namibia|Government
+= BW Botswana
+www.ub.bw|University of Botswana|University
+www.biust.ac.bw|Botswana International University of Science and Technology|University
+www.bankofbotswana.bw|Bank of Botswana|Central bank
+www.statsbots.org.bw|Statistics Botswana|Statistics office
+www.parliament.gov.bw|Parliament of Botswana|Parliament
+www.gov.bw|Government of Botswana|Government
+www.buan.ac.bw|Botswana University of Agriculture and Natural Resources|University
+www.bitri.co.bw|BITRI|Research
+= LS Lesotho
+www.nul.ls|National University of Lesotho|University
+www.centralbank.org.ls|Central Bank of Lesotho|Central bank
+www.bos.gov.ls|Bureau of Statistics Lesotho|Statistics office
+www.parliament.ls|Parliament of Lesotho|Parliament
+www.gov.ls|Government of Lesotho|Government
+www.limkokwing.ac.ls|Limkokwing University, Lesotho|University
+www.lec.co.ls|Lesotho Electricity Company|Utility
+= SZ Eswatini
+www.uniswa.sz|University of Eswatini|University
+www.centralbank.org.sz|Central Bank of Eswatini|Central bank
+www.gov.sz|Government of Eswatini|Government
+www.sncu.ac.sz|Southern Africa Nazarene University|University
+www.eswatini.sz|Eswatini Tourism|Government
+www.sptc.co.sz|Eswatini Post and Telecommunications|Telecom
+www.eswatinibank.co.sz|Eswatini Bank|Bank
+= AO Angola
+www.uan.ao|Agostinho Neto University|University
+www.bna.ao|National Bank of Angola|Central bank
+www.ine.gov.ao|National Statistics Institute|Statistics office
+www.parlamento.ao|National Assembly of Angola|Parliament
+www.governo.gov.ao|Government of Angola|Government
+www.ucan.edu|Catholic University of Angola|University
+www.angop.ao|ANGOP|News agency
+www.tpa.ao|TPA|Broadcaster
+= CD DR Congo
+www.unikin.ac.cd|University of Kinshasa|University
+www.unilu.ac.cd|University of Lubumbashi|University
+www.bcc.cd|Central Bank of the Congo|Central bank
+www.ins.cd|National Institute of Statistics|Statistics office
+www.assemblee-nationale.cd|National Assembly of the DRC|Parliament
+www.presidence.cd|Presidency of the DRC|Government
+www.ucbukavu.ac.cd|Catholic University of Bukavu|University
+www.radiookapi.net|Radio Okapi|Broadcaster
+www.ucc.ac.cd|Catholic University of Congo|University
+= CG Republic of the Congo
+www.umng.cg|Marien Ngouabi University|University
+www.ins-congo.cg|National Institute of Statistics|Statistics office
+www.gouvernement.cg|Government of the Congo|Government
+www.assemblee-nationale.cg|National Assembly of the Congo|Parliament
+www.acicongo.cg|Congolese Information Agency|News agency
+www.congotelecom.cg|Congo Telecom|Telecom
+= GA Gabon
+www.univ-uob.ga|Omar Bongo University|University
+www.usttb.ga|University of Science and Technology of Masuku|University
+www.presidence.ga|Presidency of Gabon|Government
+www.assemblee-nationale.ga|National Assembly of Gabon|Parliament
+www.agpgabon.ga|Gabonese Press Agency|News agency
+www.dgs.ga|Directorate General of Statistics|Statistics office
+= GQ Equatorial Guinea
+www.unge.gq|National University of Equatorial Guinea|University
+www.guineaecuatorialpress.com|Equatorial Guinea press office|Government
+www.getesa.gq|GETESA|Telecom
+www.inege.gq|INEGE|Statistics office
+www.gq.gov|Government of Equatorial Guinea|Government
+= ST São Tomé and Príncipe
+www.bcstp.st|Central Bank of São Tomé and Príncipe|Central bank
+www.ine.st|National Statistics Institute|Statistics office
+www.usta.st|University of São Tomé and Príncipe|University
+www.parlamento.st|National Assembly|Parliament
+www.gov.st|Government of São Tomé and Príncipe|Government
+www.stpdigital.st|STP Digital|Government
+www.cst.st|CST|Telecom
+= CM Cameroon
+www.uy1.uninet.cm|University of Yaoundé I|University
+www.univ-dschang.org|University of Dschang|University
+www.univ-douala.com|University of Douala|University
+www.ins-cameroun.cm|National Institute of Statistics|Statistics office
+www.assnat.cm|National Assembly of Cameroon|Parliament
+www.prc.cm|Presidency of Cameroon|Government
+www.crtv.cm|CRTV|Broadcaster
+www.ubuea.cm|University of Buea|University
+www.camtel.cm|CAMTEL|Telecom
+= CF Central African Republic
+www.univ-bangui.org|University of Bangui|University
+www.icasees.org|ICASEES|Statistics office
+www.presidence.cf|Presidency of the Central African Republic|Government
+www.assemblee-nationale.cf|National Assembly|Parliament
+www.radiondekeluka.org|Radio Ndeke Luka|Broadcaster
+www.acap.cf|Central African Press Agency|News agency
+= TD Chad
+www.univ-ndjamena.td|University of N'Djamena|University
+www.inseed.td|INSEED Chad|Statistics office
+www.presidence.td|Presidency of Chad|Government
+www.assemblee-nationale.td|National Assembly of Chad|Parliament
+www.sotel.td|Sotel Tchad|Telecom
+= NG Nigeria
+www.ngren.edu.ng|NgREN research network|Research network
+www.unilag.edu.ng|University of Lagos|University
+www.ui.edu.ng|University of Ibadan|University
+www.unn.edu.ng|University of Nigeria, Nsukka|University
+abu.edu.ng|Ahmadu Bello University|University
+www.oauife.edu.ng|Obafemi Awolowo University|University
+www.cbn.gov.ng|Central Bank of Nigeria|Central bank
+www.nigerianstat.gov.ng|National Bureau of Statistics|Statistics office
+www.covenantuniversity.edu.ng|Covenant University|University
+www.futa.edu.ng|Federal University of Technology Akure|University
+= NE Niger
+www.uam.edu.ne|Abdou Moumouni University|University
+www.stat-niger.org|National Institute of Statistics|Statistics office
+www.presidence.ne|Presidency of Niger|Government
+www.assemblee.ne|National Assembly of Niger|Parliament
+www.anp.ne|Nigerien Press Agency|News agency
+www.ortn.ne|ORTN|Broadcaster
+www.niger-telecoms.ne|Niger Telecoms|Telecom
+= BJ Benin
+www.uac.bj|University of Abomey-Calavi|University
+www.univ-parakou.bj|University of Parakou|University
+www.insae.bj|INStaD|Statistics office
+www.assemblee-nationale.bj|National Assembly of Benin|Parliament
+www.gouv.bj|Government of Benin|Government
+www.ortb.bj|ORTB|Broadcaster
+www.benintelecoms.bj|Benin Telecoms|Telecom
+www.ifri-uac.bj|IFRI|University
+= TG Togo
+www.univ-lome.tg|University of Lomé|University
+www.univ-kara.org|University of Kara|University
+www.inseed.tg|INSEED Togo|Statistics office
+www.assemblee-nationale.tg|National Assembly of Togo|Parliament
+www.republiquetogolaise.com|Government of Togo|Government
+www.togocom.tg|Togocom|Telecom
+www.atop.tg|Togolese Press Agency|News agency
+= GH Ghana
+www.garen.edu.gh|GARNET research network|Research network
+www.ug.edu.gh|University of Ghana|University
+www.knust.edu.gh|Kwame Nkrumah University of Science and Technology|University
+ucc.edu.gh|University of Cape Coast|University
+www.bog.gov.gh|Bank of Ghana|Central bank
+statsghana.gov.gh|Ghana Statistical Service|Statistics office
+www.parliament.gh|Parliament of Ghana|Parliament
+www.ashesi.edu.gh|Ashesi University|University
+www.uds.edu.gh|University for Development Studies|University
+= CI Côte d'Ivoire
+www.univ-fhb.edu.ci|Félix Houphouët-Boigny University|University
+www.inphb.ci|INP-HB|University
+www.ins.ci|National Institute of Statistics|Statistics office
+www.assnat.ci|National Assembly of Côte d'Ivoire|Parliament
+www.gouv.ci|Government of Côte d'Ivoire|Government
+www.rti.ci|RTI|Broadcaster
+www.aip.ci|Ivorian Press Agency|News agency
+www.univ-ao.edu.ci|Alassane Ouattara University|University
+www.snder.ci|SNDER research network|Research network
+= BF Burkina Faso
+www.univ-ouaga.bf|Joseph Ki-Zerbo University|University
+www.insd.bf|INSD Burkina Faso|Statistics office
+www.presidencedufaso.bf|Presidency of Burkina Faso|Government
+www.gouvernement.gov.bf|Government of Burkina Faso|Government
+www.rtb.bf|RTB|Broadcaster
+www.aib.media|Burkinabè Information Agency|News agency
+www.univ-bobo.bf|Nazi Boni University|University
+www.fasorenet.bf|FasoREN research network|Research network
+= ML Mali
+www.usttb.edu.ml|University of Sciences, Techniques and Technologies of Bamako|University
+www.instat-mali.org|INSTAT Mali|Statistics office
+www.koulouba.ml|Presidency of Mali|Government
+www.ortm.ml|ORTM|Broadcaster
+www.amap.ml|Malian Press Agency|News agency
+www.marenet.ml|MaliREN research network|Research network
+www.orangemali.com|Orange Mali|Telecom
+= SN Senegal
+www.ucad.sn|Cheikh Anta Diop University|University
+www.ugb.sn|Gaston Berger University|University
+www.ansd.sn|ANSD|Statistics office
+www.presidence.sn|Presidency of Senegal|Government
+www.rts.sn|RTS|Broadcaster
+www.aps.sn|Senegalese Press Agency|News agency
+www.snrec.sn|SnRER research network|Research network
+www.uasz.sn|Assane Seck University|University
+= GM Gambia
+www.utg.edu.gm|University of The Gambia|University
+www.cbg.gm|Central Bank of The Gambia|Central bank
+www.gbosdata.org|Gambia Bureau of Statistics|Statistics office
+www.assembly.gov.gm|National Assembly of The Gambia|Parliament
+www.statehouse.gov.gm|State House|Government
+www.grts.gm|GRTS|Broadcaster
+www.gamtel.gm|Gamtel|Telecom
+= GW Guinea-Bissau
+www.uac-gb.com|Amílcar Cabral University|University
+www.stat-guinebissau.com|National Statistics Institute|Statistics office
+www.parlamento.gw|National People's Assembly|Parliament
+www.gov.gw|Government of Guinea-Bissau|Government
+www.anp.gw|Guinea-Bissau News Agency|News agency
+= GN Guinea
+www.uganc.edu.gn|Gamal Abdel Nasser University of Conakry|University
+www.bcrg-guinee.org|Central Bank of Guinea|Central bank
+www.stat-guinee.org|National Statistics Institute|Statistics office
+www.presidence.gov.gn|Presidency of Guinea|Government
+www.rtg.gov.gn|RTG|Broadcaster
+www.agp.gov.gn|Guinean Press Agency|News agency
+www.guinee-telecom.gn|Guinée Telecom|Telecom
+= SL Sierra Leone
+www.usl.edu.sl|University of Sierra Leone|University
+www.njala.edu.sl|Njala University|University
+www.bsl.gov.sl|Bank of Sierra Leone|Central bank
+www.statistics.sl|Statistics Sierra Leone|Statistics office
+www.parliament.gov.sl|Parliament of Sierra Leone|Parliament
+www.statehouse.gov.sl|State House|Government
+www.slbc.sl|SLBC|Broadcaster
+www.fbc.edu.sl|Fourah Bay College|University
+= LR Liberia
+www.ul.edu.lr|University of Liberia|University
+www.cbl.org.lr|Central Bank of Liberia|Central bank
+www.lisgis.gov.lr|LISGIS|Statistics office
+www.legislature.gov.lr|Legislature of Liberia|Parliament
+www.emansion.gov.lr|Executive Mansion|Government
+www.cuttington.edu.lr|Cuttington University|University
+www.lbs.gov.lr|Liberia Broadcasting System|Broadcaster
+= CV Cabo Verde
+www.unicv.edu.cv|University of Cabo Verde|University
+www.bcv.cv|Bank of Cabo Verde|Central bank
+www.ine.cv|National Statistics Institute|Statistics office
+www.parlamento.cv|National Assembly of Cabo Verde|Parliament
+www.governo.cv|Government of Cabo Verde|Government
+www.rtc.cv|RTC|Broadcaster
+www.inforpress.cv|Inforpress|News agency
+www.unipiaget.cv|Jean Piaget University of Cabo Verde|University
+= MR Mauritania
+www.una.mr|University of Nouakchott|University
+www.bcm.mr|Central Bank of Mauritania|Central bank
+www.ansade.mr|ANSADE|Statistics office
+www.assemblee-nationale.mr|National Assembly of Mauritania|Parliament
+www.presidence.mr|Presidency of Mauritania|Government
+www.ami.mr|Mauritanian News Agency|News agency
+www.mauritel.mr|Mauritel|Telecom
+= EH Western Sahara
+www.spsrasd.info|Sahara Press Service|News agency
+= SH Saint Helena
+www.sainthelena.gov.sh|St Helena Government|Government
+www.sthelenatourism.com|St Helena Tourism|Government
+www.sams.sh|SAMS Radio|Broadcaster
+www.ascension.gov.ac|Ascension Island Government|Government
+www.tristandc.com|Tristan da Cunha Government|Government
+www.sure.co.sh|Sure South Atlantic|Telecom

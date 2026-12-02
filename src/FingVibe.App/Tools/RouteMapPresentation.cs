@@ -6,6 +6,14 @@ namespace FingVibe.App;
 internal sealed record RouteHopRow(int Number, string AddressText, string PlaceText, string? CdnTag, string RoundtripText,
     bool IsAnswered, bool IsFlagged, string AccessibleText);
 
+/// <summary>One autocomplete suggestion; the first row of each group carries its heading.</summary>
+internal sealed record RouteSuggestionRow(string Hostname, string Name, string Detail, string? GroupHeader, string? GroupNote,
+    string AccessibleText)
+{
+    // The suggestion list names its items with ToString, so screen readers hear the whole suggestion.
+    public override string ToString() => AccessibleText;
+}
+
 /// <summary>Text for the Route map page; the hop list conveys everything the map shows.</summary>
 internal static class RouteMapPresentation
 {
@@ -131,6 +139,41 @@ internal static class RouteMapPresentation
 
     public static string Milliseconds(double value) =>
         value < 1 ? "<1 ms" : $"{Math.Round(value).ToString("0", CultureInfo.CurrentCulture)} ms";
+
+    public static IReadOnlyList<RouteSuggestionRow> SuggestionRows(IReadOnlyList<RouteDestinationMatch> matches)
+    {
+        var rows = new List<RouteSuggestionRow>(matches.Count);
+        string? previous = null;
+        foreach (var match in matches)
+        {
+            var entry = match.Entry;
+            var first = match.GroupName != previous;
+            previous = match.GroupName;
+            var company = match.CountryCode is null;
+            var valueDate = company && DateOnly.TryParseExact(entry.MarketValueDate, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var parsed) ? parsed : (DateOnly?)null;
+            var detail = company
+                ? $"{MarketValue(entry.MarketValueUsd, spoken: false)} · {valueDate?.ToString("MMM yyyy", CultureInfo.CurrentCulture)}"
+                : entry.City ?? string.Empty;
+            var note = !first ? null : company ? "By market value on the date shown · Wikidata"
+                : $"Representative destinations · located in {match.GroupName}";
+            var spoken = company
+                ? $"{entry.Hostname}, {entry.Name}, number {entry.Rank} of the {RouteDestinationCatalog.CompaniesGroupName.ToLowerInvariant()}, "
+                  + $"market value {MarketValue(entry.MarketValueUsd, spoken: true)} on {valueDate?.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)}"
+                : $"{entry.Hostname}, {entry.Name}, {entry.City}, {match.GroupName}";
+            rows.Add(new(entry.Hostname, entry.Name, detail, first ? match.GroupName : null, note, spoken));
+        }
+        return rows;
+    }
+
+    public static string MarketValue(long? usd, bool spoken)
+    {
+        if (usd is not { } value) return string.Empty;
+        var (amount, shortUnit, longUnit) = value >= 1_000_000_000_000 ? (value / 1e12, "T", "trillion")
+            : value >= 1_000_000_000 ? (value / 1e9, "B", "billion") : (value / 1e6, "M", "million");
+        var number = amount.ToString(amount >= 100 ? "0" : "0.#", CultureInfo.CurrentCulture);
+        return spoken ? $"{number} {longUnit} US dollars" : $"${number}{shortUnit}";
+    }
 
     private static string Name(DbIpDatabaseKind kind) => kind == DbIpDatabaseKind.City ? "City" : "ASN";
 }

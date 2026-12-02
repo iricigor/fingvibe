@@ -12,7 +12,9 @@ address and shows estimated hop locations on a zoomable world map.
 ## Trace a destination
 
 1. Open **Tools > Route map**.
-2. Enter a hostname, such as `www.example.com`, or an IPv4 address.
+2. Enter a hostname, such as `www.example.com`, or an IPv4 address. You can
+   also type a country, organization or hostname and choose a
+   [suggestion](#destination-suggestions).
 3. Choose **Trace**, or press Enter. Choose **Cancel** to stop.
 
 FingVibe resolves a hostname **once**, then traces and locates that exact IPv4
@@ -29,6 +31,53 @@ the speed test, so they never overlap. If another measurement is running, the
 trace is refused with an explanation; it isn't queued. Leaving the page, Back
 and closing FingVibe stop the probes. A cancelled trace keeps the hops measured
 so far.
+
+## Destination suggestions
+
+As you type in the destination box, Route map suggests destinations from a
+list bundled with FingVibe. Search matches the country, organization or
+hostname, ignoring case and accents. Suggestions are grouped by country, with
+one more group, **World's largest companies**.
+
+- Use the arrow keys to move through suggestions, and Enter or a click to
+  choose one. Escape closes the list. Screen readers announce each suggestion's
+  hostname, organization, place and group.
+- Choosing a suggestion only fills the destination box. The trace starts when
+  you choose **Trace** or press Enter again.
+- You can still enter any hostname or IPv4 address.
+
+### How suggestions are chosen
+
+**Countries:** up to five representative destinations likely hosted in each
+country, such as research networks, universities, central banks, statistics
+offices and parliaments. They aren't the most popular sites used there, and
+there are no country versions of global brands. Each entry was kept only when,
+at curation time:
+
+- every IPv4 address it resolved to was located by DB-IP Lite in that country;
+- none of those addresses belonged to a known CDN; and
+- the connection time from the curator's PC was physically possible for that
+  location, using the same light-speed limit as
+  [suspicious hops](#exclude-suspicious-hops). The curator's own location is
+  estimated from their public address, so a VPN exit counts.
+
+Many large sites answer from CDN copies or are hosted abroad, so some countries
+have fewer than five entries and some have none.
+
+**World's largest companies:** the 100 largest publicly traded companies by
+market value, according to each company's most recent market value in
+Wikidata. The suggestion shows that value and its date; dates range from 2014
+to 2026, so this is a dated snapshot, not a live ranking. Values in other
+currencies were converted to US dollars at European Central Bank reference
+rates on 1 December 2026, for ranking only. The list was reviewed by hand:
+exchanges, cryptocurrencies, delisted or dissolved companies, duplicates,
+undated values and clearly impossible values were removed. Most of these
+websites answer from a nearby CDN copy, which the map labels.
+
+Each entry records its source and verification date. Pull requests that change
+the list check that every hostname still resolves in DNS; they don't recheck
+hosting location or CDN use. Sources: **IP Geolocation by DB-IP** (CC BY 4.0)
+for curation checks, and **Wikidata** (CC0) for the company list.
 
 ## Location databases
 
@@ -133,5 +182,5 @@ Both switches only change the drawing; they don't trace again. Links are dashed
 across unknown or excluded hops.
 
 See [Privacy](privacy.md) for the requests involved, and the notices in
-`Assets\RouteMap\THIRD_PARTY_NOTICES.txt` for DB-IP, Natural Earth and the
+`Assets\RouteMap\THIRD_PARTY_NOTICES.txt` for DB-IP, Natural Earth, Wikidata and the
 MaxMind DB reader.

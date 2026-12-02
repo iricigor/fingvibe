@@ -1,0 +1,264 @@
+# Self-hosted alternatives for countries whose first choices answer from CDNs or other countries.
+= US United States
+www.es.net|ESnet research network|Research network
+www.ornl.gov|Oak Ridge National Laboratory|Research
+www.fnal.gov|Fermilab|Research
+www.bnl.gov|Brookhaven National Laboratory|Research
+www.anl.gov|Argonne National Laboratory|Research
+www.lanl.gov|Los Alamos National Laboratory|Research
+www.llnl.gov|Lawrence Livermore National Laboratory|Research
+www.ucar.edu|UCAR|Research
+www.psc.edu|Pittsburgh Supercomputing Center|Research
+www.sdsc.edu|San Diego Supercomputer Center|Research
+www.cornell.edu|Cornell University|University
+www.washington.edu|University of Washington|University
+www.purdue.edu|Purdue University|University
+www.gatech.edu|Georgia Institute of Technology|University
+www.columbia.edu|Columbia University|University
+www.princeton.edu|Princeton University|University
+www.umn.edu|University of Minnesota|University
+www.utah.edu|University of Utah|University
+www.rice.edu|Rice University|University
+www.caida.org|CAIDA|Research
+= GB United Kingdom
+www.st-andrews.ac.uk|University of St Andrews|University
+www.soton.ac.uk|University of Southampton|University
+www.york.ac.uk|University of York|University
+www.lancaster.ac.uk|Lancaster University|University
+www.bath.ac.uk|University of Bath|University
+www.durham.ac.uk|Durham University|University
+www.abdn.ac.uk|University of Aberdeen|University
+www.dundee.ac.uk|University of Dundee|University
+www.qub.ac.uk|Queen's University Belfast|University
+www.stfc.ac.uk|Science and Technology Facilities Council|Research
+www.npl.co.uk|National Physical Laboratory|Research
+www.linx.net|London Internet Exchange|Internet exchange
+www.leeds.ac.uk|University of Leeds|University
+www.sheffield.ac.uk|University of Sheffield|University
+www.liverpool.ac.uk|University of Liverpool|University
+= CA Canada
+www.usask.ca|University of Saskatchewan|University
+www.umanitoba.ca|University of Manitoba|University
+www.uottawa.ca|University of Ottawa|University
+www.yorku.ca|York University|University
+www.mun.ca|Memorial University of Newfoundland|University
+www.dal.ca|Dalhousie University|University
+www.unb.ca|University of New Brunswick|University
+www.uvic.ca|University of Victoria|University
+www.sfu.ca|Simon Fraser University|University
+www.ulaval.ca|Université Laval|University
+www.usherbrooke.ca|Université de Sherbrooke|University
+www.triumf.ca|TRIUMF|Research
+www.torix.ca|Toronto Internet Exchange|Internet exchange
+= AU Australia
+www.utas.edu.au|University of Tasmania|University
+www.uts.edu.au|University of Technology Sydney|University
+www.rmit.edu.au|RMIT University|University
+www.curtin.edu.au|Curtin University|University
+www.griffith.edu.au|Griffith University|University
+www.deakin.edu.au|Deakin University|University
+www.newcastle.edu.au|University of Newcastle|University
+www.uow.edu.au|University of Wollongong|University
+www.jcu.edu.au|James Cook University|University
+www.flinders.edu.au|Flinders University|University
+www.qut.edu.au|Queensland University of Technology|University
+www.nci.org.au|National Computational Infrastructure|Research
+www.pawsey.org.au|Pawsey Supercomputing Research Centre|Research
+www.bom.gov.au|Bureau of Meteorology|Government
+www.ansto.gov.au|ANSTO|Research
+= NZ New Zealand
+www.aut.ac.nz|Auckland University of Technology|University
+www.lincoln.ac.nz|Lincoln University|University
+www.niwa.co.nz|NIWA|Research
+www.gns.cri.nz|GNS Science|Research
+www.landcareresearch.co.nz|Manaaki Whenua Landcare Research|Research
+www.esr.cri.nz|ESR|Research
+www.internetnz.nz|InternetNZ|Internet registry
+www.parliament.nz|New Zealand Parliament|Parliament
+www.linz.govt.nz|Land Information New Zealand|Government
+www.eit.ac.nz|Eastern Institute of Technology|University
+www.ara.ac.nz|Ara Institute of Canterbury|University
+www.wintec.ac.nz|Wintec|University
+= SG Singapore
+www.singaporetech.edu.sg|Singapore Institute of Technology|University
+www.suss.edu.sg|Singapore University of Social Sciences|University
+www.sp.edu.sg|Singapore Polytechnic|University
+www.np.edu.sg|Ngee Ann Polytechnic|University
+www.tp.edu.sg|Temasek Polytechnic|University
+www.nyp.edu.sg|Nanyang Polytechnic|University
+www.rp.edu.sg|Republic Polytechnic|University
+www.sgix.sg|Singapore Internet Exchange|Internet exchange
+www.duke-nus.edu.sg|Duke-NUS Medical School|University
+www.parliament.gov.sg|Parliament of Singapore|Parliament
+= PH Philippines
+www.asti.dost.gov.ph|DOST Advanced Science and Technology Institute|Research
+www.uplb.edu.ph|University of the Philippines Los Baños|University
+www.mmsu.edu.ph|Mariano Marcos State University|University
+www.msuiit.edu.ph|MSU-Iligan Institute of Technology|University
+www.usc.edu.ph|University of San Carlos|University
+www.xu.edu.ph|Xavier University – Ateneo de Cagayan|University
+www.addu.edu.ph|Ateneo de Davao University|University
+www.cmu.edu.ph|Central Mindanao University|University
+www.slu.edu.ph|Saint Louis University, Baguio|University
+www.pup.edu.ph|Polytechnic University of the Philippines|University
+www.senate.gov.ph|Senate of the Philippines|Parliament
+www.congress.gov.ph|House of Representatives of the Philippines|Parliament
+= HK Hong Kong
+www.eduhk.hk|Education University of Hong Kong|University
+www.hkmu.edu.hk|Hong Kong Metropolitan University|University
+www.hsu.edu.hk|Hang Seng University of Hong Kong|University
+www.vtc.edu.hk|Vocational Training Council|University
+www.hkix.net|Hong Kong Internet Exchange|Internet exchange
+www.hkirc.hk|Hong Kong Internet Registration Corporation|Internet registry
+www.hko.gov.hk|Hong Kong Observatory|Government
+www.legco.gov.hk|Legislative Council of Hong Kong|Parliament
+www.hkpl.gov.hk|Hong Kong Public Libraries|Library
+= IQ Iraq
+uokerbala.edu.iq|University of Kerbala|University
+uodiyala.edu.iq|University of Diyala|University
+www.uoanbar.edu.iq|University of Anbar|University
+www.uobabylon.edu.iq|University of Babylon|University
+uowasit.edu.iq|University of Wasit|University
+uomustansiriyah.edu.iq|Mustansiriyah University|University
+nahrainuniv.edu.iq|Al-Nahrain University|University
+ukh.edu.krd|University of Kurdistan Hewlêr|University
+www.uod.ac|University of Duhok|University
+koyauniversity.org|Koya University|University
+uokirkuk.edu.iq|University of Kirkuk|University
+www.itpc.gov.iq|Iraqi Telecommunications and Post Company|Telecom
+= QA Qatar
+www.mofa.gov.qa|Ministry of Foreign Affairs of Qatar|Government
+www.hukoomi.gov.qa|Hukoomi government portal|Government
+www.ashghal.gov.qa|Ashghal Public Works Authority|Government
+www.km.qa|Kahramaa|Utility
+www.qcert.org|Q-CERT|Government
+www.mme.gov.qa|Ministry of Municipality|Government
+www.ooredoo.qa|Ooredoo Qatar|Telecom
+= JM Jamaica
+www.jis.gov.jm|Jamaica Information Service|Government
+www.mof.gov.jm|Ministry of Finance and the Public Service|Government
+www.jamaicatax.gov.jm|Tax Administration Jamaica|Government
+www.ucc.edu.jm|University of the Commonwealth Caribbean|University
+www.jps.com.jm|Jamaica Public Service|Utility
+= DO Dominican Republic
+www.uapa.edu.do|Open University for Adults|University
+www.utesa.edu|Technological University of Santiago|University
+www.dgii.gov.do|General Directorate of Internal Taxes|Government
+www.poderjudicial.gob.do|Judicial Branch of the Dominican Republic|Government
+www.jce.gob.do|Central Electoral Board|Government
+www.indotel.gob.do|INDOTEL|Government
+= GT Guatemala
+www.umg.edu.gt|Mariano Gálvez University|University
+www.sat.gob.gt|Tax Administration Superintendency|Government
+www.minfin.gob.gt|Ministry of Public Finance|Government
+www.tse.org.gt|Supreme Electoral Tribunal|Government
+www.oj.gob.gt|Judicial Branch of Guatemala|Government
+www.mineduc.gob.gt|Ministry of Education|Government
+= HN Honduras
+www.unicah.edu|Catholic University of Honduras|University
+www.ujcv.edu.hn|José Cecilio del Valle University|University
+www.sefin.gob.hn|Ministry of Finance|Government
+www.poderjudicial.gob.hn|Judicial Branch of Honduras|Government
+www.sar.gob.hn|Revenue Administration Service|Government
+= NI Nicaragua
+www.unanleon.edu.ni|UNAN-León|University
+www.una.edu.ni|National Agrarian University|University
+www.poderjudicial.gob.ni|Judicial Branch of Nicaragua|Government
+www.dgi.gob.ni|General Directorate of Revenue|Government
+www.upoli.edu.ni|Polytechnic University of Nicaragua|University
+= CY Cyprus
+www.frederick.ac.cy|Frederick University|University
+www.euc.ac.cy|European University Cyprus|University
+www.uclancyprus.ac.cy|UCLan Cyprus|University
+www.mof.gov.cy|Ministry of Finance of Cyprus|Government
+www.cyta.com.cy|Cyta|Telecom
+www.moi.gov.cy|Ministry of Interior of Cyprus|Government
+= MT Malta
+www.mfin.gov.mt|Ministry for Finance|Government
+www.mfsa.mt|Malta Financial Services Authority|Government
+www.mita.gov.mt|Malta Information Technology Agency|Government
+www.ican.mt|ICAN|Government
+www.go.com.mt|GO|Telecom
+= GB United Kingdom
+www.ukri.org|UK Research and Innovation|Research
+= KW Kuwait
+www.moe.edu.kw|Ministry of Education of Kuwait|Government
+www.mof.gov.kw|Ministry of Finance of Kuwait|Government
+www.citra.gov.kw|CITRA|Government
+www.kna.gov.kw|Kuwait News Agency|News agency
+= AL Albania
+www.ubt.edu.al|Agricultural University of Tirana|University
+www.uniel.edu.al|University of Elbasan|University
+www.unishk.edu.al|University of Shkodër|University
+www.akshi.gov.al|National Agency for Information Society|Government
+www.tatime.gov.al|General Directorate of Taxation|Government
+= TN Tunisia
+www.utc.rnu.tn|University of Tunis|University
+www.uma.rnu.tn|University of Manouba|University
+www.ati.tn|Tunisian Internet Agency|Internet registry
+www.finances.gov.tn|Ministry of Finance of Tunisia|Government
+www.tunisietelecom.tn|Tunisie Telecom|Telecom
+= EE Estonia
+www.ria.ee|Information System Authority|Government
+www.emta.ee|Estonian Tax and Customs Board|Government
+www.eesti.ee|eesti.ee state portal|Government
+= IE Ireland
+www.tus.ie|Technological University of the Shannon|University
+www.setu.ie|South East Technological University|University
+www.mtu.ie|Munster Technological University|University
+www.tudublin.ie|Technological University Dublin|University
+www.atu.ie|Atlantic Technological University|University
+www.ria.ie|Royal Irish Academy|Research
+www.dias.ie|Dublin Institute for Advanced Studies|Research
+= DK Denmark
+www.cbs.dk|Copenhagen Business School|University
+www.itu.dk|IT University of Copenhagen|University
+www.dmi.dk|Danish Meteorological Institute|Government
+= CO Colombia
+www.unicauca.edu.co|University of Cauca|University
+www.utp.edu.co|Technological University of Pereira|University
+www.unicartagena.edu.co|University of Cartagena|University
+www.uniquindio.edu.co|University of Quindío|University
+www.ut.edu.co|University of Tolima|University
+= PE Peru
+www.unitru.edu.pe|National University of Trujillo|University
+www.unap.edu.pe|National University of the Altiplano|University
+www.unsaac.edu.pe|National University of San Antonio Abad|University
+www.igp.gob.pe|Geophysical Institute of Peru|Research
+= PA Panama
+www.unachi.ac.pa|Autonomous University of Chiriquí|University
+www.css.gob.pa|Social Security Fund of Panama|Government
+www.mef.gob.pa|Ministry of Economy and Finance|Government
+www.tribunal-electoral.gob.pa|Electoral Tribunal|Government
+= PR Puerto Rico
+www.upra.edu|University of Puerto Rico at Arecibo|University
+www.uprh.edu|University of Puerto Rico at Humacao|University
+www.uagm.edu|Ana G. Méndez University|University
+www.pupr.edu|Polytechnic University of Puerto Rico|University
+= NZ New Zealand
+www.ird.govt.nz|Inland Revenue|Government
+www.nzqa.govt.nz|NZ Qualifications Authority|Government
+www.metservice.com|MetService|Government
+www.rnz.co.nz|RNZ|Broadcaster
+www.tvnz.co.nz|TVNZ|Broadcaster
+www.ecan.govt.nz|Environment Canterbury|Government
+www.aucklandcouncil.govt.nz|Auckland Council|Government
+www.wellington.govt.nz|Wellington City Council|Government
+www.ccc.govt.nz|Christchurch City Council|Government
+www.dunedin.govt.nz|Dunedin City Council|Government
+www.toiohomai.ac.nz|Toi Ohomai Institute of Technology|University
+www.unitec.ac.nz|Unitec|University
+www.op.ac.nz|Otago Polytechnic|University
+www.nmit.ac.nz|Nelson Marlborough Institute of Technology|University
+www.sit.ac.nz|Southern Institute of Technology|University
+www.chorus.co.nz|Chorus|Telecom
+= SG Singapore
+www.sgnic.sg|Singapore Network Information Centre|Internet registry
+www.imda.gov.sg|Infocomm Media Development Authority|Government
+www.ite.edu.sg|Institute of Technical Education|University
+www.lasalle.edu.sg|LASALLE College of the Arts|University
+www.nafa.edu.sg|Nanyang Academy of Fine Arts|University
+www.sim.edu.sg|Singapore Institute of Management|University
+www.jcu.edu.sg|James Cook University Singapore|University
+www.starhub.com|StarHub|Telecom
+www.m1.com.sg|M1|Telecom

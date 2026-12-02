@@ -1,0 +1,216 @@
+# Candidate destinations: "= CC Country name", then "hostname|Organization|Category".
+# Order is preference. Curation keeps the first five that pass every check.
+= ES Spain
+www.rediris.es|RedIRIS research and education network|Research network
+www.upm.es|Technical University of Madrid|University
+www.ucm.es|Complutense University of Madrid|University
+www.uv.es|University of Valencia|University
+www.us.es|University of Seville|University
+www.ub.edu|University of Barcelona|University
+www.bne.es|National Library of Spain|Library
+www.csic.es|Spanish National Research Council|Research
+www.uam.es|Autonomous University of Madrid|University
+= PT Portugal
+www.fccn.pt|FCCN research network|Research network
+www.ulisboa.pt|University of Lisbon|University
+www.up.pt|University of Porto|University
+www.uc.pt|University of Coimbra|University
+www.uminho.pt|University of Minho|University
+www.bportugal.pt|Bank of Portugal|Central bank
+www.bnportugal.gov.pt|National Library of Portugal|Library
+www.ua.pt|University of Aveiro|University
+= FR France
+www.renater.fr|RENATER research network|Research network
+www.sorbonne-universite.fr|Sorbonne University|University
+www.cnrs.fr|French National Centre for Scientific Research|Research
+www.bnf.fr|National Library of France|Library
+www.univ-grenoble-alpes.fr|Grenoble Alpes University|University
+www.universite-paris-saclay.fr|Paris-Saclay University|University
+www.insee.fr|INSEE statistics office|Statistics office
+www.unistra.fr|University of Strasbourg|University
+www.univ-lyon1.fr|Claude Bernard University Lyon 1|University
+= BE Belgium
+www.belnet.be|Belnet research network|Research network
+www.kuleuven.be|KU Leuven|University
+www.ugent.be|Ghent University|University
+www.uliege.be|University of Liège|University
+www.ulb.be|Université libre de Bruxelles|University
+www.uantwerpen.be|University of Antwerp|University
+www.kbr.be|Royal Library of Belgium|Library
+www.vub.be|Vrije Universiteit Brussel|University
+= NL Netherlands
+www.surf.nl|SURF research network|Research network
+www.uva.nl|University of Amsterdam|University
+www.tudelft.nl|Delft University of Technology|University
+www.uu.nl|Utrecht University|University
+www.rug.nl|University of Groningen|University
+www.universiteitleiden.nl|Leiden University|University
+www.kb.nl|National Library of the Netherlands|Library
+www.ru.nl|Radboud University|University
+www.vu.nl|Vrije Universiteit Amsterdam|University
+= LU Luxembourg
+www.restena.lu|RESTENA research network|Research network
+www.uni.lu|University of Luxembourg|University
+www.list.lu|Luxembourg Institute of Science and Technology|Research
+www.bcl.lu|Central Bank of Luxembourg|Central bank
+www.bnl.lu|National Library of Luxembourg|Library
+www.statec.lu|STATEC statistics office|Statistics office
+www.chd.lu|Chamber of Deputies|Parliament
+www.liser.lu|Luxembourg Institute of Socio-Economic Research|Research
+= IE Ireland
+www.heanet.ie|HEAnet research network|Research network
+www.tcd.ie|Trinity College Dublin|University
+www.ucd.ie|University College Dublin|University
+www.ucc.ie|University College Cork|University
+www.universityofgalway.ie|University of Galway|University
+www.dcu.ie|Dublin City University|University
+www.maynoothuniversity.ie|Maynooth University|University
+www.ul.ie|University of Limerick|University
+www.nli.ie|National Library of Ireland|Library
+= GB United Kingdom
+www.jisc.ac.uk|Jisc research network|Research network
+www.ox.ac.uk|University of Oxford|University
+www.cam.ac.uk|University of Cambridge|University
+www.ucl.ac.uk|University College London|University
+www.ed.ac.uk|University of Edinburgh|University
+www.manchester.ac.uk|University of Manchester|University
+www.bl.uk|British Library|Library
+www.imperial.ac.uk|Imperial College London|University
+www.gla.ac.uk|University of Glasgow|University
+= DE Germany
+www.dfn.de|DFN research network|Research network
+www.tum.de|Technical University of Munich|University
+www.uni-heidelberg.de|Heidelberg University|University
+www.fu-berlin.de|Free University of Berlin|University
+www.hu-berlin.de|Humboldt University of Berlin|University
+www.kit.edu|Karlsruhe Institute of Technology|University
+www.rwth-aachen.de|RWTH Aachen University|University
+www.dnb.de|German National Library|Library
+www.uni-hamburg.de|University of Hamburg|University
+www.uni-koeln.de|University of Cologne|University
+= AT Austria
+www.aco.net|ACOnet research network|Research network
+www.univie.ac.at|University of Vienna|University
+www.tuwien.at|TU Wien|University
+www.uibk.ac.at|University of Innsbruck|University
+www.uni-graz.at|University of Graz|University
+www.jku.at|Johannes Kepler University Linz|University
+www.onb.ac.at|Austrian National Library|Library
+www.oeaw.ac.at|Austrian Academy of Sciences|Research
+www.plus.ac.at|University of Salzburg|University
+= CH Switzerland
+www.switch.ch|SWITCH research network|Research network
+ethz.ch|ETH Zurich|University
+www.epfl.ch|EPFL|University
+www.uzh.ch|University of Zurich|University
+www.unige.ch|University of Geneva|University
+www.unibas.ch|University of Basel|University
+www.unibe.ch|University of Bern|University
+www.unil.ch|University of Lausanne|University
+www.nb.admin.ch|Swiss National Library|Library
+= LI Liechtenstein
+www.uni.li|University of Liechtenstein|University
+www.landesbibliothek.li|Liechtenstein National Library|Library
+www.llv.li|Liechtenstein national administration|Government
+www.landtag.li|Landtag of Liechtenstein|Parliament
+www.fma-li.li|Financial Market Authority Liechtenstein|Government
+www.landesmuseum.li|Liechtenstein National Museum|Museum
+= MC Monaco
+www.gouv.mc|Government of Monaco|Government
+www.conseil-national.mc|National Council of Monaco|Parliament
+www.monaco-statistiques.mc|Monaco Statistics|Statistics office
+www.chpg.mc|Princess Grace Hospital Centre|Hospital
+www.mairie.mc|Mairie de Monaco|Government
+www.oceano.org|Oceanographic Institute of Monaco|Museum
+www.iumonaco.mc|International University of Monaco|University
+= IT Italy
+www.garr.it|GARR research network|Research network
+www.unibo.it|University of Bologna|University
+www.uniroma1.it|Sapienza University of Rome|University
+www.polimi.it|Politecnico di Milano|University
+www.unimi.it|University of Milan|University
+www.unipd.it|University of Padua|University
+www.unina.it|University of Naples Federico II|University
+www.cnr.it|National Research Council of Italy|Research
+www.polito.it|Politecnico di Torino|University
+www.unito.it|University of Turin|University
+= SM San Marino
+www.unirsm.sm|University of the Republic of San Marino|University
+www.gov.sm|Government of San Marino|Government
+www.consigliograndeegenerale.sm|Great and General Council|Parliament
+www.bcsm.sm|Central Bank of San Marino|Central bank
+www.statistica.sm|San Marino statistics office|Statistics office
+www.iss.sm|San Marino Social Security Institute|Government
+= VA Vatican City
+www.vatican.va|Holy See|Government
+www.vaticanlibrary.va|Vatican Apostolic Library|Library
+www.museivaticani.va|Vatican Museums|Museum
+www.vaticannews.va|Vatican News|Broadcaster
+www.vaticanstate.va|Vatican City State|Government
+www.press.vatican.va|Holy See Press Office|Government
+= MT Malta
+www.um.edu.mt|University of Malta|University
+www.mcast.edu.mt|MCAST|University
+www.centralbankmalta.org|Central Bank of Malta|Central bank
+www.nso.gov.mt|National Statistics Office Malta|Statistics office
+www.parlament.mt|Parliament of Malta|Parliament
+www.gov.mt|Government of Malta|Government
+www.tvmnews.mt|TVM|Broadcaster
+www.heritagemalta.mt|Heritage Malta|Museum
+= AD Andorra
+www.govern.ad|Government of Andorra|Government
+www.uda.ad|University of Andorra|University
+www.consellgeneral.ad|General Council of Andorra|Parliament
+www.estadistica.ad|Andorra statistics department|Statistics office
+www.rtva.ad|RTVA|Broadcaster
+www.andorratelecom.ad|Andorra Telecom|Telecom
+www.afa.ad|Andorran Financial Authority|Government
+= GI Gibraltar
+www.gibraltar.gov.gi|HM Government of Gibraltar|Government
+www.unigib.edu.gi|University of Gibraltar|University
+www.gbc.gi|Gibraltar Broadcasting Corporation|Broadcaster
+www.parliament.gi|Gibraltar Parliament|Parliament
+www.fsc.gi|Gibraltar Financial Services Commission|Government
+www.gha.gi|Gibraltar Health Authority|Government
+= IS Iceland
+www.rhnet.is|RHnet research network|Research network
+www.hi.is|University of Iceland|University
+www.ru.is|Reykjavik University|University
+www.landsbokasafn.is|National and University Library of Iceland|Library
+www.sedlabanki.is|Central Bank of Iceland|Central bank
+www.hagstofa.is|Statistics Iceland|Statistics office
+www.althingi.is|Althing|Parliament
+www.unak.is|University of Akureyri|University
+www.ruv.is|RÚV|Broadcaster
+= FO Faroe Islands
+www.setur.fo|University of the Faroe Islands|University
+www.hagstova.fo|Statistics Faroe Islands|Statistics office
+www.logting.fo|Løgting|Parliament
+www.kvf.fo|Kringvarp Føroya|Broadcaster
+www.landsstyri.fo|Government of the Faroe Islands|Government
+= GL Greenland
+www.uni.gl|University of Greenland|University
+www.stat.gl|Statistics Greenland|Statistics office
+www.ina.gl|Inatsisartut|Parliament
+www.knr.gl|KNR|Broadcaster
+www.naalakkersuisut.gl|Government of Greenland|Government
+www.natur.gl|Greenland Institute of Natural Resources|Research
+= IM Isle of Man
+www.gov.im|Isle of Man Government|Government
+www.tynwald.org.im|Tynwald|Parliament
+www.ucm.ac.im|University College Isle of Man|University
+www.manxradio.com|Manx Radio|Broadcaster
+www.iomfsa.im|Isle of Man Financial Services Authority|Government
+www.manxnationalheritage.im|Manx National Heritage|Museum
+= JE Jersey
+www.gov.je|Government of Jersey|Government
+www.statesassembly.gov.je|States Assembly|Parliament
+www.jerseyheritage.org|Jersey Heritage|Museum
+www.jerseyfsc.org|Jersey Financial Services Commission|Government
+www.jerseylibrary.je|Jersey Library|Library
+= GG Guernsey
+www.gov.gg|States of Guernsey|Government
+www.gfsc.gg|Guernsey Financial Services Commission|Government
+www.museums.gov.gg|Guernsey Museums|Museum
+www.library.gg|Guille-Allès Library|Library
+www.guernseyelectricity.com|Guernsey Electricity|Utility

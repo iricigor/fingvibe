@@ -39,11 +39,45 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="DestinationBox" PlaceholderText="www.example.com or 192.0.2.10"
-                                 KeyDown="DestinationBox_KeyDown" TextChanged="DestinationBox_TextChanged"
-                                 IsSpellCheckEnabled="False"
-                                 AutomationProperties.AutomationId="RouteMapDestinationBox"
-                                 AutomationProperties.Name="Destination hostname or IPv4 address" />
+                        <AutoSuggestBox x:Name="DestinationBox"
+                                        PlaceholderText="Country, organization, hostname or IPv4 address"
+                                        TextMemberPath="Hostname" UpdateTextOnSelect="True"
+                                        TextChanged="DestinationBox_TextChanged"
+                                        SuggestionChosen="DestinationBox_SuggestionChosen"
+                                        QuerySubmitted="DestinationBox_QuerySubmitted"
+                                        AutomationProperties.AutomationId="RouteMapDestinationBox"
+                                        AutomationProperties.Name="Destination hostname or IPv4 address">
+                            <AutoSuggestBox.ItemTemplate>
+                                <DataTemplate x:DataType="local:RouteSuggestionRow">
+                                    <StackPanel Padding="0,4" Spacing="2">
+                                        <Grid Visibility="{x:Bind local:RouteMapPage.VisibleWhen(GroupHeader)}" ColumnSpacing="12"
+                                              Margin="0,4,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{x:Bind GroupHeader}" Style="{StaticResource CaptionTextBlockStyle}"
+                                                       FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{x:Bind GroupNote}" Style="{StaticResource CaptionTextBlockStyle}"
+                                                       TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"
+                                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                        </Grid>
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{x:Bind Hostname}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{x:Bind Detail}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </Grid>
+                                        <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis"
+                                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </AutoSuggestBox.ItemTemplate>
+                        </AutoSuggestBox>
                         <Button x:Name="TraceButton" Grid.Column="1" Click="TraceButton_Click"
                                 Style="{ThemeResource AccentButtonStyle}"
                                 AutomationProperties.AutomationId="RouteMapTraceButton">
@@ -53,7 +87,7 @@
                                 IsEnabled="False" AutomationProperties.AutomationId="RouteMapCancelButton"
                                 AutomationProperties.Name="Cancel trace" />
                     </Grid>
-                    <TextBlock Text="Enter any hostname or IPv4 address. FingVibe sends ICMP probes from this PC, up to 30 hops with three probes each; a trace takes at most about 68 seconds."
+                    <TextBlock Text="Type a country, organization or hostname to see suggestions, or enter any hostname or IPv4 address. Choosing a suggestion only fills the box. FingVibe sends ICMP probes from this PC, up to 30 hops with three probes each; a trace takes at most about 68 seconds."
                                TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <TextBlock x:Name="InputErrorText" Visibility="Collapsed" TextWrapping="Wrap"
                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"

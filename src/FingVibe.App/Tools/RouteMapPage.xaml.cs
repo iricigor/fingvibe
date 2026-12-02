@@ -14,6 +14,7 @@ public sealed partial class RouteMapPage : UserControl
     private static readonly Uri LiteLicenseUri = new("https://db-ip.com/db/lite.php");
     private readonly AsyncSurfaceSession _session = new();
     private readonly CdnClassifier _cdn = CdnClassifier.LoadBundled();
+    private readonly RouteDestinationCatalog _destinations = IsUiReview ? RouteMapReviewFixture.Destinations : RouteDestinationCatalog.LoadBundled();
     private DbIpDatabaseStore? _store;
     private CancellationTokenSource? _traceCancellation;
     private Task? _traceTask;
@@ -82,17 +83,31 @@ public sealed partial class RouteMapPage : UserControl
 
     private async void TraceButton_Click(object sender, RoutedEventArgs e) => await StartTraceAsync();
 
-    private async void DestinationBox_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key != Windows.System.VirtualKey.Enter) return;
-        e.Handled = true;
-        await StartTraceAsync();
-    }
-
-    private void DestinationBox_TextChanged(object sender, TextChangedEventArgs e)
+    private void DestinationBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
         InputErrorText.Visibility = Visibility.Collapsed;
         UpdateTraceButtonText();
+        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput) return;
+        var rows = RouteMapPresentation.SuggestionRows(_destinations.Search(sender.Text));
+        sender.ItemsSource = rows.Count == 0 ? null : rows;
+    }
+
+    private void DestinationBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    {
+        if (args.SelectedItem is RouteSuggestionRow row) sender.Text = row.Hostname;
+    }
+
+    private async void DestinationBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        // Choosing a suggestion only fills the box; Enter on typed text or Trace starts the trace.
+        if (args.ChosenSuggestion is RouteSuggestionRow row)
+        {
+            sender.Text = row.Hostname;
+            sender.ItemsSource = null;
+            return;
+        }
+        sender.ItemsSource = null;
+        await StartTraceAsync();
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e)

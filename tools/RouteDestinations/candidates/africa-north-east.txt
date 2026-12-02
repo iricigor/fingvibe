@@ -1,0 +1,240 @@
+= EG Egypt
+www.eun.eg|EUN research network|Research network
+cu.edu.eg|Cairo University|University
+www.aucegypt.edu|American University in Cairo|University
+www.asu.edu.eg|Ain Shams University|University
+alexu.edu.eg|Alexandria University|University
+www.cbe.org.eg|Central Bank of Egypt|Central bank
+www.capmas.gov.eg|CAPMAS|Statistics office
+www.bibalex.org|Bibliotheca Alexandrina|Library
+www.mans.edu.eg|Mansoura University|University
+www.guc.edu.eg|German University in Cairo|University
+= LY Libya
+uot.edu.ly|University of Tripoli|University
+uob.edu.ly|University of Benghazi|University
+cbl.gov.ly|Central Bank of Libya|Central bank
+www.bsc.ly|Bureau of Statistics and Census|Statistics office
+www.misuratau.edu.ly|Misurata University|University
+www.su.edu.ly|Sebha University|University
+www.lana.gov.ly|Libyan News Agency|News agency
+www.omu.edu.ly|Omar Al-Mukhtar University|University
+= TN Tunisia
+www.utm.rnu.tn|University of Tunis El Manar|University
+www.uc.rnu.tn|University of Carthage|University
+www.uss.rnu.tn|University of Sousse|University
+www.bct.gov.tn|Central Bank of Tunisia|Central bank
+www.ins.tn|National Institute of Statistics|Statistics office
+www.arp.tn|Assembly of the Representatives of the People|Parliament
+www.um.rnu.tn|University of Monastir|University
+www.usf.tn|University of Sfax|University
+www.cnudst.rnrt.tn|CNUDST|Research
+= DZ Algeria
+www.arn.dz|ARN research network|Research network
+www.usthb.dz|USTHB|University
+www.univ-alger.dz|University of Algiers 1|University
+www.bank-of-algeria.dz|Bank of Algeria|Central bank
+www.ons.dz|National Office of Statistics|Statistics office
+www.apn.dz|People's National Assembly|Parliament
+www.univ-oran1.dz|University of Oran 1|University
+www.umc.edu.dz|University of Constantine 1|University
+www.cerist.dz|CERIST|Research
+= MA Morocco
+www.marwan.ma|MARWAN research network|Research network
+www.um5.ac.ma|Mohammed V University|University
+www.uca.ma|Cadi Ayyad University|University
+www.aui.ma|Al Akhawayn University|University
+www.bkam.ma|Bank Al-Maghrib|Central bank
+www.hcp.ma|High Commission for Planning|Statistics office
+www.cnrst.ma|CNRST|Research
+www.usmba.ac.ma|Sidi Mohamed Ben Abdellah University|University
+www.uh2c.ac.ma|Hassan II University of Casablanca|University
+www.um6p.ma|Mohammed VI Polytechnic University|University
+= SD Sudan
+www.uofk.edu|University of Khartoum|University
+www.sustech.edu|Sudan University of Science and Technology|University
+cbos.gov.sd|Central Bank of Sudan|Central bank
+www.cbs.gov.sd|Central Bureau of Statistics|Statistics office
+www.suna-sd.net|Sudan News Agency|News agency
+www.uofg.edu.sd|University of Gezira|University
+www.ahfad.edu.sd|Ahfad University for Women|University
+www.sudren.edu.sd|SudREN research network|Research network
+= SS South Sudan
+www.uoj.edu.ss|University of Juba|University
+www.boss.gov.ss|Bank of South Sudan|Central bank
+www.nbs.gov.ss|National Bureau of Statistics|Statistics office
+www.mofep-grss.org|Ministry of Finance and Planning|Government
+www.radiotamazuj.org|Radio Tamazuj|Broadcaster
+www.eyeradio.org|Eye Radio|Broadcaster
+= ET Ethiopia
+www.aau.edu.et|Addis Ababa University|University
+www.nbe.gov.et|National Bank of Ethiopia|Central bank
+www.statsethiopia.gov.et|Ethiopian Statistics Service|Statistics office
+www.ju.edu.et|Jimma University|University
+www.bdu.edu.et|Bahir Dar University|University
+www.mu.edu.et|Mekelle University|University
+www.ethernet.edu.et|EthERNet research network|Research network
+www.hu.edu.et|Hawassa University|University
+www.astu.edu.et|Adama Science and Technology University|University
+www.uog.edu.et|University of Gondar|University
+= ER Eritrea
+www.shabait.com|Ministry of Information of Eritrea|Government
+www.eit.edu.er|Eritrea Institute of Technology|University
+www.boe.gov.er|Bank of Eritrea|Central bank
+= DJ Djibouti
+www.univ.edu.dj|University of Djibouti|University
+www.banque-centrale.dj|Central Bank of Djibouti|Central bank
+www.insd.dj|National Institute of Statistics of Djibouti|Statistics office
+www.presidence.dj|Presidency of Djibouti|Government
+www.rtd.dj|RTD|Broadcaster
+www.lanation.dj|La Nation|Newspaper
+www.djiboutitelecom.dj|Djibouti Telecom|Telecom
+www.port.dj|Port of Djibouti|Government
+= SO Somalia
+www.centralbank.gov.so|Central Bank of Somalia|Central bank
+www.nbs.gov.so|Somalia National Bureau of Statistics|Statistics office
+www.somalia.gov.so|Federal Government of Somalia|Government
+www.simad.edu.so|SIMAD University|University
+www.mu.edu.so|Mogadishu University|University
+www.sonna.so|SONNA|News agency
+www.somren.so|SomaliREN research network|Research network
+www.hormuud.com|Hormuud Telecom|Telecom
+www.amoud.edu.so|Amoud University|University
+= KE Kenya
+www.kenet.or.ke|KENET research network|Research network
+www.uonbi.ac.ke|University of Nairobi|University
+www.ku.ac.ke|Kenyatta University|University
+www.mu.ac.ke|Moi University|University
+www.jkuat.ac.ke|Jomo Kenyatta University of Agriculture and Technology|University
+www.strathmore.edu|Strathmore University|University
+www.centralbank.go.ke|Central Bank of Kenya|Central bank
+www.knbs.or.ke|Kenya National Bureau of Statistics|Statistics office
+www.egerton.ac.ke|Egerton University|University
+www.kemri.go.ke|KEMRI|Research
+= UG Uganda
+www.renu.ac.ug|RENU research network|Research network
+www.mak.ac.ug|Makerere University|University
+www.must.ac.ug|Mbarara University of Science and Technology|University
+www.bou.or.ug|Bank of Uganda|Central bank
+www.ubos.org|Uganda Bureau of Statistics|Statistics office
+www.parliament.go.ug|Parliament of Uganda|Parliament
+www.kyu.ac.ug|Kyambogo University|University
+www.gu.ac.ug|Gulu University|University
+www.ucu.ac.ug|Uganda Christian University|University
+= TZ Tanzania
+www.ternet.or.tz|TERNET research network|Research network
+www.udsm.ac.tz|University of Dar es Salaam|University
+www.sua.ac.tz|Sokoine University of Agriculture|University
+www.bot.go.tz|Bank of Tanzania|Central bank
+www.nbs.go.tz|National Bureau of Statistics|Statistics office
+www.parliament.go.tz|Parliament of Tanzania|Parliament
+www.udom.ac.tz|University of Dodoma|University
+www.muhas.ac.tz|Muhimbili University of Health and Allied Sciences|University
+www.nm-aist.ac.tz|Nelson Mandela African Institution of Science and Technology|University
+www.ardhi.ac.tz|Ardhi University|University
+= RW Rwanda
+www.ur.ac.rw|University of Rwanda|University
+www.bnr.rw|National Bank of Rwanda|Central bank
+www.statistics.gov.rw|National Institute of Statistics of Rwanda|Statistics office
+www.parliament.gov.rw|Parliament of Rwanda|Parliament
+www.rwednet.rw|RwEdNet research network|Research network
+www.aims.ac.rw|AIMS Rwanda|Research
+www.ines.ac.rw|INES-Ruhengeri|University
+www.auca.ac.rw|Adventist University of Central Africa|University
+www.rba.co.rw|Rwanda Broadcasting Agency|Broadcaster
+= BI Burundi
+www.ub.edu.bi|University of Burundi|University
+www.brb.bi|Bank of the Republic of Burundi|Central bank
+www.isteebu.bi|ISTEEBU|Statistics office
+www.assemblee.bi|National Assembly of Burundi|Parliament
+www.presidence.gov.bi|Presidency of Burundi|Government
+www.rtnb.bi|RTNB|Broadcaster
+www.ulbu.bi|Lumière University of Bujumbura|University
+www.burundi-gov.bi|Government of Burundi|Government
+= MW Malawi
+www.unima.ac.mw|University of Malawi|University
+www.rbm.mw|Reserve Bank of Malawi|Central bank
+www.nsomalawi.mw|National Statistical Office of Malawi|Statistics office
+www.parliament.gov.mw|Parliament of Malawi|Parliament
+www.mubas.ac.mw|Malawi University of Business and Applied Sciences|University
+www.luanar.ac.mw|LUANAR|University
+www.mzuni.ac.mw|Mzuzu University|University
+www.kuhes.ac.mw|Kamuzu University of Health Sciences|University
+www.merenet.mw|MAREN research network|Research network
+= ZM Zambia
+www.unza.zm|University of Zambia|University
+www.cbu.ac.zm|Copperbelt University|University
+www.boz.zm|Bank of Zambia|Central bank
+www.zamstats.gov.zm|Zambia Statistics Agency|Statistics office
+www.parliament.gov.zm|National Assembly of Zambia|Parliament
+www.zamren.zm|ZAMREN research network|Research network
+www.mu.ac.zm|Mulungushi University|University
+www.znbc.co.zm|ZNBC|Broadcaster
+= ZW Zimbabwe
+www.uz.ac.zw|University of Zimbabwe|University
+www.nust.ac.zw|National University of Science and Technology|University
+www.rbz.co.zw|Reserve Bank of Zimbabwe|Central bank
+www.zimstat.co.zw|ZIMSTAT|Statistics office
+www.parlzim.gov.zw|Parliament of Zimbabwe|Parliament
+www.msu.ac.zw|Midlands State University|University
+www.cut.ac.zw|Chinhoyi University of Technology|University
+www.zarnet.ac.zw|ZARNet research network|Research network
+www.hit.ac.zw|Harare Institute of Technology|University
+www.africau.edu|Africa University|University
+= MZ Mozambique
+www.uem.mz|Eduardo Mondlane University|University
+www.bancomoc.mz|Bank of Mozambique|Central bank
+www.ine.gov.mz|National Institute of Statistics|Statistics office
+www.parlamento.mz|Assembly of the Republic|Parliament
+www.up.ac.mz|Pedagogical University|University
+www.morenet.ac.mz|MoRENet research network|Research network
+www.unilurio.ac.mz|Lúrio University|University
+www.ucm.ac.mz|Catholic University of Mozambique|University
+www.portaldogoverno.gov.mz|Government of Mozambique|Government
+= MG Madagascar
+www.univ-antananarivo.mg|University of Antananarivo|University
+www.banque-centrale.mg|Central Bank of Madagascar|Central bank
+www.instat.mg|INSTAT Madagascar|Statistics office
+www.assemblee-nationale.mg|National Assembly of Madagascar|Parliament
+www.univ-fianarantsoa.mg|University of Fianarantsoa|University
+www.univ-toamasina.mg|University of Toamasina|University
+www.iresmada.mg|iRENALA research network|Research network
+www.presidence.gov.mg|Presidency of Madagascar|Government
+= MU Mauritius
+www.uom.ac.mu|University of Mauritius|University
+www.utm.ac.mu|University of Technology, Mauritius|University
+www.bom.mu|Bank of Mauritius|Central bank
+statsmauritius.govmu.org|Statistics Mauritius|Statistics office
+mauritiusassembly.govmu.org|National Assembly of Mauritius|Parliament
+www.mbc.intnet.mu|MBC|Broadcaster
+www.govmu.org|Government of Mauritius|Government
+www.open.ac.mu|Open University of Mauritius|University
+= SC Seychelles
+www.unisey.ac.sc|University of Seychelles|University
+www.cbs.sc|Central Bank of Seychelles|Central bank
+www.nbs.gov.sc|National Bureau of Statistics|Statistics office
+www.nationalassembly.sc|National Assembly of Seychelles|Parliament
+www.statehouse.gov.sc|State House|Government
+www.sbc.sc|SBC|Broadcaster
+www.gov.sc|Government of Seychelles|Government
+www.nation.sc|Seychelles Nation|Newspaper
+= KM Comoros
+www.univ-comores.km|University of the Comoros|University
+www.bancecentrale.km|Central Bank of the Comoros|Central bank
+www.beit-salam.km|Presidency of the Comoros|Government
+www.comorestelecom.km|Comores Telecom|Telecom
+www.alwatwan.net|Al-Watwan|Newspaper
+= RE Réunion
+www.univ-reunion.fr|University of La Réunion|University
+www.regionreunion.com|Réunion Regional Council|Government
+www.departement974.fr|Réunion Departmental Council|Government
+www.reunion.gouv.fr|Prefecture of Réunion|Government
+www.chu-reunion.fr|CHU de La Réunion|Hospital
+www.ac-reunion.fr|Académie de La Réunion|Government
+www.saintdenis.re|City of Saint-Denis|Government
+= YT Mayotte
+www.univ-mayotte.fr|University of Mayotte|University
+www.mayotte.gouv.fr|Prefecture of Mayotte|Government
+www.cg976.fr|Mayotte Departmental Council|Government
+www.ac-mayotte.fr|Académie de Mayotte|Government
+www.chmayotte.fr|Mayotte Hospital Centre|Hospital
+www.mamoudzou.yt|City of Mamoudzou|Government

@@ -33,7 +33,16 @@ A snapshot of public address lists published by Amazon Web Services
 (Azure IP Ranges and Service Tags, AzureFrontDoor.Frontend) and Google
 (https://www.gstatic.com/ipranges/cloud.json), used only to label hops locally.
 
-4. MaxMind.Db (MaxMind DB Reader for .NET) 5.3.0
+4. Route map destination suggestions (FingVibe.Core, RouteDestinations.json)
+---------------------------------------------------------------------------
+The company list is a dated snapshot of market values, official websites and
+listing data from Wikidata (https://www.wikidata.org), which is dedicated to the
+public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+The per-country destinations were checked once during curation against the
+DB-IP Lite databases described in section 1.
+
+5. MaxMind.Db (MaxMind DB Reader for .NET) 5.3.0
 -------------------------------------------------
 https://github.com/maxmind/MaxMind-DB-Reader-dotnet
 Copyright (c) 2013-2026 by MaxMind, Inc.

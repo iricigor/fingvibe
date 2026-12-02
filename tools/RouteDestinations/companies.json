@@ -1,0 +1,1002 @@
+[
+  {
+    "rank": 1,
+    "hostname": "www.apple.com",
+    "name": "Apple",
+    "category": "Company",
+    "marketValueUsd": 5177000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q312",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 2,
+    "hostname": "www.microsoft.com",
+    "name": "Microsoft",
+    "category": "Company",
+    "marketValueUsd": 3890000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q2283",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 3,
+    "hostname": "www.nvidia.com",
+    "name": "Nvidia",
+    "category": "Company",
+    "marketValueUsd": 3634000000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q182477",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 4,
+    "hostname": "abc.xyz",
+    "name": "Alphabet",
+    "category": "Company",
+    "marketValueUsd": 3436000000000,
+    "marketValueDate": "2026-10-30",
+    "source": "Wikidata Q20800404",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 5,
+    "hostname": "www.amazon.com",
+    "name": "Amazon",
+    "category": "Company",
+    "marketValueUsd": 2883000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q3884",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 6,
+    "hostname": "www.tsmc.com",
+    "name": "TSMC",
+    "category": "Company",
+    "marketValueUsd": 2068000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q713418",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 7,
+    "hostname": "spacex.com",
+    "name": "SpaceX",
+    "category": "Company",
+    "marketValueUsd": 1736000000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q193701",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 8,
+    "hostname": "www.tesla.com",
+    "name": "Tesla",
+    "category": "Company",
+    "marketValueUsd": 1542000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q478214",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 9,
+    "hostname": "www.broadcom.com",
+    "name": "Broadcom",
+    "category": "Company",
+    "marketValueUsd": 1453000000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q790060",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 10,
+    "hostname": "www.meta.com",
+    "name": "Meta Platforms",
+    "category": "Company",
+    "marketValueUsd": 1445000000000,
+    "marketValueDate": "2025-05-01",
+    "source": "Wikidata Q380",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 11,
+    "hostname": "www.anthropic.com",
+    "name": "Anthropic",
+    "category": "Company",
+    "marketValueUsd": 1188000000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q116758847",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 12,
+    "hostname": "www.jpmorganchase.com",
+    "name": "JPMorgan Chase",
+    "category": "Company",
+    "marketValueUsd": 857700000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q192314",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 13,
+    "hostname": "corporate.visa.com",
+    "name": "Visa",
+    "category": "Company",
+    "marketValueUsd": 794400000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q328840",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 14,
+    "hostname": "www.walmart.com",
+    "name": "Walmart",
+    "category": "Company",
+    "marketValueUsd": 779400000000,
+    "marketValueDate": "2025-05-01",
+    "source": "Wikidata Q483551",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 15,
+    "hostname": "www.lilly.com",
+    "name": "Eli Lilly and Company",
+    "category": "Company",
+    "marketValueUsd": 713100000000,
+    "marketValueDate": "2025-05-01",
+    "source": "Wikidata Q632240",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 16,
+    "hostname": "www.amd.com",
+    "name": "AMD",
+    "category": "Company",
+    "marketValueUsd": 702400000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q128896",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 17,
+    "hostname": "corporate.exxonmobil.com",
+    "name": "ExxonMobil",
+    "category": "Company",
+    "marketValueUsd": 695900000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q156238",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 18,
+    "hostname": "www.alibabagroup.com",
+    "name": "Alibaba Group",
+    "category": "Company",
+    "marketValueUsd": 657500000000,
+    "marketValueDate": "2022-02-01",
+    "source": "Wikidata Q1359568",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 19,
+    "hostname": "www.mastercard.com",
+    "name": "Mastercard",
+    "category": "Company",
+    "marketValueUsd": 576000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q489921",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 20,
+    "hostname": "www.netflix.com",
+    "name": "Netflix",
+    "category": "Company",
+    "marketValueUsd": 565700000000,
+    "marketValueDate": "2025-06-30",
+    "source": "Wikidata Q116452644",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 21,
+    "hostname": "www.jnj.com",
+    "name": "Johnson & Johnson",
+    "category": "Company",
+    "marketValueUsd": 430900000000,
+    "marketValueDate": "2021-06-23",
+    "source": "Wikidata Q333718",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 22,
+    "hostname": "www.chevron.com",
+    "name": "Chevron Corporation",
+    "category": "Company",
+    "marketValueUsd": 429100000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q319642",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 23,
+    "hostname": "www.coca-colacompany.com",
+    "name": "The Coca-Cola Company",
+    "category": "Company",
+    "marketValueUsd": 417200000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q3295867",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 24,
+    "hostname": "www.pg.com",
+    "name": "Procter & Gamble",
+    "category": "Company",
+    "marketValueUsd": 392600000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q212405",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 25,
+    "hostname": "www.oracle.com",
+    "name": "Oracle Corporation",
+    "category": "Company",
+    "marketValueUsd": 390800000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q19900",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 26,
+    "hostname": "www.cisco.com",
+    "name": "Cisco",
+    "category": "Company",
+    "marketValueUsd": 376500000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q173395",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 27,
+    "hostname": "www.roche.com",
+    "name": "Roche",
+    "category": "Company",
+    "marketValueUsd": 343100000000,
+    "marketValueDate": "2022-03-11",
+    "source": "Wikidata Q25463170",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 28,
+    "hostname": "www.nestle.com",
+    "name": "Nestlé",
+    "category": "Company",
+    "marketValueUsd": 339200000000,
+    "marketValueDate": "2022-12-31",
+    "source": "Wikidata Q160746",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 29,
+    "hostname": "www.bankofamerica.com",
+    "name": "Bank of America",
+    "category": "Company",
+    "marketValueUsd": 338600000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q487907",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 30,
+    "hostname": "www.homedepot.com",
+    "name": "The Home Depot",
+    "category": "Company",
+    "marketValueUsd": 285900000000,
+    "marketValueDate": "2020-01-01",
+    "source": "Wikidata Q864407",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 31,
+    "hostname": "www.ibm.com",
+    "name": "IBM",
+    "category": "Company",
+    "marketValueUsd": 282100000000,
+    "marketValueDate": "2025-12-02",
+    "source": "Wikidata Q37156",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 32,
+    "hostname": "www.intel.com",
+    "name": "Intel",
+    "category": "Company",
+    "marketValueUsd": 272600000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q248",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 33,
+    "hostname": "www.hermes.com",
+    "name": "Hermès",
+    "category": "Company",
+    "marketValueUsd": 271600000000,
+    "marketValueDate": "2025-04-24",
+    "source": "Wikidata Q843887",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 34,
+    "hostname": "www.rtx.com",
+    "name": "RTX",
+    "category": "Company",
+    "marketValueUsd": 268000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q89368734",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 35,
+    "hostname": "rbc.com",
+    "name": "Royal Bank of Canada",
+    "category": "Company",
+    "marketValueUsd": 262100000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q735261",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 36,
+    "hostname": "www.adobe.com",
+    "name": "Adobe",
+    "category": "Company",
+    "marketValueUsd": 252800000000,
+    "marketValueDate": "2022-02-02",
+    "source": "Wikidata Q11463",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 37,
+    "hostname": "global.toyota",
+    "name": "Toyota",
+    "category": "Company",
+    "marketValueUsd": 249000000000,
+    "marketValueDate": "2025-05-01",
+    "source": "Wikidata Q53268",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 38,
+    "hostname": "www.wellsfargo.com",
+    "name": "Wells Fargo",
+    "category": "Company",
+    "marketValueUsd": 247000000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q744149",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 39,
+    "hostname": "www.crowdstrike.com",
+    "name": "CrowdStrike",
+    "category": "Company",
+    "marketValueUsd": 234900000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q24890758",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 40,
+    "hostname": "www.costco.com",
+    "name": "Costco",
+    "category": "Company",
+    "marketValueUsd": 225200000000,
+    "marketValueDate": "2023-02-21",
+    "source": "Wikidata Q715583",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 41,
+    "hostname": "www.americanexpress.com",
+    "name": "American Express",
+    "category": "Company",
+    "marketValueUsd": 212200000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q194360",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 42,
+    "hostname": "www.verizon.com",
+    "name": "Verizon",
+    "category": "Company",
+    "marketValueUsd": 192100000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q467752",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 43,
+    "hostname": "www.citigroup.com",
+    "name": "Citigroup",
+    "category": "Company",
+    "marketValueUsd": 191300000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q219508",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 44,
+    "hostname": "www.td.com",
+    "name": "Toronto-Dominion Bank",
+    "category": "Company",
+    "marketValueUsd": 190900000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q1194832",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 45,
+    "hostname": "www.uber.com",
+    "name": "Uber",
+    "category": "Company",
+    "marketValueUsd": 189100000000,
+    "marketValueDate": "2025-05-15",
+    "source": "Wikidata Q780442",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 46,
+    "hostname": "hsbc.com",
+    "name": "HSBC",
+    "category": "Company",
+    "marketValueUsd": 185400000000,
+    "marketValueDate": "2018-08-12",
+    "source": "Wikidata Q190464",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 47,
+    "hostname": "www.qualcomm.com",
+    "name": "Qualcomm",
+    "category": "Company",
+    "marketValueUsd": 184500000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q544847",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 48,
+    "hostname": "www.commbank.com.au",
+    "name": "Commonwealth Bank",
+    "category": "Company",
+    "marketValueUsd": 184100000000,
+    "marketValueDate": "2025-02-14",
+    "source": "Wikidata Q285328",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 49,
+    "hostname": "www.pepsico.com",
+    "name": "PepsiCo",
+    "category": "Company",
+    "marketValueUsd": 183700000000,
+    "marketValueDate": "2025-05-01",
+    "source": "Wikidata Q334800",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 50,
+    "hostname": "www.novonordisk.com",
+    "name": "Novo Nordisk",
+    "category": "Company",
+    "marketValueUsd": 181000000000,
+    "marketValueDate": "2026-01-01",
+    "source": "Wikidata Q818846",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 51,
+    "hostname": "boeing.com",
+    "name": "Boeing",
+    "category": "Company",
+    "marketValueUsd": 180900000000,
+    "marketValueDate": "2026-02-26",
+    "source": "Wikidata Q66",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 52,
+    "hostname": "www.t-mobile.com",
+    "name": "T-Mobile US",
+    "category": "Company",
+    "marketValueUsd": 180000000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q3511885",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 53,
+    "hostname": "www.merck.com",
+    "name": "Merck & Co.",
+    "category": "Company",
+    "marketValueUsd": 178400000000,
+    "marketValueDate": "2017-01-01",
+    "source": "Wikidata Q247489",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 54,
+    "hostname": "www.mcdonalds.com",
+    "name": "McDonald's",
+    "category": "Company",
+    "marketValueUsd": 173400000000,
+    "marketValueDate": "2021-04-08",
+    "source": "Wikidata Q38076",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 55,
+    "hostname": "www.novartis.com",
+    "name": "Novartis",
+    "category": "Company",
+    "marketValueUsd": 172800000000,
+    "marketValueDate": "2017-01-01",
+    "source": "Wikidata Q507154",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 56,
+    "hostname": "www.ti.com",
+    "name": "Texas Instruments",
+    "category": "Company",
+    "marketValueUsd": 154000000000,
+    "marketValueDate": "2022-02-18",
+    "source": "Wikidata Q193412",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 57,
+    "hostname": "www.accenture.com",
+    "name": "Accenture",
+    "category": "Company",
+    "marketValueUsd": 151600000000,
+    "marketValueDate": "2025-10-01",
+    "source": "Wikidata Q338825",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 58,
+    "hostname": "www.att.com",
+    "name": "AT&T",
+    "category": "Company",
+    "marketValueUsd": 149400000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q35476",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 59,
+    "hostname": "www.honeywell.com",
+    "name": "Honeywell",
+    "category": "Company",
+    "marketValueUsd": 143800000000,
+    "marketValueDate": "2022-12-24",
+    "source": "Wikidata Q898208",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 60,
+    "hostname": "www.siemens.com",
+    "name": "Siemens",
+    "category": "Company",
+    "marketValueUsd": 139800000000,
+    "marketValueDate": "2021-08-24",
+    "source": "Wikidata Q81230",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 61,
+    "hostname": "www.up.com",
+    "name": "Union Pacific",
+    "category": "Company",
+    "marketValueUsd": 137900000000,
+    "marketValueDate": "2025-05-15",
+    "source": "Wikidata Q725793",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 62,
+    "hostname": "lockheedmartin.com",
+    "name": "Lockheed Martin",
+    "category": "Company",
+    "marketValueUsd": 137700000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q7240",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 63,
+    "hostname": "unilever.com",
+    "name": "Unilever",
+    "category": "Company",
+    "marketValueUsd": 137400000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q157062",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 64,
+    "hostname": "www.sony.com",
+    "name": "Sony",
+    "category": "Company",
+    "marketValueUsd": 137300000000,
+    "marketValueDate": "2022-02-01",
+    "source": "Wikidata Q41187",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 65,
+    "hostname": "www.totalenergies.com",
+    "name": "TotalEnergies",
+    "category": "Company",
+    "marketValueUsd": 133800000000,
+    "marketValueDate": "2025-12-31",
+    "source": "Wikidata Q154037",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 66,
+    "hostname": "www.ab-inbev.com",
+    "name": "Anheuser-Busch InBev",
+    "category": "Company",
+    "marketValueUsd": 133300000000,
+    "marketValueDate": "2026-09-07",
+    "source": "Wikidata Q128738",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 67,
+    "hostname": "www.spotify.com",
+    "name": "Spotify",
+    "category": "Company",
+    "marketValueUsd": 131300000000,
+    "marketValueDate": "2025-05-15",
+    "source": "Wikidata Q60269744",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 68,
+    "hostname": "www.pfizer.com",
+    "name": "Pfizer",
+    "category": "Company",
+    "marketValueUsd": 128500000000,
+    "marketValueDate": "2025-05-15",
+    "source": "Wikidata Q206921",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 69,
+    "hostname": "www.volkswagenag.com",
+    "name": "Volkswagen Group",
+    "category": "Company",
+    "marketValueUsd": 123000000000,
+    "marketValueDate": "2021-12-31",
+    "source": "Wikidata Q156578",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 70,
+    "hostname": "cvshealth.com",
+    "name": "CVS Health",
+    "category": "Company",
+    "marketValueUsd": 123000000000,
+    "marketValueDate": "2021-11-22",
+    "source": "Wikidata Q624375",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 71,
+    "hostname": "www.blackrock.com",
+    "name": "BlackRock",
+    "category": "Company",
+    "marketValueUsd": 120500000000,
+    "marketValueDate": "2018-09-14",
+    "source": "Wikidata Q219635",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 72,
+    "hostname": "www.capitalone.com",
+    "name": "Capital One",
+    "category": "Company",
+    "marketValueUsd": 117300000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q1034654",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 73,
+    "hostname": "www.geaerospace.com",
+    "name": "GE Aerospace",
+    "category": "Company",
+    "marketValueUsd": 114900000000,
+    "marketValueDate": "2021-08-26",
+    "source": "Wikidata Q1485061",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 74,
+    "hostname": "www.marathonpetroleum.com",
+    "name": "Marathon Petroleum",
+    "category": "Company",
+    "marketValueUsd": 112900000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q458363",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 75,
+    "hostname": "www.starbucks.com",
+    "name": "Starbucks",
+    "category": "Company",
+    "marketValueUsd": 107400000000,
+    "marketValueDate": "2022-02-18",
+    "source": "Wikidata Q37158",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 76,
+    "hostname": "www.paloaltonetworks.com",
+    "name": "Palo Alto Networks",
+    "category": "Company",
+    "marketValueUsd": 107000000000,
+    "marketValueDate": "2024-01-01",
+    "source": "Wikidata Q7128508",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 77,
+    "hostname": "www.bnymellon.com",
+    "name": "The Bank of New York Mellon",
+    "category": "Company",
+    "marketValueUsd": 100700000000,
+    "marketValueDate": "2026-11-29",
+    "source": "Wikidata Q589288",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 78,
+    "hostname": "www.allianz.com",
+    "name": "Allianz SE",
+    "category": "Company",
+    "marketValueUsd": 99400000000,
+    "marketValueDate": "2019-11-29",
+    "source": "Wikidata Q487292",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 79,
+    "hostname": "www.equinor.com",
+    "name": "Equinor",
+    "category": "Company",
+    "marketValueUsd": 98800000000,
+    "marketValueDate": "2023-02-01",
+    "source": "Wikidata Q1776022",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 80,
+    "hostname": "group.bnpparibas",
+    "name": "BNP Paribas",
+    "category": "Company",
+    "marketValueUsd": 98400000000,
+    "marketValueDate": "2025-12-31",
+    "source": "Wikidata Q499707",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 81,
+    "hostname": "www.gd.com",
+    "name": "General Dynamics",
+    "category": "Company",
+    "marketValueUsd": 98200000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q502940",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 82,
+    "hostname": "www.eaton.com",
+    "name": "Eaton",
+    "category": "Company",
+    "marketValueUsd": 96200000000,
+    "marketValueDate": "2023-01-01",
+    "source": "Wikidata Q48872",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 83,
+    "hostname": "www.mckesson.com",
+    "name": "McKesson Corporation",
+    "category": "Company",
+    "marketValueUsd": 95300000000,
+    "marketValueDate": "2026-09-30",
+    "source": "Wikidata Q570473",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 84,
+    "hostname": "www.csl.com.au",
+    "name": "CSL Limited",
+    "category": "Company",
+    "marketValueUsd": 93600000000,
+    "marketValueDate": "2021-11-18",
+    "source": "Wikidata Q908265",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 85,
+    "hostname": "www.kkr.com",
+    "name": "KKR",
+    "category": "Company",
+    "marketValueUsd": 92300000000,
+    "marketValueDate": "2026-08-10",
+    "source": "Wikidata Q1570773",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 86,
+    "hostname": "www.3m.com",
+    "name": "3M",
+    "category": "Company",
+    "marketValueUsd": 92000000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q159433",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 87,
+    "hostname": "www.goldmansachs.com",
+    "name": "Goldman Sachs",
+    "category": "Company",
+    "marketValueUsd": 91700000000,
+    "marketValueDate": "2017-02-02",
+    "source": "Wikidata Q193326",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 88,
+    "hostname": "www.sandisk.com",
+    "name": "Sandisk",
+    "category": "Company",
+    "marketValueUsd": 90200000000,
+    "marketValueDate": "2026-11-21",
+    "source": "Wikidata Q260833",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 89,
+    "hostname": "www.se.com",
+    "name": "Schneider Electric",
+    "category": "Company",
+    "marketValueUsd": 85100000000,
+    "marketValueDate": "2023-01-05",
+    "source": "Wikidata Q49053",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 90,
+    "hostname": "www.nike.com",
+    "name": "Nike",
+    "category": "Company",
+    "marketValueUsd": 83800000000,
+    "marketValueDate": "2025-05-01",
+    "source": "Wikidata Q483915",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 91,
+    "hostname": "www.telekom.com",
+    "name": "Deutsche Telekom",
+    "category": "Company",
+    "marketValueUsd": 83400000000,
+    "marketValueDate": "2016-12-31",
+    "source": "Wikidata Q9396",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 92,
+    "hostname": "www.microstrategy.com",
+    "name": "Strategy",
+    "category": "Company",
+    "marketValueUsd": 79500000000,
+    "marketValueDate": "2025-01-01",
+    "source": "Wikidata Q1192211",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 93,
+    "hostname": "www.northropgrumman.com",
+    "name": "Northrop Grumman Corporation",
+    "category": "Company",
+    "marketValueUsd": 78200000000,
+    "marketValueDate": "2026-11-14",
+    "source": "Wikidata Q329953",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 94,
+    "hostname": "www.airbnb.com",
+    "name": "Airbnb",
+    "category": "Company",
+    "marketValueUsd": 76500000000,
+    "marketValueDate": "2023-02-14",
+    "source": "Wikidata Q63327",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 95,
+    "hostname": "ing.com",
+    "name": "ING Group",
+    "category": "Company",
+    "marketValueUsd": 76000000000,
+    "marketValueDate": "2025-01-01",
+    "source": "Wikidata Q645708",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 96,
+    "hostname": "www.iberdrola.com",
+    "name": "Iberdrola",
+    "category": "Company",
+    "marketValueUsd": 75800000000,
+    "marketValueDate": "2022-12-31",
+    "source": "Wikidata Q1437502",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 97,
+    "hostname": "www.caterpillar.com",
+    "name": "Caterpillar Inc.",
+    "category": "Company",
+    "marketValueUsd": 75000000000,
+    "marketValueDate": "2018-04-13",
+    "source": "Wikidata Q459965",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 98,
+    "hostname": "www.ebay.com",
+    "name": "eBay",
+    "category": "Company",
+    "marketValueUsd": 70600000000,
+    "marketValueDate": "2014-01-01",
+    "source": "Wikidata Q58024",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 99,
+    "hostname": "www.bhp.com",
+    "name": "BHP Group",
+    "category": "Company",
+    "marketValueUsd": 70500000000,
+    "marketValueDate": "2021-11-18",
+    "source": "Wikidata Q625713",
+    "verified": "2026-12-02"
+  },
+  {
+    "rank": 100,
+    "hostname": "www.gilead.com",
+    "name": "Gilead Sciences",
+    "category": "Company",
+    "marketValueUsd": 66400000000,
+    "marketValueDate": "2019-06-28",
+    "source": "Wikidata Q663596",
+    "verified": "2026-12-02"
+  }
+]
