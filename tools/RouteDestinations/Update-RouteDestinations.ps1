@@ -1,3 +1,4 @@
+#Requires -Version 7.6
 [CmdletBinding()]
 param(
     [string] $CandidatesDirectory = (Join-Path $PSScriptRoot 'candidates'),
@@ -5,17 +6,16 @@ param(
     [string] $CatalogPath = (Join-Path $PSScriptRoot '..\..\src\FingVibe.Core\RouteMap\RouteDestinations.json'),
     [string] $ReportPath = (Join-Path $PSScriptRoot 'curation-report.csv'),
     [string] $DatabaseDirectory = (Join-Path $env:LOCALAPPDATA 'FingVibe\RouteMap'),
-    [string] $CoreDirectory = (Join-Path $PSScriptRoot '..\..\tests\FingVibe.Core.Tests\bin\Release\net8.0'),
+    [string] $CoreDirectory = (Join-Path $PSScriptRoot '..\..\tests\FingVibe.Core.Tests\bin\Release\net10.0'),
     [string[]] $Country,
     [int] $ThrottleLimit = 32
 )
 
-# Curates Route map destination suggestions from this PC. Requires PowerShell 7, the DB-IP Lite databases that
+# Curates Route map destination suggestions from this PC. Requires PowerShell 7.6, the DB-IP Lite databases that
 # Route map downloads, and a Release build of tests\FingVibe.Core.Tests. A candidate is kept only when every IPv4
 # address it resolves to is located by DB-IP in its country, no address is a known CDN, and the TCP connection time
 # is physically possible for that location from this PC's own estimated location (VPN exit included).
 $ErrorActionPreference = 'Stop'
-if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Run this script with PowerShell 7 or later.' }
 foreach ($assembly in @('MaxMind.Db.dll', 'FingVibe.Core.dll')) {
     $path = Join-Path $CoreDirectory $assembly
     if (-not (Test-Path -LiteralPath $path)) { throw "Missing $path. Run: dotnet build tests\FingVibe.Core.Tests -c Release" }

@@ -3,7 +3,7 @@
 Temporary standalone Windows tool for inspecting the TP-Link EX220 at
 `http://192.168.0.1`. It reuses FingVibe Core models but remains separate from
 the application. Optional SQLite comparison is strictly read-only.
-Requires .NET 8 Desktop Runtime and Microsoft Edge WebView2 Runtime.
+Requires .NET 10 Desktop Runtime and Microsoft Edge WebView2 Runtime.
 
 ```powershell
 dotnet run --project tools\Ex220Inspector\Ex220Inspector.csproj

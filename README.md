@@ -129,7 +129,7 @@ The manual uses native screenshots with sample data or documented privacy redact
 
 ## 🚀 Run locally
 
-Requires **Windows 11**, the **.NET 8 SDK**, and **Visual Studio 2022**
+Requires **Windows 11**, the **.NET 10 SDK**, and **Visual Studio 2026**
 with the **Windows application development** workload (or equivalent Windows SDK build tools).
 
 ```powershell

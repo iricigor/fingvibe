@@ -4,7 +4,7 @@ Standalone Windows WPF/WebView2 inspector for
 Deco devices with compatible local web firmware (originally tested on X50).
 Its default target is `https://192.168.0.100/webpages/index.html#networkMap`. It is not integrated into
 FingVibe and never imports clients or writes the inventory database.
-Requires .NET 8 Desktop Runtime and Microsoft Edge WebView2 Runtime.
+Requires .NET 10 Desktop Runtime and Microsoft Edge WebView2 Runtime.
 
 ```powershell
 dotnet run --project tools\DecoX50Inspector\DecoX50Inspector.csproj

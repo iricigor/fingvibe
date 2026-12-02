@@ -88,7 +88,7 @@ $fixture = Join-Path ([IO.Path]::GetTempPath()) "fingvibe-activity-script-$([Gui
 try {
     $null = New-Item -ItemType Directory -Path $fixture
     New-DeviceActivityFixture $fixture
-    $bin = Join-Path $PSScriptRoot "FingVibe.Core.Tests\bin\Release\net8.0"
+    $bin = Join-Path $PSScriptRoot "FingVibe.Core.Tests\bin\Release\net10.0"
     $null = [Runtime.InteropServices.NativeLibrary]::Load((Join-Path $bin "runtimes\win-x64\native\e_sqlite3.dll"))
     foreach ($name in @("FingVibe.Core.dll", "SQLitePCLRaw.core.dll", "SQLitePCLRaw.provider.e_sqlite3.dll",
         "SQLitePCLRaw.batteries_v2.dll", "Microsoft.Data.Sqlite.dll")) {

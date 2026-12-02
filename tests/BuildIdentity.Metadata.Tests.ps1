@@ -53,6 +53,21 @@ if ($AppDirectory) {
     if (-not $BuildTimestamp -or -not $Version) {
         throw "Published assembly checks require the expected BuildTimestamp and Version."
     }
+    $targetFramework = ([xml](Get-Content -LiteralPath $project -Raw)).Project.PropertyGroup.TargetFramework
+    $expectedTfm = $targetFramework.Split('-')[0]
+    $runtime = (Get-Content -LiteralPath (Join-Path $AppDirectory "FingVibe.App.runtimeconfig.json") -Raw |
+        ConvertFrom-Json).runtimeOptions
+    $bundledCore = @($runtime.includedFrameworks | Where-Object { $_.name -eq "Microsoft.NETCore.App" })
+    if ($runtime.tfm -cne $expectedTfm -or $runtime.framework -or $runtime.frameworks -or
+        $bundledCore.Count -ne 1 -or
+        ([version]$bundledCore[0].version).ToString(2) -cne $expectedTfm.Substring(3)) {
+        throw "Published app must bundle its targeted $expectedTfm runtime, not require a separately installed runtime."
+    }
+    foreach ($fileName in @("coreclr.dll", "hostpolicy.dll", "System.Private.CoreLib.dll")) {
+        if (-not (Test-Path -LiteralPath (Join-Path $AppDirectory $fileName) -PathType Leaf)) {
+            throw "Published app is missing the self-contained runtime asset $fileName."
+        }
+    }
     $expectedVersion = [version] $Version
     $assemblyPath = (Resolve-Path (Join-Path $AppDirectory "FingVibe.App.dll")).Path
     $assembly = [Reflection.Assembly]::LoadFrom($assemblyPath)
@@ -78,4 +93,4 @@ if ($AppDirectory) {
     }
 }
 
-Write-Host "UTC metadata stamping, all build kinds, explicit override, and requested artifact timestamp/version checks passed."
+Write-Host "UTC metadata stamping, all build kinds, explicit override, and requested self-contained artifact timestamp/version checks passed."

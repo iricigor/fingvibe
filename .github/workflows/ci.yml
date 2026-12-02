@@ -63,7 +63,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       - name: Validate manifest and run selected regression coverage
         env:
@@ -106,7 +106,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       - name: Cache NuGet packages
         uses: actions/cache@v6.1.0
@@ -223,10 +223,12 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v3
+        with:
+          vs-version: '[18.0,19.0)'
 
       - name: Cache NuGet packages
         uses: actions/cache@v6.1.0
