@@ -495,39 +495,6 @@
                     </Expander>
                 </StackPanel>
             </Border>
-            <Border x:Name="DeviceNotesCard" Style="{StaticResource ScannerSummaryCardStyle}">
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE70B;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Notes" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <TextBox x:Name="DeviceNotesInput" AcceptsReturn="True" TextWrapping="Wrap"
-                             MinHeight="96" MaxHeight="240" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                             PlaceholderText="Add a note about this device"
-                             AutomationProperties.AutomationId="DeviceNotesInput" AutomationProperties.Name="Device notes (optional)"
-                             TextChanged="DeviceNotesInput_TextChanged" />
-                    <TextBlock Text="Saved locally for this device. Linked MAC addresses share one note. Clear and save to remove it."
-                               TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Name="DeviceNotesSave" Content="Save" Click="DeviceNotesSave_Click"
-                                AutomationProperties.AutomationId="DeviceNotesSave" AutomationProperties.Name="Save device notes" />
-                        <Button x:Name="DeviceNotesCancel" Content="Cancel" Click="DeviceNotesCancel_Click"
-                                AutomationProperties.AutomationId="DeviceNotesCancel" AutomationProperties.Name="Cancel device note changes" />
-                    </StackPanel>
-                    <TextBlock x:Name="DeviceNotesStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
-                               AutomationProperties.AutomationId="DeviceNotesStatus"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <InfoBar x:Name="DeviceNotesError" IsOpen="False" IsClosable="False" Severity="Error"
-                             Title="Notes were not saved" AutomationProperties.AutomationId="DeviceNotesError"
-                             AutomationProperties.LiveSetting="Polite" />
-                </StackPanel>
-            </Border>
             <Border x:Name="ServiceDiscoveryCard" Style="{StaticResource ScannerSummaryCardStyle}" Visibility="Collapsed"
                     AutomationProperties.AutomationId="ServiceDiscoveryCard">
                 <StackPanel Spacing="8">
@@ -596,6 +563,39 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border x:Name="DeviceNotesCard" Style="{StaticResource ScannerSummaryCardStyle}">
+                <StackPanel Spacing="8">
+                    <Border Style="{StaticResource CardHeadingBandStyle}">
+                        <Grid Style="{StaticResource CardHeadingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE70B;" Style="{StaticResource CardHeadingIconStyle}" />
+                            <TextBlock Grid.Column="1" Text="Notes" Style="{StaticResource CardHeadingTextStyle}" />
+                        </Grid>
+                    </Border>
+                    <TextBox x:Name="DeviceNotesInput" AcceptsReturn="True" TextWrapping="Wrap"
+                             MinHeight="96" MaxHeight="240" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             PlaceholderText="Add a note about this device"
+                             AutomationProperties.AutomationId="DeviceNotesInput" AutomationProperties.Name="Device notes (optional)"
+                             TextChanged="DeviceNotesInput_TextChanged" />
+                    <TextBlock Text="Saved locally for this device. Linked MAC addresses share one note. Clear and save to remove it."
+                               TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="DeviceNotesSave" Content="Save" Click="DeviceNotesSave_Click"
+                                AutomationProperties.AutomationId="DeviceNotesSave" AutomationProperties.Name="Save device notes" />
+                        <Button x:Name="DeviceNotesCancel" Content="Cancel" Click="DeviceNotesCancel_Click"
+                                AutomationProperties.AutomationId="DeviceNotesCancel" AutomationProperties.Name="Cancel device note changes" />
+                    </StackPanel>
+                    <TextBlock x:Name="DeviceNotesStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                               AutomationProperties.AutomationId="DeviceNotesStatus"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <InfoBar x:Name="DeviceNotesError" IsOpen="False" IsClosable="False" Severity="Error"
+                             Title="Notes were not saved" AutomationProperties.AutomationId="DeviceNotesError"
+                             AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
             </StackPanel>

@@ -68,6 +68,7 @@
     Assert-Equal (@($tabs.ChildNodes | ForEach-Object { $_.Text }) -join "|") "Overview|History" "Device Details tab order"
     Assert-Equal $tabs.FirstChild.IsSelected "True" "Overview is the initial tab"
     $overviewPanel = $page.SelectSingleNode("//*[@x:Name='OverviewPanel']", $namespaces)
+    Assert-Equal $page.SelectSingleNode("//*[@x:Name='DeviceNotesCard']", $namespaces).PreviousSibling.GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") "PortsServicesCard" "Notes preserves the existing identification/services sequence"
     $historyPanel = $page.SelectSingleNode("//*[@x:Name='HistoryPanel']", $namespaces)
     Assert-Equal $historyPanel.Visibility "Collapsed" "History starts hidden"
     foreach ($id in @("DetailsColumns", "IdentificationCard", "DeviceNotesCard", "PortsServicesCard", "DeviceHistorySummaryCard",

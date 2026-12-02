@@ -1123,12 +1123,11 @@
         $identification = $details.SelectSingleNode("//*[@*[local-name()='Name']='IdentificationCard']")
         $ports = $details.SelectSingleNode("//*[@*[local-name()='Name']='PortsServicesCard']")
         $serviceDiscovery = $details.SelectSingleNode("//*[@*[local-name()='Name']='ServiceDiscoveryCard']")
-        $notes = $details.SelectSingleNode("//*[@*[local-name()='Name']='DeviceNotesCard']")
         if ($overview.ParentNode -ne $assignments.ParentNode -or
             $assignments.GetAttribute("Grid.Column") -ne "1" -or
             $identification.ParentNode -ne $overview.ParentNode.ParentNode -or
-            $identification.NextSibling -ne $notes -or $notes.NextSibling -ne $serviceDiscovery -or $serviceDiscovery.NextSibling -ne $ports) {
-            throw "Details must put network/assignments in the top row, then full-width identification, notes, service discovery and ports."
+            $identification.NextSibling -ne $serviceDiscovery -or $serviceDiscovery.NextSibling -ne $ports) {
+            throw "Details must put network/assignments in the top row, then full-width identification, service discovery and ports."
         }
         $assignmentLayout = $assignments.FirstChild
         $assignmentNote = $details.SelectSingleNode("//*[@*[local-name()='Name']='DeviceAssignmentStatusText']")

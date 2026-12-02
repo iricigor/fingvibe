@@ -265,7 +265,7 @@ explanation anchored at the bottom. They stack at natural height in narrow windo
 second row pairs **Observation summary** with compact **Usage category**, using
 the same column widths and equal card heights within each row. A full-width,
 read-first **Device identification** card follows, then **Ports & services**.
-The full-width **Notes** editor sits after identification. It accepts optional
+The full-width **Notes** editor follows **Ports & services**. It accepts optional
 multiline plain text, including Unicode, with explicit **Save** and **Cancel**.
 Clearing and saving removes the note. There is no application-imposed length
 limit; scans and Fing imports never replace notes. Notes live in the local
@@ -867,7 +867,7 @@ and that opening a device starts on Overview.
 Device details uses local **Overview** and **History** tabs (`SelectorBar`)
 in their own fixed row below the identity header (Back, device-type icon, name
 and status). Overview holds network overview and assignments,
-then observation summary and usage category, followed by full-width identification, notes and ports.
+then observation summary and usage category, followed by full-width identification, ports and notes.
 History holds Activity and scan observations with
 Completed Scan Observations, and virtual MAC/address history. Both panels
 share one scroll viewer (`DeviceDetailsScroll`) below the header and its tabs; hidden tabs stay
