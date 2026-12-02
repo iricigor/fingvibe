@@ -48,7 +48,6 @@ public sealed partial class RouteMapView : UserControl
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            EnsureBasemap();
             _uiSettings.ColorValuesChanged += UiSettings_ColorValuesChanged;
             Render();
         };
@@ -135,6 +134,8 @@ public sealed partial class RouteMapView : UserControl
     {
         MapRoot.Clip = new RectangleGeometry { Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
         if (e.NewSize.Width < 1 || e.NewSize.Height < 1) return;
+        // The page is composed collapsed at startup, so the bundled outlines load on first display.
+        EnsureBasemap();
         var first = !_hasSize;
         _hasSize = true;
         _viewport = _viewport.Resize(e.NewSize.Width, e.NewSize.Height);

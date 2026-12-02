@@ -33,7 +33,6 @@ public sealed partial class RouteMapPage : UserControl
         InitializeComponent();
         _session.StateChanged += (_, _) => AutomationProperties.SetItemStatus(HopList, _session.Status);
         AutomationProperties.SetItemStatus(HopList, _session.Status);
-        UpdateDatabaseCard();
     }
 
     public event EventHandler? BackRequested;
