@@ -205,16 +205,21 @@ function Assert-SqlResultLayout([switch] $Wide) {
     (Find-SqlControl SqlText).SetFocus()
 }
 
-function Show-SqlSchemaPicker([string] $Id) {
-    $expander = (Find-SqlControl SchemaExpander).GetCurrentPattern(
-        [System.Windows.Automation.ExpandCollapsePattern]::Pattern)
-    if ($expander.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded) {
-        $expander.Expand()
-    }
-    # Expanded content joins the automation tree only after XAML lays out again.
+function Show-SqlSidebarControl([string] $Id) {
+    # #776: the Schema/Examples sidebar replaces the old expander; select the owning tab before awaiting its control.
+    $tabId = if ($Id -in @("ExamplePicker", "UseExampleButton")) { "SqlExamplesTab" } else { "SqlSchemaTab" }
+    $tab = (Find-SqlControl $tabId).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+    if (-not $tab.Current.IsSelected) { $tab.Select() }
+    # Tab content joins the automation tree only after XAML lays out again.
     Wait-SqlControl $Id -Enabled
     $null = Show-UiRegressionScrollTargets -GetViewport { Find-SqlControl SqlPageScroll } `
-        -GetTargets { Find-SqlControl $Id -Optional } -GetWindow { $script:root } -Description "SQL schema picker '$Id'"
+        -GetTargets { Find-SqlControl $Id -Optional } -GetWindow { $script:root } -Description "SQL sidebar control '$Id'"
+}
+
+function Expand-SqlSchemaItem([string] $Id) {
+    Show-SqlSidebarControl $Id
+    $pattern = (Find-SqlControl $Id).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    if ($pattern.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded) { $pattern.Expand() }
 }
 
 function Focus-SqlWindow {
@@ -235,15 +240,10 @@ function Send-SqlKeys([string] $Keys) {
 }
 
 function Send-SqlPickerKeys([string] $Id, [string] $Keys) {
-    Show-SqlSchemaPicker $Id
+    Show-SqlSidebarControl $Id
     Focus-SqlWindow
     (Find-SqlControl $Id).SetFocus()
     Send-SqlKeys $Keys
-}
-
-function Select-SqlSchemaEndpoint([string] $Id, [switch] $Last) {
-    # On a closed ComboBox the arrow keys change the selection immediately, while Enter would only open its list.
-    Send-SqlPickerKeys $Id $(if ($Last) { "{END}" } else { "{HOME}" })
 }
 
 function Find-SqlExampleButton {
@@ -392,15 +392,43 @@ try {
     Assert-SqlResult "Error*5-second execution limit*"
 
     $phase = Step-UiRegressionPhase $phase "SQL/schema-examples" -Directory $ScreenshotDirectory
-    Show-SqlSchemaPicker SchemaPicker
+    # Topic groups start expanded; a view lists its description, KEY columns and documented joins.
+    Expand-SqlSchemaItem "SqlSchema-object-r_scan_history"
     Wait-SqlState {
-        $columns = Find-SqlControl SchemaColumns -Optional
-        $columns -and $columns.Current.Name.Contains("device_id")
-    } "schema browser reporting columns"
-    Select-SqlSchemaEndpoint SchemaPicker -Last
-    Wait-SqlKeyboardOutcome {
-        (Find-SqlControl SchemaColumns).Current.Name -like "device_kind, device_id, sequence,*completed_ticks"
-    } "reporting view columns after keyboard selection"
+        $column = Find-SqlControl "SqlSchema-column-r_scan_history-sequence" -Optional
+        $column -and $column.Current.Name -eq "sequence, key column"
+    } "schema browser KEY column"
+    Expand-SqlSchemaItem "SqlSchema-object-r_assignments"
+    Wait-SqlState {
+        $column = Find-SqlControl "SqlSchema-column-r_assignments-person_id" -Optional
+        $column -and $column.Current.Name -eq "person_id, joins r_people.person_id"
+    } "schema browser join column"
+    # Invoking a column inserts its name into the query without running it.
+    $text = (Find-SqlControl SqlText).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $text.SetValue("")
+    (Find-SqlControl "SqlSchema-column-r_assignments-person_id").GetCurrentPattern(
+        [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Wait-SqlState { $text.Current.Value -ceq "person_id" } "schema column inserted into the query"
+    if ((Find-SqlControl QueryStatus).Current.Name -notlike "Error*5-second execution limit*") {
+        throw "Inserting a schema name must not run the query."
+    }
+    # The filter keeps views whose names or columns match and reports when nothing matches.
+    (Find-SqlControl SchemaFilter).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("completed_ticks")
+    Wait-SqlState {
+        (Find-SqlControl "SqlSchema-column-r_scan_history-completed_ticks" -Optional) -and
+            -not (Find-SqlControl "SqlSchema-object-r_devices" -Optional)
+    } "schema filter by column name"
+    (Find-SqlControl SchemaFilter).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("no-such-column")
+    Wait-SqlState { Find-SqlControl SchemaEmptyText -Optional } "empty schema filter message"
+    (Find-SqlControl SchemaFilter).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("")
+    Wait-SqlControl "SqlSchema-object-r_devices"
+    # Internal storage tables stay available under their own collapsed group.
+    Expand-SqlSchemaItem "SqlSchema-group-storagetablesadvanced"
+    Expand-SqlSchemaItem "SqlSchema-object-scan_history"
+    Wait-SqlControl "SqlSchema-column-scan_history-virtual_id"
+    Save-SqlCapture "sql-table-discovery" 100
+    # Loading over a hand-edited query must keep it restorable.
+    $text.SetValue($expensive)
     # Home then Down selects the second example whichever one the picker showed before.
     Send-SqlPickerKeys ExamplePicker "{HOME}{DOWN}"
     $null = Show-UiRegressionScrollTargets -GetViewport { Find-SqlControl SqlPageScroll } `
@@ -422,13 +450,7 @@ try {
         (Find-SqlControl SqlText).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $expensive -and
             -not (Find-SqlControl RestoreQueryButton -Optional)
     } "edited query restored after loading an example"
-    Select-SqlSchemaEndpoint TablePicker -Last
-    Wait-SqlKeyboardOutcome {
-        (Find-SqlControl TableColumns).Current.Name -eq "kind, id, sequence, completed_at, network_id, subnet, present, completed_ticks, scan_id, virtual_id"
-    } "underlying scan_history columns after keyboard selection"
-    Select-SqlSchemaEndpoint TablePicker
-    Wait-SqlKeyboardOutcome { (Find-SqlControl TableColumns).Current.Name -eq "id, data" } "JSON entity columns after keyboard selection"
-    Save-SqlCapture "sql-table-discovery" 100
+    Show-SqlSidebarControl SchemaFilter
 
     $phase = Step-UiRegressionPhase $phase "SQL/appearance" -Directory $ScreenshotDirectory
     foreach ($theme in @("Standard Light", "Standard Dark")) {
@@ -457,7 +479,7 @@ try {
     if (-not [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero,
         0, 0, 640, 800, 0x0044)) { throw [System.ComponentModel.Win32Exception]::new() }
     Initialize-UiReviewWindow $script:process.MainWindowHandle
-    Show-SqlSchemaPicker TablePicker
+    Show-SqlSidebarControl SchemaTree
     Save-SqlCapture "sql-narrow-schema" 100
     (Find-SqlControl SqlText).SetFocus()
     Start-SqlQuery "SELECT imported_name FROM r_devices;"

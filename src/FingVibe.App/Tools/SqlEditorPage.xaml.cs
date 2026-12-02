@@ -24,10 +24,7 @@ public sealed partial class SqlEditorPage : UserControl
         ExamplePicker.ItemsSource = InventoryReportingSchema.Examples;
         ExamplePicker.SelectedIndex = 0;
         LoadExample(InventoryReportingSchema.Examples[0]);
-        SchemaPicker.ItemsSource = InventoryReportingSchema.Views;
-        SchemaPicker.SelectedIndex = 0;
-        TablePicker.ItemsSource = InventoryReportingSchema.Tables;
-        TablePicker.SelectedIndex = 0;
+        RefreshSchemaTree();
         ResultScroll.SizeChanged += (_, _) => UpdateResultWidth();
         Unloaded += (_, _) => _cancellation?.Cancel();
     }
@@ -220,16 +217,5 @@ public sealed partial class SqlEditorPage : UserControl
         if (ExamplePicker.SelectedItem is not ReportingExample example) return;
         ExamplePurpose.Text = $"{example.Level}: {example.Purpose}";
         ExampleSql.Text = example.Sql;
-    }
-    private void Schema_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (SchemaPicker.SelectedItem is not ReportingView view) return;
-        SchemaDescription.Text = view.Description;
-        SchemaColumns.Text = view.Columns;
-    }
-    private void Table_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (TablePicker.SelectedItem is not ReportingTable table) return;
-        TableColumns.Text = table.Columns;
     }
 }

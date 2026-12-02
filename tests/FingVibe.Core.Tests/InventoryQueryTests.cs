@@ -71,6 +71,29 @@ public sealed class InventoryQueryTests : IDisposable
     }
 
     [Fact]
+    public void SchemaBrowserMetadataNamesRealColumnsGroupsAndJoinTargets()
+    {
+        var views = InventoryReportingSchema.Views.ToDictionary(view => view.Name);
+        foreach (var view in views.Values)
+        {
+            var columns = view.Columns.Split(", ");
+            Assert.Contains(view.Group, InventoryReportingSchema.ViewGroups);
+            Assert.NotEmpty(view.Keys);
+            Assert.All(view.Keys, key => Assert.Contains(key, columns));
+            foreach (var (column, target) in view.Joins)
+            {
+                Assert.Contains(column, columns);
+                Assert.Contains(column, views[target].Columns.Split(", "));
+            }
+            Assert.Equal(columns, view.ColumnDetails.Select(detail => detail.Name));
+        }
+        var assignment = views["r_assignments"].ColumnDetails.ToDictionary(column => column.Name);
+        Assert.True(assignment["device_id"].IsKey);
+        Assert.Equal("r_people", assignment["person_id"].JoinsTo);
+        Assert.Equal("r_rooms", assignment["room_id"].JoinsTo);
+    }
+
+    [Fact]
     public async Task ReportingPreservesKeysEmbeddedEvidenceNullsEmptyCollectionsAndMetadataProvenance()
     {
         await SeedAsync();
