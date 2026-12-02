@@ -347,18 +347,13 @@ public sealed record RoomMapLayout(
     private const double MaximumTextScale = 3;
 
     // Text-bearing heights grow with the Windows text scale; widths and icons keep their normal size.
-    private sealed record Metrics(
-        double DeviceHeight,
-        double HeaderHeight,
-        double UnassignedHeaderHeight,
-        double UnassignedGroupHeaderHeight)
+    private sealed record Metrics(double DeviceHeight, double HeaderHeight, double UnassignedHeaderHeight)
     {
         public static Metrics For(double textScale)
         {
             var scale = double.IsFinite(textScale) ? Math.Clamp(textScale, 1, MaximumTextScale) : 1;
-            // Group counts and assignment/filter guidance can each wrap at enlarged text sizes.
-            return new(24 + 28 * scale, 40 + 56 * scale, 20 + 28 * scale,
-                20 + 28 * scale + 48 * (scale - 1));
+            // No-room headings and assignment/filter guidance can each wrap at enlarged text sizes.
+            return new(24 + 28 * scale, 40 + 56 * scale, 20 + 28 * scale + 48 * (scale - 1));
         }
     }
 
@@ -747,7 +742,7 @@ public sealed record RoomMapLayout(
             double width,
             Metrics metrics)
     {
-        var (deviceHeight, headerHeight) = (metrics.DeviceHeight, metrics.UnassignedGroupHeaderHeight);
+        var (deviceHeight, headerHeight) = (metrics.DeviceHeight, metrics.UnassignedHeaderHeight);
         var columns = Math.Max(1, (int)Math.Floor(
             (width - 32 + DeviceGap) / (DeviceWidth + DeviceGap)));
         var placements = devices.Select((device, index) => new RoomMapDevicePlacement(
