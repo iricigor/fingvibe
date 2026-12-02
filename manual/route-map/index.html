@@ -765,6 +765,30 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#destination-suggestions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Destination suggestions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Destination suggestions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-suggestions-are-chosen" class="md-nav__link">
+    <span class="md-ellipsis">
+      How suggestions are chosen
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#location-databases" class="md-nav__link">
     <span class="md-ellipsis">
       Location databases
@@ -1175,6 +1199,30 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#destination-suggestions" class="md-nav__link">
+    <span class="md-ellipsis">
+      Destination suggestions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Destination suggestions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-suggestions-are-chosen" class="md-nav__link">
+    <span class="md-ellipsis">
+      How suggestions are chosen
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#location-databases" class="md-nav__link">
     <span class="md-ellipsis">
       Location databases
@@ -1281,14 +1329,22 @@ proof of where a website is hosted.</p>
 <h2 id="trace-a-destination">Trace a destination<a class="headerlink" href="#trace-a-destination" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Open <strong>Tools &gt; Route map</strong>.</li>
-<li>Enter a hostname, such as <code>www.example.com</code>, or an IPv4 address.</li>
-<li>Choose <strong>Trace</strong>, or press Enter. Choose <strong>Cancel</strong> to stop.</li>
+<li>Enter a hostname, such as <code>www.example.com</code>, or an IPv4 address. You can
+   also type a country, organization or hostname and choose a
+   <a href="#destination-suggestions">suggestion</a>.</li>
+<li>Choose <strong>Trace</strong>, or press Enter. The same button becomes <strong>Cancel trace</strong>
+   while running and <strong>Trace again</strong> when the trace ends.</li>
 </ol>
+<p>On narrow windows the action button sits below the destination field.
+During a trace, progress shows the destination and current hop; a resolved
+IPv4 address appears beside the hostname. <strong>Measured hops</strong> counts how many
+hops replied. An em dash in the RTT column means no probe received a reply.</p>
 <p>FingVibe resolves a hostname <strong>once</strong>, then traces and locates that exact IPv4
 address. Large websites can answer from different addresses depending on your
 resolver, location and time, so the traced address is shown in the header.
 IPv6 tracing isn't supported.</p>
-<p>A trace sends ICMP probes with increasing time-to-live values: up to <strong>30 hops</strong>
+<p>Select the info button beside <strong>Destination</strong> for a quick explanation. A trace
+sends ICMP probes with increasing time-to-live values: up to <strong>30 hops</strong>
 with <strong>three probes</strong> each and a 750 ms timeout per probe. A trace that never
 reaches its destination takes at most about <strong>68 seconds</strong>.</p>
 <p>Route map shares the network-activity lock with LAN scans, Network health and
@@ -1296,6 +1352,48 @@ the speed test, so they never overlap. If another measurement is running, the
 trace is refused with an explanation; it isn't queued. Leaving the page, Back
 and closing FingVibe stop the probes. A cancelled trace keeps the hops measured
 so far.</p>
+<h2 id="destination-suggestions">Destination suggestions<a class="headerlink" href="#destination-suggestions" title="Permanent link">&para;</a></h2>
+<p>As you type in the destination box, Route map suggests destinations from a
+list bundled with FingVibe. Search matches the country, organization or
+hostname, ignoring case and accents. Suggestions are grouped by country, with
+one more group, <strong>World's largest companies</strong>.</p>
+<ul>
+<li>Use the arrow keys to move through suggestions, and Enter or a click to
+  choose one. Escape closes the list. Screen readers announce each suggestion's
+  hostname, organization, place and group.</li>
+<li>Choosing a suggestion only fills the destination box. The trace starts when
+  you choose <strong>Trace</strong> or press Enter again.</li>
+<li>You can still enter any hostname or IPv4 address.</li>
+</ul>
+<h3 id="how-suggestions-are-chosen">How suggestions are chosen<a class="headerlink" href="#how-suggestions-are-chosen" title="Permanent link">&para;</a></h3>
+<p><strong>Countries:</strong> up to five representative destinations likely hosted in each
+country, such as research networks, universities, central banks, statistics
+offices and parliaments. They aren't the most popular sites used there, and
+there are no country versions of global brands. Each entry was kept only when,
+at curation time:</p>
+<ul>
+<li>every IPv4 address it resolved to was located by DB-IP Lite in that country;</li>
+<li>none of those addresses belonged to a known CDN; and</li>
+<li>the connection time from the curator's PC was physically possible for that
+  location, using the same light-speed limit as
+  <a href="#exclude-suspicious-hops">suspicious hops</a>. The curator's own location is
+  estimated from their public address, so a VPN exit counts.</li>
+</ul>
+<p>Many large sites answer from CDN copies or are hosted abroad, so some countries
+have fewer than five entries and some have none.</p>
+<p><strong>World's largest companies:</strong> the 100 largest publicly traded companies by
+market value, according to each company's most recent market value in
+Wikidata. The suggestion shows that value and its date; dates range from 2014
+to 2026, so this is a dated snapshot, not a live ranking. Values in other
+currencies were converted to US dollars at European Central Bank reference
+rates on 1 December 2026, for ranking only. The list was reviewed by hand:
+exchanges, cryptocurrencies, delisted or dissolved companies, duplicates,
+undated values and clearly impossible values were removed. Most of these
+websites answer from a nearby CDN copy, which the map labels.</p>
+<p>Each entry records its source and verification date. Pull requests that change
+the list check that every hostname still resolves in DNS; they don't recheck
+hosting location or CDN use. Sources: <strong>IP Geolocation by DB-IP</strong> (CC BY 4.0)
+for curation checks, and <strong>Wikidata</strong> (CC0) for the company list.</p>
 <h2 id="location-databases">Location databases<a class="headerlink" href="#location-databases" title="Permanent link">&para;</a></h2>
 <p>Locations and network operators come from DB-IP's free <strong>IP to City Lite</strong> and
 <strong>IP to ASN Lite</strong> databases. They aren't included in the installer or ZIP:</p>
@@ -1354,6 +1452,8 @@ not at the site's own servers. Addresses outside this known set get no label.</p
 <li><strong>Pan:</strong> drag the map, or use the arrow keys.</li>
 <li><strong>Fit route:</strong> the button, or Home.</li>
 </ul>
+<p>With no mapped hops, the world spans the width of the map panel. If you have
+panned or zoomed, resizing the window keeps the same horizontal area in view.</p>
 <p>The closest zoom shows about <strong>1,000 km across</strong>, so at least one whole country
 stays visible. <strong>Fit route</strong> never zooms closer. At the limit <strong>+</strong> is disabled
 and <strong>Closest zoom reached</strong> appears. A scale bar shows distance. Markers and
@@ -1361,6 +1461,7 @@ lines keep their size while you zoom.</p>
 <p>Known limitation: in very large countries, a route far from any border may show
 no borders at the closest zoom.</p>
 <h3 id="exclude-suspicious-hops">Exclude suspicious hops<a class="headerlink" href="#exclude-suspicious-hops" title="Permanent link">&para;</a></h3>
+<p>This switch appears on the map only when the route has flagged locations.</p>
 <p>A location is <strong>suspicious</strong> when it is physically impossible for the measured
 RTT. FingVibe computes a lenient light-speed minimum from the start,
 <code>2 × max(0, distance − 200 km) ÷ 299.79 km/ms</code>, and flags a hop when that
@@ -1376,6 +1477,7 @@ would need at least 43 ms.</p>
 </ul>
 <p>This is a heuristic: locations that aren't flagged are not verified.</p>
 <h3 id="smooth-corners">Smooth corners<a class="headerlink" href="#smooth-corners" title="Permanent link">&para;</a></h3>
+<p>Open <strong>Map options</strong> to change this setting.</p>
 <ul>
 <li><strong>On</strong> (default): curves pass through every stop without loops or overshoot
   and bend around unrelated stops.</li>
@@ -1384,7 +1486,7 @@ would need at least 43 ms.</p>
 <p>Both switches only change the drawing; they don't trace again. Links are dashed
 across unknown or excluded hops.</p>
 <p>See <a href="../privacy/">Privacy</a> for the requests involved, and the notices in
-<code>Assets\RouteMap\THIRD_PARTY_NOTICES.txt</code> for DB-IP, Natural Earth and the
+<code>Assets\RouteMap\THIRD_PARTY_NOTICES.txt</code> for DB-IP, Natural Earth, Wikidata and the
 MaxMind DB reader.</p>
 
 
