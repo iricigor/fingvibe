@@ -22,7 +22,8 @@ address. Large websites can answer from different addresses depending on your
 resolver, location and time, so the traced address is shown in the header.
 IPv6 tracing isn't supported.
 
-A trace sends ICMP probes with increasing time-to-live values: up to **30 hops**
+Select the info button beside **Destination** for a quick explanation. A trace
+sends ICMP probes with increasing time-to-live values: up to **30 hops**
 with **three probes** each and a 750 ms timeout per probe. A trace that never
 reaches its destination takes at most about **68 seconds**.
 
@@ -146,6 +147,9 @@ not at the site's own servers. Addresses outside this known set get no label.
   **−** keys while the map has focus.
 - **Pan:** drag the map, or use the arrow keys.
 - **Fit route:** the button, or Home.
+
+With no mapped hops, the world spans the width of the map panel. If you have
+panned or zoomed, resizing the window keeps the same horizontal area in view.
 
 The closest zoom shows about **1,000 km across**, so at least one whole country
 stays visible. **Fit route** never zooms closer. At the limit **+** is disabled

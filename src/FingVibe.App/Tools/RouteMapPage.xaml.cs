@@ -422,6 +422,8 @@ public sealed partial class RouteMapPage : UserControl
         if (kinds.Count == 0) return;
         _foregroundDownload = foreground;
         DownloadWasCancelled = false;
+        DatabaseSummary.Visibility = Visibility.Collapsed;
+        DatabaseCard.Visibility = Visibility.Visible;
         _downloadCancellation = new CancellationTokenSource();
         DownloadProgress.Visibility = Visibility.Visible;
         DownloadProgress.Value = 0;
@@ -484,6 +486,10 @@ public sealed partial class RouteMapPage : UserControl
               + "They're downloaded on first use (about 65 MB, about 130 MB on disk) and refreshed every 30 days.";
         DatabaseText.Text = outcome is null ? status : $"{outcome} {status}";
         var due = city.IsDue(now) || asn.IsDue(now) || city.LastError is not null || asn.LastError is not null;
+        var compact = installed && !due && outcome is null && _downloadTask is not { IsCompleted: false };
+        DatabaseSummary.Text = $"Location databases: {status}";
+        DatabaseSummary.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        DatabaseCard.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         DatabaseUpdateButton.Visibility = due ? Visibility.Visible : Visibility.Collapsed;
         DatabaseUpdateButtonText.Text = installed ? "Update now" : "Download databases";
         var month = new[] { city.BuildDate, asn.BuildDate }.Where(date => date is not null).Max();

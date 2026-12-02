@@ -32,7 +32,19 @@
                       AutomationProperties.AutomationId="RouteMapScroll">
             <StackPanel Spacing="16" Padding="0,0,0,16">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="Destination" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Destination" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource SubtleButtonStyle}" Padding="4" MinWidth="24" MinHeight="24"
+                                AutomationProperties.Name="How tracing works" ToolTipService.ToolTip="How tracing works">
+                            <FontIcon Glyph="&#xE946;" FontSize="14" />
+                            <Button.Flyout>
+                                <Flyout>
+                                    <TextBlock MaxWidth="320" TextWrapping="Wrap"
+                                               Text="FingVibe sends ICMP probes from this PC, up to 30 hops with three probes per hop. A trace takes at most about 68 seconds." />
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
                     <Grid ColumnSpacing="8" RowSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" MaxWidth="560" />
@@ -92,7 +104,7 @@
                                 IsEnabled="False" AutomationProperties.AutomationId="RouteMapCancelButton"
                                 AutomationProperties.Name="Cancel trace" />
                     </Grid>
-                    <TextBlock Text="Type a country, organization or hostname to see suggestions, or enter any hostname or IPv4 address. Choosing a suggestion only fills the box. FingVibe sends ICMP probes from this PC, up to 30 hops with three probes each; a trace takes at most about 68 seconds."
+                    <TextBlock Text="Choose a suggestion or enter a hostname or IPv4 address, then select Trace."
                                TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <TextBlock x:Name="InputErrorText" Visibility="Collapsed" TextWrapping="Wrap"
                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
@@ -105,6 +117,8 @@
                                  HorizontalAlignment="Stretch" AutomationProperties.Name="Trace progress" />
                 </StackPanel>
 
+                <TextBlock x:Name="DatabaseSummary" TextWrapping="Wrap" Visibility="Collapsed"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <Border x:Name="DatabaseCard" Style="{StaticResource ScannerSummaryCardStyle}"
                         AutomationProperties.AutomationId="RouteMapDatabaseCard">
                     <StackPanel Spacing="8">
@@ -245,16 +259,16 @@
                                       AutomationProperties.Name="Measured hops">
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="local:RouteHopRow">
-                                        <Grid ColumnSpacing="10" Padding="0,4">
+                                        <Grid ColumnSpacing="10" Padding="0,2">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="24" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{x:Bind Number}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                            <StackPanel Grid.Column="1" Spacing="2">
+                                            <StackPanel Grid.Column="1">
                                                 <TextBlock Text="{x:Bind AddressText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <TextBlock Text="{x:Bind PlaceText}" TextWrapping="Wrap"
+                                                <TextBlock Text="{x:Bind PlaceText}" TextWrapping="Wrap" Visibility="{x:Bind local:RouteMapPage.VisibleWhen(PlaceText)}"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <Border Visibility="{x:Bind local:RouteMapPage.VisibleWhen(CdnTag)}" HorizontalAlignment="Left"
                                                         BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" BorderThickness="1.5"
