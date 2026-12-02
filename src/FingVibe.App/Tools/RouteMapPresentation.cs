@@ -8,7 +8,10 @@ internal sealed record RouteHopRow(int Number, string AddressText, string PlaceT
 
 /// <summary>One autocomplete suggestion; the first row of each group carries its heading.</summary>
 internal sealed record RouteSuggestionRow(string Hostname, string Name, string Detail, string? GroupHeader, string? GroupNote,
-    string AccessibleText);
+    string AccessibleText)
+{
+    public override string ToString() => AccessibleText;
+}
 
 /// <summary>Text for the Route map page; the hop list conveys everything the map shows.</summary>
 internal static class RouteMapPresentation

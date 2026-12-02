@@ -54,12 +54,24 @@ function Get-RouteDestinationValue {
     (Get-RouteDestinationEdit).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
 }
 
+function Get-RouteSuggestionItems {
+    # WinUI can host the suggestions popup in a separate window from the page.
+    $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $script:process.Id))
+    foreach ($window in $windows) {
+        $list = $window.FindFirst([System.Windows.Automation.TreeScope]::Subtree,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'SuggestionsList'))
+        if ($list -and -not $list.Current.IsOffscreen) {
+            $list.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                    [System.Windows.Automation.ControlType]::ListItem))
+            return
+        }
+    }
+}
+
 function Get-RouteSuggestionNames {
-    if (-not $script:root) { return @() }
-    $items = $script:root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
-        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-            [System.Windows.Automation.ControlType]::ListItem))
-    @($items | Where-Object { $_.Current.Name -match '^\S+\.\S+, ' -and $_.Current.Name -notlike 'Hop *' } | ForEach-Object { $_.Current.Name })
+    Get-RouteSuggestionItems | ForEach-Object { $_.Current.Name }
 }
 
 function Select-RouteSuggestion([string] $Query, [string] $Expected) {
@@ -228,7 +240,7 @@ try {
     foreach ($character in 'SPAIN'.ToCharArray()) { [SidebarReviewKeyboard]::Tap([int]$character) }
     $null = Wait-UiRegressionState { @(Get-RouteSuggestionNames | Where-Object { $_ -like '*, Spain' }).Count -eq 5 } 'five Spain suggestions'
     if ((Get-RouteSuggestionNames)[0] -cne $spain) { throw "Spain suggestions must start with RedIRIS, got '$((Get-RouteSuggestionNames)[0])'." }
-    if ((Find-RouteElement Name $spain).Current.HelpText -cne "Representative destinations $dot located in Spain") { throw 'The Spain group must be labelled.' }
+    if (@(Get-RouteSuggestionItems)[0].Current.HelpText -cne "Representative destinations $dot located in Spain") { throw 'The Spain group must be labelled.' }
     Save-RouteScreenshot 'suggestions'
     [SidebarReviewKeyboard]::Tap(0x1B)
     Select-RouteSuggestion 'complutense' 'www.ucm.es, Complutense University of Madrid, Madrid, Spain'
@@ -376,6 +388,18 @@ catch {
     Write-Host $failure
     Write-Host $failure.ScriptStackTrace
     if ($script:process -and -not $script:process.HasExited) {
+        try {
+            $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $script:process.Id))
+            foreach ($window in $windows) {
+                Write-Host "Route window: $($window.Current.ClassName)"
+                foreach ($node in $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)) {
+                    if ($node.Current.ControlType.ProgrammaticName -match 'List|Edit' -or $node.Current.Name -match 'Spain|RedIRIS') {
+                        Write-Host "$($node.Current.ControlType.ProgrammaticName) '$($node.Current.AutomationId)' '$($node.Current.Name)'"
+                    }
+                }
+            }
+        } catch { Write-Warning "Could not capture Route map automation tree: $_" }
         try { Save-RouteScreenshot 'failure' }
         catch { Write-Warning "Could not capture Route map failure: $_" }
     }
