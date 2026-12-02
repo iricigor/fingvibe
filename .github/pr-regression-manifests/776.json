@@ -2,19 +2,23 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 776,
   "category": "ui",
-  "changedBehavior": "Room map displays personal and non-personal no-room devices in separate equal-width side-by-side containers below the rooms, preserving filtering and navigation.",
+  "changedBehavior": "Room map displays personal and non-personal no-room devices in separate equal-width side-by-side containers below the rooms. Speed test uses a gauge-first layout: provider line with Start/Cancel, a larger Download gauge with value beside the dial, compact Upload with value below and HTTP latency, thicker colored arcs, final results kept on the gauges and explanatory text in a collapsed About expander.",
   "selectors": [
     "core-tests",
     "ui-review-scenarios",
     "ui-regression-helpers",
     "documentation-tests",
     "native-pr-matrix",
-    "native-sidebar-scan-flows"
+    "native-sidebar-scan-flows",
+    "native-tools-sql-speed"
   ],
   "expectedAssertions": [
     "The two no-room containers share a top edge, width and height, with a visible gap at narrow and wide map widths and enlarged text scales.",
     "Empty or uneven groups retain separate containers and all tiles remain inside their own group without overlapping.",
     "Only online changes counts and tile visibility without changing group membership or retained tile geometry.",
-    "Existing network scoping, linked and virtual identities, gateway treatment and device-details round trips remain unchanged."
+    "Existing network scoping, linked and virtual identities, gateway treatment and device-details round trips remain unchanged.",
+    "Speed test shows provider, Start and a hidden-until-running Cancel above the gauges, with About this test collapsed.",
+    "Completed runs keep final Download, Upload and latency values on the gauges; cancel and failure clear them.",
+    "Download value sits beside its larger dial, Upload value below its dial, latency beneath, and narrow windows stack without horizontal scrolling."
   ]
 }

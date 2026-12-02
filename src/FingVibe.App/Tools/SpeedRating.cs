@@ -71,6 +71,6 @@ internal static class SpeedRating
     public static string ScaleCaption(SpeedDirection direction)
     {
         var (fair, good) = Thresholds(direction);
-        return $"Logarithmic scale: each labeled mark is 10 times the previous one. Slow below {FormatMbps(fair)} Mbps; Good from {FormatMbps(good)} Mbps.";
+        return $"Slow below {FormatMbps(fair)} Mbps; Good from {FormatMbps(good)} Mbps.";
     }
 }

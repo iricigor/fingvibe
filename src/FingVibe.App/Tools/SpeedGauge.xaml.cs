@@ -12,6 +12,9 @@ public sealed partial class SpeedGauge : UserControl
     private readonly Stopwatch _clock = new();
     private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
     private SpeedDirection _direction = SpeedDirection.Download;
+    private bool _hasSample;
+    private bool _isPrimary;
+    private bool _valueBeside;
 
     public SpeedGauge()
     {
@@ -19,6 +22,7 @@ public sealed partial class SpeedGauge : UserControl
         _timer.Tick += OnTick;
         Unloaded += (_, _) => Stop();
         ApplyDirection();
+        ApplyLayout();
     }
 
     public string Direction
@@ -32,46 +36,78 @@ public sealed partial class SpeedGauge : UserControl
         }
     }
 
-    public void SetMeasuring(bool measuring) =>
-        StateText.Text = measuring ? "Measuring - provisional" : ValueText.Text == "--"
-            ? "Waiting for measurements"
-            : "Latest estimate - provisional";
-
-    public void ShowSample(double bps)
+    // The primary gauge uses a larger dial and value; the secondary one stays compact.
+    public bool IsPrimary
     {
-        _motion.SetBandwidth(bps);
-        var mbps = SpeedRating.DisplayMbps(bps);
-        var level = SpeedRating.Rate(_direction, mbps);
-        var rating = SpeedRating.Label(level);
-        ValueText.Text = SpeedRating.FormatMbps(mbps);
-        RatingText.Text = rating;
-        RatingText.Style = SpeedRatingStyle(level);
-        RatingText.Visibility = Visibility.Visible;
-        AutomationProperties.SetName(ValueText, $"{Direction} provisional speed: {ValueText.Text} Mbps, {rating}");
-        if (!_uiSettings.AnimationsEnabled)
+        get => _isPrimary;
+        set
         {
-            _motion.Advance(0, false);
-            Needle.Angle = _motion.Angle;
-            Stop();
+            _isPrimary = value;
+            ApplyLayout();
+        }
+    }
+
+    // Beside places the value to the right of the dial; otherwise it sits below the dial.
+    public bool ValueBeside
+    {
+        get => _valueBeside;
+        set
+        {
+            if (_valueBeside == value)
+            {
+                return;
+            }
+
+            _valueBeside = value;
+            ApplyLayout();
+        }
+    }
+
+    // Page-owned content shown under the value, such as the run status.
+    public object? Footer
+    {
+        get => FooterPresenter.Content;
+        set => FooterPresenter.Content = value;
+    }
+
+    public void SetMeasuring(bool measuring)
+    {
+        if (!measuring && !_hasSample)
+        {
+            StateText.Visibility = Visibility.Collapsed;
             return;
         }
 
-        if (!_timer.IsEnabled)
-        {
-            _clock.Restart();
-            _timer.Start();
-        }
+        StateText.Text = measuring ? "Measuring - provisional" : "Latest estimate - provisional";
+        StateText.Visibility = Visibility.Visible;
+    }
+
+    public void ShowSample(double bps)
+    {
+        _hasSample = true;
+        var rating = ShowValue(bps);
+        AutomationProperties.SetName(ValueText, $"{Direction} provisional speed: {ValueText.Text} Mbps, {rating}");
+    }
+
+    // Final results replace the provisional value in place and the needle stays at the final value.
+    public void ShowResult(double bps)
+    {
+        _hasSample = true;
+        var rating = ShowValue(bps);
+        StateText.Visibility = Visibility.Collapsed;
+        AutomationProperties.SetName(ValueText, $"{Direction} speed: {ValueText.Text} Mbps, {rating}");
     }
 
     public void Reset()
     {
         Stop();
+        _hasSample = false;
         _motion.Reset();
         Needle.Angle = _motion.Angle;
         ValueText.Text = "--";
         RatingText.Text = string.Empty;
         RatingText.Visibility = Visibility.Collapsed;
-        SetMeasuring(false);
+        StateText.Visibility = Visibility.Collapsed;
         AutomationProperties.SetName(ValueText, $"{Direction} provisional speed: no sample");
     }
 
@@ -83,6 +119,31 @@ public sealed partial class SpeedGauge : UserControl
             _ => "SpeedRatingSlowTextStyle"
         }];
 
+    private string ShowValue(double bps)
+    {
+        _motion.SetBandwidth(bps);
+        var mbps = SpeedRating.DisplayMbps(bps);
+        var level = SpeedRating.Rate(_direction, mbps);
+        var rating = SpeedRating.Label(level);
+        ValueText.Text = SpeedRating.FormatMbps(mbps);
+        RatingText.Text = rating;
+        RatingText.Style = SpeedRatingStyle(level);
+        RatingText.Visibility = Visibility.Visible;
+        if (!_uiSettings.AnimationsEnabled)
+        {
+            _motion.Advance(0, false);
+            Needle.Angle = _motion.Angle;
+            Stop();
+        }
+        else if (!_timer.IsEnabled)
+        {
+            _clock.Restart();
+            _timer.Start();
+        }
+
+        return rating;
+    }
+
     private void ApplyDirection()
     {
         DirectionIcon.Glyph = _direction == SpeedDirection.Upload ? "\uE898" : "\uE896";
@@ -90,11 +151,22 @@ public sealed partial class SpeedGauge : UserControl
         SlowStop.Offset = SpeedGaugeMotion.ArcHorizontalOffset(slow);
         FairStop.Offset = SpeedGaugeMotion.ArcHorizontalOffset(middle);
         GoodStop.Offset = SpeedGaugeMotion.ArcHorizontalOffset(good);
-        ScaleCaption.Text = SpeedRating.ScaleCaption(_direction);
-        if (ValueText.Text == "--")
+        AutomationProperties.SetAutomationId(TitleText, $"{_direction}GaugeTitle");
+        AutomationProperties.SetAutomationId(ValueText, $"{_direction}GaugeValue");
+        if (!_hasSample)
         {
             AutomationProperties.SetName(ValueText, $"{Direction} provisional speed: no sample");
         }
+    }
+
+    private void ApplyLayout()
+    {
+        Dial.MaxWidth = _isPrimary ? 400 : 280;
+        ValueText.FontSize = _isPrimary ? 56 : 36;
+        LayoutRoot.ColumnSpacing = _valueBeside ? 32 : 0;
+        Grid.SetRow(ValuePanel, _valueBeside ? 1 : 2);
+        Grid.SetColumn(ValuePanel, _valueBeside ? 1 : 0);
+        ValuePanel.MinWidth = _valueBeside ? 200 : 0;
     }
 
     private void OnTick(object? sender, object e)

@@ -19,159 +19,104 @@
             <TextBlock Grid.Column="2" Text="Speed test" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer x:Name="SpeedTestScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Spacing="16">
-                <Border x:Name="TestCard" Style="{StaticResource ScannerSummaryCardStyle}">
-                    <StackPanel Spacing="12">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE768;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Test" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="Measurement provider" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="Cloudflare" FontWeight="SemiBold" />
-                            <TextBlock Text="Cloudflare's official speed-test engine measures download, upload, and HTTP latency."
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-                        <TextBlock Text="Measure this PC's internet connection using Cloudflare. Windows chooses the internet route; the LAN scanner's selected adapter is not used."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock Text="Before each run, FingVibe explains data use and Cloudflare result reporting and asks for your confirmation."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <StackPanel Spacing="8">
-                            <TextBlock x:Name="StatusText"
-                                       Text="Ready. Select Start test when you are ready."
+            <!-- Gauge-first layout (#776): provider and actions, the larger Download card beside the compact
+                 Upload and latency column, then explanatory detail collapsed under About this test. -->
+            <StackPanel x:Name="SpeedTestBody" Spacing="24">
+                <Grid x:Name="ProviderRow" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ProviderText" VerticalAlignment="Center" TextWrapping="Wrap"
+                               AutomationProperties.Name="Provider: Cloudflare, official speed-test engine">
+                        <Run Text="Provider" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /><Run Text="   " /><Run Text="Cloudflare" FontSize="20" FontWeight="SemiBold" /><Run Text="   " /><Run Text="Official speed-test engine" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </TextBlock>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Name="CancelTestButton"
+                                Content="Cancel"
+                                Click="CancelTestButton_Click"
+                                IsEnabled="False"
+                                Visibility="Collapsed"
+                                AutomationProperties.Name="Cancel Cloudflare speed test" />
+                        <Button x:Name="StartTestButton"
+                                Content="Start test"
+                                MinWidth="140"
+                                Click="StartTestButton_Click"
+                                Style="{ThemeResource AccentButtonStyle}"
+                                AutomationProperties.Name="Start Cloudflare speed test" />
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="LiveGauges" ColumnSpacing="32" RowSpacing="24" SizeChanged="LiveGauges_SizeChanged">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border x:Name="DownloadCard" Style="{StaticResource ScannerSummaryCardStyle}" Padding="24">
+                        <local:SpeedGauge x:Name="DownloadGauge" Direction="Download" IsPrimary="True" ValueBeside="True">
+                            <local:SpeedGauge.Footer>
+                                <StackPanel Spacing="8">
+                                    <TextBlock x:Name="StatusText"
+                                               Text="Ready to test."
+                                               TextWrapping="Wrap"
+                                               TextAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               AutomationProperties.AutomationId="StatusText"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                    <ProgressBar x:Name="TestProgress"
+                                                 IsIndeterminate="True"
+                                                 Visibility="Collapsed"
+                                                 Height="5"
+                                                 AutomationProperties.Name="Cloudflare speed test progress" />
+                                </StackPanel>
+                            </local:SpeedGauge.Footer>
+                        </local:SpeedGauge>
+                    </Border>
+                    <StackPanel x:Name="UploadColumn" Grid.Column="1" Spacing="20" VerticalAlignment="Center">
+                        <local:SpeedGauge x:Name="UploadGauge" Direction="Upload" />
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                AutomationProperties.AccessibilityView="Raw" />
+                        <StackPanel Spacing="4" HorizontalAlignment="Center">
+                            <TextBlock Text="HTTP latency" HorizontalAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="LatencyResultText"
+                                       Text="—"
+                                       FontSize="28"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"
+                                       AutomationProperties.AutomationId="LatencyResultText"
+                                       AutomationProperties.Name="HTTP latency: no result" />
+                            <TextBlock x:Name="LocationResultText"
+                                       Visibility="Collapsed"
+                                       FontSize="12"
                                        TextWrapping="Wrap"
-                                       AutomationProperties.LiveSetting="Polite" />
-                            <ProgressBar x:Name="TestProgress"
-                                         IsIndeterminate="True"
-                                         Visibility="Collapsed"
-                                         Height="5"
-                                         AutomationProperties.Name="Cloudflare speed test progress" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="StartTestButton"
-                                    Content="Start test"
-                                    Click="StartTestButton_Click"
-                                    Style="{ThemeResource AccentButtonStyle}"
-                                    AutomationProperties.Name="Start Cloudflare speed test" />
-                            <Button x:Name="CancelTestButton"
-                                    Content="Cancel"
-                                    Click="CancelTestButton_Click"
-                                    IsEnabled="False"
-                                    AutomationProperties.Name="Cancel Cloudflare speed test" />
+                                       TextAlignment="Center"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                     </StackPanel>
-                </Border>
-                <Border x:Name="LiveMeasurementCard" Style="{StaticResource ScannerSummaryCardStyle}">
-                    <StackPanel Spacing="12">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xEC4A;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Live measurement" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
-                        <Grid x:Name="LiveGauges" ColumnSpacing="16" RowSpacing="24" SizeChanged="LiveGauges_SizeChanged">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <local:SpeedGauge x:Name="DownloadGauge" Direction="Download" />
-                            <local:SpeedGauge x:Name="UploadGauge" Direction="Upload" Grid.Column="1" />
-                        </Grid>
-                        <TextBlock Text="Provisional estimates update after measurements, not continuously. Needles retain the latest estimate between rounds; final results appear separately."
-                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Grid>
+                <Expander x:Name="AboutTestExpander"
+                          Header="About this test &amp; privacy"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          AutomationProperties.Name="About this test and privacy">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Cloudflare's official speed-test engine measures this PC's download, upload and HTTP latency. Windows chooses the internet route; the LAN scanner's selected adapter is not used."
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Before each run, FingVibe explains data use and asks for your confirmation. The engine reports measurement results to Cloudflare."
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Gauges show provisional estimates as measurements arrive, not continuously. When the test completes, the final results replace them and the needles stay at the final values."
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Both gauges use a logarithmic scale from 1 Mbps to 10 Gbps: each labeled mark is 10 times the previous one."
+                                   TextWrapping="Wrap" />
+                        <TextBlock x:Name="DownloadScaleText" TextWrapping="Wrap" />
+                        <TextBlock x:Name="UploadScaleText" TextWrapping="Wrap" />
                     </StackPanel>
-                </Border>
-                <Border x:Name="ResultsCard"
-                        Style="{StaticResource ScannerSummaryCardStyle}"
-                        Visibility="Collapsed">
-                    <StackPanel Spacing="12">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE73E;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Results" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
-                        <Grid ColumnSpacing="12" RowSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <StackPanel Spacing="4">
-                                <TextBlock Text="Download" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock x:Name="DownloadResultText"
-                                               Text="—"
-                                               FontSize="22"
-                                               FontWeight="SemiBold"
-                                               AutomationProperties.Name="Download speed" />
-                                    <TextBlock x:Name="DownloadRatingText"
-                                               Visibility="Collapsed"
-                                               FontSize="16"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Bottom"
-                                               Margin="0,0,0,3"
-                                               AutomationProperties.AccessibilityView="Raw" />
-                                </StackPanel>
-                                <TextBlock Text="Mbps" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <TextBlock Text="Upload" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock x:Name="UploadResultText"
-                                               Text="—"
-                                               FontSize="22"
-                                               FontWeight="SemiBold"
-                                               AutomationProperties.Name="Upload speed" />
-                                    <TextBlock x:Name="UploadRatingText"
-                                               Visibility="Collapsed"
-                                               FontSize="16"
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Bottom"
-                                               Margin="0,0,0,3"
-                                               AutomationProperties.AccessibilityView="Raw" />
-                                </StackPanel>
-                                <TextBlock Text="Mbps" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
-                            <StackPanel Grid.Row="1" Spacing="4">
-                                <TextBlock Text="HTTP latency" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock x:Name="LatencyResultText"
-                                           Text="—"
-                                           FontSize="22"
-                                           FontWeight="SemiBold"
-                                           AutomationProperties.Name="HTTP latency" />
-                                <TextBlock Text="ms" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
-                        </Grid>
-                        <TextBlock x:Name="LocationResultText"
-                                   Text="Serving location: Not provided by the Cloudflare engine."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                </Border>
+                </Expander>
             </StackPanel>
         </ScrollViewer>
         <WebView2 x:Name="EngineWebView"

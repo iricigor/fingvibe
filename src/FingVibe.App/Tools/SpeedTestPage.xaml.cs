@@ -32,6 +32,8 @@ public sealed partial class SpeedTestPage : UserControl
     public SpeedTestPage()
     {
         InitializeComponent();
+        DownloadScaleText.Text = $"Download: {SpeedRating.ScaleCaption(SpeedDirection.Download)}";
+        UploadScaleText.Text = $"Upload: {SpeedRating.ScaleCaption(SpeedDirection.Upload)}";
     }
 
     public event EventHandler? BackRequested;
@@ -57,7 +59,7 @@ public sealed partial class SpeedTestPage : UserControl
 
         ResetResults();
         SetRunning(false);
-        StatusText.Text = "Ready. Select Start test when you are ready.";
+        StatusText.Text = "Ready to test.";
     }
 
     private async void StartTestButton_Click(object sender, RoutedEventArgs e)
@@ -336,12 +338,13 @@ public sealed partial class SpeedTestPage : UserControl
                 break;
             case "result":
                 ShowResults(message);
-                StatusText.Text = "Speed test complete. The official engine attempted to report results to Cloudflare.";
+                StatusText.Text = "Test complete.";
                 SetRunning(false);
                 ReleaseActivity();
                 break;
             case "error":
                 StatusText.Text = DescribeError(message);
+                ResetGauges();
                 SetRunning(false);
                 ReleaseActivity();
                 break;
@@ -416,36 +419,18 @@ public sealed partial class SpeedTestPage : UserControl
         }
     }
 
+    // Final results replace the provisional values on the gauges, whose needles then stay at the final values.
     private void ShowResults(SpeedTestBridgeMessage message)
     {
-        ShowResultSpeed(DownloadResultText, DownloadRatingText, SpeedDirection.Download, "Download speed",
-            message.DownloadBps!.Value);
-        ShowResultSpeed(UploadResultText, UploadRatingText, SpeedDirection.Upload, "Upload speed",
-            message.UploadBps!.Value);
-        LatencyResultText.Text = message.LatencyMs!.Value.ToString("0.##", CultureInfo.CurrentCulture);
+        _gaugePhase = null;
+        DownloadGauge.ShowResult(message.DownloadBps!.Value);
+        UploadGauge.ShowResult(message.UploadBps!.Value);
+        LatencyResultText.Text = $"{message.LatencyMs!.Value.ToString("0.##", CultureInfo.CurrentCulture)} ms";
+        AutomationProperties.SetName(LatencyResultText, $"HTTP latency: {LatencyResultText.Text}");
         LocationResultText.Text = message.Location is null
-            ? "Serving location: Not provided by the Cloudflare engine."
+            ? "Serving location not provided by the Cloudflare engine."
             : $"Serving location: {message.Location}";
-        ResultsCard.Visibility = Visibility.Visible;
-    }
-
-    private static void ShowResultSpeed(TextBlock value, TextBlock rating, SpeedDirection direction, string name, double bps)
-    {
-        var mbps = SpeedRating.DisplayMbps(bps);
-        var level = SpeedRating.Rate(direction, mbps);
-        value.Text = SpeedRating.FormatMbps(mbps);
-        rating.Text = SpeedRating.Label(level);
-        rating.Style = SpeedGauge.SpeedRatingStyle(level);
-        rating.Visibility = Visibility.Visible;
-        AutomationProperties.SetName(value, $"{name}: {value.Text} Mbps, {rating.Text}");
-    }
-
-    private static void ClearResultSpeed(TextBlock value, TextBlock rating, string name)
-    {
-        value.Text = "—";
-        rating.Text = string.Empty;
-        rating.Visibility = Visibility.Collapsed;
-        AutomationProperties.SetName(value, name);
+        LocationResultText.Visibility = Visibility.Visible;
     }
 
     private static string DescribeError(SpeedTestBridgeMessage message) => message.Category switch
@@ -547,6 +532,7 @@ public sealed partial class SpeedTestPage : UserControl
     private void CompleteCancellation(string message)
     {
         StatusText.Text = message;
+        ResetGauges();
         SetRunning(false);
         ReleaseActivity();
     }
@@ -566,16 +552,19 @@ public sealed partial class SpeedTestPage : UserControl
 
         _session.Apply(new SpeedTestBridgeMessage("error", runId, Category: "measurement"));
         StatusText.Text = $"WebView2 could not run the Cloudflare measurement: {exception.Message}";
+        ResetGauges();
         SetRunning(false);
         ReleaseActivity();
     }
 
+    // Completion keeps the gauges at their final values; cancellation and failures clear them explicitly.
     private void SetRunning(bool isRunning, bool cancelling = false)
     {
         StartTestButton.IsEnabled = !isRunning;
         CancelTestButton.IsEnabled = isRunning && !cancelling;
+        CancelTestButton.Visibility = isRunning ? Visibility.Visible : Visibility.Collapsed;
         TestProgress.Visibility = isRunning ? Visibility.Visible : Visibility.Collapsed;
-        if (!isRunning || cancelling)
+        if (cancelling)
         {
             ResetGauges();
         }
@@ -583,11 +572,12 @@ public sealed partial class SpeedTestPage : UserControl
 
     private void LiveGauges_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var stacked = e.NewSize.Width < 560;
-        Grid.SetColumn(UploadGauge, stacked ? 0 : 1);
-        Grid.SetRow(UploadGauge, stacked ? 1 : 0);
-        Grid.SetColumnSpan(DownloadGauge, stacked ? 2 : 1);
-        Grid.SetColumnSpan(UploadGauge, stacked ? 2 : 1);
+        var stacked = e.NewSize.Width < 900;
+        Grid.SetColumn(UploadColumn, stacked ? 0 : 1);
+        Grid.SetRow(UploadColumn, stacked ? 1 : 0);
+        Grid.SetColumnSpan(DownloadCard, stacked ? 2 : 1);
+        Grid.SetColumnSpan(UploadColumn, stacked ? 2 : 1);
+        DownloadGauge.ValueBeside = e.NewSize.Width >= 560;
     }
 
     private void ResetGauges()
@@ -600,11 +590,9 @@ public sealed partial class SpeedTestPage : UserControl
     private void ResetResults()
     {
         ResetGauges();
-        ResultsCard.Visibility = Visibility.Collapsed;
-        ClearResultSpeed(DownloadResultText, DownloadRatingText, "Download speed");
-        ClearResultSpeed(UploadResultText, UploadRatingText, "Upload speed");
         LatencyResultText.Text = "—";
-        LocationResultText.Text = "Serving location: Not provided by the Cloudflare engine.";
+        AutomationProperties.SetName(LatencyResultText, "HTTP latency: no result");
+        LocationResultText.Visibility = Visibility.Collapsed;
     }
 
     private void ReleaseActivity()

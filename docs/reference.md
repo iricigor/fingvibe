@@ -286,9 +286,9 @@ assigned-device action stays in its band. Whole-card navigation tiles and
 summary tiles without a heading keep their own treatments.
 The tool pages use the same heading on their content cards: **Network health**
 (Incident history, Network path and status, Detailed checkpoint diagnostics,
-Traceroute, Connection and checks), **Speed test** (Test, Live measurement,
-Results), **Import from Fing** (the three numbered steps) and **About** (FingVibe
-LAN Scanner, Updates). Actions that shared a heading row, such as **View room
+Traceroute, Connection and checks), **Import from Fing** (the three numbered
+steps) and **About** (FingVibe LAN Scanner, Updates). **Speed test** uses a
+gauge-first layout without card headings. Actions that shared a heading row, such as **View room
 map** and **Analyze again**, stay in the band. The live health state, the Service
 status entry tile, the Fing import action bar and the Service status provider
 table keep their own treatments.
