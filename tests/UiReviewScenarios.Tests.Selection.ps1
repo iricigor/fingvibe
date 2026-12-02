@@ -85,7 +85,7 @@
         @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "SpeedTest", "NetworkHealth", "About",
             "FingImport", "SqlEditor", "DatabaseBackups", "Settings") "Back header owners"
     Test-Change @{ "src\FingVibe.App\PageBackButton.cs" = "changed" } `
-        @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "PersonDetails", "RoomMap", "SpeedTest", "NetworkHealth",
+        @("Devices", "NetworkActivity", "DeviceDetails", "DeviceHistory", "PersonDetails", "RoomMap", "SpeedTest", "RouteMap", "NetworkHealth",
             "ServiceStatus", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomDetails") "Shared Back control consumers"
     foreach ($path in @("src\FingVibe.App\DeviceDetailsPresentation.cs", "src\FingVibe.App\Views\DeviceDetailValue.cs",
         "src\FingVibe.App\Views\DeviceScanHistoryItem.cs")) {
@@ -178,7 +178,7 @@
     Test-Change @{ "src\FingVibe.App\CardHeadingResources.xaml" = "changed" } @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "DeviceHistory", "People", "PersonDetails", "Rooms", "SpeedTest", "NetworkHealth", "About", "FingImport") "Shared card heading"
     foreach ($path in @("src\FingVibe.App\PageHeaderIcon.xaml", "src\FingVibe.App\PageHeaderIcon.xaml.cs")) {
         Test-Change @{ $path = "changed" } @("Devices", "Overview", "Network", "NetworkActivity", "People", "PersonDetails", "Rooms", "RoomMap", "Tools",
-            "SpeedTest", "NetworkHealth", "ServiceStatus", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomDetails",
+            "SpeedTest", "RouteMap", "NetworkHealth", "ServiceStatus", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomDetails",
             "Settings", "DevicesEmpty") "Shared page-header icon ($path)"
     }
     $applicationXaml = Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.App\MainWindow.xaml") -Raw
@@ -195,6 +195,11 @@
     Test-Change @{ ".github\scripts\UiReviewNavigation.ps1" = "changed" } @("Devices") "Pipeline baseline"
     Test-Change @{ "src\FingVibe.App\MainWindow.xaml.cs" = "changed" } @("Devices") "Shell code baseline"
     Test-Change @{ "src\FingVibe.App\Tools\SpeedTestPage.xaml" = "changed" } @("Devices", "Tools", "SpeedTest", "NetworkHealth", "About", "FingImport", "SqlEditor", "DatabaseBackups") "Tools views"
+    foreach ($routeMapOwner in @("src\FingVibe.App\Tools\RouteMapPage.xaml", "src\FingVibe.App\Tools\RouteMapView.xaml.cs",
+        "src\FingVibe.App\Tools\RouteMapPresentation.cs", "src\FingVibe.App\Assets\RouteMap\countries-50m.txt",
+        "src\FingVibe.Core\RouteMap\RouteAnalysis.cs", "tests\UiRegression\Tools.RouteMap.Scenario.ps1")) {
+        Test-Change @{ $routeMapOwner = "changed" } @("Devices", "Tools", "RouteMap") "Route map owner: $routeMapOwner"
+    }
     Test-Change @{ "src\FingVibe.App\Tools\NetworkHealthPage.xaml" = "changed" } @("Devices", "RoomMap", "Tools", "NetworkHealth") "Network health view"
     Test-Change @{ "src\FingVibe.App\Tools\NetworkHealthPage.xaml.cs" = "changed" } @("Devices", "RoomMap", "Tools", "NetworkHealth") "Network health behavior"
     foreach ($monitorOwner in @("src\FingVibe.App\MainWindow.NetworkMonitorIndicator.cs", "src\FingVibe.App\NetworkMonitorViewPresentation.cs",

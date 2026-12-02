@@ -125,6 +125,7 @@ function Show-UiReviewCaptureScenario {
         "DeviceHistory" { "Devices" }
         "DevicesEmpty" { "Devices" }
         "SpeedTest" { "Tools" }
+        "RouteMap" { "Tools" }
         "NetworkHealth" { "Network" }
         "ServiceStatus" { "Network" }
         "NetworkActivity" { "Network" }
@@ -206,6 +207,7 @@ function Show-UiReviewCaptureScenario {
         "Network" { "Public IP address" }
         "Tools" { "Speed test" }
         "SpeedTest" { "Speed test" }
+        "RouteMap" { "Route map" }
         "NetworkActivity" { "Public IP address" }
         "NetworkHealth" { "Public IP address" }
         "ServiceStatus" { "Public IP address" }
@@ -230,6 +232,19 @@ function Show-UiReviewCaptureScenario {
         $cardId = Assert-VisibleUiReviewElement -Value "Speed test"
         Invoke-WebDriverElement -ElementId $cardId
         $null = Assert-VisibleUiReviewElement -Value "Start Cloudflare speed test"
+    }
+    elseif ($Scenario -eq "RouteMap") {
+        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//Button[@Name='Route map']"
+        Invoke-WebDriverElement -ElementId $cardId
+        $null = Assert-VisibleUiReviewElement -Value "Back to Tools"
+        $boxId = Assert-VisibleUiReviewElement -Value "Destination hostname or IPv4 address"
+        $null = Invoke-WebDriverRequest -Method Post -Endpoint "/session/$sessionId/element/$boxId/clear" -Body @{}
+        $null = Invoke-WebDriverRequest -Method Post -Endpoint "/session/$sessionId/element/$boxId/value" `
+            -Body @{ value = @("www.rediris.es") }
+        $traceId = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='RouteMapTraceButton']"
+        Invoke-WebDriverElement -ElementId $traceId
+        # The synthetic fixture sends no probes; its rendered status proves the trace and map completed.
+        $null = Assert-VisibleUiReviewElement -Value "Reached $([char]0x00B7) 18 hops $([char]0x00B7) 40 ms"
     }
     elseif ($Scenario -eq "NetworkActivity") {
         $itemId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Activity']"

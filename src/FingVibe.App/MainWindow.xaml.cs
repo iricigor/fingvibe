@@ -235,6 +235,7 @@ public sealed partial class MainWindow : Window
             ToolDestination.SqlEditor => SqlEditorToolNavItem,
             ToolDestination.FingImport => FingImportToolNavItem,
             ToolDestination.SpeedTest => SpeedTestToolNavItem,
+            ToolDestination.RouteMap => RouteMapToolNavItem,
             ToolDestination.NetworkHealth => NetworkHealthToolNavItem,
             ToolDestination.DatabaseBackups => DatabaseBackupsToolNavItem,
             _ => ToolsNavItem

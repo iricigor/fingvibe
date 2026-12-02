@@ -9,7 +9,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace FingVibe.App;
 
 /// <summary>A hosted destination; Network health and Service status navigate under Network.</summary>
-internal enum ToolDestination { Landing, SqlEditor, FingImport, SpeedTest, NetworkHealth, DatabaseBackups }
+internal enum ToolDestination { Landing, SqlEditor, FingImport, SpeedTest, NetworkHealth, DatabaseBackups, RouteMap }
 
 public sealed partial class ToolsPage : UserControl
 {
@@ -44,10 +44,12 @@ public sealed partial class ToolsPage : UserControl
         {
             SpeedTestView.ActivityCoordinator = value;
             NetworkHealthView.ActivityCoordinator = value;
+            RouteMapToolView.ActivityCoordinator = value;
         }
     }
 
-    public bool HasActiveTest => SpeedTestView.HasActiveTest || NetworkHealthView.HasActiveTest || SqlEditorView.IsRunning;
+    public bool HasActiveTest => SpeedTestView.HasActiveTest || NetworkHealthView.HasActiveTest || RouteMapToolView.HasActiveTest
+        || SqlEditorView.IsRunning;
 
     internal void ConfigureSqlEditor(string? databasePath) => SqlEditorView.Configure(databasePath);
 
@@ -87,6 +89,7 @@ public sealed partial class ToolsPage : UserControl
     public async Task StopForNavigationAsync()
     {
         SpeedTestView.Visibility = Visibility.Collapsed;
+        RouteMapToolView.Visibility = Visibility.Collapsed;
         NetworkHealthView.Visibility = Visibility.Collapsed;
         ServiceStatusView.StopForNavigation();
         ServiceStatusView.Visibility = Visibility.Collapsed;
@@ -96,17 +99,19 @@ public sealed partial class ToolsPage : UserControl
         DatabaseBackupsView.Visibility = Visibility.Collapsed;
         ToolsLandingContainer.Visibility = Visibility.Visible;
         await Task.WhenAll(SpeedTestView.StopForNavigationAsync(), NetworkHealthView.StopForNavigationAsync(),
-            SqlEditorView.StopAsync());
+            RouteMapToolView.StopForNavigationAsync(), SqlEditorView.StopAsync());
         SpeedTestView.ResetForNavigation();
     }
 
     public Task StopForWindowCloseAsync() => Task.WhenAll(
-        SpeedTestView.StopForWindowCloseAsync(), NetworkHealthView.StopForWindowCloseAsync(), SqlEditorView.StopAsync());
+        SpeedTestView.StopForWindowCloseAsync(), NetworkHealthView.StopForWindowCloseAsync(),
+        RouteMapToolView.StopForWindowCloseAsync(), SqlEditorView.StopAsync());
 
     internal ToolDestination CurrentDestination =>
         SqlEditorView.Visibility == Visibility.Visible ? ToolDestination.SqlEditor
         : FingImportView.Visibility == Visibility.Visible ? ToolDestination.FingImport
         : SpeedTestView.Visibility == Visibility.Visible ? ToolDestination.SpeedTest
+        : RouteMapToolView.Visibility == Visibility.Visible ? ToolDestination.RouteMap
         : NetworkHealthView.Visibility == Visibility.Visible || ServiceStatusView.Visibility == Visibility.Visible
             ? ToolDestination.NetworkHealth
         : DatabaseBackupsView.Visibility == Visibility.Visible ? ToolDestination.DatabaseBackups
@@ -122,6 +127,7 @@ public sealed partial class ToolsPage : UserControl
             case ToolDestination.SqlEditor: ShowSqlEditor(); break;
             case ToolDestination.FingImport: ShowImport(); break;
             case ToolDestination.SpeedTest: ShowSpeedTest(); break;
+            case ToolDestination.RouteMap: ShowRouteMap(); break;
             case ToolDestination.NetworkHealth: await OpenNetworkHealthAsync(); break;
             case ToolDestination.DatabaseBackups: ShowDatabaseBackups(); break;
             default: DestinationChanged?.Invoke(this, ToolDestination.Landing); break;
@@ -201,6 +207,19 @@ public sealed partial class ToolsPage : UserControl
 
     private async void SpeedTestView_BackRequested(object sender, EventArgs e) =>
         await ReturnToLandingAsync(SpeedTestCard);
+
+    private void ShowRouteMap()
+    {
+        ToolsLandingContainer.Visibility = Visibility.Collapsed;
+        RouteMapToolView.Visibility = Visibility.Visible;
+        RouteMapToolView.Open();
+        DestinationChanged?.Invoke(this, ToolDestination.RouteMap);
+    }
+
+    private void RouteMapCard_Click(object sender, RoutedEventArgs e) => ShowRouteMap();
+
+    private async void RouteMapToolView_BackRequested(object? sender, EventArgs e) =>
+        await ReturnToLandingAsync(RouteMapCard);
 
     private void RoomMapCard_Click(object sender, RoutedEventArgs e) =>
         RoomMapRequested?.Invoke(this, RoomMapOrigin.Tools);

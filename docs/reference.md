@@ -18,7 +18,7 @@ Back action at the left of the title row, before the tool icon and
 heading. **Run diagnostics** and **Start test** use the same accent-button styling;
 **Import all** retains its existing emphasis. Supporting actions stay neutral.
 Overview, Network, Devices, People & rooms, Settings, Tools and every tool page
-(SQL editor, Import from Fing, Speed test, Room map, Network health, Service
+(SQL editor, Import from Fing, Speed test, Route map, Room map, Network health, Service
 status, Database backups and About) share one compact fixed header: Back where
 relevant, 16 DIP, the 48-DIP page icon, 12 DIP and the 28-px semibold title,
 centered on one row. Main pages have no empty Back slot. The header is its own
@@ -1011,7 +1011,7 @@ fixtures from real user data, like the existing review snapshot override.
 
 A full-width identity row below the title bar shows the 48-DIP Connected home mark, **FingVibe** and **LAN scanner** at every navigation width. Faded network-architecture artwork (`Assets\Header\NetworkArchitecture.png`, owner-supplied and matted to transparency) is drawn behind it at a fixed 1320x132 DIP size by a composition mask that fades it into the window edge; it is decorative, non-interactive and hidden from UI Automation, and it is hidden in Windows high contrast and below a 1000-DIP window width rather than shrunk. Pages sit on a rounded content surface (8-DIP top-left corner, the palette card color at 70% opacity) that lets the artwork show faintly through the page header, with every page's content starting 24 DIPs inside it.
 
-The expanded sidebar uses a compact 216-DIP Windows Settings-style layout with a **Navigation** heading, an inline **«** collapse button and colored 24-DIP navigation icons; the native menu button appears only while the pane is collapsed or hidden, to reopen it. The sidebar shares the identity row's window background, including when a backdrop material is selected. **Network** has two inline subtabs, **Activity** and **Network health**, visible while the overview or either child is open. The overview keeps links to both children, whose Back actions return to Network. **Tools** follows **People & rooms** with its five tools as inline subtabs, expanded only while Tools or one of its tools (including Room map opened from Tools or Network health) is open; Settings stays alone at the bottom. Choosing a subtab opens its destination, stopping any other open tool first; overview links, landing cards, Back and Room map keep the selected subtab in sync. Collapsing the pane keeps an icon rail, where Network and Tools subtabs open as native pop-up lists; narrow windows use native overlay navigation. While an overlay is open, the pane temporarily uses a solid theme color to keep the menu readable; closing it restores the selected material. Windows high contrast replaces decorative icon colors and the content surface with system colors.
+The expanded sidebar uses a compact 216-DIP Windows Settings-style layout with a **Navigation** heading, an inline **«** collapse button and colored 24-DIP navigation icons; the native menu button appears only while the pane is collapsed or hidden, to reopen it. The sidebar shares the identity row's window background, including when a backdrop material is selected. **Network** has two inline subtabs, **Activity** and **Network health**, visible while the overview or either child is open. The overview keeps links to both children, whose Back actions return to Network. **Tools** follows **People & rooms** with its six tools as inline subtabs, expanded only while Tools or one of its tools (including Room map opened from Tools or Network health) is open; Settings stays alone at the bottom. Choosing a subtab opens its destination, stopping any other open tool first; overview links, landing cards, Back and Room map keep the selected subtab in sync. Collapsing the pane keeps an icon rail, where Network and Tools subtabs open as native pop-up lists; narrow windows use native overlay navigation. While an overlay is open, the pane temporarily uses a solid theme color to keep the menu readable; closing it restores the selected material. Windows high contrast replaces decorative icon colors and the content surface with system colors.
 
 Devices places its status totals, search and filters, and People & rooms its search, beside the page title in the shared header; each view wraps them beneath the title when the remaining width is too narrow for them (560 DIPs for Devices, 240 for People & rooms, scaled with text size).
 
@@ -1485,7 +1485,7 @@ one published payload:
 | `tools-utilities` | BuildIdentity.Ui, NetworkHealth.Ui, FingImport.Ui |
 | `tools-maintenance` | ReleaseUpdates.Ui, DatabaseBackups.Ui |
 | `tools-device-data` | AdditionalServices.Ui |
-| `tools-sql-speed` | SqlEditor.Ui, SpeedTest.Ui |
+| `tools-sql-speed` | SqlEditor.Ui, SpeedTest.Ui, RouteMap.Ui |
 
 This is the assertion/capture ownership boundary: each original behavior module
 or check runs exactly once, unchanged, including its keyboard/accessibility,

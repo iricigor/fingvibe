@@ -25,14 +25,14 @@ The text labels remain the instructions.
 ## Tools
 
 **Tools** follows **People & rooms** in the menu; **Settings** stays at the
-bottom. While Tools or one of its tools is open, the menu lists the five tools
+bottom. While Tools or one of its tools is open, the menu lists the six tools
 beneath it, so you can switch tools directly. The list hides again when you open
 another page. When the menu is an icon rail, choose the Tools icon to show the
 same list as a pop-up menu.
 
 Tool cards fill two equal-width columns, read left to right:
 **SQL editor** and **Import from Fing**, then **Speed test** and
-**Room map**, then **Database backups**.
+**Route map**, then **Room map** and **Database backups**.
 Scroll down in a small window to reach later cards. Keyboard focus follows
 that same order.
 

@@ -85,6 +85,7 @@
     <Compile Include="..\..\src\FingVibe.App\PersonEmojiCatalog.cs" Link="PersonEmojiCatalog.cs" />
     <Compile Include="..\..\src\FingVibe.App\RoomIconCatalog.cs" Link="RoomIconCatalog.cs" />
     <Compile Include="..\..\src\FingVibe.App\Tools\RouteMapReviewFixture.cs" Link="RouteMapReviewFixture.cs" />
+    <Compile Include="..\..\src\FingVibe.App\Tools\RouteMapPresentation.cs" Link="RouteMapPresentation.cs" />
     <None Include="..\..\src\FingVibe.App\Assets\RouteMap\countries-50m.txt"
           Link="countries-50m.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\FingVibe.App\Tools\NetworkHealthPage.xaml"

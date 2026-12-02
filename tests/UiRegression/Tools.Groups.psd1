@@ -5,6 +5,6 @@
         @{ Name = 'utilities'; Modules = @('Identity', 'NetworkHealth', 'Import') }
         @{ Name = 'maintenance'; Modules = @('Updates', 'Backups') }
         @{ Name = 'device-data'; Modules = @('Services') }
-        @{ Name = 'sql-speed'; Modules = @('Sql', 'SpeedTest') }
+        @{ Name = 'sql-speed'; Modules = @('Sql', 'SpeedTest', 'RouteMap') }
     )
 }

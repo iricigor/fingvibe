@@ -13,6 +13,8 @@
     $script:detailsScrollable = $true
     $script:offscreenDetailsControl = ""
     $script:personAssignmentsFocused = $false
+    $script:routeDestination = ""
+    $script:routeTraced = $false
     function Show-UiReviewPersonAssignments([switch] $Top) {
         $script:personAssignmentsFocused = -not $Top
     }
@@ -58,6 +60,8 @@
             if ($Value -eq "//Button[@Name='SQL editor']") { return "control-SQL editor" }
             if ($Value -eq "//Button[@Name='Database backups']") { return "control-Database backups" }
             if ($Value -eq "//Button[@Name='View room map']") { return "control-View room map" }
+            if ($Value -eq "//Button[@Name='Route map']") { return "control-Route map" }
+            if ($Value -eq "//*[@AutomationId='RouteMapTraceButton']") { return "control-RouteMapTraceButton" }
             throw "Unexpected XPath '$Value'."
         }
         return "control-$Value"
@@ -83,6 +87,8 @@
         elseif ($ElementId -eq "control-SQL editor") { $script:currentPage = "SqlEditor" }
         elseif ($ElementId -eq "control-Database backups") { $script:currentPage = "DatabaseBackups" }
         elseif ($ElementId -eq "control-View room map") { $script:currentPage = "RoomMap" }
+        elseif ($ElementId -eq "control-Route map") { $script:currentPage = "RouteMap"; $script:routeTraced = $false }
+        elseif ($ElementId -eq "control-RouteMapTraceButton") { $script:routeTraced = $script:routeDestination -eq "www.rediris.es" }
         elseif ($ElementId -eq "person-row") { $script:currentPage = "PersonDetails" }
         elseif ($ElementId -eq "room-row") { $script:currentPage = "RoomDetails" }
         else { throw "Unexpected click '$ElementId'." }
@@ -94,8 +100,8 @@
         $id, $operation = $Matches[1], $Matches[2]
         switch ($operation) {
             "selected" { return @{ value = ($script:currentPage -eq $id.Substring(5)) } }
-            "clear" { $script:empty = $false; return @{} }
-            "value" { $script:empty = $true; return @{} }
+            "clear" { if ($id -eq "control-Destination hostname or IPv4 address") { $script:routeDestination = "" } else { $script:empty = $false }; return @{} }
+            "value" { if ($id -eq "control-Destination hostname or IPv4 address") { $script:routeDestination = -join $Body.value } else { $script:empty = $true }; return @{} }
             "displayed" {
                 if ($id -like "menu-*") { return @{ value = $true } }
                 $visible = switch ($id) {
@@ -129,6 +135,10 @@
                     "control-Cancel SQL query" { $script:currentPage -eq "SqlEditor" }
                     "control-Database backups" { $script:currentPage -eq "Tools" }
                     "control-View room map" { $script:currentPage -eq "Tools" }
+                    "control-Route map" { $script:currentPage -eq "Tools" }
+                    "control-Destination hostname or IPv4 address" { $script:currentPage -eq "RouteMap" }
+                    "control-RouteMapTraceButton" { $script:currentPage -eq "RouteMap" }
+                    "control-Reached $([char]0x00B7) 18 hops $([char]0x00B7) 40 ms" { $script:currentPage -eq "RouteMap" -and $script:routeTraced }
                     "control-Room map" { $script:currentPage -eq "RoomMap" }
                     "control-No room assigned" { $script:currentPage -eq "RoomMap" }
                     "control-Back up now" { $script:currentPage -eq "DatabaseBackups" }
@@ -143,7 +153,7 @@
                     "control-Back to Network health" { $script:currentPage -eq "ServiceStatus" }
                     "control-Refresh provider reports" { $script:currentPage -eq "ServiceStatus" }
                     "control-Source pending" { $script:currentPage -eq "ServiceStatus" }
-                    "control-Back to Tools" { $script:currentPage -in @("FingImport", "SqlEditor", "DatabaseBackups", "RoomMap") }
+                    "control-Back to Tools" { $script:currentPage -in @("FingImport", "SqlEditor", "DatabaseBackups", "RoomMap", "RouteMap") }
                     "control-Back to Settings" { $script:currentPage -eq "About" }
                     "control-FingVibe LAN Scanner" { $script:currentPage -eq "About" }
                     "control-Search people and rooms" { $script:currentPage -eq "People & rooms" }

@@ -479,6 +479,68 @@ public sealed class RouteMapGeometryTests
     }
 }
 
+public sealed class RouteMapPresentationTests
+{
+    private static async Task<RouteAnalysis> AnalyzeAsync(string name)
+    {
+        var fixture = RouteMapReviewFixture.Create(name, TimeSpan.Zero);
+        var trace = await new RouteTracer(fixture).TraceAsync(fixture.Destination, fixture.Target, null, CancellationToken.None);
+        return RouteAnalyzer.Analyze(trace, fixture, CdnClassifier.LoadBundled());
+    }
+
+    [Fact]
+    public async Task HeaderStatusAndNotesDescribeTheReferenceTrace()
+    {
+        var analysis = await AnalyzeAsync("multi-country");
+
+        Assert.Equal("Prague → www.rediris.es", RouteMapPresentation.Title(analysis));
+        Assert.Equal("Reached · 18 hops · 40 ms", RouteMapPresentation.Status(analysis.Trace));
+        Assert.StartsWith("Hops 7, 17 did not answer; later hops and the destination did.", RouteMapPresentation.SilentHopsNote(analysis.Trace));
+        Assert.Equal("1 suspicious location excluded from the map", RouteMapPresentation.SuspiciousTitle(analysis, excluded: true));
+        Assert.Contains("Hop 6 · Newark estimate · measured RTT 3 ms · light-speed minimum 43 ms",
+            RouteMapPresentation.SuspiciousDetails(analysis, excluded: true));
+        Assert.Null(RouteMapPresentation.CdnExplanation(analysis));
+        Assert.Equal("Newark · suspicious", RouteMapPresentation.Row(analysis.Hops[5], excludeSuspicious: false).PlaceText);
+    }
+
+    [Fact]
+    public async Task CdnDestinationIsExplainedBelowTheMap()
+    {
+        var analysis = await AnalyzeAsync("cdn");
+
+        Assert.Equal("www.amazon.com answered from Amazon CloudFront, a content delivery network (CDN), 2 ms away in Prague. "
+            + "CDNs keep copies of large websites close to visitors, so this route ends at the nearest copy, not at the site's own servers.",
+            RouteMapPresentation.CdnExplanation(analysis));
+        Assert.Equal("CDN · CloudFront", RouteMapPresentation.Row(analysis.Hops[^1], true).CdnTag);
+        Assert.StartsWith("Hops 6–9 did not answer", RouteMapPresentation.SilentHopsNote(analysis.Trace));
+    }
+
+    [Fact]
+    public async Task TrailingTimeoutsAreNotExplainedAsSilentHops()
+    {
+        var analysis = await AnalyzeAsync("unreached");
+
+        Assert.Equal("Not reached · 30 hops", RouteMapPresentation.Status(analysis.Trace));
+        Assert.Null(RouteMapPresentation.SilentHopsNote(analysis.Trace));
+    }
+
+    [Fact]
+    public void DatabaseStatusShowsMonthAgeFailureAndMeteredRefresh()
+    {
+        var now = new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero);
+        var built = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+        var city = new DbIpDatabaseInfo(DbIpDatabaseKind.City, true, built, now.AddDays(-31), "The download was truncated.");
+        var asn = new DbIpDatabaseInfo(DbIpDatabaseKind.Asn, true, built, now.AddDays(-2), null);
+
+        var status = RouteMapPresentation.DatabaseStatus(city, asn, now, refreshWaitsForUnmetered: true);
+
+        Assert.Contains("Lite databases (City, ASN)", status);
+        Assert.Contains("downloaded 31 days ago", status);
+        Assert.Contains("City update failed: The download was truncated.", status);
+        Assert.EndsWith("automatic refresh waits for an unmetered connection", status);
+    }
+}
+
 public sealed class DbIpDatabaseStoreTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "fingvibe-dbip-" + Guid.NewGuid().ToString("N"));

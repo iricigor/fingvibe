@@ -6,7 +6,8 @@ internal enum NetworkActivityKind
     InternetSpeedTest,
     NetworkTroubleshooting,
     DeviceServiceScan,
-    NetworkHealthMonitor
+    NetworkHealthMonitor,
+    RouteTrace
 }
 
 internal sealed class NetworkActivityCoordinator

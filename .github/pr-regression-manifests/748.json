@@ -1,0 +1,27 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 748,
+  "category": "validation",
+  "changedBehavior": "Tools gains a Route map page, card and sidebar subtab. It resolves a hostname once and traces that exact IPv4 address with 30 hops of three ICMP probes under the shared network-activity lease, then shows the hops in a list and on a bundled Natural Earth world map with local DB-IP Lite locations, CDN labels, a suspicious-hop heuristic, smoothed or straight links and zoom limited to about 1,000 km across. DB-IP databases download only after confirmation, refresh after 30 days on unmetered connections and never replace a valid copy with a failed download. UI review uses synthetic traces, a Route map capture scenario and a native Route map check in the tools-sql-speed group.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "pr-validation",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-tools-utilities",
+    "native-tools-sql-speed"
+  ],
+  "expectedAssertions": [
+    "The reference trace starts at its first located public hop, flags only the Newark hop (about 43 ms minimum for a 3 ms reply) and keeps private, CGNAT and unanswered hops out of the map.",
+    "A trace stops at the first echo reply from the traced address, never exceeds 30 hops of three probes, and cancellation keeps the hops measured so far.",
+    "DB-IP downloads fall back to the previous month, validate the database type and a sample record, refresh after 30 days, and keep the previous copy after truncated, invalid, wrong-type or failed downloads.",
+    "CloudFront and Azure Front Door are labelled only from their published ranges, Google Cloud ranges are excluded from Google, and unknown networks get no CDN label.",
+    "Smoothed links pass through every stop with handles capped at 40% of the shorter segment, never loop or overshoot, bend around unrelated stops on the less bundled side, and straight mode draws straight links.",
+    "Fit route and zoom stop at about 1,000 km across, zoom keeps its anchor fixed, and labels avoid each other and every marker.",
+    "Tools lists Route map between Speed test and Room map as a card and subtab, and the Route map capture traces the synthetic reference route.",
+    "The native Route map check covers invalid input, keyboard tracing, both map switches without retracing, pointer and keyboard zoom limits, the CDN route, cancellation, an unreached destination, a rejected busy trace, the narrow layout and high contrast."
+  ]
+}

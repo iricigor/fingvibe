@@ -25,6 +25,26 @@ public sealed record RouteAnalysis(RouteTraceResult Trace, IReadOnlyList<RouteHo
 {
     public RouteHopAnalysis? Start => Hops.FirstOrDefault(hop => hop.Number == StartHopNumber);
 
+    /// <summary>
+    /// The origin's place name: the last located hop that is still within 50 km of the start, so a start in a city
+    /// district is named like the start stop on the map (for example hops 3–5 · Prague).
+    /// </summary>
+    public string? OriginLabel
+    {
+        get
+        {
+            if (Start is not { Location: { } start } first) return null;
+            var label = start.Label;
+            foreach (var hop in Hops.Where(hop => hop.Number > first.Number && hop.Location is not null
+                         && hop.Scope == RouteAddressScope.Public))
+            {
+                if (RouteAnalyzer.DistanceKm(start, hop.Location!) > RouteAnalyzer.OriginAreaKm) break;
+                label = hop.Location!.Label;
+            }
+            return label;
+        }
+    }
+
     public RouteHopAnalysis? Destination => Trace.Outcome == RouteTraceOutcome.Reached
         ? Hops.LastOrDefault(hop => hop.Hop.IsReached) : null;
 
@@ -42,6 +62,7 @@ public static class RouteAnalyzer
     public const double SpeedOfLightKmPerMs = 299.79;
     public const double DistanceAllowanceKm = 200;
     public const double SuspiciousAllowanceMilliseconds = 5;
+    public const double OriginAreaKm = 50;
 
     public static RouteAnalysis Analyze(RouteTraceResult trace, IRouteGeoLookup? lookup, CdnClassifier? cdn)
     {
