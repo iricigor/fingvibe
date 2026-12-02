@@ -7,6 +7,28 @@ namespace FingVibe.Core.Tests;
 
 public sealed class DeviceResultFilterTests
 {
+    [Theory]
+    [InlineData(DeviceType.Computer, DeviceType.Laptop, true)]
+    [InlineData(DeviceType.Computer, DeviceType.SingleBoardComputer, true)]
+    [InlineData(DeviceType.Router, DeviceType.AccessPoint, true)]
+    [InlineData(DeviceType.MediaDevice, DeviceType.SmartSpeaker, true)]
+    [InlineData(DeviceType.Printer, DeviceType.MultifunctionPrinter, true)]
+    [InlineData(DeviceType.SmartDevice, DeviceType.SmartPlug, true)]
+    [InlineData(DeviceType.SmartDevice, DeviceType.Refrigerator, true)]
+    [InlineData(DeviceType.SmartDevice, DeviceType.SecurityCamera, true)]
+    [InlineData(DeviceType.SmartPlug, DeviceType.SmartBulb, false)]
+    [InlineData(DeviceType.Laptop, DeviceType.Computer, false)]
+    [InlineData(DeviceType.SmartDevice, DeviceType.Computer, false)]
+    [InlineData(DeviceType.Unknown, DeviceType.SmartPlug, false)]
+    public void DevicesAndActivityAgreeOnBroadAndSpecificTypeFilters(DeviceType filter, DeviceType type, bool matches)
+    {
+        var row = Row(HostStatus.Alive, false);
+        row.SetClassificationOverride(new(Type: type));
+        Assert.Equal(matches, new DeviceResultFilter(false, false, "") { Types = new HashSet<DeviceType> { filter } }.Matches(row));
+        Assert.Equal(matches, new ActivityCountFilter(Type: filter).Matches(
+            new(new("mac", "001122334455"), null, type, DeviceUsageCategory.Unclassified)));
+    }
+
     private static ScanResultRow Row(HostStatus status, bool hasPorts) => new(
         new ScanResult(
             IPAddress.Parse("192.168.0.1"), status, null, TimeSpan.Zero,

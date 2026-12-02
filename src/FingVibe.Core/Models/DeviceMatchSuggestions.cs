@@ -234,7 +234,7 @@ public static class DeviceMatchSuggestions
     }
 
     public static bool TypesConflict(DeviceType? first, DeviceType? second) =>
-        first is { } a && second is { } b && a != b
+        first is { } a && second is { } b && !a.Includes(b) && !b.Includes(a)
         && a is not (DeviceType.Computer or DeviceType.SmartDevice)
         && b is not (DeviceType.Computer or DeviceType.SmartDevice);
 

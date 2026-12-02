@@ -13,7 +13,7 @@ public sealed class DeviceClassificationOverrideStoreTests
         var path = Path.Combine(directory, "overrides.json");
         var store = new DeviceClassificationOverrideStore(path);
         var choices = new DeviceClassificationOverride(DeviceOperatingSystem.Android,
-            DeviceType.Phone, DeviceType.GameConsole, "Brand", "Family", "Model");
+            DeviceType.Laptop, DeviceType.GameConsole, "Brand", "Family", "Model") { IconId = "future:artwork" };
         try
         {
             Assert.Empty(await store.LoadAsync());
@@ -49,6 +49,7 @@ public sealed class DeviceClassificationOverrideStoreTests
     [InlineData("""{"AABBCCDDEEFF":{"type":999}}""")]
     [InlineData("""{"AABBCCDDEEFF":{"operatingSystem":"NotAnOs"}}""")]
     [InlineData("""{"AABBCCDDEEFF":{"brand":" "}}""")]
+    [InlineData("""{"AABBCCDDEEFF":{"iconId":" "}}""")]
     [InlineData("""{"aa:bb:cc:dd:ee:ff":{"type":"Phone"},"AABBCCDDEEFF":{"type":"Tablet"}}""")]
     public async Task Load_RejectsInvalidOverrides(string json)
     {

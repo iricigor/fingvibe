@@ -138,9 +138,9 @@ public sealed class LinkedDeviceDraft
         if (device.ModelText != "-" || other.ModelText != "-")
             fields.Add(Same(LinkedField.Model, "Model", device.ModelText, Optional(device.ModelText),
                 other.ModelText, Optional(other.ModelText)));
-        if (device.ClassificationOverride?.Icon is not null || other.ClassificationOverride?.Icon is not null)
-            fields.Add(Same(LinkedField.Icon, "Device icon", device.IconText, device.ClassificationOverride?.Icon,
-                other.IconText, other.ClassificationOverride?.Icon));
+        if (device.HasIconOverride || other.HasIconOverride)
+            fields.Add(Same(LinkedField.Icon, "Device icon", device.IconText, IconValue(device),
+                other.IconText, IconValue(other)));
         fields.Add(Same(LinkedField.Person, "Person", device.PersonFullName, device.PersonId, other.PersonFullName, other.PersonId));
         fields.Add(Same(LinkedField.Room, "Room", device.RoomFullName, device.RoomId, other.RoomFullName, other.RoomId));
         fields.Add(new(LinkedField.UsageCategory, "Usage category", UsageText(device), Usage(device),
@@ -160,14 +160,19 @@ public sealed class LinkedDeviceDraft
             ? null : usage.Effective;
         var person = Value<Guid>(LinkedField.Person);
         var room = Value<Guid>(LinkedField.Room);
+        var icon = this[LinkedField.Icon]?.Result as IconChoice;
         return new(Text(LinkedField.Name)!,
             new DeviceClassificationOverride(Value<DeviceOperatingSystem>(LinkedField.OperatingSystem),
-                Value<DeviceType>(LinkedField.DeviceType), Value<DeviceType>(LinkedField.Icon),
-                Text(LinkedField.Vendor), Text(LinkedField.Family), Text(LinkedField.Model)),
+                Value<DeviceType>(LinkedField.DeviceType), icon?.Legacy,
+                Text(LinkedField.Vendor), Text(LinkedField.Family), Text(LinkedField.Model)) { IconId = icon?.Id },
             person is null && room is null ? null : new DeviceAssignment(person, room), shared);
     }
 
     private sealed record UsageChoice(DeviceUsageCategory? Effective, DeviceUsageCategory? Override);
+    private sealed record IconChoice(DeviceType? Legacy, string? Id);
+
+    private static IconChoice? IconValue(ScanResultRow row) => row.HasIconOverride
+        ? new(row.ClassificationOverride?.Icon, row.ClassificationOverride?.IconId) : null;
 
     private static object? Usage(ScanResultRow row) => new UsageChoice(row.EffectiveUsageCategory, row.UsageCategoryOverride);
 

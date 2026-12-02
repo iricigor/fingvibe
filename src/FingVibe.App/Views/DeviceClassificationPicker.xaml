@@ -1,0 +1,95 @@
+<UserControl
+    x:Class="FingVibe.App.Views.DeviceClassificationPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FingVibe.App"
+    xmlns:views="using:FingVibe.App.Views"
+    HorizontalContentAlignment="Stretch">
+    <StackPanel Spacing="8">
+        <TextBlock x:Name="HeaderText" Text="Device type" />
+        <Button x:Name="PickerButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="12,8">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon x:Name="SelectedIcon" FontSize="24" Width="28" />
+                <TextBlock x:Name="SelectedLabel" Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <FontIcon Grid.Column="2" Glyph="&#xE70D;" FontSize="12" />
+            </Grid>
+            <Button.Flyout>
+                <Flyout x:Name="PickerFlyout" Placement="Full" Opening="PickerFlyout_Opening" Closed="PickerFlyout_Closed">
+                    <Flyout.FlyoutPresenterStyle>
+                        <Style TargetType="FlyoutPresenter">
+                            <Setter Property="MaxWidth" Value="820" />
+                            <Setter Property="MaxHeight" Value="1200" />
+                        </Style>
+                    </Flyout.FlyoutPresenterStyle>
+                    <Grid x:Name="PickerPanel" Width="720" Height="640" RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ScrollViewer x:Name="PickerViewport"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Name="PickerTitle" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBox x:Name="SearchBox" PlaceholderText="Search types or icons..."
+                                 TextChanged="SearchBox_TextChanged" />
+                        <views:RoomIconCategoriesPanel x:Name="CategoriesPanel" />
+                        <ToggleButton x:Name="AutomaticChoice" HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Left" Click="AutomaticChoice_Click">
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="AutomaticLabel" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                <TextBlock x:Name="AutomaticHelp" TextWrapping="Wrap" FontSize="12" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <TextBlock x:Name="PickerStatus" TextWrapping="Wrap" FontSize="12"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <GridView x:Name="ChoicesGrid" IsItemClickEnabled="True" SelectionMode="Single"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ItemClick="ChoicesGrid_ItemClick"
+                                  SelectionChanged="ChoicesGrid_SelectionChanged"
+                                  ContainerContentChanging="ChoicesGrid_ContainerContentChanging">
+                            <GridView.ItemsPanel>
+                                <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                            </GridView.ItemsPanel>
+                            <GridView.ItemTemplate>
+                                <DataTemplate x:DataType="views:DevicePickerOption">
+                                    <StackPanel Width="{x:Bind TileWidth}" MinHeight="{x:Bind TileHeight}" Padding="4,8" Spacing="6">
+                                        <FontIcon Glyph="{x:Bind Glyph}" FontFamily="{x:Bind local:DeviceIconFonts.Family(FontFamily)}"
+                                                  FontSize="30" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{x:Bind Label}" TextWrapping="Wrap" TextAlignment="Center" FontSize="13" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridView.ItemTemplate>
+                        </GridView>
+                    </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Grid.Row="1" Spacing="10">
+                        <StackPanel Spacing="6">
+                            <TextBlock x:Name="SelectionHelp" TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Grid ColumnSpacing="8" AutomationProperties.Name="Device icon preview">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon x:Name="PreviewIcon" Width="24" FontSize="20" />
+                                <TextBlock x:Name="PreviewName" Grid.Column="1" Text="Device" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button x:Name="CancelButton" Content="Cancel" Click="CancelButton_Click" />
+                            <Button x:Name="UseButton" Content="Use type" Style="{StaticResource AccentButtonStyle}" Click="UseButton_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                    </Grid>
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+    </StackPanel>
+</UserControl>

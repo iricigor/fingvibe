@@ -521,33 +521,17 @@ public sealed partial class DeviceDetailsPageView : UserControl
     private void InitializeClassificationPickers()
     {
         DeviceOsPicker.Items.Add(new ComboBoxItem { Content = "Automatic" });
-        DeviceTypePicker.Items.Add(new ComboBoxItem { Content = "Automatic" });
-        DeviceIconPicker.Items.Add(new ComboBoxItem { Content = "Follow device type" });
         foreach (var os in Enum.GetValues<DeviceOperatingSystem>())
         {
             DeviceOsPicker.Items.Add(new ComboBoxItem { Content = os.Label(), Tag = os });
         }
 
-        foreach (var type in Enum.GetValues<DeviceType>())
-        {
-            DeviceTypePicker.Items.Add(new ComboBoxItem { Content = type.Label(), Tag = type });
-            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-            content.Children.Add(new FontIcon
-            {
-                Glyph = ScanResultRow.GetIconGlyph(type),
-                FontFamily = new FontFamily("Segoe Fluent Icons"),
-                FontSize = 16
-            });
-            content.Children.Add(new TextBlock { Text = type.Label() });
-            var item = new ComboBoxItem { Content = content, Tag = type };
-            AutomationProperties.SetName(item, type.Label());
-            DeviceIconPicker.Items.Add(item);
-        }
     }
 
     internal void ShowClassification(ScanResultRow row)
     {
         DeviceTypeIcon.Glyph = row.IconGlyph;
+        DeviceTypeIcon.FontFamily = DeviceIconFonts.Family(row.IconFontFamily);
         AutomationProperties.SetName(DeviceTypeIcon, row.IconSource);
         ToolTipService.SetToolTip(DeviceTypeIcon, row.IconSource);
         DeviceOsText.Value = row.OperatingSystemText;
@@ -563,7 +547,7 @@ public sealed partial class DeviceDetailsPageView : UserControl
         DeviceModelText.Value = row.ModelText;
         DeviceModelText.Source = row.ModelSource;
         DeviceIconText.Value = row.IconText;
-        DeviceIconText.Source = row.ClassificationOverride?.Icon is not null ? row.IdentificationSourceLabel
+        DeviceIconText.Source = row.HasIconOverride ? row.IdentificationSourceLabel
             : row.UsesVirtualIcon ? "Inferred virtual identity" : "Follows device type";
         DeviceVendorText.Text = $"Detected MAC vendor: {row.Result?.VendorName ?? "Unavailable - no detected MAC-vendor evidence"}. "
             + "Registry evidence; may differ from the hardware manufacturer.";
@@ -575,10 +559,6 @@ public sealed partial class DeviceDetailsPageView : UserControl
         DeviceTypeEvidenceText.Text = row.DeviceTypeSource;
         ((ComboBoxItem)DeviceOsPicker.Items[0]).Content = FingClassificationMapper.OperatingSystem(row.ImportedMetadata?.OperatingSystem) is not null
             ? "Use imported Fing OS" : "Automatic";
-        ((ComboBoxItem)DeviceTypePicker.Items[0]).Content = FingClassificationMapper.Type(row.ImportedMetadata?.Type) is not null
-            ? "Use imported Fing type" : "Automatic";
-        ((ComboBoxItem)DeviceIconPicker.Items[0]).Content = row.IsVirtualIdentity
-            ? "Use virtual-device icon" : "Follow device type";
         DeviceClassificationResetButton.Content = row.IsLinked ? "Restore values chosen when linked" : "Reset saved identification";
         ToolTipService.SetToolTip(DeviceClassificationResetButton, row.IsLinked
             ? "Restore the shared identification confirmed when these MAC addresses were linked. Names, assignments and each MAC's own values are unchanged."
@@ -589,8 +569,11 @@ public sealed partial class DeviceDetailsPageView : UserControl
     private void PopulateClassificationInputs(ScanResultRow row)
     {
         SelectChoice(DeviceOsPicker, row.ClassificationOverride?.OperatingSystem);
-        SelectChoice(DeviceTypePicker, row.ClassificationOverride?.Type);
-        SelectChoice(DeviceIconPicker, row.ClassificationOverride?.Icon);
+        DeviceTypePicker.ConfigureType(row.ClassificationOverride?.Type,
+            FingClassificationMapper.Type(row.ImportedMetadata?.Type) is not null ? "Use imported Fing type" : "Automatic",
+            row.AutomaticType, row.NameText);
+        DeviceIconPicker.ConfigureIcon(row.ClassificationOverride?.Icon, row.ClassificationOverride?.IconId,
+            row.Type, row.IsVirtualIdentity, row.NameText);
         DeviceBrandInput.Text = row.ClassificationOverride?.Brand ?? "";
         DeviceFamilyInput.Text = row.ClassificationOverride?.Family ?? "";
         DeviceModelInput.Text = row.ClassificationOverride?.Model ?? "";
@@ -605,9 +588,16 @@ public sealed partial class DeviceDetailsPageView : UserControl
 
     internal DeviceClassificationOverride ClassificationChoices => new(
         (DeviceOsPicker.SelectedItem as ComboBoxItem)?.Tag as DeviceOperatingSystem?,
-        (DeviceTypePicker.SelectedItem as ComboBoxItem)?.Tag as DeviceType?,
-        (DeviceIconPicker.SelectedItem as ComboBoxItem)?.Tag as DeviceType?,
-        OptionalText(DeviceBrandInput.Text), OptionalText(DeviceFamilyInput.Text), OptionalText(DeviceModelInput.Text));
+        DeviceTypePicker.SelectedType,
+        DeviceIconPicker.SelectedLegacyIcon,
+        OptionalText(DeviceBrandInput.Text), OptionalText(DeviceFamilyInput.Text), OptionalText(DeviceModelInput.Text))
+        { IconId = DeviceIconPicker.SelectedIconId };
+
+    private void DeviceArtwork_SelectionChanged(object? sender, EventArgs e)
+    {
+        if (_row is { } row) DeviceIconPicker.SetEffectiveType(DeviceTypePicker.SelectedType ?? row.AutomaticType);
+        ClassificationChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     private static string? OptionalText(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
@@ -617,7 +607,7 @@ public sealed partial class DeviceDetailsPageView : UserControl
         PopulateClassificationInputs(row);
         SetClassificationEditing(true);
         DeviceClassificationStatusText.Text = string.Empty;
-        DeviceTypePicker.Focus(FocusState.Programmatic);
+        DeviceTypePicker.FocusPicker();
     }
 
     private void ClassificationCancel_Click(object sender, RoutedEventArgs e)

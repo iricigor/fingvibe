@@ -23,6 +23,8 @@ public sealed record RoomMapDevice(
     bool IsGateway,
     bool IsLocal)
 {
+    public string? IconId { get; init; }
+    public bool IsVirtualIdentity { get; init; }
     public bool IsRouter => Type == DeviceType.Router;
     public string StatusText => Status switch
     {
@@ -212,7 +214,10 @@ public sealed record RoomMapProjection(
                     : observation.Present ? RoomMapDeviceStatus.Online : RoomMapDeviceStatus.Offline,
                 assignment?.RoomId,
                 IsAddress(network.GatewayAddress, address),
-                IsAddress(network.LocalAddress, address)));
+                IsAddress(network.LocalAddress, address))
+            {
+                IconId = linked is null ? correction?.IconId : linked.Identification.IconId
+            });
         }
 
         foreach (var slot in virtualDevices.OrderBy(item => item.AutomaticName, StringComparer.OrdinalIgnoreCase)
@@ -230,7 +235,11 @@ public sealed record RoomMapProjection(
                 slot.Present ? RoomMapDeviceStatus.Online : RoomMapDeviceStatus.Offline,
                 slot.Assignment?.RoomId,
                 IsAddress(network.GatewayAddress, observation.Address),
-                IsAddress(network.LocalAddress, observation.Address)));
+                IsAddress(network.LocalAddress, observation.Address))
+            {
+                IconId = slot.Classification?.IconId,
+                IsVirtualIdentity = slot.Classification?.Icon is null && slot.Classification?.IconId is null
+            });
         }
 
         return devices;

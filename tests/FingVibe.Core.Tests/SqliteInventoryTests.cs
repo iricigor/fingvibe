@@ -21,6 +21,27 @@ public sealed class SqliteInventoryTests : IDisposable
             [new(IPAddress.Parse("192.0.2.1"), HostStatus.Alive, 1, TimeSpan.FromMilliseconds(1),
                 null, PhysicalAddress.Parse(Mac), "Example")]));
 
+    [Theory]
+    [InlineData("fa-solid:plug")]
+    [InlineData("newer-version:unavailable")]
+    public async Task ExpandedTypeAndIndependentArtworkSurviveScansAndRestart(string iconId)
+    {
+        var store = new DeviceInventoryStore(JsonPath);
+        var correction = new DeviceClassificationOverride(Type: DeviceType.SmartPlug) { IconId = iconId };
+        var saved = await store.SaveAsync(Scan(DeviceInventoryData.Empty, 0) with
+        {
+            Classifications = new Dictionary<string, DeviceClassificationOverride> { [Mac] = correction }
+        }, Guid.Empty);
+        await store.SaveAsync(Scan(saved, 1), saved.Revision);
+        var loaded = (await new DeviceInventoryStore(JsonPath).LoadAsync())!;
+        Assert.Equal(correction, loaded.Classifications[Mac]);
+        var row = Assert.Single(FingVibe.App.ScanResultRow.CreateInventoryRows(loaded));
+        Assert.Equal(DeviceType.SmartPlug, row.Type);
+        Assert.Equal(iconId == "fa-solid:plug" ? "Power plug" : "Unavailable saved icon (generic)", row.IconText);
+        Assert.Equal(iconId, row.ClassificationOverride!.IconId);
+        Assert.Equal(2, loaded.Devices[Mac].ScanHistory.Count);
+    }
+
     [Fact]
     public async Task NativeSqliteIncludesTheAggregateMemoryCorruptionFix()
     {

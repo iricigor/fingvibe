@@ -1,0 +1,27 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 760,
+  "category": "validation",
+  "changedBehavior": "Expanded evidence-based device subtypes, inclusive broad filters and independent persisted artwork with native searchable type/icon pickers.",
+  "selectors": [
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios",
+    "core-tests",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "documentation-publish",
+    "native-pr-matrix",
+    "native-details-identity",
+    "native-details-linking",
+    "native-devices-filters-previews",
+    "native-network-activity",
+    "native-tools-device-data"
+  ],
+  "expectedAssertions": [
+    "Specific product/model hints refine compatible classifications; vendor-only and conflicting hints do not invent subtypes.",
+    "Devices and Activity broad type filters include the same subtypes without treating icon choices as classification.",
+    "Old type values and legacy icons retain their meanings; stable and unavailable icon IDs survive scans, linking and restarts.",
+    "Native type and icon pickers support keyboard selection, search, empty results, independent draft choices and Save/Cancel."
+  ]
+}

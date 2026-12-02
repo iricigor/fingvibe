@@ -10,7 +10,7 @@ public sealed record ActivityCountFilter(
     public bool Matches(ActivityContributor device) =>
         (RoomId is null || device.RoomId == RoomId)
         && (!UnassignedRoomOnly || device.RoomId is null)
-        && (Type is null || device.Type == Type)
+        && (Type is null || Type.Value.Includes(device.Type))
         && (Category is null || device.Category == Category);
 }
 
