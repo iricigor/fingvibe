@@ -618,6 +618,8 @@ try {
         }
             Invoke-Control "Back to Network"
     }
+    # Service status now returns to Network; the following checks measure the Network health diagram.
+    Select-Page "Health"
     if ($env:GITHUB_ACTIONS -eq "true") {
         if (-not ("SidebarReviewKeyboard" -as [type])) {
             . (Join-Path $PSScriptRoot "UiRegression\Sidebar.Controls.Helpers.ps1")
