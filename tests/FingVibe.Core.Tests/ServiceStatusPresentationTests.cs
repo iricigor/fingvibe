@@ -31,21 +31,19 @@ public sealed class ServiceStatusPresentationTests
 
         Assert.Equal(
         [
-            ProviderReportState.NoIncidents, ProviderReportState.Incident, ProviderReportState.SourcePending,
-            ProviderReportState.OfficialPageOnly, ProviderReportState.Unavailable, ProviderReportState.Stale,
-            ProviderReportState.Malformed
+            ProviderReportState.NoIncidents, ProviderReportState.Incident, ProviderReportState.Unavailable,
+            ProviderReportState.Stale, ProviderReportState.Malformed
         ], rows.Select(row => row.State).Distinct().Order().ToArray());
         var headlines = rows.GroupBy(row => row.State).ToDictionary(group => group.Key,
             group => Assert.Single(group.Select(row => row.Headline).Distinct()));
-        Assert.Equal(7, headlines.Values.Distinct().Count());
+        Assert.Equal(5, headlines.Values.Distinct().Count());
         var incident = Assert.Single(rows, row => row.State == ProviderReportState.Incident);
         Assert.Equal(("Degraded service", "Example: europe-west1", "Provider updated 09:21", "View incident"),
             (incident.Headline, incident.Detail, incident.TimestampLine, incident.LinkLabel));
         Assert.All(rows.Where(row => row.State is ProviderReportState.Unavailable or ProviderReportState.Stale
             or ProviderReportState.Malformed), row => Assert.Equal(ServiceStatusTone.Attention, row.Tone));
-        Assert.Equal("1 reported issue | 3 feeds without current data | 4 entries not monitored",
-            ServiceStatusPresentation.Summary(rows));
-        Assert.Equal("Feed refresh: today, 09:25", ServiceStatusPresentation.RetrievalText(ControlledServiceStatusSource.Create(Now), Now));
+        Assert.Equal("1 incident reported · 3 feeds without current data", ServiceStatusPresentation.Summary(rows));
+        Assert.Equal("Updated today, 09:25", ServiceStatusPresentation.RetrievalText(ControlledServiceStatusSource.Create(Now), Now));
     }
 
     [Fact]
@@ -55,34 +53,46 @@ public sealed class ServiceStatusPresentationTests
         var rows = ServiceStatusPresentation.Rows(snapshot, Now);
 
         Assert.DoesNotContain(rows, row => row.Tone == ServiceStatusTone.Good);
-        Assert.Equal(8, rows.Count(row => row.State == ProviderReportState.NotConnected));
-        Assert.Equal("0 reported issues | 0 feeds without current data | 12 entries not monitored",
-            ServiceStatusPresentation.Summary(rows));
-        Assert.Equal("Provider feeds not retrieved", ServiceStatusPresentation.RetrievalText(snapshot, Now));
-    }
-
-    [Theory]
-    [InlineData("microsoft-outlook", ProviderReportState.SourcePending)]
-    [InlineData("amazon-shopping", ProviderReportState.SourcePending)]
-    [InlineData("apple-icloud", ProviderReportState.OfficialPageOnly)]
-    public void EntriesWithoutAnApprovedFeedIgnoreSuppliedReports(string id, ProviderReportState expected)
-    {
-        var entry = ServiceStatusCatalog.Entries.Single(entry => entry.Id == id);
-        var row = ServiceStatusPresentation.Row(entry, new(id, ProviderReportState.NoIncidents, ProviderUpdated: Now), Now);
-
-        Assert.Equal(expected, row.State);
-        Assert.Equal(("Not monitored", "No feed timestamp", ServiceStatusTone.Neutral), (row.Detail, row.TimestampLine, row.Tone));
+        Assert.Equal(12, rows.Count(row => row.State == ProviderReportState.NotConnected));
+        Assert.Equal("12 entries not monitored", ServiceStatusPresentation.Summary(rows));
+        Assert.Equal("Not retrieved yet", ServiceStatusPresentation.RetrievalText(snapshot, Now));
+        var overview = ServiceStatusPresentation.Overview(snapshot, rows, Now);
+        Assert.Equal(("Not checked yet", ServiceStatusTone.Neutral), (overview.Headline, overview.Tone));
     }
 
     [Fact]
-    public void FiltersKeepOnlyTheSelectedCategory()
+    public void EveryCatalogEntryIsMonitoredThroughAnOfficialFeed()
     {
-        var rows = ServiceStatusPresentation.Rows(null, Now);
+        Assert.All(ServiceStatusCatalog.Entries, entry => Assert.Equal(ServiceStatusSourceKind.OfficialFeed, entry.SourceKind));
+        Assert.DoesNotContain(ServiceStatusCatalog.Entries, entry => entry.Id == "amazon-shopping");
+        Assert.Equal("Ring", ServiceStatusCatalog.Entries.Single(entry => entry.Id == "amazon-ring").Service);
+    }
 
-        Assert.Equal(12, ServiceStatusPresentation.Filter(rows, ServiceStatusFilter.All).Count);
-        Assert.All(ServiceStatusPresentation.Filter(rows, ServiceStatusFilter.Consumer),
-            row => Assert.Equal(ServiceStatusCategory.Consumer, row.Entry.Category));
-        Assert.Equal(6, ServiceStatusPresentation.Filter(rows, ServiceStatusFilter.Infrastructure).Count);
+    [Fact]
+    public void AttentionCountsProvidersAndRowsCarryCompactProviderTime()
+    {
+        var rows = ServiceStatusPresentation.Rows(ControlledServiceStatusSource.Create(Now), Now);
+
+        Assert.Equal(3, ServiceStatusPresentation.AttentionProviderCount(rows));
+        Assert.Equal("09:21", rows.Single(row => row.Entry.Id == "google-cloud").ProviderTime);
+        Assert.Null(rows.Single(row => row.Entry.Id == "github-actions").ProviderTime);
+        Assert.Null(rows.Single(row => row.Entry.Id == "cloudflare-network").ProviderTime);
+    }
+
+    [Fact]
+    public void OverviewSummarizesAttentionOrAllClear()
+    {
+        var snapshot = ControlledServiceStatusSource.Create(Now);
+        var attention = ServiceStatusPresentation.Overview(snapshot, ServiceStatusPresentation.Rows(snapshot, Now), Now);
+        Assert.Equal(("3 providers need attention", ServiceStatusTone.Attention), (attention.Headline, attention.Tone));
+        Assert.Equal("1 incident reported · 3 feeds without current data. Updated today, 09:25.", attention.Detail);
+
+        var clear = snapshot with
+        {
+            Reports = [.. ServiceStatusCatalog.Entries.Select(entry => new ProviderReport(entry.Id, ProviderReportState.NoIncidents))]
+        };
+        var overview = ServiceStatusPresentation.Overview(clear, ServiceStatusPresentation.Rows(clear, Now), Now);
+        Assert.Equal(("No incidents reported", ServiceStatusTone.Good), (overview.Headline, overview.Tone));
     }
 
     [Fact]

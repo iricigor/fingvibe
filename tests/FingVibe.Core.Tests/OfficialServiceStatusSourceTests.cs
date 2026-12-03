@@ -19,8 +19,14 @@ public sealed class OfficialServiceStatusSourceTests
             ["google-workspace"] = new("https://provider.test/google-workspace.json"),
             ["google-cloud"] = new("https://provider.test/google-cloud.json"),
             ["cloudflare"] = new("https://provider.test/cloudflare.json"),
-            ["github"] = new("https://provider.test/github.json")
+            ["github"] = new("https://provider.test/github.json"),
+            ["microsoft-consumer"] = new("https://provider.test/microsoft-consumer.json"),
+            ["ring"] = new("https://provider.test/ring.json"),
+            ["apple"] = new("https://provider.test/apple.js"),
+            ["apple-developer"] = new("https://provider.test/apple-developer.js")
         };
+
+    private const int FeedCount = 10;
 
     [Fact]
     public async Task SupportedFeedsProduceScopedTruthfulReportsForEveryMonitoredEntry()
@@ -31,14 +37,16 @@ public sealed class OfficialServiceStatusSourceTests
         var snapshot = await source.GetReportsAsync(false, CancellationToken.None);
         var reports = snapshot.Reports.ToDictionary(report => report.EntryId);
 
-        Assert.Equal(8, reports.Count);
-        Assert.DoesNotContain("microsoft-outlook", reports.Keys);
-        Assert.DoesNotContain("amazon-shopping", reports.Keys);
-        Assert.DoesNotContain(reports.Keys, key => key.StartsWith("apple-", StringComparison.Ordinal));
         Assert.Equal(
-            new[] { "microsoft-azure", "google-gmail", "google-cloud", "amazon-aws",
-                "cloudflare-dns", "cloudflare-network", "github-website", "github-actions" }.Order().ToArray(),
+            ServiceStatusCatalog.Entries.Select(entry => entry.Id).Order().ToArray(),
             reports.Keys.Order().ToArray());
+        Assert.Equal(ProviderReportState.NoIncidents, reports["microsoft-outlook"].State);
+        Assert.Equal(new DateTimeOffset(2026, 11, 20, 9, 20, 0, TimeSpan.Zero), reports["microsoft-outlook"].ProviderUpdated);
+        Assert.Equal(ProviderReportState.Incident, reports["amazon-ring"].State);
+        Assert.Equal("Ring doorbell alerts delayed", reports["amazon-ring"].IncidentTitle);
+        Assert.Equal(ProviderReportState.NoIncidents, reports["apple-icloud"].State);
+        Assert.Equal(ProviderReportState.Incident, reports["apple-developer"].State);
+        Assert.Equal("APNS: Some developers are experiencing issues.", reports["apple-developer"].IncidentTitle);
         Assert.Equal(ProviderReportState.Incident, reports["microsoft-azure"].State);
         Assert.Equal(ProviderReportState.Incident, reports["google-gmail"].State);
         Assert.Equal(ProviderReportState.Incident, reports["google-cloud"].State);
@@ -62,9 +70,9 @@ public sealed class OfficialServiceStatusSourceTests
             rows.Single(row => row.Entry.Id == "microsoft-azure").Headline);
         Assert.Equal("Gmail sign-in issue",
             rows.Single(row => row.Entry.Id == "google-gmail").Headline);
-        Assert.Equal(ProviderReportState.SourcePending,
-            rows.Single(row => row.Entry.Id == "microsoft-outlook").State);
-        Assert.Equal(6, handler.Requests.Count);
+        Assert.DoesNotContain(rows, row => row.State is ProviderReportState.SourcePending
+            or ProviderReportState.OfficialPageOnly or ProviderReportState.NotConnected);
+        Assert.Equal(FeedCount, handler.Requests.Count);
         Assert.All(handler.Requests, request =>
         {
             Assert.Equal(HttpMethod.Get, request.Method);
@@ -83,19 +91,19 @@ public sealed class OfficialServiceStatusSourceTests
         var first = await source.GetReportsAsync(false, CancellationToken.None);
         var cached = await source.GetReportsAsync(false, CancellationToken.None);
         Assert.Same(first, cached);
-        Assert.Equal(6, handler.Requests.Count);
+        Assert.Equal(FeedCount, handler.Requests.Count);
 
         time.Advance(TimeSpan.FromMinutes(4));
         Assert.Same(first, await source.GetReportsAsync(false, CancellationToken.None));
-        Assert.Equal(6, handler.Requests.Count);
+        Assert.Equal(FeedCount, handler.Requests.Count);
 
         var refreshed = await source.GetReportsAsync(true, CancellationToken.None);
         Assert.NotSame(first, refreshed);
-        Assert.Equal(12, handler.Requests.Count);
+        Assert.Equal(2 * FeedCount, handler.Requests.Count);
 
         time.Advance(TimeSpan.FromMinutes(6));
         await source.GetReportsAsync(false, CancellationToken.None);
-        Assert.Equal(18, handler.Requests.Count);
+        Assert.Equal(3 * FeedCount, handler.Requests.Count);
     }
 
     [Fact]
@@ -195,6 +203,59 @@ public sealed class OfficialServiceStatusSourceTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
     }
 
+    [Fact]
+    public async Task OutlookReportsNonOperationalStatusAsIncidentAndMissingEntryAsUnreadable()
+    {
+        var handler = HealthyHandler();
+        handler.Set(Endpoints["microsoft-consumer"], HttpStatusCode.OK,
+            """[{"ServiceWorkloadName":"Outlook.com","Status":"ServiceDegradation","Title":"Some users cannot send mail","LastUpdatedTime":"0001-01-01T00:00:00Z"}]""");
+        var outlook = (await Source(handler).GetReportsAsync(true, CancellationToken.None)).Reports
+            .Single(report => report.EntryId == "microsoft-outlook");
+        Assert.Equal((ProviderReportState.Incident, "Some users cannot send mail", (DateTimeOffset?)null),
+            (outlook.State, outlook.IncidentTitle, outlook.ProviderUpdated));
+
+        handler.Set(Endpoints["microsoft-consumer"], HttpStatusCode.OK,
+            """[{"ServiceWorkloadName":"OneDriveConsumer","Status":"Operational"}]""");
+        Assert.Equal(ProviderReportState.Malformed, (await Source(handler).GetReportsAsync(true, CancellationToken.None))
+            .Reports.Single(report => report.EntryId == "microsoft-outlook").State);
+    }
+
+    [Fact]
+    public async Task AppleIgnoresResolvedAndEndedEventsAndReportsWidespreadDisruption()
+    {
+        var handler = HealthyHandler();
+        handler.Set(Endpoints["apple-developer"], HttpStatusCode.OK,
+            """
+            jsonCallback({"drpost":false,"services":[{"serviceName":"APNS","events":[
+              {"message":"Resolved earlier","eventStatus":"resolved","epochStartDate":1794816000000},
+              {"message":"Ended without status","epochStartDate":1794816000000,"epochEndDate":1794900000000},
+              {"message":"Future maintenance","eventStatus":"upcoming","epochStartDate":1895000000000}]}]});
+            """);
+        handler.Set(Endpoints["apple"], HttpStatusCode.OK,
+            """{"drpost":true,"drMessage":"Apple services are experiencing issues.","services":[{"serviceName":"iCloud Mail","events":[]}]}""");
+
+        var reports = (await Source(handler).GetReportsAsync(true, CancellationToken.None)).Reports.ToDictionary(report => report.EntryId);
+
+        Assert.Equal(ProviderReportState.NoIncidents, reports["apple-developer"].State);
+        Assert.Equal((ProviderReportState.Incident, "Apple services are experiencing issues."),
+            (reports["apple-icloud"].State, reports["apple-icloud"].IncidentTitle));
+    }
+
+    [Theory]
+    [InlineData("apple", """{"services":[{"serviceName":"App Store","events":[]}]}""")]
+    [InlineData("apple-developer", "jsonCallback({\"services\":[{\"serviceName\":\"APNS\",\"events\":[]}]")]
+    [InlineData("ring", """{"page":{"updated_at":"2026-11-20T09:00:00Z"},"components":[{"name":"Ring Device Health","group":true,"status":"operational"}]}""")]
+    public async Task NewFeedsWithoutExpectedDataAreUnreadableNotHealthy(string feed, string body)
+    {
+        var handler = HealthyHandler();
+        handler.Set(Endpoints[feed], HttpStatusCode.OK, body);
+
+        var snapshot = await Source(handler).GetReportsAsync(true, CancellationToken.None);
+        var entry = feed switch { "apple" => "apple-icloud", "ring" => "amazon-ring", _ => "apple-developer" };
+
+        Assert.Equal(ProviderReportState.Malformed, snapshot.Reports.Single(report => report.EntryId == entry).State);
+    }
+
     private static OfficialServiceStatusSource Source(
         ProviderHandler handler,
         TimeProvider? time = null) =>
@@ -270,6 +331,40 @@ public sealed class OfficialServiceStatusSourceTests
                  "components":[{"id":"actions"}],"shortlink":"https://www.githubstatus.com/incidents/gh-1"}
               ]
             }
+            """),
+        [Endpoints["microsoft-consumer"]] = new(HttpStatusCode.OK,
+            """
+            [{"ServiceWorkloadName":"OneDriveConsumer","Status":"Operational"},
+             {"ServiceWorkloadName":"Outlook.com","Status":"Operational","Title":"","LastUpdatedTime":"2026-11-20T09:20:00Z"}]
+            """),
+        [Endpoints["ring"]] = new(HttpStatusCode.OK,
+            """
+            {
+              "page":{"updated_at":"2026-11-20T09:22:00Z"},
+              "components":[
+                {"id":"health","name":"Ring Device Health","group":true,"status":"partial_outage"},
+                {"id":"doorbells","name":"Doorbells","group":false,"status":"partial_outage","group_id":"health"},
+                {"id":"app","name":"Ring iOS App","group":false,"status":"operational"}
+              ],
+              "incidents":[
+                {"name":"Ring doorbell alerts delayed","status":"identified",
+                 "components":[{"id":"doorbells"}],"shortlink":"https://status.ring.com/incidents/r-1"}
+              ]
+            }
+            """),
+        [Endpoints["apple"]] = new(HttpStatusCode.OK,
+            """
+            {"drpost":false,"services":[
+              {"serviceName":"App Store","events":[{"message":"Store issue","eventStatus":"ongoing","epochStartDate":1795132800000}]},
+              {"serviceName":"iCloud Mail","events":[{"message":"Earlier issue","eventStatus":"resolved","epochStartDate":1795500000000}]},
+              {"serviceName":"iCloud Drive","events":[]}]}
+            """),
+        [Endpoints["apple-developer"]] = new(HttpStatusCode.OK,
+            """
+            jsonCallback({"drpost":false,"services":[
+              {"serviceName":"APNS","events":[{"message":"Some developers are experiencing issues.","eventStatus":"ongoing",
+                "datePosted":"11/20/2026 01:00 PST","epochStartDate":1795132800000}]},
+              {"serviceName":"Xcode Cloud","events":[]}]});
             """)
     };
 

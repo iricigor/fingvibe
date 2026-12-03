@@ -263,14 +263,14 @@ function Show-UiReviewCaptureScenario {
         $null = Find-WebDriverElement -Using name -Value "Router WAN IPv4 address"
     }
     elseif ($Scenario -eq "ServiceStatus") {
-        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Health']"
-        Invoke-WebDriverElement -ElementId $cardId
-        $openId = Assert-VisibleUiReviewElement -Value "Open service status"
-        Invoke-WebDriverElement -ElementId $openId
-        $null = Assert-VisibleUiReviewElement -Value "Back to Network health"
+        # The Network section cards can sit below a short window's fold, so use the sidebar child like Activity does.
+        $itemId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Service status']"
+        Invoke-WebDriverElement -ElementId $itemId
+        $null = Assert-VisibleUiReviewElement -Value "Back to Network"
         $null = Assert-VisibleUiReviewElement -Value "Refresh provider reports"
-        # The first controlled-fixture row proves the provider table rendered.
-        $null = Assert-VisibleUiReviewElement -Value "Source pending"
+        # A visible row state unique to the controlled fixture proves the provider ledger rendered; the selected
+        # service's details below the table repeat its own headline, so the incident title is not unique.
+        $null = Assert-VisibleUiReviewElement -Value "Feed unreadable"
     }
     elseif ($Scenario -eq "About") {
         $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//Button[@Name='About FingVibe & updates']"

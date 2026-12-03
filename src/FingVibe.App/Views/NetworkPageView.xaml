@@ -3,6 +3,16 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App">
+    <UserControl.Resources>
+        <Style x:Key="ServiceStatusGoodDotStyle" TargetType="Ellipse">
+            <Setter Property="Stroke" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Property="Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+        </Style>
+        <Style x:Key="ServiceStatusCautionDotStyle" TargetType="Ellipse">
+            <Setter Property="Stroke" Value="{ThemeResource SystemFillColorCautionBrush}" />
+            <Setter Property="Fill" Value="{ThemeResource SystemFillColorCautionBrush}" />
+        </Style>
+    </UserControl.Resources>
     <Grid Margin="{StaticResource ScannerPageContentMargin}" RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -99,9 +109,26 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
             </Border>
+            <!-- The three Network sections, in sidebar order. Each summarizes its page and links to it. -->
+            <Grid x:Name="NetworkSectionsLayout" ColumnSpacing="16" RowSpacing="16" SizeChanged="NetworkSections_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
             <Border x:Name="NetworkHealthSummary" Style="{StaticResource ScannerSummaryCardStyle}"
                     AutomationProperties.AutomationId="NetworkHealthSummary" AutomationProperties.Name="Network health summary">
-                <StackPanel Spacing="12">
+                <Grid RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <Border Style="{StaticResource CardHeadingBandStyle}">
                     <Grid Style="{StaticResource CardHeadingRowStyle}">
                         <Grid.ColumnDefinitions>
@@ -109,19 +136,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <FontIcon Glyph="&#xE95E;" Style="{StaticResource CardHeadingIconStyle}" />
-                        <TextBlock Grid.Column="1" Text="Network health" Style="{StaticResource CardHeadingTextStyle}" />
+                        <TextBlock Grid.Column="1" Text="Health" Style="{StaticResource CardHeadingTextStyle}" />
                     </Grid>
                 </Border>
-                <Grid ColumnSpacing="24" RowSpacing="12" SizeChanged="NetworkHealthSummary_SizeChanged">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <StackPanel Spacing="4">
+                    <StackPanel Grid.Row="1" Spacing="4">
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -146,14 +164,82 @@
                         <TextBlock x:Name="SummaryIncidentStorageText" TextWrapping="Wrap" FontWeight="SemiBold" Visibility="Collapsed"
                                    AutomationProperties.AutomationId="NetworkHealthSummaryIncidentStorage" />
                     </StackPanel>
-                    <HyperlinkButton x:Name="OpenNetworkHealthButton" Grid.Column="1" Content="Open network health"
-                                     HorizontalAlignment="Left" VerticalAlignment="Center"
+                    <HyperlinkButton x:Name="OpenNetworkHealthButton" Grid.Row="2" Content="Open network health"
+                                     HorizontalAlignment="Left" Padding="0,4"
                                      Click="OpenNetworkHealthButton_Click"
                                      AutomationProperties.AutomationId="OpenNetworkHealthButton"
                                      AutomationProperties.Name="Open network health" />
                 </Grid>
-                </StackPanel>
             </Border>
+            <Border x:Name="NetworkActivitySummary" Grid.Column="1" Style="{StaticResource ScannerSummaryCardStyle}"
+                    AutomationProperties.AutomationId="NetworkActivitySummary" AutomationProperties.Name="Activity summary">
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource CardHeadingBandStyle}">
+                        <Grid Style="{StaticResource CardHeadingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE9D2;" Style="{StaticResource CardHeadingIconStyle}" />
+                            <TextBlock Grid.Column="1" Text="Activity" Style="{StaticResource CardHeadingTextStyle}" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Row="1" Text="Explore device activity over time, by room, device type and usage." TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <HyperlinkButton x:Name="OpenNetworkActivityButton" Grid.Row="2" Content="View activity" Click="OpenActivityButton_Click"
+                                     AutomationProperties.AutomationId="OpenNetworkActivityButton"
+                                     HorizontalAlignment="Left" Padding="0,4" />
+                </Grid>
+            </Border>
+            <Border x:Name="ServiceStatusSummary" Grid.Column="2" Style="{StaticResource ScannerSummaryCardStyle}"
+                    AutomationProperties.AutomationId="NetworkServiceStatusSummary" AutomationProperties.Name="Service status summary">
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource CardHeadingBandStyle}">
+                        <Grid Style="{StaticResource CardHeadingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE774;" Style="{StaticResource CardHeadingIconStyle}" />
+                            <TextBlock Grid.Column="1" Text="Service status" Style="{StaticResource CardHeadingTextStyle}" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Row="1" Spacing="4">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse x:Name="ServiceStatusDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
+                                     Style="{StaticResource NetworkMonitorDotOffStyle}"
+                                     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="ServiceStatusHeadline" Grid.Column="1" Text="Not checked yet" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkServiceStatusHeadline" />
+                        </Grid>
+                        <TextBlock x:Name="ServiceStatusDetail" TextWrapping="Wrap"
+                                   Text="Open Service status to retrieve provider reports."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   AutomationProperties.AutomationId="NetworkServiceStatusDetail" />
+                        <TextBlock Text="Provider reports, not measurements of your connection." TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <HyperlinkButton x:Name="OpenServiceStatusButton" Grid.Row="2" Content="Open service status"
+                                     HorizontalAlignment="Left" Padding="0,4" Click="OpenServiceStatusButton_Click"
+                                     AutomationProperties.AutomationId="OpenServiceStatusButton"
+                                     AutomationProperties.Name="Open service status" />
+                </Grid>
+            </Border>
+            </Grid>
             <Border Style="{StaticResource ScannerSummaryCardStyle}">
                 <Grid ColumnSpacing="24" RowSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -194,25 +280,6 @@
                                TextWrapping="Wrap"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
-            </Border>
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                <StackPanel Spacing="12">
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9D2;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Device activity" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <TextBlock Text="Explore device activity over time." TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <HyperlinkButton x:Name="OpenNetworkActivityButton" Content="View activity" Click="OpenActivityButton_Click"
-                                     AutomationProperties.AutomationId="OpenNetworkActivityButton"
-                                     HorizontalAlignment="Left" />
-                </StackPanel>
             </Border>
         </StackPanel>
         </ScrollViewer>

@@ -6,6 +6,9 @@ using Microsoft.UI.Xaml.Media;
 
 namespace FingVibe.App.Views;
 
+/// <summary>A Network child section whose overview card can receive focus when returning to Network.</summary>
+internal enum NetworkSection { Health, Activity, ServiceStatus }
+
 public sealed partial class NetworkPageView : UserControl
 {
     public NetworkPageView()
@@ -15,21 +18,47 @@ public sealed partial class NetworkPageView : UserControl
 
     public event EventHandler? NetworkHealthRequested;
     public event EventHandler? ActivityRequested;
+    public event EventHandler? ServiceStatusRequested;
 
     private void OpenActivityButton_Click(object sender, RoutedEventArgs e) =>
         ActivityRequested?.Invoke(this, EventArgs.Empty);
 
-    internal void FocusEntry(bool activity) =>
-        (activity ? OpenNetworkActivityButton : OpenNetworkHealthButton).Focus(FocusState.Programmatic);
+    internal void FocusEntry(NetworkSection section) => (section switch
+    {
+        NetworkSection.Activity => OpenNetworkActivityButton,
+        NetworkSection.ServiceStatus => OpenServiceStatusButton,
+        _ => OpenNetworkHealthButton
+    }).Focus(FocusState.Programmatic);
 
     private void OpenNetworkHealthButton_Click(object sender, RoutedEventArgs e) =>
         NetworkHealthRequested?.Invoke(this, EventArgs.Empty);
 
-    private void NetworkHealthSummary_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void OpenServiceStatusButton_Click(object sender, RoutedEventArgs e) =>
+        ServiceStatusRequested?.Invoke(this, EventArgs.Empty);
+
+    // Three equal cards side by side; they stack when each would be too narrow to read.
+    private void NetworkSections_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var narrow = e.NewSize.Width < 520;
-        Grid.SetRow(OpenNetworkHealthButton, narrow ? 1 : 0);
-        Grid.SetColumn(OpenNetworkHealthButton, narrow ? 0 : 1);
+        var stacked = e.NewSize.Width < 840;
+        var cards = new FrameworkElement[] { NetworkHealthSummary, NetworkActivitySummary, ServiceStatusSummary };
+        for (var index = 0; index < cards.Length; index++)
+        {
+            Grid.SetRow(cards[index], stacked ? index : 0);
+            Grid.SetColumn(cards[index], stacked ? 0 : index);
+            Grid.SetColumnSpan(cards[index], stacked ? 3 : 1);
+        }
+    }
+
+    internal void ShowServiceStatus(ServiceStatusOverview overview)
+    {
+        ServiceStatusHeadline.Text = overview.Headline;
+        ServiceStatusDetail.Text = overview.Detail;
+        // Provider reports use caution, not the critical color reserved for this network's measured problems.
+        if (overview.Tone == ServiceStatusTone.Neutral)
+            NetworkMonitorDots.Apply(ServiceStatusDot, NetworkMonitorIndicatorKind.Off);
+        else
+            ServiceStatusDot.Style = (Style)Resources[overview.Tone == ServiceStatusTone.Good
+                ? "ServiceStatusGoodDotStyle" : "ServiceStatusCautionDotStyle"];
     }
 
     internal void ShowSummary(string summary) => NetworkIdentityText.Text = summary;

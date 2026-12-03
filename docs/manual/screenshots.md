@@ -69,7 +69,7 @@ The selected images are:
 | `people.png` | `fingvibe-people.png` | Combined People & rooms page with invented entries and no assignments. |
 | `person-details.png` | `fingvibe-person-details.png` | Empty equipment state; Assign devices is below the viewport. |
 | `import.png` | `fingvibe-fing-import.png` | Synthetic workbook analysis and missing assignment warnings, not an import completion. |
-| `network-checks.png` | `fingvibe-network-health.png` | Monitoring off, Service status and empty Incident history; no diagnostic results. |
+| `network-checks.png` | `fingvibe-network-health.png` | Monitoring off and empty Incident history; no diagnostic results. |
 | `speed-test.png` | `fingvibe-speed-test.png` | Stopped Cloudflare ready state and gauges awaiting measurements. |
 | `about.png` | `fingvibe-about.png` | Connected home icon, exact test identity and the non-release Updates explanation. |
 

@@ -465,9 +465,10 @@
                 <!-- Network -->
                 <views:NetworkPageView x:Name="NetworkPage" Visibility="Collapsed"
                         NetworkHealthRequested="NetworkHealthRequested"
-                        ActivityRequested="NetworkActivityRequested" />
+                        ActivityRequested="NetworkActivityRequested"
+                        ServiceStatusRequested="ServiceStatusRequested" />
                 <views:NetworkActivityPageView x:Name="NetworkActivityPage" Visibility="Collapsed"
-                        BackRequested="NetworkOverviewRequested" />
+                        BackRequested="NetworkActivityBackRequested" />
 
                 <!-- Devices -->
                 <views:DevicesPageView x:Name="DevicesPage" Visibility="Collapsed"

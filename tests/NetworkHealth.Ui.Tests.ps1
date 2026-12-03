@@ -9,7 +9,6 @@ $diagramDocument = [System.Xml.XmlDocument]::new()
 $diagramDocument.Load((Join-Path $PSScriptRoot "..\src\FingVibe.App\Tools\NetworkHealthPage.xaml"))
 $diagramCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][.//*[@*[local-name()='Name']='DiagramScroll']]")
 $healthCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='CurrentHealthCard']")
-$serviceStatusCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='ServiceStatusEntryCard']")
 $incidentCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='IncidentHistoryCard']")
 foreach ($name in @("RunButton", "CancelRunButton", "RunProgress", "ProgressText", "HealthStateText")) {
     if (-not $healthCard -or -not $healthCard.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
@@ -17,9 +16,9 @@ foreach ($name in @("RunButton", "CancelRunButton", "RunProgress", "ProgressText
     }
 }
 $cards = @($diagramDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*[local-name()='Border']"))
-if ($cards.Count -lt 4 -or $cards[0] -ne $healthCard -or $cards[1] -ne $serviceStatusCard -or $cards[2] -ne $incidentCard -or
-    $cards[3] -ne $diagramCard) {
-    throw "Current health must be the first card, followed by the Service status entry, saved incident history and then the manual diagnostic path and status."
+if ($cards.Count -lt 3 -or $cards[0] -ne $healthCard -or $cards[1] -ne $incidentCard -or $cards[2] -ne $diagramCard -or
+    $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ServiceStatusEntryCard']")) {
+    throw "Current health must be the first card, followed by saved incident history and then the manual diagnostic path and status; Service status is a Network section, not a Network health card."
 }
 $connectors = @($diagramDocument.SelectNodes("//*[local-name()='Canvas']/*[local-name()='Path']"))
 if ($connectors.Count -ne 8 -or @($connectors | Where-Object { $_.GetAttribute("Data") -match '\bQ' }).Count -ne 2 -or
@@ -97,8 +96,25 @@ function Scroll-Control([string] $Id) {
     return $element.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
 }
 
-function Show-Controls([string[]] $Names) {
+function Show-Address([string] $Checkpoint) {
+    # Offscreen or partly scrolled-out peers report clipped bounds, so size comparisons need the whole address visible.
     $scroll = Scroll-Control "NetworkHealthScroll"
+    $viewport = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,
+            "NetworkHealthScroll")).Current.BoundingRectangle
+    foreach ($percent in 0..40) {
+        $scroll.SetScrollPercent(-1, [Math]::Min(100, $percent * 2.5))
+        Start-Sleep -Milliseconds 100
+        $element = Find-Address $Checkpoint
+        $bounds = $element.Current.BoundingRectangle
+        if (-not $element.Current.IsOffscreen -and $bounds.Height -gt 0 -and
+            $bounds.Top -ge $viewport.Top -and $bounds.Bottom -le $viewport.Bottom) { return $element }
+    }
+    throw "Could not scroll diagram checkpoint $Checkpoint fully into view."
+}
+
+function Show-Controls([string[]] $Names, [string] $ScrollId = "NetworkHealthScroll") {
+    $scroll = Scroll-Control $ScrollId
     foreach ($percent in 0..20) {
         $scroll.SetScrollPercent(-1, $percent * 5)
         Start-Sleep -Milliseconds 100
@@ -176,43 +192,85 @@ function Get-ServiceStatusEntryIds {
         ForEach-Object { $_.Substring("ServiceStatusService-".Length) })
 }
 
-function Select-ServiceStatusFilter([string] $Name, [int] $Expected, [string] $Present, [string] $Absent) {
-    $item = Find-Named $Name
-    $pattern = $null
-    if ($item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) { $pattern.Select() }
-    elseif ($item.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) { $pattern.Invoke() }
-    else { throw "Service status filter '$Name' supports neither selection nor invocation." }
-    $null = Wait-UiRegressionState -Description "$Name filter shows $Expected entries" -Condition {
-        $ids = Get-ServiceStatusEntryIds
-        $ids.Count -eq $Expected -and $Present -in $ids -and $Absent -notin $ids
-    }
+function Find-ServiceStatusId([string] $Id) {
+    $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $Id))
+    if (-not $element) { throw "Missing Service status element: $Id." }
+    return $element
+}
+
+function Open-ServiceStatusFromNetwork([switch] $ViaBack) {
+    # Narrow windows collapse the sidebar, so the enlarged-text check returns to Network through Health's Back action.
+    if ($ViaBack) { Invoke-Control "Back to Network" } else { Select-Page Network }
+    Show-Controls @("Open service status") "NetworkPage"
+    Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
+    $null = Wait-UiRegressionState -Description "controlled provider reports" -Condition { (Get-ServiceStatusEntryIds).Count -eq 12 }
 }
 
 function Test-ServiceStatusPage([string] $ScreenshotName) {
-    $scroll = Scroll-Control "NetworkHealthScroll"
-    $scroll.SetScrollPercent(-1, 0)
-    Start-Sleep -Milliseconds 200
+    Select-Page Network
+    # The section cards follow the identity card, so a short window must scroll them into view first.
+    Show-Controls @("Open network health", "View activity", "Open service status") "NetworkPage"
     $open = Find-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
-    $run = (Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)).Current.BoundingRectangle
-    $manual = (Find-Control "Manual diagnostics" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
-    if ($open.Current.IsOffscreen -or $open.Current.BoundingRectangle.Top -le $run.Bottom -or
-        $open.Current.BoundingRectangle.Bottom -ge $manual.Top) {
-        throw "The Service status entry must be visible below current health and above Manual diagnostics."
+    $openHealth = (Find-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
+    $openActivity = (Find-Control "View activity" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
+    if ($open.Current.IsOffscreen -or -not ($openHealth.Left -lt $openActivity.Left -and $openActivity.Left -lt $open.Current.BoundingRectangle.Left)) {
+        throw "Network must show Health, Activity and Service status section cards side by side in sidebar order."
     }
-    $null = Find-Control "Provider reports are separate from this network's measured health." ([System.Windows.Automation.ControlType]::Text)
+    $null = Find-Control "Not checked yet" ([System.Windows.Automation.ControlType]::Text)
     Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
     $refresh = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "Refresh reports keyboard focus on open" -Condition { $refresh.Current.HasKeyboardFocus }
-    $null = Find-Control "Back to Network health" ([System.Windows.Automation.ControlType]::Button)
+    $null = Find-Control "Back to Network" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "controlled provider reports" -Condition { (Get-ServiceStatusEntryIds).Count -eq 12 }
-    $null = Find-Control "1 reported issue | 3 feeds without current data | 4 entries not monitored" ([System.Windows.Automation.ControlType]::Text)
-    foreach ($headline in @("No incidents reported", "Degraded service", "Source pending", "Official page only",
-        "Feed unavailable", "Report outdated", "Feed unreadable")) {
+    $null = Find-Control "1 incident reported $([char]0x00B7) 3 feeds without current data" ([System.Windows.Automation.ControlType]::Text)
+    foreach ($text in @("All providers", "Providers needing attention")) {
+        if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $text))) {
+            throw "The six-provider list needs no filter; '$text' must not appear."
+        }
+    }
+    # Status sits on the same line as its service name, and only states with a provider report show its time.
+    $outlookName = (Find-ServiceStatusId "ServiceStatusService-microsoft-outlook").Current.BoundingRectangle
+    $outlookState = (Find-ServiceStatusId "ServiceStatusReport-microsoft-outlook").Current.BoundingRectangle
+    if ([Math]::Abs(($outlookName.Top + $outlookName.Bottom) / 2 - ($outlookState.Top + $outlookState.Bottom) / 2) -gt 6 -or
+        $outlookState.Left -le $outlookName.Right) {
+        throw "Each service's status must sit beside its name on the same line."
+    }
+    $null = Find-ServiceStatusId "ServiceStatusTime-google-cloud"
+    if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "ServiceStatusTime-github-actions"))) {
+        throw "An unavailable feed must not show a provider report time."
+    }
+    foreach ($headline in @("No incidents reported", "Degraded service", "Feed unavailable", "Report outdated", "Feed unreadable")) {
         $null = Find-Control $headline ([System.Windows.Automation.ControlType]::Text)
     }
-    foreach ($link in @("View incident for Google Google Cloud (opens in browser)",
-        "Open storefront for Amazon Amazon.de shopping (opens in browser)", "Status page for Apple iCloud (opens in browser)")) {
+    foreach ($text in @("Source pending", "Official page only", "Not monitored")) {
+        if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $text))) {
+            throw "Every Service status entry is monitored; '$text' must not appear."
+        }
+    }
+    foreach ($link in @("Status page for Amazon Ring (opens in browser)", "Status page for Microsoft Outlook.com (opens in browser)",
+        "Status page for Apple iCloud (opens in browser)")) {
         $null = Find-Control $link ([System.Windows.Automation.ControlType]::Hyperlink)
+    }
+    # One provider per row: both services share the row, and the link icon follows the service name.
+    $outlook = (Find-ServiceStatusId "ServiceStatusLink-microsoft-outlook").Current.BoundingRectangle
+    $azure = (Find-ServiceStatusId "ServiceStatusLink-microsoft-azure").Current.BoundingRectangle
+    $name = (Find-ServiceStatusId "ServiceStatusService-microsoft-outlook").Current.BoundingRectangle
+    if ([Math]::Abs($outlook.Top - $azure.Top) -gt 4 -or $azure.Left -le $outlook.Right -or $outlook.Right - $name.Right -gt 40) {
+        throw "Outlook.com and Azure must share the Microsoft row, each link icon immediately after its service name."
+    }
+    # The first entry that needs attention is selected for details; selecting another service updates the panel.
+    $null = Wait-UiRegressionState -Description "initial details show Google Cloud" -Condition {
+        (Find-ServiceStatusId "ServiceStatusDetailsTitle").Current.Name -eq "Google Google Cloud - Infrastructure"
+    }
+    (Find-ServiceStatusId "ServiceStatusState-github-actions").GetCurrentPattern(
+        [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description "details follow the selected service" -Condition {
+        (Find-ServiceStatusId "ServiceStatusDetailsTitle").Current.Name -eq "GitHub Actions - Infrastructure" -and
+        (Find-ServiceStatusId "ServiceStatusDetailsRecovery").Current.Name -like "Service status is unknown*"
     }
     if ($ScreenshotDirectory) {
         Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "$ScreenshotName.png")
@@ -230,7 +288,8 @@ function Test-ServiceStatusTextContrast([string] $Mode) {
     $bitmap = [System.Drawing.Bitmap]::new($path)
     try {
         $window = Get-UiReviewWindowBounds $process.MainWindowHandle
-        foreach ($id in @("ServiceStatusReport-microsoft-outlook", "ServiceStatusDetail-microsoft-outlook", "ServiceStatusTimestamp-microsoft-azure")) {
+        # Rows near the top stay visible at every tested window height; Google Cloud covers the colored incident text.
+        foreach ($id in @("ServiceStatusReport-microsoft-outlook", "ServiceStatusReport-microsoft-azure", "ServiceStatusReport-google-cloud")) {
             $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                 [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
             if (-not $element -or $element.Current.IsOffscreen) { throw "$Mode Service status text is not visible: $id." }
@@ -436,28 +495,34 @@ try {
         throw "The status summary must be visible above detailed diagnostics."
     }
     Test-ServiceStatusPage "service-status"
-    Select-ServiceStatusFilter "Consumer services" 6 "microsoft-outlook" "microsoft-azure"
-    Select-ServiceStatusFilter "Infrastructure services" 6 "github-actions" "github-website"
-    Select-ServiceStatusFilter "All services" 12 "apple-icloud" "none"
     $refresh = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
     $refresh.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $retrieval = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "ServiceStatusRetrieval"))
     $null = Wait-UiRegressionState -Description "Refresh reports completes with a retrieval time" -Condition {
-        $refresh.Current.IsEnabled -and $retrieval.Current.Name -like "Feed refresh: today, *" -and (Get-ServiceStatusEntryIds).Count -eq 12
+        $refresh.Current.IsEnabled -and $retrieval.Current.Name -like "Updated today, *" -and (Get-ServiceStatusEntryIds).Count -eq 12
     }
     $bounds = Get-UiReviewWindowBounds $process.MainWindowHandle
     $null = [UiReviewNativeWindow]::SetWindowPos(
         $process.MainWindowHandle, [IntPtr]::Zero, $bounds.X, $bounds.Y, 640, 600, 0x0044)
-    $null = Find-Control "Microsoft - Outlook.com" ([System.Windows.Automation.ControlType]::Text)
+    # Narrow windows hide the column header and label each stacked service with its category instead.
+    $null = Wait-UiRegressionState -Description "narrow Service status stacks category labels" -Condition {
+        $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Business / infrastructure")) -and
+            -not $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Provider"))
+    }
     $narrowWindow = Get-UiReviewWindowBounds $process.MainWindowHandle
-    foreach ($id in @("ServiceStatusService-microsoft-outlook", "ServiceStatusLink-microsoft-outlook")) {
-        $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
-        if (-not $element -or $element.Current.BoundingRectangle.Right -gt $narrowWindow.X + $narrowWindow.Width) {
+    foreach ($id in @("ServiceStatusService-microsoft-outlook", "ServiceStatusLink-microsoft-outlook", "ServiceStatusLink-microsoft-azure")) {
+        $element = Find-ServiceStatusId $id
+        if ($element.Current.BoundingRectangle.Right -gt $narrowWindow.X + $narrowWindow.Width) {
             throw "Narrow Service status entries must stack within the window: $id."
         }
+    }
+    $narrowRefresh = $refresh.Current
+    if ($narrowRefresh.IsOffscreen -or $narrowRefresh.BoundingRectangle.Right -gt $narrowWindow.X + $narrowWindow.Width) {
+        throw "Refresh reports must stay fully reachable in a narrow window."
     }
     if ($ScreenshotDirectory) {
         Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "service-status-narrow.png")
@@ -465,11 +530,13 @@ try {
     $null = [UiReviewNativeWindow]::SetWindowPos(
         $process.MainWindowHandle, [IntPtr]::Zero, $bounds.X, $bounds.Y, $bounds.Width, $bounds.Height, 0x0044)
     Start-Sleep -Milliseconds 300
-    Invoke-Control "Back to Network health"
+    Invoke-Control "Back to Network"
     $openServiceStatus = Find-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
-    $null = Wait-UiRegressionState -Description "Back to Network health restores Service status focus" -Condition {
+    $null = Wait-UiRegressionState -Description "Back to Network restores Service status card focus" -Condition {
         $openServiceStatus.Current.HasKeyboardFocus
     }
+    $null = Find-Control "3 providers need attention" ([System.Windows.Automation.ControlType]::Text)
+    Select-Page "Health"
     if ((Find-Control "Cancel network diagnostics" ([System.Windows.Automation.ControlType]::Button)).Current.IsEnabled) {
         throw "Service status interactions must not start local diagnostics."
     }
@@ -567,21 +634,25 @@ try {
         if ($ScreenshotDirectory) {
             Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-health-peer-$mode.png")
         }
-        (Scroll-Control "NetworkHealthScroll").SetScrollPercent(-1, 0)
-        Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
-        $null = Wait-UiRegressionState -Description "$mode controlled provider reports" -Condition { (Get-ServiceStatusEntryIds).Count -eq 12 }
+        Open-ServiceStatusFromNetwork
         Test-ServiceStatusTextContrast $mode
         if ($ScreenshotDirectory) {
             Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "service-status-$mode.png")
         }
-        Invoke-Control "Back to Network health"
+        Invoke-Control "Back to Network"
     }
+    # Service status now returns to Network; the following checks measure the Network health diagram after the same
+    # diagnostics run the enlarged-text check uses, so both peer measurements compare the same state.
+    Select-Page "Health"
+    Show-Controls @("Selected peer")
+    Invoke-Control "Run network diagnostics"
+    $null = Find-Control "Selected LAN peer: 192.0.2.42; Responded - 3 ms" ([System.Windows.Automation.ControlType]::Text)
     if ($env:GITHUB_ACTIONS -eq "true") {
         if (-not ("SidebarReviewKeyboard" -as [type])) {
             . (Join-Path $PSScriptRoot "UiRegression\Sidebar.Controls.Helpers.ps1")
         }
         $settings = [Windows.UI.ViewManagement.UISettings, Windows.UI.ViewManagement, ContentType = WindowsRuntime]::new()
-        $normalPeerHeight = (Find-Address LanPeer).Current.BoundingRectangle.Height
+        $normalPeerHeight = (Show-Address LanPeer).Current.BoundingRectangle.Height
         $originalScale = $settings.TextScaleFactor
         $contrast = [SidebarReviewKeyboard]::GetHighContrastFlags()
         $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Microsoft\Accessibility')
@@ -603,7 +674,7 @@ try {
             Show-Controls @("Selected peer")
             Invoke-Control "Run network diagnostics"
             $null = Find-Control "Selected LAN peer: 192.0.2.42; Responded - 3 ms" ([System.Windows.Automation.ControlType]::Text)
-            $scaled = (Find-Address LanPeer).Current.BoundingRectangle
+            $scaled = (Show-Address LanPeer).Current.BoundingRectangle
             $gateway = (Find-Address Gateway).Current.BoundingRectangle
             if ($scaled.Height -lt $normalPeerHeight * 1.6 -or $scaled.Bottom -ge $gateway.Top) {
                 throw "The selected peer must honor enlarged text without overlapping the router."
@@ -625,10 +696,9 @@ try {
             if ($ScreenshotDirectory) {
                 Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-health-peer-text-200-high-contrast.png")
             }
-            (Scroll-Control "NetworkHealthScroll").SetScrollPercent(-1, 0)
-            Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
+            Open-ServiceStatusFromNetwork -ViaBack
             $null = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
-            foreach ($text in @("Microsoft - Outlook.com", "Degraded service", "Feed unavailable")) {
+            foreach ($text in @("Outlook.com", "Degraded service", "Feed unavailable")) {
                 $null = Find-Control $text ([System.Windows.Automation.ControlType]::Text)
             }
             if ($ScreenshotDirectory) {
@@ -809,7 +879,7 @@ try {
         Remove-Item -LiteralPath $monitorPath -ErrorAction SilentlyContinue
     }
     $peerPhasePassed = $true
-    Write-Host "Network health current state, monitoring dot/learning and problem verdicts/raw observations/navigation/containment, Service status entry/states/filters/refresh/narrow/focus, checkpoints, peer outcomes/themes/accessibility, WAN validation, privacy, scrolling, Network summary/Tools navigation, and speed-test entry passed."
+    Write-Host "Network health current state, monitoring dot/learning and problem verdicts/raw observations/navigation/containment, Service status ledger/states/details/refresh/narrow/focus, checkpoints, peer outcomes/themes/accessibility, WAN validation, privacy, scrolling, Network summary/Tools navigation, and speed-test entry passed."
 }
 catch {
     if ($ScreenshotDirectory -and $process -and -not $process.HasExited -and

@@ -26,21 +26,21 @@ public sealed record ServiceStatusEntry(
     Uri Link,
     string LinkLabel);
 
-/// <summary>The approved six-provider, twelve-entry Service status selection (#354).</summary>
+/// <summary>The approved six-provider, twelve-entry Service status selection (#354, #778); every entry is monitored.</summary>
 public static class ServiceStatusCatalog
 {
     public static IReadOnlyList<ServiceStatusEntry> Entries { get; } =
     [
         new("microsoft-outlook", "Microsoft", "Outlook.com", ServiceStatusCategory.Consumer,
-            ServiceStatusSourceKind.NoApprovedSource, "No agreed public feed", new("https://outlook.live.com/"), "Open service"),
+            ServiceStatusSourceKind.OfficialFeed, "Official consumer status", new("https://status.cloud.microsoft/"), "Status page"),
         new("microsoft-azure", "Microsoft", "Azure", ServiceStatusCategory.Infrastructure,
             ServiceStatusSourceKind.OfficialFeed, "Official RSS", new("https://azure.status.microsoft/en-us/status/"), "Status page"),
         new("google-gmail", "Google", "Gmail", ServiceStatusCategory.Consumer,
             ServiceStatusSourceKind.OfficialFeed, "Official incident feed", new("https://www.google.com/appsstatus/dashboard/"), "Status page"),
         new("google-cloud", "Google", "Google Cloud", ServiceStatusCategory.Infrastructure,
             ServiceStatusSourceKind.OfficialFeed, "Official incident feed", new("https://status.cloud.google.com/"), "Status page"),
-        new("amazon-shopping", "Amazon", "Amazon.de shopping", ServiceStatusCategory.Consumer,
-            ServiceStatusSourceKind.NoApprovedSource, "Retail source unresolved", new("https://www.amazon.de/"), "Open storefront"),
+        new("amazon-ring", "Amazon", "Ring", ServiceStatusCategory.Consumer,
+            ServiceStatusSourceKind.OfficialFeed, "Official status API", new("https://status.ring.com/"), "Status page"),
         new("amazon-aws", "Amazon", "AWS", ServiceStatusCategory.Infrastructure,
             ServiceStatusSourceKind.OfficialFeed, "Official health feeds", new("https://health.aws.amazon.com/health/status"), "Status page"),
         new("cloudflare-dns", "Cloudflare", "1.1.1.1 public DNS", ServiceStatusCategory.Consumer,
@@ -48,9 +48,9 @@ public static class ServiceStatusCatalog
         new("cloudflare-network", "Cloudflare", "CDN / network", ServiceStatusCategory.Infrastructure,
             ServiceStatusSourceKind.OfficialFeed, "Official status API", new("https://www.cloudflarestatus.com/"), "Status page"),
         new("apple-icloud", "Apple", "iCloud", ServiceStatusCategory.Consumer,
-            ServiceStatusSourceKind.OfficialPageOnly, "Apple System Status", new("https://www.apple.com/support/systemstatus/"), "Status page"),
+            ServiceStatusSourceKind.OfficialFeed, "Apple System Status data", new("https://www.apple.com/support/systemstatus/"), "Status page"),
         new("apple-developer", "Apple", "Developer services", ServiceStatusCategory.Infrastructure,
-            ServiceStatusSourceKind.OfficialPageOnly, "Apple Developer Status", new("https://developer.apple.com/system-status/"), "Status page"),
+            ServiceStatusSourceKind.OfficialFeed, "Apple Developer status data", new("https://developer.apple.com/system-status/"), "Status page"),
         new("github-website", "GitHub", "Website / repositories", ServiceStatusCategory.Consumer,
             ServiceStatusSourceKind.OfficialFeed, "Official status API", new("https://www.githubstatus.com/"), "Status page"),
         new("github-actions", "GitHub", "Actions", ServiceStatusCategory.Infrastructure,

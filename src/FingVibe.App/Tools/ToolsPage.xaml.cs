@@ -1,6 +1,7 @@
 using System.Net;
 using FingVibe.Core.Models;
 using FingVibe.Core.Import;
+using FingVibe.Core.Networking;
 using FingVibe.Core.Storage;
 using FingVibe.App.Views;
 using Microsoft.UI.Xaml;
@@ -18,7 +19,8 @@ public sealed partial class ToolsPage : UserControl
 
     public event EventHandler<RoomMapOrigin>? RoomMapRequested;
     internal event EventHandler<ToolDestination>? DestinationChanged;
-    internal event EventHandler? NetworkOverviewRequested;
+    internal event EventHandler<NetworkSection>? NetworkOverviewRequested;
+    internal event EventHandler<ServiceStatusOverview>? ServiceStatusOverviewChanged;
 
     public ToolsPage()
     {
@@ -172,7 +174,7 @@ public sealed partial class ToolsPage : UserControl
     private async void SqlEditorView_BackRequested(object? sender, EventArgs e) =>
         await ReturnToLandingAsync(SqlEditorCard);
 
-    internal async Task OpenNetworkHealthAsync(bool focusServiceStatus = false, bool focusRoomMap = false)
+    internal async Task OpenNetworkHealthAsync(bool focusRoomMap = false)
     {
         ToolsLandingContainer.Visibility = Visibility.Collapsed;
         FingImportView.Visibility = Visibility.Collapsed;
@@ -180,17 +182,14 @@ public sealed partial class ToolsPage : UserControl
         ServiceStatusView.Visibility = Visibility.Collapsed;
         NetworkHealthView.Visibility = Visibility.Visible;
         DestinationChanged?.Invoke(this, ToolDestination.NetworkHealth);
-        await NetworkHealthView.OpenAsync(focusServiceStatus, focusRoomMap);
+        await NetworkHealthView.OpenAsync(focusRoomMap);
     }
 
     private async void NetworkHealthView_BackRequested(object? sender, EventArgs e)
     {
         await StopForNavigationAsync();
-        NetworkOverviewRequested?.Invoke(this, EventArgs.Empty);
+        NetworkOverviewRequested?.Invoke(this, NetworkSection.Health);
     }
-
-    private async void NetworkHealthView_ServiceStatusRequested(object? sender, EventArgs e) =>
-        await OpenServiceStatusAsync();
 
     private async Task OpenServiceStatusAsync()
     {
@@ -205,8 +204,15 @@ public sealed partial class ToolsPage : UserControl
         await ServiceStatusView.OpenAsync();
     }
 
-    private async void ServiceStatusView_BackRequested(object? sender, EventArgs e) =>
-        await OpenNetworkHealthAsync(focusServiceStatus: true);
+    // Service status is a Network section, so Back always returns to Network whichever entry point opened it.
+    private async void ServiceStatusView_BackRequested(object? sender, EventArgs e)
+    {
+        await StopForNavigationAsync();
+        NetworkOverviewRequested?.Invoke(this, NetworkSection.ServiceStatus);
+    }
+
+    private void ServiceStatusView_OverviewChanged(object? sender, ServiceStatusOverview overview) =>
+        ServiceStatusOverviewChanged?.Invoke(this, overview);
 
     // Shortcut cards below the separator open pages that belong to other sections.
     private async void NetworkHealthShortcutCard_Click(object sender, RoutedEventArgs e) =>

@@ -64,13 +64,17 @@ public sealed class ControlledServiceStatusSource(TimeProvider time) : IServiceS
 
     public static ServiceStatusSnapshot Create(DateTimeOffset now) => new(
     [
+        new("microsoft-outlook", ProviderReportState.NoIncidents, "In published feed", now.AddMinutes(-1), now),
         new("microsoft-azure", ProviderReportState.NoIncidents, "In published feed", now.AddMinutes(-1), now),
         new("google-gmail", ProviderReportState.NoIncidents, "In published feed", now.AddMinutes(-1), now),
         new("google-cloud", ProviderReportState.Incident, "Example: europe-west1", now.AddMinutes(-4), now,
             IncidentTitle: "Degraded service", IncidentLink: new("https://status.cloud.google.com/")),
+        new("amazon-ring", ProviderReportState.NoIncidents, "In published feed", now.AddMinutes(-1), now),
         new("amazon-aws", ProviderReportState.NoIncidents, "Published service/region scope", now.AddMinutes(-1), now),
         new("cloudflare-dns", ProviderReportState.Malformed, FailedAt: now),
         new("cloudflare-network", ProviderReportState.Stale, "In published feed", now.AddMinutes(-40), now.AddMinutes(-35), now),
+        new("apple-icloud", ProviderReportState.NoIncidents, "In published feed", RetrievedAt: now),
+        new("apple-developer", ProviderReportState.NoIncidents, "In published feed", RetrievedAt: now),
         new("github-website", ProviderReportState.NoIncidents, "In published feed", now.AddMinutes(-1), now),
         new("github-actions", ProviderReportState.Unavailable, FailedAt: now)
     ], now);

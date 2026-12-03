@@ -4,19 +4,36 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App">
     <UserControl.Resources>
-        <Style x:Key="ServiceStatusHeaderTextStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
+        <Style x:Key="ServiceStatusColumnHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         </Style>
         <!-- Generated rows use these styles so their brushes follow the page's actual and high-contrast theme. -->
         <Style x:Key="ServiceStatusSecondaryTextStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
         </Style>
         <Style x:Key="ServiceStatusPrimaryHeadlineStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="ServiceStatusQuietHeadlineStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="ServiceStatusInfoGlyphStyle" TargetType="FontIcon">
+            <Setter Property="Glyph" Value="&#xE946;" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <!-- Service names read as row content; the external-link icon beside them carries the link color. -->
+        <Style x:Key="ServiceStatusServiceNameStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
@@ -28,62 +45,56 @@
         <Style x:Key="ServiceStatusHighContrastDotStyle" TargetType="Ellipse">
             <Setter Property="Fill" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         </Style>
-        <Style x:Key="ServiceStatusChipStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="4" />
-            <Setter Property="Padding" Value="8,2,8,2" />
-        </Style>
-        <Style x:Key="ServiceStatusGroupStyle" TargetType="StackPanel">
+        <Style x:Key="ServiceStatusRowStyle" TargetType="Grid">
             <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         </Style>
+        <Style x:Key="ServiceStatusSelectedRowStyle" TargetType="Grid">
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="ServiceStatusStateButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Margin" Value="-4,0,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
     </UserControl.Resources>
-    <Grid Margin="{StaticResource ScannerPageContentMargin}" RowSpacing="16">
+    <!-- #755 header-with-actions host: freshness and Refresh sit beside the title and wrap beneath it when narrow. -->
+    <Grid Margin="{StaticResource ScannerPageContentMargin}" SizeChanged="PageLayout_SizeChanged">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Grid Style="{StaticResource PageHeaderRowStyle}">
+        <Grid Style="{StaticResource PageHeaderRowStyle}" VerticalAlignment="Top">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <local:PageBackButton Destination="Network health" BackRequested="BackButton_Click" />
+            <local:PageBackButton Destination="Network" BackRequested="BackButton_Click" />
             <local:PageHeaderIcon Grid.Column="1" Icon="network" />
             <TextBlock Grid.Column="2" Text="Service status" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <ScrollViewer x:Name="ServiceStatusScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+        <!-- Freshness sits beside the action that changes it. -->
+        <StackPanel x:Name="RefreshControls" Grid.Column="1" Orientation="Horizontal" Spacing="12"
+                    HorizontalAlignment="Right" VerticalAlignment="Center">
+            <ProgressRing x:Name="RefreshProgress" IsActive="False" Width="20" Height="20" />
+            <TextBlock x:Name="RetrievalText" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       AutomationProperties.AutomationId="ServiceStatusRetrieval" />
+            <Button x:Name="RefreshButton" Content="Refresh reports" Click="RefreshButton_Click"
+                    Style="{ThemeResource AccentButtonStyle}" AutomationProperties.Name="Refresh provider reports" />
+        </StackPanel>
+        <ScrollViewer x:Name="ServiceStatusScroll" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
+                      HorizontalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="ServiceStatusScroll">
         <StackPanel Spacing="16">
-            <TextBlock Text="Provider reports, not measurements of your connection. A clear feed does not prove a service works for you."
-                       TextWrapping="Wrap" />
-            <Grid x:Name="ControlsLayout" ColumnSpacing="24" RowSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <SelectorBar x:Name="FilterBar" SelectionChanged="FilterBar_SelectionChanged"
-                             AutomationProperties.Name="Service category filter">
-                    <SelectorBarItem x:Name="AllFilter" Text="All 12" IsSelected="True" AutomationProperties.Name="All services" />
-                    <SelectorBarItem x:Name="ConsumerFilter" Text="Consumer" AutomationProperties.Name="Consumer services" />
-                    <SelectorBarItem x:Name="InfrastructureFilter" Text="Infrastructure" AutomationProperties.Name="Infrastructure services" />
-                </SelectorBar>
-                <TextBlock x:Name="RegionText" Grid.Column="1" Text="Region: all published regions" VerticalAlignment="Center"
-                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <StackPanel x:Name="RefreshControls" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <ProgressRing x:Name="RefreshProgress" IsActive="False" Width="24" Height="24" />
-                    <Button x:Name="RefreshButton" Content="Refresh reports" Click="RefreshButton_Click"
-                            Style="{ThemeResource AccentButtonStyle}" AutomationProperties.Name="Refresh provider reports" />
-                </StackPanel>
-            </Grid>
+            <!-- The caveat and the current summary share one line; the summary wraps below it when narrow. -->
             <Grid x:Name="SummaryLayout" ColumnSpacing="24" RowSpacing="4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -93,31 +104,67 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock x:Name="SummaryText" TextWrapping="Wrap" AutomationProperties.AutomationId="ServiceStatusSummary"
+                <TextBlock TextWrapping="Wrap" Text="Provider reports, not measurements of your connection."
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="SummaryText" Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold"
+                           AutomationProperties.AutomationId="ServiceStatusSummary"
                            AutomationProperties.LiveSetting="Polite" />
-                <TextBlock x:Name="RetrievalText" Grid.Column="1" TextWrapping="Wrap"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           AutomationProperties.AutomationId="ServiceStatusRetrieval" />
             </Grid>
             <TextBlock x:Name="RequestErrorText" Visibility="Collapsed" TextWrapping="Wrap"
                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                        AutomationProperties.AutomationId="ServiceStatusRequestError" AutomationProperties.LiveSetting="Assertive" />
             <Border Style="{StaticResource ScannerSummaryCardStyle}" Padding="0" SizeChanged="TableCard_SizeChanged">
                 <StackPanel>
-                    <Grid x:Name="HeaderRow" Padding="20,14" ColumnSpacing="16"
+                    <Grid x:Name="HeaderRow" Padding="20,10" ColumnSpacing="16"
                           BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
-                        <TextBlock Text="PROVIDER" Style="{StaticResource ServiceStatusHeaderTextStyle}" />
-                        <TextBlock Grid.Column="1" Text="SERVICE" Style="{StaticResource ServiceStatusHeaderTextStyle}" />
-                        <TextBlock Grid.Column="2" Text="CATEGORY" Style="{StaticResource ServiceStatusHeaderTextStyle}" />
-                        <TextBlock Grid.Column="3" Text="PROVIDER REPORT" Style="{StaticResource ServiceStatusHeaderTextStyle}" />
-                        <TextBlock Grid.Column="4" Text="SOURCE / LAST UPDATE" Style="{StaticResource ServiceStatusHeaderTextStyle}" />
-                        <TextBlock Grid.Column="5" Text="OPEN" Style="{StaticResource ServiceStatusHeaderTextStyle}" />
+                        <!-- Matches the generated rows: provider, then name and status for each category. -->
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Provider" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
+                        <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="Consumer" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
+                        <TextBlock Grid.Column="3" Grid.ColumnSpan="2" Text="Business / infrastructure" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
                     </Grid>
                     <StackPanel x:Name="EntriesPanel" AutomationProperties.Name="Provider reports" />
+
                 </StackPanel>
             </Border>
+            <!-- Details for the selected service, directly below the table. -->
+            <StackPanel x:Name="DetailsPanel" Spacing="8" Padding="20,0" Visibility="Collapsed"
+                        AutomationProperties.AutomationId="ServiceStatusDetails"
+                        AutomationProperties.Name="Selected service details">
+                <TextBlock x:Name="DetailsTitle" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap"
+                           AutomationProperties.AutomationId="ServiceStatusDetailsTitle" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="DetailsDot" Width="8" Height="8" VerticalAlignment="Center"
+                             IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                    <TextBlock x:Name="DetailsHeadline" Grid.Column="1" Style="{StaticResource ServiceStatusPrimaryHeadlineStyle}"
+                               AutomationProperties.AutomationId="ServiceStatusDetailsHeadline" />
+                </Grid>
+                <TextBlock x:Name="DetailsDetail" TextWrapping="Wrap"
+                           AutomationProperties.AutomationId="ServiceStatusDetailsDetail" />
+                <TextBlock x:Name="DetailsSource" Style="{StaticResource ServiceStatusSecondaryTextStyle}"
+                           AutomationProperties.AutomationId="ServiceStatusDetailsSource" />
+                <TextBlock x:Name="DetailsRecovery" Style="{StaticResource ServiceStatusSecondaryTextStyle}" Visibility="Collapsed"
+                           AutomationProperties.AutomationId="ServiceStatusDetailsRecovery" />
+                <HyperlinkButton x:Name="DetailsLink" Padding="0,4" HorizontalAlignment="Left"
+                                 AutomationProperties.AutomationId="ServiceStatusDetailsLink">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock x:Name="DetailsLinkText" />
+                        <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
+                    </StackPanel>
+                </HyperlinkButton>
+            </StackPanel>
             <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       Text="Outlook.com and Amazon.de shopping have no approved status source, and Apple pages are link-only, so these entries are not monitored. Provider reports never change this network's measured health, and this page sends no local network probes." />
+                       Text="A clear feed does not prove a service works for you. Provider reports never change this network's measured health, and this page sends no local network probes." />
         </StackPanel>
         </ScrollViewer>
     </Grid>

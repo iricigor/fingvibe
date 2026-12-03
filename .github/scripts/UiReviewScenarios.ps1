@@ -115,7 +115,7 @@ function Get-UiReviewCapturePlan {
             elseif ($path -match '^src/FingVibe.App/Views/([^/]+)\.xaml(\.cs)?$') {
                 $viewScenarios = @{
                     OverviewPageView = @("Overview")
-                    NetworkPageView = @("Network", "NetworkActivity", "NetworkHealth")
+                    NetworkPageView = @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus")
                     NetworkActivityPageView = @("NetworkActivity")
                     DevicesPageView = @("Devices", "DevicesEmpty", "Settings")
                     DeviceDetailsPageView = @("DeviceDetails", "DeviceHistory")
@@ -236,7 +236,7 @@ function Get-UiReviewCapturePlan {
             }
             elseif ($path -match '^src/FingVibe.App/Tools/ServiceStatusPage\.xaml(\.cs)?$' -or
                 $path -match '^src/FingVibe.Core/Networking/ServiceStatus[A-Za-z]*\.cs$') {
-                Add-Scenarios @("Tools", "NetworkHealth", "ServiceStatus") "$path changed Service status."
+                Add-Scenarios @("Network", "Tools", "NetworkHealth", "ServiceStatus") "$path changed Service status."
             }
             elseif ($path -match '^src/FingVibe.App/Tools/ToolsPage\.xaml(\.cs)?$') {
                 Add-Scenarios @("Tools", "SpeedTest", "RouteMap", "NetworkHealth", "About", "FingImport", "SqlEditor", "DatabaseBackups", "RoomMap") "$path changed the Tools landing page."

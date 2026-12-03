@@ -497,7 +497,7 @@
     # #688: content cards on the main pages start with the shared H4 card heading used by Device Details (#578).
     foreach ($page in @(
         @{ Path = "Views\OverviewPageView.xaml"; Headings = @("Network", "Network setup") },
-        @{ Path = "Views\NetworkPageView.xaml"; Headings = @("NetworkIdentityText", "Network health", "Device activity") },
+        @{ Path = "Views\NetworkPageView.xaml"; Headings = @("NetworkIdentityText", "Health", "Activity", "Service status") },
         @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity") },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("Rooms", "People") },
         @{ Path = "Views\PersonDetailsPageView.xaml"; Headings = @("Equipment activity") },
@@ -531,7 +531,7 @@
     }
     foreach ($link in @(
         @{ Path = "Views\NetworkPageView.xaml"; Id = "OpenNetworkHealthButton" },
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Id = "OpenServiceStatusButton" },
+        @{ Path = "Views\NetworkPageView.xaml"; Id = "OpenServiceStatusButton" },
         @{ Path = "Tools\NetworkHealthPage.xaml"; Id = "NetworkHealthViewRoomMapButton" },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Id = "ViewRoomMapButton" },
         @{ Path = "Views\DeviceDetailsPageView.xaml"; Id = "DeviceViewHistory" }
@@ -590,8 +590,8 @@
     foreach ($toolPage in @(
         @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Incident history", "Network path and status",
             "Detailed checkpoint diagnostics", "Traceroute", "Connection and checks")
-            # The live health state and the Service status entry tile keep their own status and page-icon treatments.
-            Excluded = @("CurrentHealthCard", "ServiceStatusEntryCard") },
+            # The live health state keeps its own status treatment.
+            Excluded = @("CurrentHealthCard") },
         @{ Path = "Tools\FingImportPage.xaml"; Headings = @("1   Choose a file", "2   Analysis", "3   Changes and conflicts") },
         @{ Path = "Tools\AboutPage.xaml"; Headings = @("FingVibe LAN Scanner", "Updates") }
     )) {
@@ -773,7 +773,7 @@
         @{ Path = "Tools\RouteMapPage.xaml"; Icon = "route-map"; Title = "Route map"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton" },
         @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click" },
-        @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network health"; Click = "BackButton_Click" },
+        @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network"; Click = "BackButton_Click"; Actions = "RefreshControls" },
         @{ Path = "Tools\DatabaseBackupsPage.xaml"; Icon = "database-backups"; Title = "Database backups"; Back = "Tools"; Click = "Back_Click"; BackName = "BackupsBackButton" },
         @{ Path = "Tools\AboutPage.xaml"; Icon = "about"; Title = "About FingVibe"; Back = "Settings"; Click = "Back_Click"; BackName = "BackToSettingsButton"; TitleName = "PageHeading" }
     )
@@ -1029,7 +1029,7 @@
         @{ Path = "Tools\FingImportPage.xaml"; Destination = "Tools"; Handler = "Back_Click" },
         @{ Path = "Tools\NetworkHealthPage.xaml"; Destination = "Network"; Handler = "BackButton_Click" },
         @{ Path = "Views\NetworkActivityPageView.xaml"; Destination = "Network"; Handler = "BackButton_Click" },
-        @{ Path = "Tools\ServiceStatusPage.xaml"; Destination = "Network health"; Handler = "BackButton_Click" },
+        @{ Path = "Tools\ServiceStatusPage.xaml"; Destination = "Network"; Handler = "BackButton_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Destination = "Tools"; Handler = "BackButton_Click" },
         @{ Path = "Tools\RouteMapPage.xaml"; Destination = "Tools"; Handler = "BackButton_Click" },
         @{ Path = "Tools\SqlEditorPage.xaml"; Destination = "Tools"; Handler = "Back_Click" },

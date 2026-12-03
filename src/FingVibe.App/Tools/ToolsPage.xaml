@@ -247,10 +247,10 @@
         <local:RouteMapPage x:Name="RouteMapToolView" Visibility="Collapsed" BackRequested="RouteMapToolView_BackRequested" />
         <local:NetworkHealthPage x:Name="NetworkHealthView" Visibility="Collapsed"
                                  BackRequested="NetworkHealthView_BackRequested"
-                                 RoomMapRequested="NetworkHealthView_RoomMapRequested"
-                                 ServiceStatusRequested="NetworkHealthView_ServiceStatusRequested" />
+                                 RoomMapRequested="NetworkHealthView_RoomMapRequested" />
         <local:ServiceStatusPage x:Name="ServiceStatusView" Visibility="Collapsed"
-                                 BackRequested="ServiceStatusView_BackRequested" />
+                                 BackRequested="ServiceStatusView_BackRequested"
+                                 OverviewChanged="ServiceStatusView_OverviewChanged" />
         <local:FingImportPage x:Name="FingImportView" Visibility="Collapsed"
                               BackRequested="FingImportView_BackRequested"
                               ManagementRequested="FingImportView_ManagementRequested" />

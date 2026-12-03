@@ -34,6 +34,7 @@ public sealed partial class MainWindow : Window
         ToolsPage.ActivityCoordinator = _networkActivityCoordinator;
         ToolsPage.DestinationChanged += ToolsPage_DestinationChanged;
         ToolsPage.NetworkOverviewRequested += NetworkOverviewRequested;
+        ToolsPage.ServiceStatusOverviewChanged += (_, overview) => NetworkPage.ShowServiceStatus(overview);
         MainNavigation.PaneOpened += (_, _) => UpdateToolsNavigationExpansion();
         MainNavigation.PaneClosing += (_, _) =>
         {
@@ -331,11 +332,17 @@ public sealed partial class MainWindow : Window
     private void NetworkActivityRequested(object? sender, EventArgs e) =>
         MainNavigation.SelectedItem = NetworkActivityNavItem;
 
-    private void NetworkOverviewRequested(object? sender, EventArgs e)
+    private void ServiceStatusRequested(object? sender, EventArgs e) =>
+        MainNavigation.SelectedItem = ServiceStatusToolNavItem;
+
+    private void NetworkActivityBackRequested(object? sender, EventArgs e) =>
+        NetworkOverviewRequested(sender, NetworkSection.Activity);
+
+    private void NetworkOverviewRequested(object? sender, NetworkSection section)
     {
         MainNavigation.SelectedItem = NetworkNavItem;
         ShowPage(NetworkPage);
-        NetworkPage.FocusEntry(ReferenceEquals(sender, NetworkActivityPage));
+        NetworkPage.FocusEntry(section);
     }
 
     private void BackToDevicesButton_Click(object sender, RoutedEventArgs e)
