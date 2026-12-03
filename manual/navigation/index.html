@@ -1289,14 +1289,17 @@ not measurements of the user's connection. <a href="../screenshots/">Screenshot 
 <p>The <strong>Machine IPv4 address</strong> is this PC's address on the selected network.
 The <strong>LAN address</strong> includes the subnet prefix, such as <code>/24</code>.
 The <strong>Public IP address</strong> is the address internet services see.</p>
-<p>While Network or one of its subpages is open, two subordinate menu entries
-appear in this order: <strong>Health</strong>, then <strong>Activity</strong>. In the icon rail, choose the
-Network icon to open the same destinations in a pop-up menu.
-The Network overview also links to both pages.</p>
+<p>While Network or one of its subpages is open, three subordinate menu entries
+appear in this order: <strong>Health</strong>, <strong>Activity</strong>, then <strong>Service status</strong>. In the
+icon rail, choose the Network icon to open the same destinations in a pop-up
+menu. The Network overview shows a card for each, side by side in the same
+order (stacked in a narrow window): monitoring state, an activity link, and the
+latest provider-report summary.</p>
 <p><strong>Activity</strong> contains the device-activity history grid, period and room/type/category
 filters, hour grouping, refresh and scan-evidence details for the selected network.
 <strong>Health</strong> opens the existing <strong>Network health</strong> page with monitoring, incidents and manual diagnostics; it is
-no longer listed under Tools. Both pages return to <strong>Network</strong>.</p>
+no longer listed under Tools. <strong>Service status</strong> opens the provider-report page.
+All three return to <strong>Network</strong>.</p>
 <p>Public-IP, provider, and approximate location information needs internet access.
 It can be unavailable while LAN scanning still works. The reported location is
 not a precise physical location. See <a href="../privacy/">Privacy</a>.</p>
@@ -1312,7 +1315,8 @@ Hold <strong>Shift</strong> for larger steps. Small windows may show an overlay 
 <h2 id="return-and-use-the-keyboard">Return and use the keyboard<a class="headerlink" href="#return-and-use-the-keyboard" title="Permanent link">&para;</a></h2>
 <p>Device details normally has a <strong>Devices</strong> return action. Device or room details
 opened from the Room map return to <strong>Room map</strong> instead. Individual Tools pages
-normally return to <strong>Tools</strong>; Service status returns to <strong>Network health</strong>.
+normally return to <strong>Tools</strong>; Service status returns to <strong>Network</strong>, even when
+opened from its Tools shortcut.
 These return to the relevant page; they do not save an
 unfinished draft unless the page explicitly says so.</p>
 <p>About has a <strong>Settings</strong> return action that restores focus to its Settings row.
