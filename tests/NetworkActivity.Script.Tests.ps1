@@ -21,15 +21,19 @@ $xaml = [xml](Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.App\Views\Ne
 $namespaces = [Xml.XmlNamespaceManager]::new($xaml.NameTable)
 $namespaces.AddNamespace("ui", "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
 $namespaces.AddNamespace("x", "http://schemas.microsoft.com/winfx/2006/xaml")
-$cards = $xaml.SelectNodes("//ui:ScrollViewer[@x:Name='NetworkPage']/ui:StackPanel/ui:Border", $namespaces)
-if ($cards.Count -ne 4 -or
-    -not $cards[0].SelectSingleNode(".//ui:TextBlock[@x:Name='PublicAddressText']", $namespaces) -or
-    $cards[1].GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") -cne "NetworkHealthSummary" -or
-    -not $cards[1].SelectSingleNode(".//ui:HyperlinkButton[@x:Name='OpenNetworkHealthButton']", $namespaces) -or
-    -not $cards[2].SelectSingleNode(".//ui:TextBlock[@x:Name='SubnetSizeText']", $namespaces) -or
-    -not $cards[3].SelectSingleNode(".//ui:HyperlinkButton[@AutomationProperties.AutomationId='OpenNetworkActivityButton']", $namespaces) -or
+$children = @($xaml.SelectNodes("//ui:ScrollViewer[@x:Name='NetworkPage']/ui:StackPanel/*", $namespaces))
+$sections = $xaml.SelectSingleNode("//ui:Grid[@x:Name='NetworkSectionsLayout']", $namespaces)
+$sectionCards = if ($sections) { @($sections.SelectNodes("./ui:Border", $namespaces)) } else { @() }
+$expectedLinks = @("OpenNetworkHealthButton", "OpenNetworkActivityButton", "OpenServiceStatusButton")
+if ($children.Count -ne 3 -or
+    -not $children[0].SelectSingleNode(".//ui:TextBlock[@x:Name='PublicAddressText']", $namespaces) -or
+    $children[1] -ne $sections -or $sectionCards.Count -ne 3 -or
+    $sectionCards[0].GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") -cne "NetworkHealthSummary" -or
+    @(0..2 | Where-Object { -not $sectionCards[$_].SelectSingleNode(
+        ".//ui:HyperlinkButton[@x:Name='$($expectedLinks[$_])']", $namespaces) }).Count -ne 0 -or
+    -not $children[2].SelectSingleNode(".//ui:TextBlock[@x:Name='SubnetSizeText']", $namespaces) -or
     $xaml.SelectSingleNode("//ui:ComboBox[@x:Name='NetworkActivityPeriod']", $namespaces)) {
-    throw "Network must retain identity, health, subnet facts and an Activity link, not the activity grid."
+    throw "Network must retain identity, then Health, Activity and Service status section cards in sidebar order, then subnet facts, not the activity grid."
 }
 $activity = [xml](Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.App\Views\NetworkActivityPageView.xaml") -Raw)
 if (-not $activity.SelectSingleNode("//*[@*[local-name()='Name']='NetworkActivityPeriod']") -or

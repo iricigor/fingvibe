@@ -263,8 +263,9 @@ function Show-UiReviewCaptureScenario {
         $null = Find-WebDriverElement -Using name -Value "Router WAN IPv4 address"
     }
     elseif ($Scenario -eq "ServiceStatus") {
-        $openId = Assert-VisibleUiReviewElement -Value "Open service status"
-        Invoke-WebDriverElement -ElementId $openId
+        # The Network section cards can sit below a short window's fold, so use the sidebar child like Activity does.
+        $itemId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Service status']"
+        Invoke-WebDriverElement -ElementId $itemId
         $null = Assert-VisibleUiReviewElement -Value "Back to Network"
         $null = Assert-VisibleUiReviewElement -Value "Refresh provider reports"
         # The controlled fixture's Google Cloud incident proves the provider ledger rendered.

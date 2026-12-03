@@ -96,8 +96,8 @@ function Scroll-Control([string] $Id) {
     return $element.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
 }
 
-function Show-Controls([string[]] $Names) {
-    $scroll = Scroll-Control "NetworkHealthScroll"
+function Show-Controls([string[]] $Names, [string] $ScrollId = "NetworkHealthScroll") {
+    $scroll = Scroll-Control $ScrollId
     foreach ($percent in 0..20) {
         $scroll.SetScrollPercent(-1, $percent * 5)
         Start-Sleep -Milliseconds 100
@@ -196,12 +196,15 @@ function Select-ServiceStatusFilter([string] $Name, [int] $Expected, [string] $P
 
 function Open-ServiceStatusFromNetwork {
     Select-Page Network
+    Show-Controls @("Open service status") "NetworkPage"
     Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
     $null = Wait-UiRegressionState -Description "controlled provider reports" -Condition { (Get-ServiceStatusEntryIds).Count -eq 12 }
 }
 
 function Test-ServiceStatusPage([string] $ScreenshotName) {
     Select-Page Network
+    # The section cards follow the identity card, so a short window must scroll them into view first.
+    Show-Controls @("Open network health", "View activity", "Open service status") "NetworkPage"
     $open = Find-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
     $openHealth = (Find-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
     $openActivity = (Find-Control "View activity" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle

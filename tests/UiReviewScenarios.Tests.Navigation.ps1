@@ -43,6 +43,7 @@
         if ($Using -eq "xpath") {
             if ($Value -eq "//ListItem[@Name='Health']") { return "control-Network health" }
             if ($Value -eq "//ListItem[@Name='Activity']") { return "control-Network activity item" }
+            if ($Value -eq "//ListItem[@Name='Service status']") { return "control-Service status item" }
             if ($Value -match "^//ListItem\[@Name='(.+)'\]$") {
                 if ($Matches[1] -notin @("Overview", "Network", "Devices", "People & rooms", "Tools", "Settings")) {
                     throw "Unexpected navigation item '$($Matches[1])'."
@@ -82,7 +83,7 @@
         elseif ($ElementId -eq "control-About FingVibe & updates") { $script:currentPage = "About" }
         elseif ($ElementId -eq "control-Network health") { $script:currentPage = "NetworkHealth" }
         elseif ($ElementId -eq "control-Network activity item") { $script:currentPage = "NetworkActivity" }
-        elseif ($ElementId -eq "control-Open service status") { $script:currentPage = "ServiceStatus" }
+        elseif ($ElementId -eq "control-Service status item") { $script:currentPage = "ServiceStatus" }
         elseif ($ElementId -eq "control-Import from Fing") { $script:currentPage = "FingImport" }
         elseif ($ElementId -eq "control-SQL editor") { $script:currentPage = "SqlEditor" }
         elseif ($ElementId -eq "control-Database backups") { $script:currentPage = "DatabaseBackups" }
@@ -149,7 +150,7 @@
                     "control-Monitoring off" { $script:currentPage -eq "NetworkHealth" }
                     "control-Run network diagnostics" { $script:currentPage -eq "NetworkHealth" }
                     "control-Router WAN IPv4 address" { $script:currentPage -eq "NetworkHealth" }
-                    "control-Open service status" { $script:currentPage -eq "Network" }
+                    "control-Service status item" { $script:currentPage -in @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus") }
                     "control-Refresh provider reports" { $script:currentPage -eq "ServiceStatus" }
                     "control-Degraded service" { $script:currentPage -eq "ServiceStatus" }
                     "control-Back to Tools" { $script:currentPage -in @("FingImport", "SqlEditor", "DatabaseBackups", "RoomMap", "RouteMap") }
