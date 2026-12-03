@@ -13,6 +13,8 @@
     "native-tools-sql-speed",
     "native-sidebar-presentation",
     "native-details-linking",
+    "native-details-identity",
+    "native-details-usage",
     "native-tools-utilities",
     "sql-editor",
     "pr-validation",
@@ -33,6 +35,9 @@
     "Reporting schema metadata names real columns, known groups and existing join targets.",
     "Restored update schedules wait for startup staged-file verification or download before replacing an invalid installer, and cancellation remains responsive.",
     "Sidebar navigation reacquires invalidated UI Automation peers after resizing while still requiring the selected item and destination sentinel.",
-    "The device type picker reveals its selected tile inside its own viewport at 200 percent text scale before checking tile and confirmation containment."
+    "The device type picker reveals its selected tile inside its own viewport at 200 percent text scale before checking tile and confirmation containment.",
+    "Identity picker actions use the same filtered peer that satisfied readiness, including after container recycling.",
+    "Route map button and Enter submissions retain the requested input rather than selecting a stale autocomplete suggestion.",
+    "Page-header geometry is measured after Back actually acquires keyboard focus."
   ]
 }

@@ -190,7 +190,7 @@ function Show-SettingsSection([string] $Id) {
 }
 
 function Select-SidebarPage([string] $Name, [string] $Sentinel, [string] $SentinelProperty = 'Name') {
-    $condition = [System.Windows.Automation.AndCondition]::new(
+    $navigationCondition = [System.Windows.Automation.AndCondition]::new(
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::NameProperty, $Name),
         [System.Windows.Automation.PropertyCondition]::new(
@@ -199,7 +199,7 @@ function Select-SidebarPage([string] $Name, [string] $Sentinel, [string] $Sentin
     $state = @{ Invoked = $false }
     $null = Wait-UiRegressionState -Description "selected navigation '$Name'" -Condition {
         try {
-            $element = Find-UiRegressionElement -Container { $root } -Condition $condition -Description "navigation '$Name'"
+            $element = Find-UiRegressionElement -Container { $root } -Condition $navigationCondition -Description "navigation '$Name'"
             if (-not $element -or $element.Current.IsOffscreen) { throw "Navigation '$Name' is not visible." }
             $selection = $element.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
             if (-not $state.Invoked) {

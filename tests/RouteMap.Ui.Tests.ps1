@@ -138,10 +138,19 @@ function Open-RouteMapPage {
 function Start-RouteTrace([string] $Destination, [switch] $UseEnter) {
     $before = Get-RouteRequest
     $box = Get-RouteDestinationEdit
+    $box.SetFocus()
+    $null = Wait-UiRegressionState { (Get-RouteDestinationEdit).Current.HasKeyboardFocus } 'destination keyboard focus'
     $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Destination)
+    $null = Wait-UiRegressionState {
+        (Get-RouteDestinationEdit).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $Destination
+    } 'destination edit value'
+    # Commit the edit and clear any selection retained by the previous suggestion popup before Enter.
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    $null = Wait-UiRegressionState {
+        @(Get-RouteSuggestionItems).Count -eq 0 -and
+            (Get-RouteDestinationEdit).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $Destination
+    } 'dismissed destination suggestions with the requested text retained'
     if ($UseEnter) {
-        $box.SetFocus()
-        $null = Wait-UiRegressionState { (Get-RouteDestinationEdit).Current.HasKeyboardFocus } 'destination keyboard focus'
         [SidebarReviewKeyboard]::Tap(0x0D)
     }
     else {

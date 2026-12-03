@@ -349,6 +349,8 @@ foreach ($iconCase in @('collapsed', 'expanded', 'oversized', 'undersized')) {
     } -Force
     function Find-UiRegressionElement {
         param($Container, $Condition, $Description)
+        Assert-Regression ($Condition -is [System.Windows.Automation.Condition]) `
+            'The navigation lookup must retain its UIA condition across nested wait scopes.'
         $peerState.Lookups++
         return $navigation
     }

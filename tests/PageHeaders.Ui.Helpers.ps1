@@ -187,8 +187,10 @@ function Save-PageBackHeader {
         [string] $NextId, [string] $NextName, [switch] $Scaled)
     $back = Find-PageHeaderElement $Root $BackName -ByName -Type ([Windows.Automation.ControlType]::Button) -AllowOffscreen
     $back.SetFocus()
-    $back = Find-PageHeaderElement $Root $BackName -ByName -Type ([Windows.Automation.ControlType]::Button)
-    if (-not $back.Current.HasKeyboardFocus) { throw "$BackName must accept keyboard focus." }
+    $back = Wait-UiRegressionState -Description "$BackName keyboard focus" -Condition {
+        $candidate = Find-PageHeaderElement $Root $BackName -ByName -Type ([Windows.Automation.ControlType]::Button)
+        if ($candidate.Current.HasKeyboardFocus) { $candidate }
+    }
     # The shared Back's destination text is raw-only; keep its actual text bounds, not the Button's.
     $text = Find-PageHeaderElement $back $Caption -ByName -Type ([Windows.Automation.ControlType]::Text) -Raw
     $next = if ($NextId) { Find-PageHeaderElement $Root $NextId }

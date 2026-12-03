@@ -141,12 +141,21 @@
         }
         $captures = [Collections.Generic.List[string]]::new()
         function Save-UiReviewWindowScreenshot($Handle, $Path) { $captures.Add($Path) }
+        $captionState.FocusPolls = 0
+        $captionState.FocusRequested = $false
+        $captionButton | Add-Member ScriptMethod SetFocus { $captionState.FocusRequested = $true } -Force
+        $captionButton.Current | Add-Member ScriptProperty HasKeyboardFocus {
+            if (-not $captionState.FocusRequested) { return $false }
+            $captionState.FocusPolls++
+            return $captionState.FocusPolls -ge 3
+        } -Force
         $measurementDirectory = Join-Path ([IO.Path]::GetTempPath()) "FingVibe-PageHeader-$([Guid]::NewGuid().ToString('N'))"
         $null = New-Item -ItemType Directory -Path $measurementDirectory
         try {
             Save-PageBackHeader $measurementRoot ([IntPtr]::Zero) $measurementDirectory 'raw-caption' `
                 'Back to devices' $caption 1 10 -NextId DeviceOverviewTab
             Assert-Equal $captures.Count 1 'Real header measurement reaches its existing capture boundary'
+            Assert-Equal $captionState.FocusPolls 3 'Back measurements wait for actual asynchronous keyboard focus'
             Assert-Equal $captures[0] (Join-Path $measurementDirectory 'back-raw-caption.png') 'Header capture identity'
             $measurement = Get-Content (Join-Path $measurementDirectory 'back-header-measurements.jsonl') -Raw | ConvertFrom-Json
             Assert-Equal $measurement.backWidthDip 100 'Measurement retains actual Back bounds independently of caption bounds'

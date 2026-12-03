@@ -137,12 +137,19 @@ function Set-DevicePickerChoice([string] $Field, [string] $Search, [string] $Opt
     (Find-DiscoveryControl "${Field}Search").GetCurrentPattern(
         [System.Windows.Automation.ValuePattern]::Pattern).SetValue($Search)
     Wait-DiscoveryState {
-        (Find-DiscoveryControl "${Field}Status").Current.Name -like "1 choice.*" -and
-            (Find-DiscoveryControl "${Field}Option-$Option" -Optional)
-    } "$Field filtered option $Option"
-    $tile = Find-DiscoveryControl "${Field}Option-$Option"
-    $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-    $tile.SetFocus()
+        try {
+            $status = Find-DiscoveryControl "${Field}Status" -Optional
+            $tile = Find-DiscoveryControl "${Field}Option-$Option" -Optional
+            if (-not $status -or $status.Current.Name -notlike "1 choice.*" -or -not $tile) { return $false }
+            $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            $tile.SetFocus()
+            return $true
+        }
+        catch {
+            if ($_.Exception.GetBaseException() -isnot [System.Windows.Automation.ElementNotAvailableException]) { throw }
+            return $false
+        }
+    } "$Field focused filtered option $Option"
     [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
     Wait-DiscoveryState { (Find-DiscoveryControl "${Field}Use").Current.HasKeyboardFocus } "$Field confirmation"
     Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "$Field-choice.png")
