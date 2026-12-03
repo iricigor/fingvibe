@@ -39,6 +39,9 @@ public sealed partial class MainWindow
             : string.Empty;
         UpdateDeviceNameActions();
         DevicePage.ShowDevice(row);
+        var notesIdentity = row.UsageIdentity;
+        var canEditNotes = CanEditUsage(row);
+        DevicePage.ShowNotes(notesIdentity, canEditNotes ? CurrentDeviceData.GetNotes(notesIdentity!) : null, canEditNotes);
         ShowSelectedMatchSuggestions(opening: true);
         DevicePage.ShowUsageCategory(row, CanEditUsage(row), reset: true);
         UpdateDeviceHistory();

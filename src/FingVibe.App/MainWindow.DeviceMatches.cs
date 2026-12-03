@@ -45,7 +45,7 @@ public sealed partial class MainWindow
             ? LinkedDevicePresentation.Members(linked, data, row.RepresentativeMac ?? mac) : [];
         DevicePage.ShowMergeSection(new(header, DeviceMatchPresentation.Card(row),
             Search(null).Where(item => item.IsSuggested).ToArray(), members, Search,
-            other => rows.TryGetValue(other, out var otherRow) ? LinkedDeviceDraft.Create(row, otherRow) : null), opening);
+            other => rows.TryGetValue(other, out var otherRow) ? LinkedDeviceDraft.Create(row, otherRow, CurrentDeviceData) : null), opening);
     }
 
     /// <summary>Rows by MAC; every member of a linked device maps to the linked device's row.</summary>

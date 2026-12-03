@@ -23,6 +23,7 @@ public sealed record LinkedDevice(
     DeviceUsageCategory? UsageCategoryOverride = null)
 {
     public IReadOnlyList<LinkedDeviceRepresentative> Representatives { get; init; } = [];
+    public string? Notes { get; init; }
 
     public bool HasMember(string mac) => Members.Any(member => member.Mac == mac);
 
@@ -54,7 +55,10 @@ public sealed record LinkedDeviceChoices(
     string Name,
     DeviceClassificationOverride Identification,
     DeviceAssignment? Assignment,
-    DeviceUsageCategory? UsageCategoryOverride);
+    DeviceUsageCategory? UsageCategoryOverride)
+{
+    public string? Notes { get; init; }
+}
 
 public static class LinkedDeviceRepresentatives
 {

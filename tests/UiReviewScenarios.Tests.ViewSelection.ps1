@@ -1,4 +1,7 @@
 # Scenario selection: extracted page views and unsupported pages.
+    foreach ($path in @("src\FingVibe.App\MainWindow.DeviceNotes.cs", "src\FingVibe.App\Views\DeviceDetailsPageView.Notes.cs")) {
+        Test-Change @{ $path = "changed" } @("Devices", "DeviceDetails", "DeviceHistory") "Device notes behavior"
+    }
     foreach ($view in $viewScenarios.Keys) {
         foreach ($extension in @("xaml", "xaml.cs")) {
             Test-Change @{ "src\FingVibe.App\Views\$view.$extension" = "changed" } `

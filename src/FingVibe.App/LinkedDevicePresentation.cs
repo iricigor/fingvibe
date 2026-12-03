@@ -117,11 +117,14 @@ public sealed class LinkedDeviceDraft
     public ScanResultRow Device { get; }
     public ScanResultRow Other { get; }
     public IReadOnlyList<LinkedFieldDraft> Fields { get; }
+    public string? OriginalNotes { get; private init; }
+    public string? OtherOriginalNotes { get; private init; }
+    public string Notes { get; set; } = string.Empty;
     public int UnresolvedCount => Fields.Count(item => !item.IsResolved);
     public bool CanMerge => UnresolvedCount == 0;
     public LinkedFieldDraft? this[LinkedField field] => Fields.FirstOrDefault(item => item.Field == field);
 
-    public static LinkedDeviceDraft Create(ScanResultRow device, ScanResultRow other)
+    public static LinkedDeviceDraft Create(ScanResultRow device, ScanResultRow other, DeviceInventoryData? data = null)
     {
         var fields = new List<LinkedFieldDraft>
         {
@@ -145,7 +148,15 @@ public sealed class LinkedDeviceDraft
         fields.Add(Same(LinkedField.Room, "Room", device.RoomFullName, device.RoomId, other.RoomFullName, other.RoomId));
         fields.Add(new(LinkedField.UsageCategory, "Usage category", UsageText(device), Usage(device),
             UsageText(other), Usage(other), device.EffectiveUsageCategory != other.EffectiveUsageCategory));
-        return new(device, other, fields);
+        var notes = data is not null && device.UsageIdentity is { } id ? data.GetNotes(id) : null;
+        var otherNotes = data is not null && other.UsageIdentity is { } otherId ? data.GetNotes(otherId) : null;
+        return new(device, other, fields)
+        {
+            OriginalNotes = notes,
+            OtherOriginalNotes = otherNotes,
+            Notes = string.Join("\n\n", new[] { notes, otherNotes }.Where(value => !string.IsNullOrWhiteSpace(value))
+                .Distinct(StringComparer.Ordinal))
+        };
     }
 
     public LinkedDeviceChoices ToChoices()
@@ -165,7 +176,10 @@ public sealed class LinkedDeviceDraft
             new DeviceClassificationOverride(Value<DeviceOperatingSystem>(LinkedField.OperatingSystem),
                 Value<DeviceType>(LinkedField.DeviceType), icon?.Legacy,
                 Text(LinkedField.Vendor), Text(LinkedField.Family), Text(LinkedField.Model)) { IconId = icon?.Id },
-            person is null && room is null ? null : new DeviceAssignment(person, room), shared);
+            person is null && room is null ? null : new DeviceAssignment(person, room), shared)
+        {
+            Notes = Notes
+        };
     }
 
     private sealed record UsageChoice(DeviceUsageCategory? Effective, DeviceUsageCategory? Override);

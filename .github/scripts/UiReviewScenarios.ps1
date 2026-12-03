@@ -145,7 +145,7 @@ function Get-UiReviewCapturePlan {
                 $path -eq 'src/FingVibe.Core/Models/LinkedDevice.cs' -or $path -eq 'tests/DeviceLinking.Ui.Tests.ps1') {
                 Add-Scenarios @("Devices", "DeviceDetails") "$path changed linking device records."
             }
-            elseif ($path -match '^src/FingVibe.App/(MainWindow.DeviceDetails.cs|DeviceDetailsPresentation.cs|Views/Device(DetailValue|ScanHistoryItem).cs)$') {
+            elseif ($path -match '^src/FingVibe.App/(MainWindow.DeviceDetails.cs|MainWindow.DeviceNotes.cs|Views/DeviceDetailsPageView.Notes.cs|DeviceDetailsPresentation.cs|Views/Device(DetailValue|ScanHistoryItem).cs)$') {
                 Add-Scenarios @("DeviceDetails", "DeviceHistory") "$path changed device details behavior."
             }
             elseif ($path -match '^src/FingVibe.App/(Views/ActivityGridRenderer.cs|DeviceActivityPresentation.cs|DeviceActivityReviewHold.cs)$' -or

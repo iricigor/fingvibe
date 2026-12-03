@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Text.Json.Nodes;
+using FingVibe.Core.Import;
 using FingVibe.Core.Models;
 using FingVibe.Core.Storage;
 using Microsoft.Data.Sqlite;
@@ -20,6 +21,46 @@ public sealed class SqliteInventoryTests : IDisposable
         data.ObserveCompletedScan("network", new("192.0.2.0/24", Start.AddMinutes(minute),
             [new(IPAddress.Parse("192.0.2.1"), HostStatus.Alive, 1, TimeSpan.FromMilliseconds(1),
                 null, PhysicalAddress.Parse(Mac), "Example")]));
+
+    [Fact]
+    public async Task NotesRoundTripWithoutTruncationSurviveScanImportAndFailedSaveThenClear()
+    {
+        var notes = "First line\r\n\u65e5\u672c\u8a9e \U0001f4dd\n" + new string('x', 100_000);
+        var id = LogicalDeviceId.Mac(Mac);
+        var store = new DeviceInventoryStore(JsonPath);
+        var saved = await store.SaveAsync(Scan(DeviceInventoryData.Empty, 0).SetNotes(id, notes), Guid.Empty);
+        var scanned = Scan(saved, 1);
+        var imported = FingImportAnalyzer.Analyze(new([new(2, Mac, new(Name: "Imported device"), null, null)], [], 1), scanned).Updated;
+        saved = await store.SaveAsync(imported, saved.Revision);
+        var reopened = new DeviceInventoryStore(JsonPath);
+        var loaded = (await reopened.LoadMetadataAsync())!;
+        Assert.Equal(notes, loaded.GetNotes(id));
+        Assert.Equal(2, loaded.Devices[Mac].ScanHistory.Count);
+        using (var fileLock = new FileStream(JsonPath + ".lock", FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            await Assert.ThrowsAsync<IOException>(() => reopened.SaveAsync(loaded.SetNotes(id, "Not saved"), loaded.Revision));
+        Assert.Equal(notes, (await new DeviceInventoryStore(JsonPath).LoadAsync())!.GetNotes(id));
+        var cleared = await reopened.SaveAsync(loaded.SetNotes(id, " \r\n "), loaded.Revision);
+        Assert.Null((await new DeviceInventoryStore(JsonPath).LoadAsync())!.GetNotes(id));
+        Assert.NotEqual(saved.Revision, cleared.Revision);
+    }
+
+    [Fact]
+    public async Task OlderSqliteInventoryWithoutNotesRemainsEditableAndStaleWritersCannotOverwriteNotes()
+    {
+        var id = LogicalDeviceId.Mac(Mac);
+        var store = new DeviceInventoryStore(JsonPath);
+        await store.SaveAsync(Scan(DeviceInventoryData.Empty, 0), Guid.Empty);
+        Sql("UPDATE devices SET data=json_remove(data,'$.notes')");
+        var loaded = (await store.LoadAsync())!;
+        Assert.Null(loaded.GetNotes(id));
+        var staleStore = new DeviceInventoryStore(JsonPath);
+        var stale = (await staleStore.LoadAsync())!;
+        await store.SaveAsync(loaded.SetNotes(id, "First writer"), loaded.Revision);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            staleStore.SaveAsync(stale.SetNotes(id, "Stale writer"), stale.Revision));
+        Assert.Equal("First writer", (await new DeviceInventoryStore(JsonPath).LoadAsync())!.GetNotes(id));
+        Assert.Throws<ArgumentException>(() => loaded.SetNotes(LogicalDeviceId.Mac("001122FFFFFF"), "Invalid identity"));
+    }
 
     [Theory]
     [InlineData("fa-solid:plug")]

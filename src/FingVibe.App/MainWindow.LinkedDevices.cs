@@ -13,6 +13,9 @@ public sealed partial class MainWindow
         await _deviceDataSaveLock.WaitAsync();
         try
         {
+            if (CurrentDeviceData.GetNotes(LogicalDeviceId.Mac(mac)) != request.PreviousNotes
+                || CurrentDeviceData.GetNotes(LogicalDeviceId.Mac(request.OtherMac)) != request.OtherPreviousNotes)
+                throw new InvalidOperationException("Notes changed while choosing shared values. Cancel the merge draft and choose again to include the saved notes.");
             await PersistDeviceDataAsync(CurrentDeviceData.LinkDevices(mac, request.OtherMac, request.Choices, DateTimeOffset.UtcNow));
             linked = CurrentDeviceData.FindLinkedDevice(mac)
                 ?? throw new InvalidOperationException("The saved inventory does not contain the new linked device.");

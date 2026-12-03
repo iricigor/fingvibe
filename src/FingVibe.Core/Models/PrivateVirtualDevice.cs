@@ -22,6 +22,7 @@ public sealed record PrivateVirtualDevice(
 {
     public IReadOnlyList<DeviceScanObservation> ScanHistory { get; init; } = [];
     public DeviceUsageCategory? UsageCategoryOverride { get; init; }
+    public string? Notes { get; init; }
 
     [JsonIgnore]
     public string AutomaticName => $"Private {string.Join("-", Enumerable.Range(0, 3).Select(i => Prefix.Substring(i * 2, 2)))}"

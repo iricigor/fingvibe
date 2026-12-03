@@ -27,7 +27,7 @@
     }
     $expectedHeadings = [ordered]@{
         NetworkOverviewCard = "Network overview"; AssignmentsCard = "Assignments"; DeviceHistorySummaryCard = "Observation summary"
-        UsageCategoryCard = "Usage category"; IdentificationCard = "Device identification"; ServiceDiscoveryCard = "Service discovery (0)"
+        UsageCategoryCard = "Usage category"; IdentificationCard = "Device identification"; DeviceNotesCard = "Notes"; ServiceDiscoveryCard = "Service discovery (0)"
         PortsServicesCard = "Ports & services (0)"; DeviceActivityCard = "Activity"; VirtualDeviceHistoryCard = "Virtual device"
     }
     $cards = @($page.SelectNodes("//*[local-name()='Border' and @Style='{StaticResource ScannerSummaryCardStyle}']") |
@@ -46,8 +46,8 @@
         $name = $card.GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml")
         if ($expectedHeadings.Contains($name)) { Assert-Equal $title.Text $expectedHeadings[$name] "$name heading text" }
     }
-    if ($cards.Count -ne 10 -or "Scan observations" -notin $titles) {
-        throw "All ten Device Details cards on both tabs must adopt the shared card heading."
+    if ($cards.Count -ne 11 -or "Scan observations" -notin $titles) {
+        throw "All eleven Device Details cards on both tabs must adopt the shared card heading."
     }
     foreach ($id in @("DeviceScanHistoryTable", "DeviceScanHistoryEmpty",
         "DeviceHistoryNewer", "DeviceHistoryOlder", "DeviceHistoryPageStatus")) {
@@ -68,9 +68,10 @@
     Assert-Equal (@($tabs.ChildNodes | ForEach-Object { $_.Text }) -join "|") "Overview|History" "Device Details tab order"
     Assert-Equal $tabs.FirstChild.IsSelected "True" "Overview is the initial tab"
     $overviewPanel = $page.SelectSingleNode("//*[@x:Name='OverviewPanel']", $namespaces)
+    Assert-Equal $page.SelectSingleNode("//*[@x:Name='DeviceNotesCard']", $namespaces).PreviousSibling.GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") "PortsServicesCard" "Notes preserves the existing identification/services sequence"
     $historyPanel = $page.SelectSingleNode("//*[@x:Name='HistoryPanel']", $namespaces)
     Assert-Equal $historyPanel.Visibility "Collapsed" "History starts hidden"
-    foreach ($id in @("DetailsColumns", "IdentificationCard", "PortsServicesCard", "DeviceHistorySummaryCard",
+    foreach ($id in @("DetailsColumns", "IdentificationCard", "DeviceNotesCard", "PortsServicesCard", "DeviceHistorySummaryCard",
         "DeviceHistoryFirstSeen", "DeviceHistoryLastSeen", "DeviceHistoryState", "DeviceHistorySince", "DeviceViewHistory")) {
         if (-not $overviewPanel.SelectSingleNode(".//*[@x:Name='$id']", $namespaces)) { throw "$id must be on the Overview tab." }
     }

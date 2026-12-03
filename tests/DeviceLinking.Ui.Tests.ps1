@@ -84,6 +84,21 @@ function Wait-Link([scriptblock] $Condition, [string] $Description) {
     finally { Complete-UiRegressionCall $call }
 }
 
+function Invoke-LinkPeerAction([scriptblock] $GetElement, [scriptblock] $Action, [string] $Description) {
+    Wait-Link {
+        try {
+            $element = & $GetElement
+            if (-not $element) { return $false }
+            & $Action $element
+            return $true
+        }
+        catch {
+            if ($_.Exception.GetBaseException() -isnot [System.Windows.Automation.ElementNotAvailableException]) { throw }
+            return $false
+        }
+    } $Description
+}
+
 function Start-LinkApp {
     $call = Start-UiRegressionCall launch
     try {
@@ -142,15 +157,14 @@ function Show-LinkDevices([string] $Search) {
 # Opens the only row matching a search (a name or a MAC address) and expects its displayed name.
 function Open-LinkDevice([string] $Search, [string] $Name = $Search) {
     Show-LinkDevices $Search
-    Wait-Link {
+    Invoke-LinkPeerAction -GetElement {
         $list = Find-Link ResultsList -Optional
         $all = if ($list) { @($list.FindAll([System.Windows.Automation.TreeScope]::Children,
             [System.Windows.Automation.PropertyCondition]::new(
                 [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) } else { @() }
-        $all.Count -eq 1 -and @(Get-LinkRows $Name).Count -eq 1
-    } "the only '$Name' row for '$Search'"
-    $row = @(Get-LinkRows $Name)[0]
-    $row.SetFocus()
+        $rows = @(Get-LinkRows $Name)
+        if ($all.Count -eq 1 -and $rows.Count -eq 1) { return $rows[0] }
+    } -Action { param($row) $row.SetFocus() } -Description "the only '$Name' row for '$Search'"
     [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
     Wait-Link { $scroll = Find-Link DeviceDetailsScroll -Optional; $scroll -and -not $scroll.Current.IsOffscreen } "device details"
 }
@@ -180,6 +194,23 @@ function Invoke-Link([string] $Id) {
     $target = Find-Link $Id
     if ($target.Current.IsKeyboardFocusable) { $target.SetFocus() }
     (Show-Link $Id).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+
+function Get-LinkNote([string] $Id = "DeviceNotesInput") {
+    (Find-Link $Id).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value.Replace("`r`n", "`n").Replace("`r", "`n")
+}
+
+function Set-LinkNote([string] $Text, [string] $Id = "DeviceNotesInput") {
+    $input = Show-Link $Id
+    $input.SetFocus()
+    $input.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Text)
+}
+
+function Save-LinkNote([string] $Text) {
+    Set-LinkNote $Text
+    Invoke-Link DeviceNotesSave
+    $status = if ($Text) { "Notes saved." } else { "Note cleared." }
+    Wait-Link { (Find-Link DeviceNotesStatus).Current.Name -eq $status } $status
 }
 
 function Save-LinkCapture([string] $Name, [string] $Control = "MergeMacAddresses") {
@@ -540,7 +571,7 @@ try {
         revision = [Guid]::NewGuid().ToString()
         devices = @{
             "001122BB0001" = @{ mac = "001122BB0001"; imported = @{}; scanHistory = @(); observations = @(New-LinkObservation "127.0.0.2" "Example" -Reported $uuid) }
-            "001122BB0002" = @{ mac = "001122BB0002"; imported = @{ brand = "Board vendor"; family = "Motherboard"; model = "Board model" }; scanHistory = @(); observations = @(New-LinkObservation "127.0.0.3" "Example" -Reported $uuid) }
+            "001122BB0002" = @{ mac = "001122BB0002"; notes = "Dock note"; imported = @{ brand = "Board vendor"; family = "Motherboard"; model = "Board model" }; scanHistory = @(); observations = @(New-LinkObservation "127.0.0.3" "Example" -Reported $uuid) }
             "001122BB0003" = @{ mac = "001122BB0003"; imported = @{}; scanHistory = @(); observations = @(New-LinkObservation "127.0.0.4" "Example" -Reported $uuid) }
             "001122BB0004" = @{ mac = "001122BB0004"; imported = @{}; scanHistory = @(); observations = @(New-LinkObservation "127.0.0.5" "Example") }
             "D0C9070000A1" = @{ mac = "D0C9070000A1"; imported = @{}; scanHistory = @(); observations = @($oldPrivate) }
@@ -648,6 +679,37 @@ try {
                 $text -notlike "*Inferred*"
         } "every linked member in MAC and address history"
 
+        $phase = Step-UiRegressionPhase $phase "linking/notes-edit-save-cancel" $ScreenshotDirectory
+        Open-LinkDevice "Link desk Wi-Fi"
+        $wifiNote = "Wi-Fi note`n$([char]0x65e5)$([char]0x672c)$([char]0x8a9e)"
+        Set-LinkNote "Discard this draft"
+        (Find-Link DeviceHistoryTab).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        (Find-Link DeviceOverviewTab).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        if ((Get-LinkNote) -ne "Discard this draft") { throw "Tab switching must retain the note draft." }
+        Invoke-Link DeviceNotesCancel
+        if (Get-LinkNote) { throw "Cancel must restore the empty saved note." }
+        Set-LinkNote $wifiNote
+        $lock = [IO.FileStream]::new("$inventory.lock", [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        Invoke-Link DeviceNotesSave
+        Wait-Link { Find-Link DeviceNotesError -Optional } "visible note save failure"
+        if ((Get-LinkNote) -ne $wifiNote -or
+            (Get-InventorySqliteValue $database "SELECT COUNT(*) FROM devices WHERE id='001122BB0001' AND json_extract(data,'$.notes') IS NOT NULL") -ne 0) {
+            throw "A failed save must retain the draft without persisting it."
+        }
+        Save-LinkCapture "device-notes-save-error" DeviceNotesError
+        $lock.Dispose()
+        $lock = $null
+        Invoke-Link DeviceNotesSave
+        Wait-Link { (Find-Link DeviceNotesStatus).Current.Name -eq "Notes saved." } "note retry saved"
+        Set-LinkNote "Discard this replacement"
+        Invoke-Link DeviceNotesCancel
+        if ((Get-LinkNote) -ne $wifiNote) { throw "Cancel must restore the saved multiline note." }
+        Save-LinkNote ""
+        if ((Get-InventorySqliteValue $database "SELECT COUNT(*) FROM devices WHERE id='001122BB0001' AND json_extract(data,'$.notes') IS NOT NULL") -ne 0) {
+            throw "Clearing and saving must remove the note."
+        }
+        Save-LinkNote $wifiNote
+
         $phase = Step-UiRegressionPhase $phase "linking/compare-cancel" $ScreenshotDirectory
         Open-LinkDevice "Link desk Wi-Fi"
         Assert-LinkSection "2 possible matches" "Expanded"
@@ -684,10 +746,13 @@ try {
         if ((Find-Link MergeMacNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value) {
             throw "Cancel must discard the typed name."
         }
+        $combinedNotes = "$wifiNote`n`nDock note"
+        if ((Get-LinkNote MergeMacNotes) -ne $combinedNotes) { throw "Merge must prefill both devices' notes." }
         if ((Get-LinkCount) -ne 0) { throw "Cancel must not save a linked device." }
 
         $phase = Step-UiRegressionPhase $phase "linking/failed-save-merge" $ScreenshotDirectory
         Resolve-LinkDraft
+        Set-LinkNote "Edited shared note" MergeMacNotes
         $lock = [IO.FileStream]::new("$inventory.lock", [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
         Invoke-Link MergeMacMerge
         Wait-Link { Find-Link MergeMacError -Optional } "visible link failure"
@@ -697,6 +762,7 @@ try {
             throw "A failed save must keep the draft."
         }
         if ((Get-LinkCount) -ne 0) { throw "A failed save must not link the devices." }
+        if ((Get-LinkNote MergeMacNotes) -ne "Edited shared note") { throw "A failed merge must retain edited shared notes." }
         Save-LinkCapture "link-save-error" MergeMacError
         $lock.Dispose()
         $lock = $null
@@ -704,6 +770,7 @@ try {
         # The dock still shares a UPnP UUID with "Link declined" (only the Wi-Fi pair was declined), so the new linked
         # device opens with a mixed header and that suggestion selected.
         Assert-LinkSection "2 MAC addresses · 1 possible match" "Expanded"
+        if ((Get-LinkNote) -ne "Edited shared note") { throw "The merged device must display its chosen shared note." }
         Wait-Link { (Find-Link MergeMacExplanation -Optional).Current.Name -eq $linkedExplanation } "the linked explanation"
         Wait-Link { (Find-Link MergeMacOtherName -Optional).Current.Name -eq "Link declined" } "the linked device's suggestion"
         if ((Find-Link MergeMacOtherHeading).Current.Name -ne "Selected other MAC address · suggestion 1 of 1" -or
@@ -766,6 +833,8 @@ try {
         $phase = Step-UiRegressionPhase $phase "linking/shared-edit-restart" $ScreenshotDirectory
         Open-LinkDevice "00-11-22-BB-00-02" "Link desk"
         Assert-LinkSection "2 MAC addresses" "Collapsed"
+        if ((Get-LinkNote) -ne "Edited shared note") { throw "The other linked member must show the shared note." }
+        Save-LinkNote "Shared note after member edit"
         Invoke-Link UsageCategoryEdit
         $null = Show-Link UsageCategoryPicker
         Set-UiReviewAppearanceChoice -Root $script:root -Picker UsageCategoryPicker -Choice Guest
@@ -775,6 +844,8 @@ try {
         Start-LinkApp
         Open-LinkDevice "00-11-22-BB-00-01" "Link desk"
         Assert-LinkSection "2 MAC addresses" "Collapsed"
+        if ((Get-LinkNote) -ne "Shared note after member edit") { throw "The shared note must survive restart and member selection." }
+        if ((Find-Link DeviceNotesSave).Current.IsEnabled) { throw "Opening saved multiline notes must not invent unsaved changes." }
         Invoke-Link DeviceClassificationEditButton
         foreach ($field in @("Brand", "Family", "Model")) {
             $input = Show-Link "Device${field}Input"
@@ -796,6 +867,7 @@ try {
         if (([LinkReviewAccessibility]::GetContrast() -band 1) -eq 0) { throw "High contrast did not activate." }
         Expand-LinkSection
         Save-LinkCapture "link-linked-high-contrast" MergeMacExplanation
+        Save-LinkCapture "device-notes-high-contrast" DeviceNotesInput
         Open-LinkDevice "Link plain"
         Assert-LinkSection "No suggestions" "Collapsed"
         Save-LinkCapture "link-no-suggestions-high-contrast"
@@ -917,15 +989,28 @@ try {
         $pickerWindow = $script:root.Current.BoundingRectangle
         if (-not [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero,
             $pickerWindow.X, $pickerWindow.Y, 740, 700, 0x0044)) { throw "Unable to resize for device-picker review." }
+        Set-LinkNote "Narrow-window note draft"
+        foreach ($id in @("DeviceNotesInput", "DeviceNotesSave", "DeviceNotesCancel")) {
+            $control = Show-Link $id
+            $control.SetFocus()
+            $bounds = (Show-Link $id).Current.BoundingRectangle
+            if (-not $script:root.Current.BoundingRectangle.Contains($bounds)) {
+                throw "$id must remain unclipped in a narrow window at 200 percent text."
+            }
+        }
+        Save-LinkCapture "device-notes-narrow-text-200" DeviceNotesInput
+        Invoke-Link DeviceNotesCancel
         Invoke-Link DeviceClassificationEditButton
         Invoke-Link DeviceTypePicker
         Wait-Link { Find-Link DeviceTypeSearch -Optional } "large-text device type picker"
         (Find-Link DeviceTypeSearch).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("Thermostat")
-        Wait-Link { Find-Link DeviceTypeOption-Thermostat -Optional } "large-text Thermostat choice"
-        $tile = Find-Link DeviceTypeOption-Thermostat
-        $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-        $tile.SetFocus()
+        Invoke-LinkPeerAction -GetElement { Find-Link DeviceTypeOption-Thermostat -Optional } -Action {
+            param($tile)
+            $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            $tile.SetFocus()
+        } -Description "large-text Thermostat choice"
         Wait-Link { -not (Find-Link DeviceTypeOption-Thermostat).Current.IsOffscreen } "visible large-text choice"
+        $tile = Find-Link DeviceTypeOption-Thermostat
         if (-not $script:root.Current.BoundingRectangle.Contains($tile.Current.BoundingRectangle)) {
             throw "Device type tile is clipped at 200 percent text in a narrow window."
         }
@@ -996,6 +1081,10 @@ try {
         Invoke-Link MergeMacUnlinkConfirm
         Assert-LinkSection "No suggestions" "Expanded"
         Wait-Link { -not (Find-Link MergeMacUnlinkConfirmation -Optional) -and (Get-LinkCount) -eq 0 } "the link to be removed"
+        if ((Get-LinkNote) -ne "Shared note after member edit" -or
+            (Get-InventorySqliteValue $database "SELECT json_extract(data,'$.notes') FROM devices WHERE id='001122BB0002'") -ne "Dock note") {
+            throw "Unlink must keep shared notes on the remainder and restore the detached device's original notes."
+        }
 
         if ((Get-InventorySqliteValue $database "SELECT COUNT(*) FROM declined_matches") -ne 3 -or
             (Get-InventorySqliteValue $database "SELECT json_extract(data,'$') FROM names WHERE id='001122BB0001'") -ne "Link desk" -or
