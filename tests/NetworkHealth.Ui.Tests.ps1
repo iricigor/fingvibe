@@ -211,8 +211,9 @@ function Select-ServiceStatusFilter([string] $Name, [int] $Expected, [string] $P
     }
 }
 
-function Open-ServiceStatusFromNetwork {
-    Select-Page Network
+function Open-ServiceStatusFromNetwork([switch] $ViaBack) {
+    # Narrow windows collapse the sidebar, so the enlarged-text check returns to Network through Health's Back action.
+    if ($ViaBack) { Invoke-Control "Back to Network" } else { Select-Page Network }
     Show-Controls @("Open service status") "NetworkPage"
     Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
     $null = Wait-UiRegressionState -Description "controlled provider reports" -Condition { (Get-ServiceStatusEntryIds).Count -eq 12 }
@@ -690,7 +691,7 @@ try {
             if ($ScreenshotDirectory) {
                 Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-health-peer-text-200-high-contrast.png")
             }
-            Open-ServiceStatusFromNetwork
+            Open-ServiceStatusFromNetwork -ViaBack
             $null = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
             foreach ($text in @("Outlook.com", "Degraded service", "Feed unavailable")) {
                 $null = Find-Control $text ([System.Windows.Automation.ControlType]::Text)
