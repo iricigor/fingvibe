@@ -5,8 +5,8 @@ namespace FingVibe.Core.Networking;
 public enum ServiceStatusFilter
 {
     All,
-    Consumer,
-    Infrastructure
+    /// <summary>Providers with at least one incident or feed without current data.</summary>
+    NeedsAttention
 }
 
 public enum ServiceStatusTone
@@ -33,17 +33,21 @@ public sealed record ServiceStatusRow(
         $"{Entry.Provider} {Entry.Service}, {CategoryText}: {Headline}. {Detail}. {SourceLine}, {TimestampLine}.";
 }
 
+/// <summary>One-line provider-report state for the Network page's Service status card.</summary>
+public sealed record ServiceStatusOverview(string Headline, string Detail, ServiceStatusTone Tone);
+
 public static class ServiceStatusPresentation
 {
     public static string CategoryText(ServiceStatusCategory category) =>
         category == ServiceStatusCategory.Consumer ? "Consumer" : "Infrastructure";
 
-    public static string FilterText(ServiceStatusFilter filter) => filter switch
-    {
-        ServiceStatusFilter.Consumer => "Consumer",
-        ServiceStatusFilter.Infrastructure => "Infrastructure",
-        _ => $"All {ServiceStatusCatalog.Entries.Count}"
-    };
+    public static int ProviderCount(IEnumerable<ServiceStatusRow> rows) =>
+        rows.Select(row => row.Entry.Provider).Distinct(StringComparer.Ordinal).Count();
+
+    public static int AttentionProviderCount(IEnumerable<ServiceStatusRow> rows) =>
+        rows.Where(NeedsAttention).Select(row => row.Entry.Provider).Distinct(StringComparer.Ordinal).Count();
+
+    public static bool NeedsAttention(ServiceStatusRow row) => row.Tone == ServiceStatusTone.Attention;
 
     public static IReadOnlyList<ServiceStatusRow> Rows(ServiceStatusSnapshot? snapshot, DateTimeOffset now)
     {
@@ -52,9 +56,13 @@ public static class ServiceStatusPresentation
         return [.. ServiceStatusCatalog.Entries.Select(entry => Row(entry, reports.GetValueOrDefault(entry.Id), now))];
     }
 
-    public static IReadOnlyList<ServiceStatusRow> Filter(IEnumerable<ServiceStatusRow> rows, ServiceStatusFilter filter) =>
-        [.. rows.Where(row => filter == ServiceStatusFilter.All ||
-            (filter == ServiceStatusFilter.Consumer) == (row.Entry.Category == ServiceStatusCategory.Consumer))];
+    /// <summary>Keeps whole providers so both of a provider's services stay together in its row.</summary>
+    public static IReadOnlyList<ServiceStatusRow> Filter(IReadOnlyCollection<ServiceStatusRow> rows, ServiceStatusFilter filter)
+    {
+        if (filter == ServiceStatusFilter.All) return [.. rows];
+        var providers = rows.Where(NeedsAttention).Select(row => row.Entry.Provider).ToHashSet(StringComparer.Ordinal);
+        return [.. rows.Where(row => providers.Contains(row.Entry.Provider))];
+    }
 
     public static ServiceStatusRow Row(ServiceStatusEntry entry, ProviderReport? report, DateTimeOffset now)
     {
@@ -98,20 +106,45 @@ public static class ServiceStatusPresentation
         return new(entry, state, headline, detail, tone, entry.SourceName, timestamp, link, linkLabel);
     }
 
+    /// <summary>Counts only what needs a reader's attention; "No incidents reported" appears only when every entry is current.</summary>
     public static string Summary(IReadOnlyCollection<ServiceStatusRow> rows)
     {
         var issues = rows.Count(row => row.State == ProviderReportState.Incident);
         var problems = rows.Count(row => row.State is ProviderReportState.Unavailable or ProviderReportState.Stale or ProviderReportState.Malformed);
         var unmonitored = rows.Count(row => row.State is ProviderReportState.NotConnected or ProviderReportState.SourcePending
             or ProviderReportState.OfficialPageOnly);
-        return $"{issues} reported {Plural(issues, "issue")} | {problems} {Plural(problems, "feed")} without current data | " +
-            $"{unmonitored} {Plural(unmonitored, "entry", "entries")} not monitored";
+        var parts = new List<string>();
+        if (issues > 0) parts.Add($"{issues} {Plural(issues, "incident")} reported");
+        if (problems > 0) parts.Add($"{problems} {Plural(problems, "feed")} without current data");
+        if (unmonitored > 0) parts.Add($"{unmonitored} {Plural(unmonitored, "entry", "entries")} not monitored");
+        return parts.Count == 0 ? "No incidents reported" : string.Join(" · ", parts);
     }
 
     public static string RetrievalText(ServiceStatusSnapshot? snapshot, DateTimeOffset now) =>
         snapshot?.RetrievedAt is { } retrieved
-            ? $"Feed refresh: {(retrieved.Date == now.Date ? "today, " : "")}{Time(retrieved, now)}"
-            : "Provider feeds not retrieved";
+            ? $"Updated {(retrieved.Date == now.Date ? "today, " : "")}{Time(retrieved, now)}"
+            : "Not retrieved yet";
+
+    /// <summary>The Network page summary; it reflects the latest retrieval and never requests reports itself.</summary>
+    public static ServiceStatusOverview Overview(ServiceStatusSnapshot? snapshot, IReadOnlyCollection<ServiceStatusRow> rows, DateTimeOffset now)
+    {
+        if (snapshot?.RetrievedAt is null)
+        {
+            return new("Not checked yet", "Open Service status to retrieve provider reports.", ServiceStatusTone.Neutral);
+        }
+
+        var updated = RetrievalText(snapshot, now);
+        var attention = AttentionProviderCount(rows);
+        if (attention > 0)
+        {
+            return new($"{attention} {Plural(attention, "provider")} {(attention == 1 ? "needs" : "need")} attention",
+                $"{Summary(rows)}. {updated}.", ServiceStatusTone.Attention);
+        }
+
+        var summary = Summary(rows);
+        return new(summary, $"{updated}.",
+            summary == "No incidents reported" ? ServiceStatusTone.Good : ServiceStatusTone.Neutral);
+    }
 
     /// <summary>After a failed whole refresh, retained reports remain visible but can no longer look current.</summary>
     public static ServiceStatusSnapshot MarkStale(ServiceStatusSnapshot snapshot, DateTimeOffset failedAt) => snapshot with
@@ -141,6 +174,7 @@ public sealed class ServiceStatusPageModel(IServiceStatusSource source, TimeProv
     public IReadOnlyList<ServiceStatusRow> VisibleRows => ServiceStatusPresentation.Filter(AllRows, Filter);
     public string Summary => ServiceStatusPresentation.Summary(AllRows);
     public string RetrievalText => ServiceStatusPresentation.RetrievalText(Snapshot, time.GetLocalNow());
+    public ServiceStatusOverview Overview => ServiceStatusPresentation.Overview(Snapshot, AllRows, time.GetLocalNow());
 
     public async Task LoadAsync(bool refresh, CancellationToken cancellationToken)
     {

@@ -19,7 +19,11 @@ public sealed class OfficialServiceStatusSource : IServiceStatusSource
             [GoogleWorkspaceFeed] = new("https://www.google.com/appsstatus/dashboard/incidents.json"),
             [GoogleCloudFeed] = new("https://status.cloud.google.com/incidents.json"),
             [CloudflareFeed] = new("https://www.cloudflarestatus.com/api/v2/summary.json"),
-            [GitHubFeed] = new("https://www.githubstatus.com/api/v2/summary.json")
+            [GitHubFeed] = new("https://www.githubstatus.com/api/v2/summary.json"),
+            [MicrosoftConsumerFeed] = new("https://status.cloud.microsoft/api/posts/m365Consumer"),
+            [RingFeed] = new("https://status.ring.com/api/v2/summary.json"),
+            [AppleFeed] = new("https://www.apple.com/support/systemstatus/data/system_status_en_US.js"),
+            [AppleDeveloperFeed] = new("https://developer.apple.com/system-status/data/system_status_en_US.js")
         };
 
     internal const string AzureFeed = "azure";
@@ -28,6 +32,10 @@ public sealed class OfficialServiceStatusSource : IServiceStatusSource
     internal const string GoogleCloudFeed = "google-cloud";
     internal const string CloudflareFeed = "cloudflare";
     internal const string GitHubFeed = "github";
+    internal const string MicrosoftConsumerFeed = "microsoft-consumer";
+    internal const string RingFeed = "ring";
+    internal const string AppleFeed = "apple";
+    internal const string AppleDeveloperFeed = "apple-developer";
 
     private static readonly FeedDefinition[] Feeds =
     [
@@ -36,7 +44,11 @@ public sealed class OfficialServiceStatusSource : IServiceStatusSource
         new(GoogleWorkspaceFeed, ["google-gmail"], ParseGoogleWorkspace),
         new(GoogleCloudFeed, ["google-cloud"], ParseGoogleCloud),
         new(CloudflareFeed, ["cloudflare-dns", "cloudflare-network"], ParseCloudflare),
-        new(GitHubFeed, ["github-website", "github-actions"], ParseGitHub)
+        new(GitHubFeed, ["github-website", "github-actions"], ParseGitHub),
+        new(MicrosoftConsumerFeed, ["microsoft-outlook"], ParseMicrosoftConsumer),
+        new(RingFeed, ["amazon-ring"], ParseRing),
+        new(AppleFeed, ["apple-icloud"], ParseAppleICloud),
+        new(AppleDeveloperFeed, ["apple-developer"], ParseAppleDeveloper)
     ];
 
     private readonly HttpClient _http;
@@ -328,10 +340,14 @@ public sealed class OfficialServiceStatusSource : IServiceStatusSource
                 new("https://www.githubstatus.com/")))
             .ToArray();
 
+    private static IReadOnlyList<ProviderReport> ParseRing(string payload, DateTimeOffset now) =>
+        ParseStatusPage(payload, "amazon-ring", null, "Ring devices, apps and services", new("https://status.ring.com/"));
+
+    /// <param name="componentNames">Exact components to report, or null for every non-group component.</param>
     private static IReadOnlyList<ProviderReport> ParseStatusPage(
         string payload,
         string entryId,
-        string[] componentNames,
+        string[]? componentNames,
         string scope,
         Uri pageUri)
     {
@@ -344,10 +360,12 @@ public sealed class OfficialServiceStatusSource : IServiceStatusSource
         }
 
         var selected = components.EnumerateArray()
-            .Where(component => component.TryGetProperty("name", out var name)
-                && componentNames.Contains(name.GetString(), StringComparer.Ordinal))
+            .Where(component => componentNames is null
+                ? !(component.TryGetProperty("group", out var group) && group.ValueKind == JsonValueKind.True)
+                : component.TryGetProperty("name", out var name)
+                    && componentNames.Contains(name.GetString(), StringComparer.Ordinal))
             .ToArray();
-        if (selected.Length != componentNames.Length
+        if ((componentNames is null ? selected.Length == 0 : selected.Length != componentNames.Length)
             || selected.Any(component => !component.TryGetProperty("status", out var status)
                 || status.ValueKind != JsonValueKind.String
                 || string.IsNullOrWhiteSpace(status.GetString())))
@@ -406,6 +424,163 @@ public sealed class OfficialServiceStatusSource : IServiceStatusSource
         return [new(entryId, ProviderReportState.Incident, scope, providerUpdated,
             IncidentTitle: title, IncidentLink: link)];
     }
+
+    private static IReadOnlyList<ProviderReport> ParseMicrosoftConsumer(string payload, DateTimeOffset now)
+    {
+        const string scope = "Outlook.com in Microsoft consumer service status";
+        using var document = JsonDocument.Parse(payload);
+        if (document.RootElement.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidDataException("Microsoft consumer status is not an array.");
+        }
+
+        var outlook = document.RootElement.EnumerateArray().FirstOrDefault(post =>
+            post.ValueKind == JsonValueKind.Object
+            && post.TryGetProperty("ServiceWorkloadName", out var name)
+            && name.ValueKind == JsonValueKind.String
+            && name.GetString() == "Outlook.com");
+        if (outlook.ValueKind != JsonValueKind.Object
+            || !outlook.TryGetProperty("Status", out var statusValue)
+            || statusValue.ValueKind != JsonValueKind.String
+            || string.IsNullOrWhiteSpace(statusValue.GetString()))
+        {
+            throw new InvalidDataException("Outlook.com status is missing.");
+        }
+
+        var status = statusValue.GetString()!.Trim();
+        var updated = LenientDate(outlook, "LastUpdatedTime");
+        if (status.Equals("Operational", StringComparison.OrdinalIgnoreCase))
+        {
+            return [new("microsoft-outlook", ProviderReportState.NoIncidents, scope, updated)];
+        }
+
+        var title = outlook.TryGetProperty("Title", out var titleValue)
+            && titleValue.ValueKind == JsonValueKind.String
+            && !string.IsNullOrWhiteSpace(titleValue.GetString())
+                ? titleValue.GetString()!.Trim()
+                : $"Outlook.com reports {status}";
+        return [new("microsoft-outlook", ProviderReportState.Incident, scope, updated, IncidentTitle: title)];
+    }
+
+    private static IReadOnlyList<ProviderReport> ParseAppleICloud(string payload, DateTimeOffset now) =>
+        ParseAppleStatus(payload, now, "apple-icloud", "iCloud services in Apple System Status",
+            name => name.Contains("iCloud", StringComparison.OrdinalIgnoreCase));
+
+    private static IReadOnlyList<ProviderReport> ParseAppleDeveloper(string payload, DateTimeOffset now) =>
+        ParseAppleStatus(payload, now, "apple-developer", "Apple Developer system status services", _ => true);
+
+    // Apple publishes the same service/event shape on both status pages; only these statuses are known to be inactive.
+    private static readonly string[] InactiveAppleEventStatuses =
+        ["resolved", "completed", "upcoming", "scheduled", "cancelled", "canceled"];
+
+    private static IReadOnlyList<ProviderReport> ParseAppleStatus(
+        string payload,
+        DateTimeOffset now,
+        string entryId,
+        string scope,
+        Func<string, bool> matches)
+    {
+        using var document = JsonDocument.Parse(UnwrapJsonp(payload));
+        var root = document.RootElement;
+        if (!root.TryGetProperty("services", out var services) || services.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidDataException("Apple status services are missing.");
+        }
+
+        var selected = services.EnumerateArray()
+            .Where(service => service.TryGetProperty("serviceName", out var name)
+                && name.ValueKind == JsonValueKind.String
+                && matches(name.GetString()!))
+            .ToArray();
+        if (selected.Length == 0)
+        {
+            throw new InvalidDataException("Expected Apple status services are missing.");
+        }
+
+        if (root.TryGetProperty("drpost", out var drpost) && drpost.ValueKind == JsonValueKind.True)
+        {
+            var message = root.TryGetProperty("drMessage", out var drMessage)
+                && drMessage.ValueKind == JsonValueKind.String
+                && !string.IsNullOrWhiteSpace(drMessage.GetString())
+                    ? drMessage.GetString()!.Trim()
+                    : "Apple reports a widespread service issue";
+            return [new(entryId, ProviderReportState.Incident, scope, IncidentTitle: message)];
+        }
+
+        var active = new List<(string Service, string Message, DateTimeOffset? Posted)>();
+        foreach (var service in selected)
+        {
+            if (!service.TryGetProperty("events", out var events) || events.ValueKind != JsonValueKind.Array)
+            {
+                throw new InvalidDataException("Apple status events are missing.");
+            }
+
+            foreach (var item in events.EnumerateArray().Where(item => IsActiveAppleEvent(item, now)))
+            {
+                var message = item.TryGetProperty("message", out var text)
+                    && text.ValueKind == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(text.GetString())
+                        ? text.GetString()!.Trim()
+                        : "Service issue";
+                var posted = item.TryGetProperty("datePosted", out var datePosted) && datePosted.ValueKind == JsonValueKind.String
+                    ? ReadDate(datePosted.GetString())
+                    : null;
+                active.Add((service.GetProperty("serviceName").GetString()!, message, posted ?? EpochDate(item, "epochStartDate")));
+            }
+        }
+
+        if (active.Count == 0)
+        {
+            return [new(entryId, ProviderReportState.NoIncidents, scope)];
+        }
+
+        var latest = active.OrderByDescending(item => item.Posted).First();
+        var title = $"{latest.Service}: {latest.Message}";
+        return [new(
+            entryId,
+            ProviderReportState.Incident,
+            ScopeText([.. active.Select(item => item.Service)]),
+            latest.Posted,
+            IncidentTitle: active.Count == 1 ? title : $"{active.Count} active reports; latest: {title}")];
+    }
+
+    private static bool IsActiveAppleEvent(JsonElement item, DateTimeOffset now)
+    {
+        if (item.TryGetProperty("eventStatus", out var status) && status.ValueKind == JsonValueKind.String
+            && InactiveAppleEventStatuses.Contains(status.GetString(), StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+        if (EpochDate(item, "epochEndDate") is { } end && end <= now) return false;
+        return EpochDate(item, "epochStartDate") is not { } start || start <= now;
+    }
+
+    private static DateTimeOffset? EpochDate(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.Number
+            && value.TryGetInt64(out var milliseconds)
+                ? DateTimeOffset.FromUnixTimeMilliseconds(milliseconds)
+                : null;
+
+    // Apple's developer page wraps its JSON in jsonCallback(...); it is read as data, never executed.
+    private static string UnwrapJsonp(string payload)
+    {
+        const string callback = "jsonCallback(";
+        var text = payload.Trim();
+        if (!text.StartsWith(callback, StringComparison.Ordinal)) return text;
+        text = text.TrimEnd(';').TrimEnd();
+        if (!text.EndsWith(')'))
+        {
+            throw new InvalidDataException("Apple status JSONP is incomplete.");
+        }
+        return text[callback.Length..^1];
+    }
+
+    // Microsoft uses year-one placeholder dates; treat them and unreadable values as no provider timestamp.
+    private static DateTimeOffset? LenientDate(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+            && value.TryGetDateTimeOffset(out var parsed) && parsed.Year >= 2000
+                ? parsed
+                : null;
 
     private static bool IsActiveGoogleIncident(JsonElement incident, DateTimeOffset now)
     {
