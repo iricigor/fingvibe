@@ -96,6 +96,23 @@ function Scroll-Control([string] $Id) {
     return $element.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
 }
 
+function Show-Address([string] $Checkpoint) {
+    # Offscreen or partly scrolled-out peers report clipped bounds, so size comparisons need the whole address visible.
+    $scroll = Scroll-Control "NetworkHealthScroll"
+    $viewport = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty,
+            "NetworkHealthScroll")).Current.BoundingRectangle
+    foreach ($percent in 0..40) {
+        $scroll.SetScrollPercent(-1, [Math]::Min(100, $percent * 2.5))
+        Start-Sleep -Milliseconds 100
+        $element = Find-Address $Checkpoint
+        $bounds = $element.Current.BoundingRectangle
+        if (-not $element.Current.IsOffscreen -and $bounds.Height -gt 0 -and
+            $bounds.Top -ge $viewport.Top -and $bounds.Bottom -le $viewport.Bottom) { return $element }
+    }
+    throw "Could not scroll diagram checkpoint $Checkpoint fully into view."
+}
+
 function Show-Controls([string[]] $Names, [string] $ScrollId = "NetworkHealthScroll") {
     $scroll = Scroll-Control $ScrollId
     foreach ($percent in 0..20) {
@@ -629,7 +646,7 @@ try {
             . (Join-Path $PSScriptRoot "UiRegression\Sidebar.Controls.Helpers.ps1")
         }
         $settings = [Windows.UI.ViewManagement.UISettings, Windows.UI.ViewManagement, ContentType = WindowsRuntime]::new()
-        $normalPeerHeight = (Find-Address LanPeer).Current.BoundingRectangle.Height
+        $normalPeerHeight = (Show-Address LanPeer).Current.BoundingRectangle.Height
         $originalScale = $settings.TextScaleFactor
         $contrast = [SidebarReviewKeyboard]::GetHighContrastFlags()
         $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Microsoft\Accessibility')
@@ -651,7 +668,7 @@ try {
             Show-Controls @("Selected peer")
             Invoke-Control "Run network diagnostics"
             $null = Find-Control "Selected LAN peer: 192.0.2.42; Responded - 3 ms" ([System.Windows.Automation.ControlType]::Text)
-            $scaled = (Find-Address LanPeer).Current.BoundingRectangle
+            $scaled = (Show-Address LanPeer).Current.BoundingRectangle
             $gateway = (Find-Address Gateway).Current.BoundingRectangle
             if ($scaled.Height -lt $normalPeerHeight * 1.6 -or $scaled.Bottom -ge $gateway.Top) {
                 throw "The selected peer must honor enlarged text without overlapping the router."
