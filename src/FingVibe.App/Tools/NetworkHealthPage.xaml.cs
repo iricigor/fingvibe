@@ -70,7 +70,6 @@ public sealed partial class NetworkHealthPage : UserControl
 
     public event EventHandler? BackRequested;
     public event EventHandler? RoomMapRequested;
-    public event EventHandler? ServiceStatusRequested;
     internal NetworkActivityCoordinator? ActivityCoordinator { get; set; }
     public bool HasActiveTest => _runTask is { IsCompleted: false };
 
@@ -194,13 +193,13 @@ public sealed partial class NetworkHealthPage : UserControl
     internal void ConfigurePeerCandidates(Func<LanNetwork, Guid?, IReadOnlyList<IPAddress>> peers) =>
         _peerCandidates = peers;
 
-    public async Task OpenAsync(bool focusServiceStatus = false, bool focusRoomMap = false)
+    public async Task OpenAsync(bool focusRoomMap = false)
     {
         _open = true;
         if (_runTask is { } run) await run;
         if (!_open) return;
         RefreshNetworks(_shellNetwork);
-        FocusAfterOpen(focusRoomMap ? RoomMapButton : focusServiceStatus ? OpenServiceStatusButton : RunButton);
+        FocusAfterOpen(focusRoomMap ? RoomMapButton : RunButton);
     }
 
     private void FocusAfterOpen(Control target)
@@ -570,17 +569,6 @@ public sealed partial class NetworkHealthPage : UserControl
         Grid.SetColumn(RunControls, narrow ? 0 : 1);
         Grid.SetRow(ProgressText, narrow ? 2 : 1);
     }
-
-    private void ServiceStatusEntryLayout_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        var narrow = e.NewSize.Width < 560;
-        Grid.SetRow(OpenServiceStatusButton, narrow ? 1 : 0);
-        Grid.SetColumn(OpenServiceStatusButton, narrow ? 1 : 2);
-        OpenServiceStatusButton.HorizontalAlignment = HorizontalAlignment.Left;
-    }
-
-    private void OpenServiceStatusButton_Click(object sender, RoutedEventArgs e) =>
-        ServiceStatusRequested?.Invoke(this, EventArgs.Empty);
 
     private void Render()
     {

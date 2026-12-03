@@ -263,14 +263,12 @@ function Show-UiReviewCaptureScenario {
         $null = Find-WebDriverElement -Using name -Value "Router WAN IPv4 address"
     }
     elseif ($Scenario -eq "ServiceStatus") {
-        $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Health']"
-        Invoke-WebDriverElement -ElementId $cardId
         $openId = Assert-VisibleUiReviewElement -Value "Open service status"
         Invoke-WebDriverElement -ElementId $openId
-        $null = Assert-VisibleUiReviewElement -Value "Back to Network health"
+        $null = Assert-VisibleUiReviewElement -Value "Back to Network"
         $null = Assert-VisibleUiReviewElement -Value "Refresh provider reports"
-        # The first controlled-fixture row proves the provider table rendered.
-        $null = Assert-VisibleUiReviewElement -Value "Source pending"
+        # The controlled fixture's Google Cloud incident proves the provider ledger rendered.
+        $null = Assert-VisibleUiReviewElement -Value "Degraded service"
     }
     elseif ($Scenario -eq "About") {
         $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//Button[@Name='About FingVibe & updates']"

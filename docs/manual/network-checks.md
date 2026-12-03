@@ -124,22 +124,27 @@ so they include incidents, their evidence, observation gaps and recovery
 progress.
 ## Service status
 
-The **Service status** card below current health opens a separate page of
-provider-published reports for six providers. Each provider has one everyday
-(**Consumer**) and one **Infrastructure** entry: Microsoft Outlook.com and
-Azure, Google Gmail and Google Cloud, Amazon.de shopping and AWS, Cloudflare
-1.1.1.1 public DNS and CDN/network, Apple iCloud and Developer services, and
-GitHub website/repositories and Actions. Use **All**, **Consumer** or
-**Infrastructure** to filter the table, and **Back to Network health** to return.
+The **Service status** card on **Network** (and **Network > Service status**)
+opens a separate page of provider-published reports for six providers. Each
+provider has one row with its everyday (**Consumer**) service and its
+**Business / infrastructure** service side by side: Microsoft Outlook.com and
+Azure, Google Gmail and Google Cloud, Amazon Ring and AWS, Cloudflare 1.1.1.1
+public DNS and CDN/network, Apple iCloud and Developer services, and GitHub
+website/repositories and Actions. Choose a service name to open its official
+status page in your browser; choose its status line to show that service's
+details below the table. **All providers** shows every row and **Needs
+attention** keeps only providers with an incident or a feed without current
+data. **Back to Network** returns to the Network page.
 
 Provider reports are not measurements of your connection, never change this
-network's measured health, and the page sends no local network probes. Each row
-keeps its state explicit: **No incidents reported**, an incident title such as
-**Degraded service**, **Feed unavailable**, **Report outdated**, **Feed
-unreadable**, **Official page only**, **Source pending** or **Feed not
-connected**. Only **No incidents reported** comes from a current provider
-report; every other state means FingVibe does not know the service's status.
-Provider timestamps are shown separately from the local **Feed refresh** time.
+network's measured health, and the page sends no local network probes. Each
+service keeps its state explicit: **No incidents reported**, an incident title
+such as **Degraded service**, **Feed unavailable**, **Report outdated** or
+**Feed unreadable**. Only **No incidents reported** comes from a current
+provider report; every other state means FingVibe does not know the service's
+status. The details panel shows the provider's own timestamp separately from the
+local **Updated** time beside **Refresh reports**. The Network page card
+summarizes the latest retrieval; it never requests reports by itself.
 
 Opening Service status retrieves a supported public feed when there is no
 usable report younger than five minutes. **Refresh reports** explicitly
@@ -147,20 +152,21 @@ requests fresh data; there is no background or local-incident polling. Reports
 are kept only in memory while FingVibe runs.
 
 Supported sources are the Azure status RSS, AWS EC2 `us-east-1` health RSS,
-Google Workspace and Google Cloud incident feeds, Cloudflare Status summary
-components, and GitHub Status components. The scope shown with each result is
-limited to the provider components or products represented by that feed: for
-example Gmail, published Google Cloud products/locations, Amazon EC2 in
-`us-east-1`, Cloudflare Recursive DNS or CDN/Network, and GitHub
-website/repository components or Actions. A provider-wide health claim is not
-inferred from one scoped feed.
+Google Workspace and Google Cloud incident feeds, the Microsoft consumer
+service status used by the Microsoft status page, Cloudflare, GitHub and Ring
+Status components, and the status data Apple's System Status and Developer
+System Status pages load. The scope shown with each result is limited to the
+provider components or products represented by that feed: for example Gmail,
+published Google Cloud products/locations, Amazon EC2 in `us-east-1`, Ring
+devices and apps, iCloud services, Cloudflare Recursive DNS or CDN/Network, and
+GitHub website/repository components or Actions. A provider-wide health claim is
+not inferred from one scoped feed.
 
-Outlook.com and Amazon.de shopping have no approved status source and Apple's
-pages are link-only, so those entries are never monitored. Every row links to
-the provider's official status page or service, which opens in your browser.
-If a request fails, an earlier usable report may be marked outdated; otherwise
-the row reports the feed as unavailable. Unexpected response data is shown as
-unreadable rather than healthy.
+The Microsoft consumer and Apple sources are the data their official status
+pages load rather than documented interfaces, so they may change without
+notice. If a request fails, an earlier usable report may be marked outdated;
+otherwise the service reports the feed as unavailable. Unexpected response data
+is shown as unreadable rather than healthy.
 
 ## Run diagnostics
 
@@ -172,7 +178,7 @@ unreadable rather than healthy.
 6. Choose **Run diagnostics** at the top of the page.
 7. Read each checkpoint and the traceroute result.
 
-[![Current Network health with Monitoring off, Run diagnostics, Service status and empty incident history](../screenshots/manual/network-checks.png)](../screenshots/manual/network-checks.png)
+[![Current Network health with Monitoring off, Run diagnostics and empty incident history](../screenshots/manual/network-checks.png)](../screenshots/manual/network-checks.png)
 
 *Safe UI-review ready state with no completed checks or incidents.
 Review mode disables actual diagnostic probes; that test-only restriction does

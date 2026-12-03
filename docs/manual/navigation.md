@@ -70,15 +70,18 @@ The **Machine IPv4 address** is this PC's address on the selected network.
 The **LAN address** includes the subnet prefix, such as `/24`.
 The **Public IP address** is the address internet services see.
 
-While Network or one of its subpages is open, two subordinate menu entries
-appear in this order: **Health**, then **Activity**. In the icon rail, choose the
-Network icon to open the same destinations in a pop-up menu.
-The Network overview also links to both pages.
+While Network or one of its subpages is open, three subordinate menu entries
+appear in this order: **Health**, **Activity**, then **Service status**. In the
+icon rail, choose the Network icon to open the same destinations in a pop-up
+menu. The Network overview shows a card for each, side by side in the same
+order (stacked in a narrow window): monitoring state, an activity link, and the
+latest provider-report summary.
 
 **Activity** contains the device-activity history grid, period and room/type/category
 filters, hour grouping, refresh and scan-evidence details for the selected network.
 **Health** opens the existing **Network health** page with monitoring, incidents and manual diagnostics; it is
-no longer listed under Tools. Both pages return to **Network**.
+no longer listed under Tools. **Service status** opens the provider-report page.
+All three return to **Network**.
 
 Public-IP, provider, and approximate location information needs internet access.
 It can be unavailable while LAN scanning still works. The reported location is
@@ -101,7 +104,8 @@ Hold **Shift** for larger steps. Small windows may show an overlay menu.
 
 Device details normally has a **Devices** return action. Device or room details
 opened from the Room map return to **Room map** instead. Individual Tools pages
-normally return to **Tools**; Service status returns to **Network health**.
+normally return to **Tools**; Service status returns to **Network**, even when
+opened from its Tools shortcut.
 These return to the relevant page; they do not save an
 unfinished draft unless the page explicitly says so.
 

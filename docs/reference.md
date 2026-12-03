@@ -305,9 +305,10 @@ The tool pages use the same heading on their content cards: **Network health**
 Traceroute, Connection and checks), **Import from Fing** (the three numbered
 steps) and **About** (FingVibe LAN Scanner, Updates). **Speed test** uses a
 gauge-first layout without card headings. Actions that shared a heading row, such as **View room
-map** and **Analyze again**, stay in the band. The live health state, the Service
-status entry tile, the Fing import action bar and the Service status provider
-table keep their own treatments.
+map** and **Analyze again**, stay in the band. The live health state, the Fing
+import action bar and the Service status provider ledger keep their own
+treatments. The Network overview's **Health**, **Activity** and **Service
+status** section cards use the shared heading and a text link to their page.
 Identification and compact service tiles use up to three columns,
 reducing to one as width and text scaling require. The **Rename device** pencil in the
 identity header reveals the existing name editor only when requested. Copy and
@@ -744,11 +745,13 @@ it contains no inferred uptime or scalar duration estimates.
 
 ### Network activity
 
-The Network overview retains its identity, health and subnet information cards,
-with links to **Activity** and **Network health**. Both destinations also appear
-as contextual sidebar children under **Network**; Network health is no longer
-a Tools menu item or landing card. Back from either page returns to Network,
-while Service status still returns to Network health and Room map preserves its origin.
+The Network overview retains its identity and subnet information cards, with
+**Health**, **Activity** and **Service status** section cards between them in
+sidebar order. All three destinations also appear as contextual sidebar
+children under **Network**; Network health is no longer a Tools menu item or
+landing card. Back from each returns to Network, focusing its card (Service
+status does so even when opened from its Tools shortcut), while Room map
+preserves its origin.
 
 The dedicated **Activity** page owns the **Device activity** grid. The 7-day,
 30-day and weekday modes use the same local
@@ -1028,7 +1031,7 @@ fixtures from real user data, like the existing review snapshot override.
 
 A full-width identity row below the title bar shows the 48-DIP Connected home mark, **FingVibe** and **LAN scanner** at every navigation width. Faded network-architecture artwork (`Assets\Header\NetworkArchitecture.png`, owner-supplied and matted to transparency) is drawn behind it at a fixed 1320x132 DIP size by a composition mask that fades it into the window edge; it is decorative, non-interactive and hidden from UI Automation, and it is hidden in Windows high contrast and below a 1000-DIP window width rather than shrunk. Pages sit on a rounded content surface (8-DIP top-left corner, the palette card color at 70% opacity) that lets the artwork show faintly through the page header, with every page's content starting 24 DIPs inside it.
 
-The expanded sidebar uses a compact 216-DIP Windows Settings-style layout with a **Navigation** heading, an inline **«** collapse button and colored 24-DIP navigation icons; the native menu button appears only while the pane is collapsed or hidden, to reopen it. The sidebar shares the identity row's window background, including when a backdrop material is selected. **Network** has three inline subtabs, **Health**, **Activity** and **Service status**, visible while the overview or any child is open. **Health** opens the existing Network health page; **Service status** opens the provider-report page, whose Back returns to Network health. The overview keeps links to Health and Activity, whose Back actions return to Network. **People & rooms** has a **Room map** subtab, selected whenever Room map is open regardless of its origin. **Tools** follows **People & rooms** with its five native tools as inline subtabs, expanded only while Tools or one of those tools is open; Settings stays alone at the bottom. Subtabs use 32-DIP rows without extra vertical margin, below the 40-DIP parent rows. Choosing a subtab opens its destination, stopping any other open tool first; overview links, landing cards, Back and Room map keep the selected subtab in sync. The Tools landing shows the native tools, then a separator and shortcut cards for Room map, Network health and Service status. Collapsing the pane keeps an icon rail, where Network, People & rooms and Tools subtabs open as native pop-up lists; narrow windows use native overlay navigation. While an overlay is open, the pane temporarily uses a solid theme color to keep the menu readable; closing it restores the selected material. Windows high contrast replaces decorative icon colors and the content surface with system colors.
+The expanded sidebar uses a compact 216-DIP Windows Settings-style layout with a **Navigation** heading, an inline **«** collapse button and colored 24-DIP navigation icons; the native menu button appears only while the pane is collapsed or hidden, to reopen it. The sidebar shares the identity row's window background, including when a backdrop material is selected. **Network** has three inline subtabs, **Health**, **Activity** and **Service status**, visible while the overview or any child is open. **Health** opens the existing Network health page; **Service status** opens the provider-report page. The overview shows a section card for each of the three, and all three Back actions return to Network. **People & rooms** has a **Room map** subtab, selected whenever Room map is open regardless of its origin. **Tools** follows **People & rooms** with its five native tools as inline subtabs, expanded only while Tools or one of those tools is open; Settings stays alone at the bottom. Subtabs use 32-DIP rows without extra vertical margin, below the 40-DIP parent rows. Choosing a subtab opens its destination, stopping any other open tool first; overview links, landing cards, Back and Room map keep the selected subtab in sync. The Tools landing shows the native tools, then a separator and shortcut cards for Room map, Network health and Service status. Collapsing the pane keeps an icon rail, where Network, People & rooms and Tools subtabs open as native pop-up lists; narrow windows use native overlay navigation. While an overlay is open, the pane temporarily uses a solid theme color to keep the menu readable; closing it restores the selected material. Windows high contrast replaces decorative icon colors and the content surface with system colors.
 
 Devices places its status totals, search and filters, and People & rooms its search, beside the page title in the shared header; each view wraps them beneath the title when the remaining width is too narrow for them (560 DIPs for Devices, 240 for People & rooms, scaled with text size).
 

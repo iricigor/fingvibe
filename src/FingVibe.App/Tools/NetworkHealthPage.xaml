@@ -73,32 +73,6 @@
                                TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                 </Grid>
             </Border>
-            <Border x:Name="ServiceStatusEntryCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="ServiceStatusEntry">
-                <Grid x:Name="ServiceStatusEntryLayout" ColumnSpacing="16" RowSpacing="12" SizeChanged="ServiceStatusEntryLayout_SizeChanged">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <local:PageHeaderIcon Icon="network" VerticalAlignment="Top" />
-                    <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock Text="Service status" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
-                        <TextBlock Text="Consumer and infrastructure services from 6 providers" TextWrapping="Wrap" />
-                        <TextBlock Text="Provider reports are separate from this network's measured health."
-                                   TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <HyperlinkButton x:Name="OpenServiceStatusButton" Grid.Column="2" Content="Open service status"
-                                     HorizontalAlignment="Left" VerticalAlignment="Center"
-                                     Click="OpenServiceStatusButton_Click"
-                                     AutomationProperties.AutomationId="OpenServiceStatusButton"
-                                     AutomationProperties.Name="Open service status" />
-                </Grid>
-            </Border>
             <Border x:Name="IncidentHistoryCard" Style="{StaticResource ScannerSummaryCardStyle}"
                     AutomationProperties.AutomationId="NetworkIncidentHistory" AutomationProperties.Name="Incident history">
                 <StackPanel Spacing="8">

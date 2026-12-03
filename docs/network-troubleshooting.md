@@ -25,7 +25,7 @@ status**, **Detailed checkpoint diagnostics**, **Traceroute**, and
 **Connection and checks** in bordered cards. Network-request disclosure and
 interpretation notes are expandable within their relevant cards.
 
-<a href="screenshots/manual/network-checks.png"><img src="screenshots/manual/network-checks.png" alt="Current Network health ready state with Monitoring off, manual diagnostics action, Service status and Incident history" width="960"></a>
+<a href="screenshots/manual/network-checks.png"><img src="screenshots/manual/network-checks.png" alt="Current Network health ready state with Monitoring off, manual diagnostics action and Incident history" width="960"></a>
 
 Current privacy-safe native capture. No diagnostic checks have run.
 [Current capture provenance](manual/screenshots.md).

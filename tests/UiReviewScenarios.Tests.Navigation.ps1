@@ -127,7 +127,7 @@
                     "control-Network health" { $script:currentPage -eq "Network" }
                     "control-Network activity item" { $script:currentPage -in @("Network", "NetworkActivity") }
                     "control-Network activity period" { $script:currentPage -eq "NetworkActivity" }
-                    "control-Back to Network" { $script:currentPage -in @("NetworkActivity", "NetworkHealth") }
+                    "control-Back to Network" { $script:currentPage -in @("NetworkActivity", "NetworkHealth", "ServiceStatus") }
                     "control-Import from Fing" { $script:currentPage -eq "Tools" }
                     "control-SQL editor" { $script:currentPage -eq "Tools" }
                     "control-SQL query" { $script:currentPage -eq "SqlEditor" }
@@ -149,10 +149,9 @@
                     "control-Monitoring off" { $script:currentPage -eq "NetworkHealth" }
                     "control-Run network diagnostics" { $script:currentPage -eq "NetworkHealth" }
                     "control-Router WAN IPv4 address" { $script:currentPage -eq "NetworkHealth" }
-                    "control-Open service status" { $script:currentPage -eq "NetworkHealth" }
-                    "control-Back to Network health" { $script:currentPage -eq "ServiceStatus" }
+                    "control-Open service status" { $script:currentPage -eq "Network" }
                     "control-Refresh provider reports" { $script:currentPage -eq "ServiceStatus" }
-                    "control-Source pending" { $script:currentPage -eq "ServiceStatus" }
+                    "control-Degraded service" { $script:currentPage -eq "ServiceStatus" }
                     "control-Back to Tools" { $script:currentPage -in @("FingImport", "SqlEditor", "DatabaseBackups", "RoomMap", "RouteMap") }
                     "control-Back to Settings" { $script:currentPage -eq "About" }
                     "control-FingVibe LAN Scanner" { $script:currentPage -eq "About" }

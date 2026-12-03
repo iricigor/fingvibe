@@ -1,0 +1,29 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 778,
+  "category": "validation",
+  "changedBehavior": "Service status becomes a compact provider ledger: one row per provider with consumer and business/infrastructure services side by side, the external-link icon beside each service name, a status line that selects the service for a details panel below the table, All providers/Needs attention filters with an attention summary in the table toolbar, and the Updated time beside Refresh reports. All 12 entries are monitored from official sources: Outlook.com from Microsoft consumer status data, Ring (replacing Amazon.de shopping) from its Statuspage summary, and iCloud and Apple Developer services from Apple's system status data. Network shows Health, Activity and Service status section cards in sidebar order; Service status Back always returns to Network and focuses its card; Network health no longer has a Service status card.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "pr-validation",
+    "native-validation",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Every catalog entry is an official feed, with Ring replacing Amazon.de shopping and no Source pending or Official page only state.",
+    "Outlook.com, Ring, iCloud and Apple Developer parse healthy, incident and missing-data payloads; missing or malformed data is unreadable, never healthy.",
+    "Apple resolved, ended and upcoming events are not incidents; a widespread disruption post is an incident.",
+    "Needs attention keeps whole providers that have an incident or a feed without current data, and the summary counts only those states.",
+    "The wide ledger shows both of a provider's services on one row with the link icon immediately after each service name.",
+    "Selecting a service's status shows its details, source, timestamp and recovery hint below the table.",
+    "Narrow windows stack each provider's services with category labels, keeping links and Refresh reports inside the window.",
+    "Network shows Health, Activity and Service status cards side by side in sidebar order, and the Service status card summarizes the latest retrieval.",
+    "Service status Back returns to Network from the sidebar, Network card and Tools shortcut, restoring focus to its card.",
+    "Network health keeps current health, incident history and diagnostics without a Service status card."
+  ]
+}

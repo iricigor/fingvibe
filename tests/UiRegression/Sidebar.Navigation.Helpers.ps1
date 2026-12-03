@@ -259,7 +259,7 @@ function Test-SidebarToolSubtabs {
     foreach ($entry in @(
         @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage"; Back = "Back to Network"; Return = "NetworkNavItem" },
         @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll"; Back = "Back to Network"; Return = "NetworkNavItem" },
-        @{ Id = "ServiceStatusToolNavItem"; Page = "ServiceStatusScroll"; Back = "Back to Network health"; Return = "NetworkHealthToolNavItem" }
+        @{ Id = "ServiceStatusToolNavItem"; Page = "ServiceStatusScroll"; Back = "Back to Network"; Return = "NetworkNavItem" }
     )) {
         (Find-SidebarElement AutomationId $entry.Id).GetCurrentPattern(
             [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()

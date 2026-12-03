@@ -211,7 +211,7 @@
     }
     foreach ($serviceStatusOwner in @("src\FingVibe.App\Tools\ServiceStatusPage.xaml", "src\FingVibe.App\Tools\ServiceStatusPage.xaml.cs",
         "src\FingVibe.Core\Networking\ServiceStatusPresentation.cs")) {
-        Test-Change @{ $serviceStatusOwner = "changed" } @("Devices", "Tools", "NetworkHealth", "ServiceStatus") "Service status owner: $serviceStatusOwner"
+        Test-Change @{ $serviceStatusOwner = "changed" } @("Devices", "Network", "Tools", "NetworkHealth", "ServiceStatus") "Service status owner: $serviceStatusOwner"
     }
     & {
         # Renames are diffed with --no-renames, so the pre-rename page arrives as a deleted path.
@@ -244,7 +244,7 @@
         @("Devices", "Overview", "Network", "NetworkActivity", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomMap", "FingImport", "SqlEditor", "RoomDetails") "Inventory surfaces"
     $viewScenarios = @{
         OverviewPageView = @("Devices", "Overview")
-        NetworkPageView = @("Devices", "Network", "NetworkActivity", "NetworkHealth")
+        NetworkPageView = @("Devices", "Network", "NetworkActivity", "NetworkHealth", "ServiceStatus")
         NetworkActivityPageView = @("Devices", "NetworkActivity")
         DevicesPageView = @("Devices", "Settings", "DevicesEmpty")
         DeviceDetailsPageView = @("Devices", "DeviceDetails", "DeviceHistory")
