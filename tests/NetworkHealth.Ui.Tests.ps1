@@ -264,7 +264,8 @@ function Test-ServiceStatusTextContrast([string] $Mode) {
     $bitmap = [System.Drawing.Bitmap]::new($path)
     try {
         $window = Get-UiReviewWindowBounds $process.MainWindowHandle
-        foreach ($id in @("ServiceStatusReport-microsoft-outlook", "ServiceStatusReport-github-actions", "ServiceStatusReport-microsoft-azure")) {
+        # Rows near the top stay visible at every tested window height; Google Cloud covers the colored incident text.
+        foreach ($id in @("ServiceStatusReport-microsoft-outlook", "ServiceStatusReport-microsoft-azure", "ServiceStatusReport-google-cloud")) {
             $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                 [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
             if (-not $element -or $element.Current.IsOffscreen) { throw "$Mode Service status text is not visible: $id." }
