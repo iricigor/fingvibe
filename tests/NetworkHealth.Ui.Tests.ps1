@@ -611,15 +611,19 @@ try {
         if ($ScreenshotDirectory) {
             Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-health-peer-$mode.png")
         }
-            Open-ServiceStatusFromNetwork
+        Open-ServiceStatusFromNetwork
         Test-ServiceStatusTextContrast $mode
         if ($ScreenshotDirectory) {
             Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "service-status-$mode.png")
         }
-            Invoke-Control "Back to Network"
+        Invoke-Control "Back to Network"
     }
-    # Service status now returns to Network; the following checks measure the Network health diagram.
+    # Service status now returns to Network; the following checks measure the Network health diagram after the same
+    # diagnostics run the enlarged-text check uses, so both peer measurements compare the same state.
     Select-Page "Health"
+    Show-Controls @("Selected peer")
+    Invoke-Control "Run network diagnostics"
+    $null = Find-Control "Selected LAN peer: 192.0.2.42; Responded - 3 ms" ([System.Windows.Automation.ControlType]::Text)
     if ($env:GITHUB_ACTIONS -eq "true") {
         if (-not ("SidebarReviewKeyboard" -as [type])) {
             . (Join-Path $PSScriptRoot "UiRegression\Sidebar.Controls.Helpers.ps1")
