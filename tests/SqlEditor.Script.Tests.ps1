@@ -6,7 +6,7 @@ $ast = [System.Management.Automation.Language.Parser]::ParseFile(
 if ($parseErrors) { throw ($parseErrors.Message -join "; ") }
 foreach ($name in @(
         "Wait-SqlState", "Wait-SqlControl", "Select-SqlPage", "Select-SqlTools", "Assert-SqlResult", "Stop-SqlApp",
-        "Test-SqlActionBounds", "Show-SqlSchemaPicker", "Send-SqlPickerKeys", "Select-SqlSchemaEndpoint",
+        "Test-SqlActionBounds", "Show-SqlSidebarControl", "Expand-SqlSchemaItem", "Send-SqlPickerKeys",
         "Wait-SqlKeyboardOutcome", "Find-SqlSettingsItem", "Select-SqlSettings",
         "Test-SqlResultWidth", "Format-SqlBounds", "Assert-SqlResultWidth", "Assert-SqlActionLayout")) {
     $definition = $ast.Find({
@@ -168,41 +168,59 @@ Assert-Throws { Wait-SqlControl SqlText -Visible -Enabled } "*Synthetic automati
         ModePage = $null; ShowsAfterSelect = $true; SettingsItem = $null; SettingsPolls = 0; ReadyAfter = 1
         GoneAfter = [int]::MaxValue; Selected = 0; SelectedAtPoll = -1
     }
-    foreach ($pickerId in @("SchemaPicker", "ExamplePicker", "TablePicker")) {
+    foreach ($pickerId in @("ExamplePicker", "SchemaFilter", "SqlSchema-group-history")) {
         $picker = [pscustomobject]@{ Id = $pickerId; Current = [pscustomobject]@{ IsOffscreen = $false; IsEnabled = $true } }
         $picker | Add-Member ScriptMethod SetFocus { $ui.Events.Add("focus:$($this.Id)") }
-        $picker | Add-Member ScriptMethod GetCurrentPattern { throw "Pickers must be driven by keys, not UI Automation patterns." }
+        $picker | Add-Member ScriptMethod GetCurrentPattern {
+            param($PatternId)
+            if ($this.Id -like "SqlSchema-*" -and $PatternId -eq [System.Windows.Automation.ExpandCollapsePattern]::Pattern) {
+                return $ui.ExpansionPattern
+            }
+            throw "Pickers must be driven by keys, not UI Automation patterns."
+        }
         $ui.Pickers[$pickerId] = $picker
     }
     $ui.ExpansionPattern = [pscustomobject]@{ Current = [pscustomobject]@{
         ExpandCollapseState = [System.Windows.Automation.ExpandCollapseState]::Collapsed } }
     $ui.ExpansionPattern | Add-Member ScriptMethod Expand {
         $ui.Events.Add("expand")
-        $ui.Expanded = $true
         $this.Current.ExpandCollapseState = [System.Windows.Automation.ExpandCollapseState]::Expanded
     }
-    $ui.Expander = [pscustomobject]@{}
-    $ui.Expander | Add-Member ScriptMethod GetCurrentPattern {
-        param($PatternId)
-        if ($PatternId -ne [System.Windows.Automation.ExpandCollapsePattern]::Pattern) {
-            throw "The schema expander must be driven through ExpandCollapsePattern."
+    # Each sidebar tab is selected through SelectionItemPattern; the other tab's controls appear after layout.
+    $ui.Tabs = @{}
+    foreach ($tabId in @("SqlSchemaTab", "SqlExamplesTab")) {
+        $selection = [pscustomobject]@{ Id = $tabId; Current = [pscustomobject]@{ IsSelected = ($tabId -eq "SqlSchemaTab") } }
+        $selection | Add-Member ScriptMethod Select {
+            $ui.Events.Add("select:$($this.Id)")
+            foreach ($other in $ui.Tabs.Values) { $other.Selection.Current.IsSelected = $false }
+            $this.Current.IsSelected = $true
+            $ui.LookupsAfterExpand = 0
         }
-        return $ui.ExpansionPattern
+        $tab = [pscustomobject]@{ Selection = $selection }
+        $tab | Add-Member ScriptMethod GetCurrentPattern {
+            param($PatternId)
+            if ($PatternId -ne [System.Windows.Automation.SelectionItemPattern]::Pattern) {
+                throw "Sidebar tabs must be driven through SelectionItemPattern."
+            }
+            return $this.Selection
+        }
+        $ui.Tabs[$tabId] = $tab
     }
 
     function Wait-SqlState([scriptblock] $Predicate, [string] $Description, [int] $Seconds = 10) {
         for ($attempt = 0; $attempt -lt 10; $attempt++) { if (& $Predicate) { return } }
         throw "Timed out waiting for $Description."
     }
-    # Expanded content joins the automation tree only after a later layout pass.
+    # A control on the selected tab joins the automation tree only after a later layout pass.
     function Find-SqlControl([string] $Id, [switch] $Optional) {
         $element = $null
-        if ($Id -eq "SchemaExpander") { $element = $ui.Expander }
+        if ($ui.Tabs.ContainsKey($Id)) { $element = $ui.Tabs[$Id] }
         elseif ($Id -eq "SqlPageScroll") { $element = $ui.Scroll }
         elseif ($Id -eq "TogglePaneButton") { $element = $ui.Toggle }
         elseif ($Id -eq "AppearanceSection") { $element = $ui.ModePage }
         elseif ($ui.Pickers.ContainsKey($Id)) {
-            if ($ui.Expanded) {
+            $owner = if ($Id -eq "ExamplePicker") { "SqlExamplesTab" } else { "SqlSchemaTab" }
+            if ($ui.Tabs[$owner].Selection.Current.IsSelected) {
                 $ui.LookupsAfterExpand++
                 if ($ui.LookupsAfterExpand -gt $ui.LayoutLookups) { $element = $ui.Pickers[$Id] }
             }
@@ -214,38 +232,37 @@ Assert-Throws { Wait-SqlControl SqlText -Visible -Enabled } "*Synthetic automati
     function Invoke-SqlControl([string] $Id) { $ui.Events.Add("invoke:$Id") }
     function Show-UiRegressionScrollTargets {
         param([scriptblock] $GetViewport, [scriptblock] $GetTargets, [scriptblock] $GetWindow, [string] $Description)
-        if ((& $GetViewport).Tag -ne "SqlPageScroll") { throw "Schema controls must be positioned inside the SQL page scroller." }
+        if ((& $GetViewport).Tag -ne "SqlPageScroll") { throw "Sidebar controls must be positioned inside the SQL page scroller." }
         if (-not (& $GetTargets)) { throw "Positioning needs a located target." }
         $ui.Events.Add("scroll:$Description")
     }
     function Focus-SqlWindow { $ui.Events.Add("foreground") }
     function Send-SqlKeys([string] $Keys) { $ui.Events.Add("keys:$Keys") }
 
-    Show-SqlSchemaPicker SchemaPicker
-    Assert-Equal ($ui.Events -join "|") "expand|scroll:SQL schema picker 'SchemaPicker'" "A collapsed expander must be expanded once and its late picker awaited before positioning"
-    Assert-Equal ($ui.LookupsAfterExpand -gt $ui.LayoutLookups) $true "The picker must be awaited until the expanded layout exposes it"
+    Show-SqlSidebarControl ExamplePicker
+    Assert-Equal ($ui.Events -join "|") "select:SqlExamplesTab|scroll:SQL sidebar control 'ExamplePicker'" "An unselected tab must be selected once and its late control awaited before positioning"
+    Assert-Equal ($ui.LookupsAfterExpand -gt $ui.LayoutLookups) $true "The control must be awaited until the selected tab exposes it"
     $ui.Events.Clear()
-    Show-SqlSchemaPicker TablePicker
-    Assert-Equal ($ui.Events -join "|") "scroll:SQL schema picker 'TablePicker'" "An already expanded expander must not be expanded again"
+    Show-SqlSidebarControl ExamplePicker
+    Assert-Equal ($ui.Events -join "|") "scroll:SQL sidebar control 'ExamplePicker'" "An already selected tab must not be selected again"
 
-    $ui.Events.Clear()
-    Select-SqlSchemaEndpoint SchemaPicker -Last
-    Assert-Equal ($ui.Events -join "|") "scroll:SQL schema picker 'SchemaPicker'|foreground|focus:SchemaPicker|keys:{END}" "The last endpoint must be typed into the focused closed picker"
-    $ui.Events.Clear()
-    Select-SqlSchemaEndpoint TablePicker
-    Assert-Equal ($ui.Events -join "|") "scroll:SQL schema picker 'TablePicker'|foreground|focus:TablePicker|keys:{HOME}" "The first endpoint must be typed into the focused closed picker"
     $ui.Events.Clear()
     Send-SqlPickerKeys ExamplePicker "{HOME}{DOWN}"
-    Assert-Equal ($ui.Events -join "|") "scroll:SQL schema picker 'ExamplePicker'|foreground|focus:ExamplePicker|keys:{HOME}{DOWN}" "Example selection must type its keys only after the picker is shown and focused"
+    Assert-Equal ($ui.Events -join "|") "scroll:SQL sidebar control 'ExamplePicker'|foreground|focus:ExamplePicker|keys:{HOME}{DOWN}" "Example selection must type its keys only after the picker is shown and focused"
 
     $ui.Events.Clear()
-    $ui.Expanded = $false
-    $ui.LookupsAfterExpand = 0
-    $ui.LayoutLookups = 1000
-    $ui.ExpansionPattern.Current.ExpandCollapseState = [System.Windows.Automation.ExpandCollapseState]::Collapsed
-    Assert-Throws { Select-SqlSchemaEndpoint SchemaPicker -Last } "Timed out waiting for SQL control 'SchemaPicker' readiness."
-    Assert-Equal ($ui.Events -join "|") "expand" "A picker that never appears must fail before focus or keys are sent"
+    Expand-SqlSchemaItem "SqlSchema-group-history"
+    Assert-Equal ($ui.Events -join "|") "select:SqlSchemaTab|scroll:SQL sidebar control 'SqlSchema-group-history'|expand" "Schema items must be shown on the Schema tab before expanding"
+    $ui.Events.Clear()
+    Expand-SqlSchemaItem "SqlSchema-group-history"
+    Assert-Equal ($ui.Events -join "|") "scroll:SQL sidebar control 'SqlSchema-group-history'" "An expanded schema item must not be expanded again"
 
+    $ui.Events.Clear()
+    $ui.LayoutLookups = 1000
+    $ui.Tabs.SqlSchemaTab.Selection.Current.IsSelected = $false
+    $ui.Tabs.SqlExamplesTab.Selection.Current.IsSelected = $true
+    Assert-Throws { Show-SqlSidebarControl SchemaFilter } "Timed out waiting for SQL control 'SchemaFilter' readiness."
+    Assert-Equal ($ui.Events -join "|") "select:SqlSchemaTab" "A control that never appears must fail before positioning"
     function Get-SqlFocusState { $ui.Events.Add("focus-state"); return "Focused: 'FakePicker'." }
     $ui.Events.Clear()
     Wait-SqlKeyboardOutcome { $true } "synthetic outcome"

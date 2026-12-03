@@ -108,6 +108,21 @@ public sealed class ReleaseUpdateCloseSchedulerTests
     }
 
     [WindowsUpdateFact]
+    public async Task RestoredScheduleWaitsForStartupBackgroundDownload()
+    {
+        using var fixture = new Fixture(download: "slow-short", metered: false);
+        fixture.Store.Save(new ReleaseUpdateSchedule("1.2.130", DateTimeOffset.UtcNow));
+        fixture.Restart();
+
+        await fixture.Session.CheckAsync();
+        await fixture.Scheduler.WaitForIdleAsync();
+
+        Assert.True(fixture.Scheduler.IsReady, fixture.Scheduler.LastError);
+        Assert.True(Assert.IsType<ReleaseUpdateSchedule>(fixture.Store.Load()).IsArmed);
+        Assert.Equal(1, fixture.Review.DownloadCount);
+    }
+
+    [WindowsUpdateFact]
     public async Task NewReleaseSupersedesPendingScheduleAndCancellingClearsIt()
     {
         using var fixture = new Fixture();
@@ -198,27 +213,27 @@ public sealed class ReleaseUpdateCloseSchedulerTests
         public ReleaseUpdateCloseScheduler Scheduler { get; private set; }
         public ReleaseUpdateScheduleStore Store { get; }
 
-        public Fixture(string download = "success", string deployment = "installed")
+        public Fixture(string download = "success", string deployment = "installed", bool metered = true)
         {
             Directory.CreateDirectory(_directory);
             _responsePath = Path.Combine(_directory, "response.json");
             Write("newer", deployment, download,
-                DateTimeOffset.Parse("2026-11-22T10:00:00Z"));
+                DateTimeOffset.Parse("2026-11-22T10:00:00Z"), metered);
             Review = new(_responsePath);
             _http = new(Review.CreateHandler());
             Store = new(Path.Combine(_directory, "update-schedule.json"));
             Session = new(true, "1.2.99", new GitHubReleaseSource(_http, Review).GetLatestAsync, Review);
-            Actions = new(_http, Session, Review);
+            Actions = new(_http, Session, Review, isMeteredOrUnknown: Review.IsMeteredOrUnknown);
             Scheduler = new(Session, Actions, Store, Review);
         }
 
         public void Write(string outcome, string deployment = "installed", string download = "success",
-            DateTimeOffset? now = null)
+            DateTimeOffset? now = null, bool metered = true)
         {
             File.WriteAllText(_responsePath, JsonSerializer.Serialize(new
             {
                 now = (now ?? DateTimeOffset.Parse("2026-11-22T10:00:00Z")).ToString("O"),
-                outcome, deployment, download, metered = true
+                outcome, deployment, download, metered
             }));
         }
 
@@ -228,7 +243,7 @@ public sealed class ReleaseUpdateCloseSchedulerTests
             Actions.Dispose();
             Session.Dispose();
             Session = new(true, "1.2.99", new GitHubReleaseSource(_http, Review).GetLatestAsync, Review);
-            Actions = new(_http, Session, Review);
+            Actions = new(_http, Session, Review, isMeteredOrUnknown: Review.IsMeteredOrUnknown);
             Scheduler = new(Session, Actions, Store, Review);
         }
 

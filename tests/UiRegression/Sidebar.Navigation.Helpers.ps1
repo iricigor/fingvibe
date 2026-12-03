@@ -219,7 +219,7 @@ function Test-SidebarToolSubtabs {
     $tools = (Find-SidebarElement AutomationId ToolsNavItem).Current.BoundingRectangle
     $previous = $null
     foreach ($id in @("SqlEditorToolNavItem", "FingImportToolNavItem", "SpeedTestToolNavItem",
-                      "RoomMapToolNavItem", "DatabaseBackupsToolNavItem")) {
+                      "DatabaseBackupsToolNavItem", "RouteMapToolNavItem")) {
         $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
         if ($bounds.Top -lt $tools.Top + 40 * $scale - $scale -or $bounds.Bottom -gt $tools.Bottom + $scale -or
             ($previous -and $bounds.Top -lt $previous.Bottom - $scale)) {
@@ -241,15 +241,25 @@ function Test-SidebarToolSubtabs {
     $null = Wait-UiRegressionState -Description 'tool card selects its subtab' -Condition { & $selected DatabaseBackupsToolNavItem }
     (Find-SidebarElement Name "Back to Tools").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Wait-UiRegressionState -Description 'Back to Tools selects Tools' -Condition { & $selected ToolsNavItem }
-    (Find-SidebarElement AutomationId RoomMapToolNavItem).GetCurrentPattern(
+    if (Find-SidebarElement AutomationId RoomMapToolNavItem -Optional) {
+        throw "Room map must not be a Tools subtab; it belongs to People & rooms."
+    }
+    Select-SidebarPage 'People & rooms' 'Search people and rooms'
+    (Find-SidebarElement AutomationId RoomMapNavItem).GetCurrentPattern(
         [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-    (Find-SidebarElement Name "Back to Tools").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    $null = Find-SidebarElement AutomationId ToolsLanding
-    $null = Wait-UiRegressionState -Description 'Room map returns to Tools' -Condition { & $selected ToolsNavItem }
+    $null = Find-SidebarElement AutomationId RoomMapPage
+    $null = Wait-UiRegressionState -Description 'Room map subtab selected' -Condition { & $selected RoomMapNavItem }
+    if (Find-SidebarElement AutomationId SqlEditorToolNavItem -Optional) {
+        throw "Tools must not expand for the People & rooms Room map subtab."
+    }
+    (Find-SidebarElement Name "Back to Rooms").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Find-SidebarElement Name 'Search people and rooms'
+    $null = Wait-UiRegressionState -Description 'Room map returns to People & rooms' -Condition { & $selected PeopleRoomsNavItem }
     Select-SidebarPage Network "Public IP address"
     foreach ($entry in @(
-        @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage" },
-        @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll" }
+        @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage"; Back = "Back to Network"; Return = "NetworkNavItem" },
+        @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll"; Back = "Back to Network"; Return = "NetworkNavItem" },
+        @{ Id = "ServiceStatusToolNavItem"; Page = "ServiceStatusScroll"; Back = "Back to Network health"; Return = "NetworkHealthToolNavItem" }
     )) {
         (Find-SidebarElement AutomationId $entry.Id).GetCurrentPattern(
             [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
@@ -260,9 +270,9 @@ function Test-SidebarToolSubtabs {
         if (Find-SidebarElement AutomationId SqlEditorToolNavItem -Optional) {
             throw "Tools must not expand for a Network child."
         }
-        (Find-SidebarElement Name "Back to Network").GetCurrentPattern(
+        (Find-SidebarElement Name $entry.Back).GetCurrentPattern(
             [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-        $null = Wait-UiRegressionState -Description 'Network child returns to Network' -Condition { & $selected NetworkNavItem }
+        $null = Wait-UiRegressionState -Description "Network child $($entry.Id) Back" -Condition { & $selected $entry.Return }
     }
     Select-SidebarPage Devices "Search devices"
     $null = Wait-UiRegressionState -Description 'Tools subtabs hidden after leaving Tools' -Condition {
@@ -351,7 +361,8 @@ function Assert-SidebarFamilyIcons([string] $Name) {
             # Skip the selection pill at the item's left edge, any focus border around it and the label.
             $left = [int]($item.Left - $window.Left + 8 * $scale)
             $right = [int]([Math]::Min($item.Left + 44 * $scale, $item.Right) - $window.Left)
-            $middle = $item.Top - $window.Top + $item.Height / 2
+            # Expanded parent bounds include their children; the icon stays in the 40-DIP header row.
+            $middle = $item.Top - $window.Top + [Math]::Min($item.Height, 40 * $scale) / 2
             $top = [int]($middle - 14 * $scale)
             $bottom = [int]($middle + 14 * $scale)
             $counts = @{}

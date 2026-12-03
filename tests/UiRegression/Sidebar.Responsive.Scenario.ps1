@@ -38,8 +38,15 @@ foreach ($width in @(800, 640)) {
     Resize-SidebarPane @(216)
     Save-SidebarAppearance "sidebar-overlay-$width" -AssertMatchingSolid
     Select-SidebarPage "People & rooms" "Search people and rooms"
-    if ($width -eq 640 -and (Find-SidebarElement AutomationId NavigationResizeGrip -Optional)) {
-        throw "A closed minimal-mode pane must not leave a resize divider over page content."
+    if ($width -eq 640) {
+        # A parent with subtabs keeps the native overlay open so its children remain reachable.
+        Switch-SidebarPane
+        $null = Wait-UiRegressionState -Description 'minimal-mode navigation overlay closed' -Condition {
+            -not (Find-SidebarElement AutomationId NavigationPaneHeading -Optional)
+        }
+        if (Find-SidebarElement AutomationId NavigationResizeGrip -Optional) {
+            throw "A closed minimal-mode pane must not leave a resize divider over page content."
+        }
     }
 }
 Write-Host "Sidebar navigation, expanded/compact/overlay layouts, and matching solid backgrounds in all six themes passed; material captures saved."

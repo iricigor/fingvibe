@@ -8,8 +8,8 @@ You can start with a built-in example without writing a query yourself.
 
 1. Open **Tools > SQL editor**. It starts with the simple **Rooms by name**
    example loaded.
-2. Expand **Schema and examples**.
-3. Under **Examples**, choose an example. Read its level (**Simple**, **Medium**
+2. In the sidebar beside the editor, choose **Examples**.
+3. Choose an example. Read its level (**Simple**, **Medium**
    or **Advanced**), purpose and SQL preview, then choose **Load into editor**.
    Loading never runs the query.
 4. Choose **Run**.
@@ -26,11 +26,16 @@ edit the loaded example.
 [Screenshot sources](screenshots.md).*
 
 A **schema** describes available tables/views and columns.
-Use the **Query-ready views**, listed by friendly name with their exact `r_`
-view names in parentheses. They are more suitable than internal storage tables.
-**Advanced: storage tables** separately lists the supported underlying tables and their
-descriptions. Select a table to see its columns. This does not grant access to
-other database tables or change the editor's read-only limits.
+The sidebar's **Schema** tab lists the **query-ready views** in groups such as
+**People & rooms** and **History**. Expand a view to see what one row means and
+its columns: **KEY** marks columns that identify a row, and an arrow such as
+**→ r_people** shows which view a column joins. Select a view or column name to
+insert it into your query; nothing runs until you choose **Run**. Use
+**Filter views and columns** to find a name quickly. **Storage tables
+(advanced)** separately lists the supported underlying tables; prefer the
+query-ready views. This does not grant access to other database tables or
+change the editor's read-only limits. In narrow windows the sidebar moves below
+the results.
 
 Run and Cancel stay beside the right-aligned status. The result table fills the
 available content width; scroll it horizontally when there are many columns.

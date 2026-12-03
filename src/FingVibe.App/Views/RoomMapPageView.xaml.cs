@@ -667,12 +667,9 @@ public sealed partial class RoomMapPageView : UserControl
         var strip = new ListViewItem
         {
             Width = layout.UnassignedBounds.Width,
-            Height = layout.UnassignedBounds.Height,
             Padding = new Thickness(0),
-            Background = Brush("ControlFillColorSecondaryBrush"),
-            BorderBrush = Brush("ScannerCardBorderBrush"),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
+            BorderThickness = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             VerticalContentAlignment = VerticalAlignment.Top,
             UseSystemFocusVisuals = true,
@@ -709,7 +706,12 @@ public sealed partial class RoomMapPageView : UserControl
             var visibleCount = onlyOnline
                 ? group.Devices.Count(device => device.Device.Status == RoomMapDeviceStatus.Online)
                 : group.Devices.Count;
-            var groupHeader = new StackPanel { Spacing = 2, Width = group.Bounds.Width - 28 };
+            var groupHeader = new StackPanel
+            {
+                Spacing = 2,
+                Width = group.Bounds.Width - 28,
+                Margin = new Thickness(14, 8, 14, 6)
+            };
             var title = new TextBlock
             {
                 Text = $"{group.Name} · {visibleCount} {(visibleCount == 1 ? "device" : "devices")}"
@@ -735,9 +737,27 @@ public sealed partial class RoomMapPageView : UserControl
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = Brush("TextFillColorSecondaryBrush")
             });
-            Canvas.SetLeft(groupHeader, group.Bounds.X + 14);
-            Canvas.SetTop(groupHeader, group.Bounds.Y);
-            RoomMapCanvas.Children.Add(groupHeader);
+            var groupContainer = new ListViewItem
+            {
+                Width = group.Bounds.Width,
+                Height = group.Bounds.Height,
+                Padding = new Thickness(0),
+                Background = Brush("ControlFillColorSecondaryBrush"),
+                BorderBrush = Brush("ScannerCardBorderBrush"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(10),
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                VerticalContentAlignment = VerticalAlignment.Top,
+                IsTabStop = false,
+                Content = groupHeader
+            };
+            AutomationProperties.SetAutomationId(groupContainer,
+                group.IsPersonal ? "RoomMapPersonalContainer" : "RoomMapNonPersonalContainer");
+            AutomationProperties.SetName(groupContainer, group.Name);
+            AutomationProperties.SetLocalizedControlType(groupContainer, "device group");
+            Canvas.SetLeft(groupContainer, group.Bounds.X);
+            Canvas.SetTop(groupContainer, group.Bounds.Y);
+            RoomMapCanvas.Children.Add(groupContainer);
             foreach (var device in group.Devices)
             {
                 AddDevice(device, onlyOnline);

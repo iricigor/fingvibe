@@ -24,9 +24,13 @@ and no measured result is implied. [Screenshot sources](screenshots.md).*
 
 ## Read the measurements
 
-The page has three cards: **Test** (provider, route and data-use notes, status
-and the Start/Cancel buttons), **Live measurement** (the Download and Upload
-gauges, stacked on narrow windows) and **Results** (the completed measurement).
+The page shows the provider (**Cloudflare**, official speed-test engine) with
+**Start test** beside it; **Cancel** appears there while a test runs. Below,
+the larger **Download** gauge shows its value, rating and the test status
+beside the dial. The smaller **Upload** gauge shows its value below it, followed
+by **HTTP latency**. On narrow windows, Upload moves below Download.
+**About this test & privacy** is collapsed by default and holds the route,
+data-use, provisional-estimate and scale notes.
 
 **Download** measures receiving data from the internet.
 **Upload** measures sending data.
@@ -36,7 +40,9 @@ Both are shown in **Mbps**: megabits per second, not megabytes per second.
 It is different from a LAN device's ping response.
 
 Gauge values during the run are **provisional** estimates.
-Use the completed result for the final measurement.
+When the test completes, the final results replace them in the same place and
+the needles stay at the final values until you start another test or leave the
+page. A cancelled or failed run clears the gauges.
 The gauge scale is logarithmic from **1 Mbps** to **10 Gbps**: each labeled
 mark (1 Mbps, 10, 100, 1 Gbps, 10 Gbps) is 10 times the previous one, with
 smaller marks at 2 and 5. Readings outside that range rest at the end of the

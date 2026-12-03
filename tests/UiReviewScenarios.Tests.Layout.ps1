@@ -273,22 +273,30 @@
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
     $shellCode = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
     if (($toolSubtabs -join ";") -cne ("SQL editor=Tool:SqlEditor;Import from Fing=Tool:FingImport;Speed test=Tool:SpeedTest;" +
-            "Room map=Tool:RoomMap;Database backups=Tool:DatabaseBackups;Route map=Tool:RouteMap") -or
-        $navigation.SelectSingleNode(".//*[local-name()='NavigationViewItem' and @Tag='RoomMap']") -or
+            "Database backups=Tool:DatabaseBackups;Route map=Tool:RouteMap") -or
+        -not $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='PeopleRoomsNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='RoomMap' and @Content='Room map']") -or
         $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
         $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
-        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 2 -or
-        $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.Tools\)' -or
+        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 3 -or
+        $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.PeopleRooms\)' -or
+        $shellCode -notmatch 'PeopleRoomsNavItem\.IsExpanded = peopleRoomsLocation' -or
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
-        throw "Tools must expose its six tools, excluding Network health, and preserve Room map origin and contextual expansion."
+        throw "Tools must expose its five native tools; Room map is a People & rooms subtab; contextual expansion is preserved."
+    }
+    # Sub-items are more compact than their parents (#776).
+    foreach ($subItem in @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']"))) {
+        $height = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemOnLeftMinHeight']")
+        if (-not $height -or [double]$height.InnerText -ge 40) {
+            throw "Sidebar sub-item '$($subItem.GetAttribute('Content'))' must use a compact row height below the 40-DIP parents."
+        }
     }
     $networkItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkNavItem']")
     $networkSubtabs = @($networkItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*") |
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
-    if (($networkSubtabs -join ";") -cne "Health=Tool:NetworkHealth;Activity=NetworkActivity" -or
+    if (($networkSubtabs -join ";") -cne "Health=Tool:NetworkHealth;Activity=NetworkActivity;Service status=Tool:ServiceStatus" -or
         $shellCode -notmatch 'NetworkNavItem\.IsExpanded = networkLocation' -or
         $shellCode -notmatch 'NetworkActivityPage.SetActivityActive\(page == NetworkActivityPage\)') {
-        throw "Network must show Health before Activity, preserving their destinations, contextual expansion and Activity-only loading."
+        throw "Network must show Health, Activity and Service status, preserving their destinations, contextual expansion and Activity-only loading."
     }
     if ($ribbonArea.ParentNode -ne $rootGrid -or $navigation.ParentNode -ne $rootGrid -or
         $rootGrid.LastChild -ne $ribbonArea) {
@@ -444,14 +452,19 @@
         throw "Tools must keep its fixed landing grid while exposing the body ScrollViewer as the ToolsLanding automation and ScrollPattern peer."
     }
     $landing = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsLandingGrid']")
+    $shortcuts = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsShortcutsGrid']")
+    $separator = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsSectionSeparator']")
     $landingColumns = $landing.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*")
-    $cards = @($landing.SelectNodes("./*[local-name()='Button']"))
+    $cards = @($landing.SelectNodes("./*[local-name()='Button']")) + @($shortcuts.SelectNodes("./*[local-name()='Button']"))
     if ($landing.LocalName -cne "Grid" -or $landingColumns.Count -ne 2 -or
-        @($landingColumns | Where-Object { $_.GetAttribute("Width") -cne "*" }).Count -ne 0) {
-        throw "Tools cards must share two equal-width grid columns."
+        @($landingColumns | Where-Object { $_.GetAttribute("Width") -cne "*" }).Count -ne 0 -or
+        -not $separator -or -not [object]::ReferenceEquals($separator.PreviousSibling, $landing) -or
+        -not [object]::ReferenceEquals($separator.NextSibling, $shortcuts)) {
+        throw "Tools cards must share two equal-width grid columns, with a separator between native tools and shortcuts."
     }
     Assert-Equal @($cards | ForEach-Object { $_.GetAttribute("x:Name") }) `
-        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "RoomMapCard", "DatabaseBackupsCard", "RouteMapCard") `
+        @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "DatabaseBackupsCard", "RouteMapCard",
+          "RoomMapCard", "NetworkHealthShortcutCard", "ServiceStatusShortcutCard") `
         "Tools visual and keyboard row order"
     foreach ($card in $cards) {
         if ($card.GetAttribute("Grid.ColumnSpan") -notin @("", "1") -or
@@ -486,7 +499,7 @@
         @{ Path = "Views\OverviewPageView.xaml"; Headings = @("Network", "Network setup") },
         @{ Path = "Views\NetworkPageView.xaml"; Headings = @("NetworkIdentityText", "Network health", "Device activity") },
         @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity") },
-        @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("People", "Rooms") },
+        @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("Rooms", "People") },
         @{ Path = "Views\PersonDetailsPageView.xaml"; Headings = @("Equipment activity") },
         @{ Path = "Views\RoomDetailsPageView.xaml"; Headings = @("Assigned devices") }
     )) {
@@ -573,12 +586,12 @@
         throw "Release notes must be a collapsed expander below Update now, using page scrolling, plain text and one explicit GitHub link."
     }
     # #689: content cards on the tool pages start with the shared H4 card heading used by Device Details (#578).
+    # Speed test (#776) uses a gauge-first layout without card headings; SpeedTest.Ui.Tests.ps1 owns its structure.
     foreach ($toolPage in @(
         @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Incident history", "Network path and status",
             "Detailed checkpoint diagnostics", "Traceroute", "Connection and checks")
             # The live health state and the Service status entry tile keep their own status and page-icon treatments.
             Excluded = @("CurrentHealthCard", "ServiceStatusEntryCard") },
-        @{ Path = "Tools\SpeedTestPage.xaml"; Headings = @("Test", "Live measurement", "Results") },
         @{ Path = "Tools\FingImportPage.xaml"; Headings = @("1   Choose a file", "2   Analysis", "3   Changes and conflicts") },
         @{ Path = "Tools\AboutPage.xaml"; Headings = @("FingVibe LAN Scanner", "Updates") }
     )) {

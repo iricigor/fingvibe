@@ -294,7 +294,7 @@ function Show-UiReviewCaptureScenario {
         $null = Assert-VisibleUiReviewElement -Value "SQL query"
         $null = Assert-VisibleUiReviewElement -Value "Run SQL query"
         $null = Assert-VisibleUiReviewElement -Value "Cancel SQL query"
-        $null = Find-WebDriverElement -Using name -Value "Schema and examples"
+        $null = Find-WebDriverElement -Using name -Value "Filter views and columns"
     }
     elseif ($Scenario -eq "DatabaseBackups") {
         $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//Button[@Name='Database backups']"

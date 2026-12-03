@@ -353,8 +353,24 @@
                                     Style="{ThemeResource SidebarNetworkIconStyle}" />
                     </NavigationViewItem.Icon>
                     <NavigationViewItem.MenuItems>
-                        <NavigationViewItem x:Name="NetworkHealthToolNavItem" Content="Health" Tag="Tool:NetworkHealth" />
-                        <NavigationViewItem x:Name="NetworkActivityNavItem" Content="Activity" Tag="NetworkActivity" />
+                        <NavigationViewItem x:Name="NetworkHealthToolNavItem" Content="Health" Tag="Tool:NetworkHealth">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                        <NavigationViewItem x:Name="NetworkActivityNavItem" Content="Activity" Tag="NetworkActivity">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                        <NavigationViewItem x:Name="ServiceStatusToolNavItem" Content="Service status" Tag="Tool:ServiceStatus">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="DevicesNavItem" Content="Devices" Tag="Devices">
@@ -374,6 +390,14 @@
                         <BitmapIcon UriSource="ms-appx:///Assets/PageIcons/people-rooms-mono-48.png"
                                     Style="{ThemeResource SidebarPeopleRoomsIconStyle}" />
                     </NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="RoomMapNavItem" Content="Room map" Tag="RoomMap">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                    </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
                 <!-- Tools subtabs show only while Tools or one of its tools is open (MainWindow.xaml.cs). -->
                 <NavigationViewItem x:Name="ToolsNavItem" Content="Tools" Tag="Tools">
@@ -385,12 +409,36 @@
                                     Style="{ThemeResource SidebarToolsIconStyle}" />
                     </NavigationViewItem.Icon>
                     <NavigationViewItem.MenuItems>
-                        <NavigationViewItem x:Name="SqlEditorToolNavItem" Content="SQL editor" Tag="Tool:SqlEditor" />
-                        <NavigationViewItem x:Name="FingImportToolNavItem" Content="Import from Fing" Tag="Tool:FingImport" />
-                        <NavigationViewItem x:Name="SpeedTestToolNavItem" Content="Speed test" Tag="Tool:SpeedTest" />
-                        <NavigationViewItem x:Name="RoomMapToolNavItem" Content="Room map" Tag="Tool:RoomMap" />
-                        <NavigationViewItem x:Name="DatabaseBackupsToolNavItem" Content="Database backups" Tag="Tool:DatabaseBackups" />
-                        <NavigationViewItem x:Name="RouteMapToolNavItem" Content="Route map" Tag="Tool:RouteMap" />
+                        <NavigationViewItem x:Name="SqlEditorToolNavItem" Content="SQL editor" Tag="Tool:SqlEditor">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                        <NavigationViewItem x:Name="FingImportToolNavItem" Content="Import from Fing" Tag="Tool:FingImport">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                        <NavigationViewItem x:Name="SpeedTestToolNavItem" Content="Speed test" Tag="Tool:SpeedTest">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                        <NavigationViewItem x:Name="DatabaseBackupsToolNavItem" Content="Database backups" Tag="Tool:DatabaseBackups">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                        <NavigationViewItem x:Name="RouteMapToolNavItem" Content="Route map" Tag="Tool:RouteMap">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
             </NavigationView.MenuItems>

@@ -51,6 +51,113 @@
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
+            <!-- Rooms lead (#776); the Room map link sits just above them. -->
+            <HyperlinkButton x:Name="ViewRoomMapButton" Content="View room map"
+                             AutomationProperties.AutomationId="ViewRoomMapButton"
+                             AutomationProperties.Name="View room map"
+                             Click="RoomMapButton_Click" />
+            <Border x:Name="RoomsTableBorder" Style="{StaticResource ScannerSummaryCardStyle}" Padding="0">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeadingBandStyle}" Margin="0" Padding="12,10">
+                    <Grid x:Name="RoomsHeadingRow" Style="{StaticResource CardHeadingRowStyle}"
+                          SizeChanged="RoomsHeadingRow_SizeChanged">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <FontIcon Glyph="&#xE80F;" Style="{StaticResource CardHeadingIconStyle}" />
+                        <TextBlock Grid.Column="1" Text="Rooms" Style="{StaticResource CardHeadingTextStyle}" />
+                        <TextBlock x:Name="RoomsCountText" Grid.Column="2" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <!-- Room-wide actions share the heading; they wrap beneath it when the row cannot hold them. -->
+                        <StackPanel x:Name="RoomsActions" Grid.Column="3" Orientation="Horizontal" Spacing="8"
+                                    VerticalAlignment="Center">
+                            <Button x:Name="AddRoomButton" Content="Add room"
+                                    VerticalAlignment="Center" Click="AddRoomButton_Click" />
+                        </StackPanel>
+                    </Grid>
+                    </Border>
+                    <TextBlock x:Name="RoomsStatusText" Visibility="Collapsed" Margin="12,0,12,8" TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <Grid x:Name="RoomsColumnHeaders" Padding="12,8" Background="{ThemeResource ScannerHeaderBackgroundBrush}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Short name" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="Devices" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="3" Text="Responding devices" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" />
+                        <!-- Reserves the row actions button width, including text scaling, so the headers share row columns. -->
+                        <Button Grid.Column="4" Style="{StaticResource PeopleRoomsActionsButtonStyle}" Opacity="0"
+                                IsHitTestVisible="False" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+                            <FontIcon Glyph="&#xE712;" FontSize="16" />
+                        </Button>
+                    </Grid>
+                    <ListView x:Name="RoomsList" ItemContainerStyle="{StaticResource PeopleRoomsListItemStyle}" IsItemClickEnabled="True"
+                              ItemClick="RoomsList_ItemClick" AutomationProperties.Name="Rooms">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:ManagedRoomListRow">
+                                <Grid Padding="12,4" MinHeight="36">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="{ThemeResource PeopleRoomsBadgeBackgroundBrush}" CornerRadius="999"
+                                            Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Room.ShortName}" FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource PeopleRoomsBadgeForegroundBrush}"
+                                                   FontFamily="Segoe UI Emoji" />
+                                    </Border>
+                                    <Grid Grid.Column="1" ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <local:RoomIcon IconId="{x:Bind Room.IconId}" FontSize="16"
+                                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                                  VerticalAlignment="Center"
+                                                  AutomationProperties.AccessibilityView="Raw" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Room.Name}" TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Grid.Column="2" Text="{x:Bind DeviceCountText}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="3" Text="{x:Bind RespondedCountText}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="4" Tag="{x:Bind Room.Id}"
+                                            Style="{StaticResource PeopleRoomsActionsButtonStyle}"
+                                            AutomationProperties.Name="{x:Bind ActionsLabel}"
+                                            ToolTipService.ToolTip="More actions"
+                                            Click="RoomActionsButton_Click">
+                                        <FontIcon Glyph="&#xE712;" FontSize="16" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <StackPanel x:Name="RoomsEmptyState" Spacing="8" HorizontalAlignment="Center"
+                                Margin="12,12,12,24" Visibility="Collapsed">
+                        <TextBlock x:Name="RoomsEmptyText" Text="No rooms yet" FontSize="20"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="Add rooms to record manually assigned device locations."
+                                   TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <Border x:Name="PeopleTableBorder" Style="{StaticResource ScannerSummaryCardStyle}" Padding="0">
                 <StackPanel>
                     <Border Style="{StaticResource CardHeadingBandStyle}" Margin="0" Padding="12,10">
@@ -138,113 +245,6 @@
                         <TextBlock x:Name="PeopleEmptyText" Text="No people yet" FontSize="20"
                                    FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" />
                         <TextBlock Text="Add people to assign devices to the people who use them."
-                                   TextWrapping="Wrap" TextAlignment="Center"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
-            <Border x:Name="RoomsTableBorder" Style="{StaticResource ScannerSummaryCardStyle}" Padding="0">
-                <StackPanel>
-                    <Border Style="{StaticResource CardHeadingBandStyle}" Margin="0" Padding="12,10">
-                    <Grid x:Name="RoomsHeadingRow" Style="{StaticResource CardHeadingRowStyle}"
-                          SizeChanged="RoomsHeadingRow_SizeChanged">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <FontIcon Glyph="&#xE80F;" Style="{StaticResource CardHeadingIconStyle}" />
-                        <TextBlock Grid.Column="1" Text="Rooms" Style="{StaticResource CardHeadingTextStyle}" />
-                        <TextBlock x:Name="RoomsCountText" Grid.Column="2" VerticalAlignment="Center"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <!-- Room-wide actions share the heading; they wrap beneath it when the row cannot hold them. -->
-                        <StackPanel x:Name="RoomsActions" Grid.Column="3" Orientation="Horizontal" Spacing="8"
-                                    VerticalAlignment="Center">
-                            <HyperlinkButton x:Name="ViewRoomMapButton" Content="View room map"
-                                             VerticalAlignment="Center"
-                                             AutomationProperties.AutomationId="ViewRoomMapButton"
-                                             AutomationProperties.Name="View room map"
-                                             Click="RoomMapButton_Click" />
-                            <Button x:Name="AddRoomButton" Content="Add room"
-                                    VerticalAlignment="Center" Click="AddRoomButton_Click" />
-                        </StackPanel>
-                    </Grid>
-                    </Border>
-                    <TextBlock x:Name="RoomsStatusText" Visibility="Collapsed" Margin="12,0,12,8" TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <Grid x:Name="RoomsColumnHeaders" Padding="12,8" Background="{ThemeResource ScannerHeaderBackgroundBrush}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="96" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="130" />
-                            <ColumnDefinition Width="160" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Short name" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Text="Devices" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="Responding devices" FontWeight="SemiBold" VerticalAlignment="Center"
-                                   TextWrapping="Wrap" />
-                        <!-- Reserves the row actions button width, including text scaling, so the headers share row columns. -->
-                        <Button Grid.Column="4" Style="{StaticResource PeopleRoomsActionsButtonStyle}" Opacity="0"
-                                IsHitTestVisible="False" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
-                            <FontIcon Glyph="&#xE712;" FontSize="16" />
-                        </Button>
-                    </Grid>
-                    <ListView x:Name="RoomsList" ItemContainerStyle="{StaticResource PeopleRoomsListItemStyle}" IsItemClickEnabled="True"
-                              ItemClick="RoomsList_ItemClick" AutomationProperties.Name="Rooms">
-                        <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="local:ManagedRoomListRow">
-                                <Grid Padding="12,4" MinHeight="36">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="96" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="130" />
-                                        <ColumnDefinition Width="160" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource PeopleRoomsBadgeBackgroundBrush}" CornerRadius="999"
-                                            Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind Room.ShortName}" FontWeight="SemiBold"
-                                                   Foreground="{ThemeResource PeopleRoomsBadgeForegroundBrush}"
-                                                   FontFamily="Segoe UI Emoji" />
-                                    </Border>
-                                    <Grid Grid.Column="1" ColumnSpacing="8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <local:RoomIcon IconId="{x:Bind Room.IconId}" FontSize="16"
-                                                  Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                                  VerticalAlignment="Center"
-                                                  AutomationProperties.AccessibilityView="Raw" />
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Room.Name}" TextTrimming="CharacterEllipsis"
-                                                   VerticalAlignment="Center" />
-                                    </Grid>
-                                    <TextBlock Grid.Column="2" Text="{x:Bind DeviceCountText}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="3" Text="{x:Bind RespondedCountText}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="4" Tag="{x:Bind Room.Id}"
-                                            Style="{StaticResource PeopleRoomsActionsButtonStyle}"
-                                            AutomationProperties.Name="{x:Bind ActionsLabel}"
-                                            ToolTipService.ToolTip="More actions"
-                                            Click="RoomActionsButton_Click">
-                                        <FontIcon Glyph="&#xE712;" FontSize="16" />
-                                    </Button>
-                                </Grid>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-                    <StackPanel x:Name="RoomsEmptyState" Spacing="8" HorizontalAlignment="Center"
-                                Margin="12,12,12,24" Visibility="Collapsed">
-                        <TextBlock x:Name="RoomsEmptyText" Text="No rooms yet" FontSize="20"
-                                   FontWeight="SemiBold" HorizontalAlignment="Center" TextWrapping="Wrap" />
-                        <TextBlock Text="Add rooms to record manually assigned device locations."
                                    TextWrapping="Wrap" TextAlignment="Center"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>

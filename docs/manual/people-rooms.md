@@ -121,11 +121,12 @@ device with no local scan evidence. Online devices have no extra status icon.
 The existing colors remain, but status does not depend on color alone. Hover
 for the full name and status; screen readers also announce both.
 
-Open **People & rooms**, then choose **View room map** beside **Add room** in
-the **Rooms** heading. You can also open the same page from the **Room map** card in
-**Tools**, or from the **Network path and status** section in
-**Network health**. **Back** returns to the page where you opened the map
-and names it, even after you visit a room or device from the map.
+Open **People & rooms**, then choose **View room map** above the **Rooms**
+section, or choose **Room map** under **People & rooms** in the menu. You can
+also open the same page from the **Room map** shortcut card in **Tools**, or from
+the **Network path and status** section in **Network health**. **Back** returns
+to the page where you opened the map and names it, even after you visit a room
+or device from the map.
 
 [![Room map with three populated rooms, Home router as gateway, a highlighted linked Workstation and two unassigned devices](../screenshots/manual/room-map.png)](../screenshots/manual/room-map.png)
 
@@ -136,7 +137,9 @@ Workstation's Ethernet and Wi-Fi MACs count once; its highlight identifies
 
 The map includes all saved rooms, their assigned devices, and a separate
 **No room assigned** area. Empty saved rooms remain visible.
-The no-room area has two groups: **Personal devices** have a saved Person
+At the bottom of the map, the no-room area has two separate, equal-width
+containers side by side, with Personal devices on the left and Non-personal
+devices on the right. **Personal devices** have a saved Person
 assignment; **Non-personal devices** do not. This grouping does not use the
 inferred Personal usage category or imply physical presence. Each group shows
 its visible count and explains empty or online-filtered states. **Only online**

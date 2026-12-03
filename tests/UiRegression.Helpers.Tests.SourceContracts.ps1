@@ -4,6 +4,8 @@
         @{ File = 'DeviceScanHistory.Ui.Tests.Shared.ps1'; Function = 'Find-HistoryDeviceRow' },
         @{ File = 'DatabaseBackups.Ui.Tests.ps1'; Function = 'Expand-BackupCopies' },
         @{ File = 'DeviceLinking.Ui.Tests.ps1'; Function = 'Invoke-LinkPeerAction' },
+        @{ File = 'DeviceLinking.Ui.Tests.ps1'; Function = 'Select-LinkDeviceTypeChoice' },
+        @{ File = 'DeviceDiscovery.Ui.Tests.ps1'; Function = 'Set-DevicePickerChoice' },
         @{ File = 'DeviceLinking.Ui.Tests.ps1'; Function = 'Open-LinkDevice' })) {
         $errors = $null
         $ast = [Management.Automation.Language.Parser]::ParseFile(
@@ -40,6 +42,33 @@
         Assert-RegressionFailure {
             Invoke-LinkPeerAction -GetElement { 'peer' } -Action { throw 'unexpected action failure' } -Description 'bad action'
         } 'unexpected action failure'
+        & {
+            $pickerState = @{ Positioned = $false; Selected = $false; Focused = $false }
+            $pattern = [pscustomobject]@{}
+            $pattern | Add-Member ScriptMethod Select {
+                if (-not $pickerState.Positioned) { throw 'Cannot select a tile outside its picker viewport.' }
+                $pickerState.Selected = $true
+            }
+            $tile = [pscustomobject]@{}
+            $tile | Add-Member ScriptMethod GetCurrentPattern { param($Id) return $pattern }
+            $tile | Add-Member ScriptMethod SetFocus { $pickerState.Focused = $true }
+            function Find-Link([string] $Id, [switch] $Optional) {
+                switch ($Id) {
+                    DeviceTypeViewport { return 'picker viewport' }
+                    DeviceTypeOption-Thermostat { return $tile }
+                    default { throw "Unexpected picker target '$Id'." }
+                }
+            }
+            function Show-UiRegressionScrollTargets {
+                param($Description, $GetViewport, $GetWindow, $GetTargets)
+                Assert-Regression ((& $GetViewport) -eq 'picker viewport' -and (& $GetTargets) -eq $tile) `
+                    'Large-text choices must be positioned inside their own picker, not Device Details.'
+                $pickerState.Positioned = $true
+            }
+            Select-LinkDeviceTypeChoice Thermostat
+            Assert-Regression ($pickerState.Positioned -and $pickerState.Selected -and $pickerState.Focused) `
+                'Picker selection must reveal its target before selecting and focusing it.'
+        }
         function Show-LinkDevices([string] $Search) {}
         $state = @{ Rows = 0; Focused = 0 }
         $row = [pscustomobject]@{}
@@ -72,6 +101,92 @@
             if ($result) { return $result }
         }
         throw "Timed out waiting for $Description."
+    }
+    & {
+        $pickerState = @{ Reads = 0; Selected = $false; Focused = $false }
+        $fakeDiscoverySearchPattern = [pscustomobject]@{}
+        $fakeDiscoverySearchPattern | Add-Member ScriptMethod SetValue { param($Value) }
+        $fakeDiscoverySearch = [pscustomobject]@{ Current = @{ IsOffscreen = $false } }
+        $fakeDiscoverySearch | Add-Member ScriptMethod GetCurrentPattern { param($Pattern) return $fakeDiscoverySearchPattern }
+        $fakeDiscoveryTilePattern = [pscustomobject]@{}
+        $fakeDiscoveryTilePattern | Add-Member ScriptMethod Select {
+            if ($pickerState.Reads -eq 2) { throw [System.Windows.Automation.ElementNotAvailableException]::new() }
+            $pickerState.Selected = $true
+        }
+        $fakeDiscoveryTile = [pscustomobject]@{}
+        $fakeDiscoveryTile | Add-Member ScriptMethod GetCurrentPattern { param($Pattern) return $fakeDiscoveryTilePattern }
+        $fakeDiscoveryTile | Add-Member ScriptMethod SetFocus { $pickerState.Focused = $true }
+        function Invoke-DevicePickerAction([string] $Id) {}
+        function Find-DiscoveryControl([string] $Id, [switch] $Optional) {
+            switch ($Id) {
+                DeviceIconSearch { return $fakeDiscoverySearch }
+                DeviceIconStatus { return [pscustomobject]@{ Current = @{ Name = '1 choice. Selected: Bolt.' } } }
+                'DeviceIconOption-fa-solid:bolt' {
+                    $pickerState.Reads++
+                    if ($pickerState.Reads -gt 1) { return $fakeDiscoveryTile }
+                }
+                default { throw "Unexpected discovery target '$Id'." }
+            }
+        }
+        function Wait-DiscoveryState([scriptblock] $Predicate, [string] $Description) {
+            foreach ($attempt in 1..4) {
+                if (& $Predicate) {
+                    if ($Description -like '*filtered option*') { throw 'picker focused' }
+                    return
+                }
+            }
+            throw "Timed out waiting for $Description."
+        }
+        Assert-RegressionFailure { Set-DevicePickerChoice DeviceIcon Bolt 'fa-solid:bolt' } 'picker focused'
+        Assert-Regression ($pickerState.Reads -eq 3 -and $pickerState.Selected -and $pickerState.Focused) `
+            'Discovery must select and focus the exact filtered peer within the wait, retrying recycled containers.'
+    }
+    & {
+        $routeAst = [Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PSScriptRoot 'RouteMap.Ui.Tests.ps1'), [ref]$null, [ref]$null)
+        $trace = $routeAst.Find({
+            param($node)
+            $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Start-RouteTrace'
+        }, $true)
+        Invoke-Expression ($trace.Extent.Text.Replace(
+            '[System.Windows.Forms.SendKeys]::SendWait(', 'Send-RouteTestKeys (').Replace(
+            '[SidebarReviewKeyboard]::Tap(0x0D)', 'Send-RouteTestEnter'))
+        $routeState = @{ Focused = $false; Committed = $false; Suggestions = $true; Invoked = 0; Entered = 0 }
+        $value = [pscustomobject]@{ Current = @{ Value = '' } }
+        $value | Add-Member ScriptMethod SetValue {
+            param($Text)
+            throw 'Inner ValuePattern bypasses the AutoSuggestBox user-input snapshot.'
+        }
+        $edit = [pscustomobject]@{ Current = @{ HasKeyboardFocus = $false } }
+        $edit | Add-Member ScriptMethod SetFocus {
+            $this.Current.HasKeyboardFocus = $true
+            $routeState.Focused = $true
+        }
+        $edit | Add-Member ScriptMethod GetCurrentPattern { param($Pattern) return $value }
+        function Get-RouteRequest { return 7 }
+        function Get-RouteDestinationEdit { return $edit }
+        function Get-RouteSuggestionItems { if ($routeState.Suggestions) { return 'stale suggestion' } }
+        function Find-RouteElement { param($Property, $Value) return 'Trace button' }
+        function Send-RouteTestKeys([string] $Keys) {
+            if (-not $routeState.Focused) { throw 'The route editor must receive focus before changing its text.' }
+            switch ($Keys) {
+                '^a' { $value.Current.Value = ''; $routeState.Committed = $false }
+                '{ESC}' { $routeState.Suggestions = $false; $routeState.Committed = $true }
+                default { $value.Current.Value = $Keys; $routeState.Suggestions = $true }
+            }
+        }
+        function Send-RouteTestEnter {
+            if (-not $routeState.Committed) { throw 'Enter would choose a stale suggestion.' }
+            $routeState.Entered++
+        }
+        function Invoke-RouteElement($Element) {
+            if (-not $routeState.Committed) { throw 'Trace would read an uncommitted destination.' }
+            $routeState.Invoked++
+        }
+        Assert-Regression ((Start-RouteTrace 'www.rediris.es') -eq 7) 'Trace must retain its prior request token.'
+        Assert-Regression ((Start-RouteTrace 'unreachable.example.net' -UseEnter) -eq 7) 'Enter must retain its prior request token.'
+        Assert-Regression ($routeState.Invoked -eq 1 -and $routeState.Entered -eq 1) `
+            'Button and Enter paths must dismiss stale suggestions after committing the focused edit.'
     }
     & {
         $state = @{ Polls = 0; Available = $true }

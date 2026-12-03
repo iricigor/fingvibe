@@ -4,29 +4,44 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-# The fixed header stays above the scrolling body, which shows only the Test, Live measurement and Results cards, in that order.
+# #776: the fixed header stays above a gauge-first body: provider and actions, the larger Download card beside the
+# compact Upload and latency column, then a collapsed About expander holding the explanatory text.
 $speedDocument = [System.Xml.XmlDocument]::new()
 $speedDocument.Load((Join-Path $PSScriptRoot '..\src\FingVibe.App\Tools\SpeedTestPage.xaml'))
 $xamlNamespace = 'http://schemas.microsoft.com/winfx/2006/xaml'
 $speedScroll = $speedDocument.SelectSingleNode("//*[local-name()='ScrollViewer']")
 $pageChildren = @($speedDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*"))
-$cardNames = @($pageChildren | ForEach-Object { $_.GetAttribute('Name', $xamlNamespace) })
+$sectionNames = @($pageChildren | ForEach-Object { $_.GetAttribute('Name', $xamlNamespace) })
 if (-not $speedScroll -or $speedScroll.PreviousSibling.LocalName -ne 'Grid' -or
     -not $speedScroll.PreviousSibling.SelectSingleNode(".//*[local-name()='PageBackButton' and @Destination='Tools']") -or
-    $pageChildren.Count -ne 3 -or @($pageChildren | Where-Object LocalName -ne 'Border').Count -ne 0 -or
-    ($cardNames -join ',') -ne 'TestCard,LiveMeasurementCard,ResultsCard') {
-    throw 'The Speed test page must keep its header fixed above the Test, Live measurement and Results cards, in order, with no loose paragraphs.'
+    ($sectionNames -join ',') -ne 'ProviderRow,LiveGauges,AboutTestExpander') {
+    throw 'The Speed test page must keep its header fixed above the provider row, gauges and About expander, in order, with no loose paragraphs.'
 }
 foreach ($membership in @(
-    @{ Card = 'TestCard'; Names = @('StatusText', 'TestProgress', 'StartTestButton', 'CancelTestButton') },
-    @{ Card = 'LiveMeasurementCard'; Names = @('LiveGauges', 'DownloadGauge', 'UploadGauge') },
-    @{ Card = 'ResultsCard'; Names = @('DownloadResultText', 'DownloadRatingText', 'UploadResultText', 'UploadRatingText', 'LatencyResultText', 'LocationResultText') })) {
-    $card = $speedDocument.SelectSingleNode("//*[@*[local-name()='Name']='$($membership.Card)']")
+    @{ Section = 'ProviderRow'; Names = @('ProviderText', 'StartTestButton', 'CancelTestButton') },
+    @{ Section = 'DownloadCard'; Names = @('DownloadGauge', 'StatusText', 'TestProgress') },
+    @{ Section = 'UploadColumn'; Names = @('UploadGauge', 'LatencyResultText', 'LocationResultText') },
+    @{ Section = 'AboutTestExpander'; Names = @('DownloadScaleText', 'UploadScaleText') })) {
+    $section = $speedDocument.SelectSingleNode("//*[@*[local-name()='Name']='$($membership.Section)']")
     foreach ($name in $membership.Names) {
-        if (-not $card -or -not $card.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
-            throw "$name must belong to the Speed test $($membership.Card)."
+        if (-not $section -or -not $section.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
+            throw "$name must belong to the Speed test $($membership.Section)."
         }
     }
+}
+$downloadGauge = $speedDocument.SelectSingleNode("//*[@*[local-name()='Name']='DownloadGauge']")
+$uploadGauge = $speedDocument.SelectSingleNode("//*[@*[local-name()='Name']='UploadGauge']")
+$about = $speedDocument.SelectSingleNode("//*[@*[local-name()='Name']='AboutTestExpander']")
+if ($downloadGauge.GetAttribute('IsPrimary') -cne 'True' -or $uploadGauge.HasAttribute('IsPrimary') -or
+    $about.LocalName -cne 'Expander' -or $about.GetAttribute('IsExpanded') -eq 'True') {
+    throw 'Download must be the primary gauge, Upload the compact one, and About this test must start collapsed.'
+}
+$pageCode = Get-Content (Join-Path $PSScriptRoot '..\src\FingVibe.App\Tools\SpeedTestPage.xaml.cs') -Raw
+$resultCode = [regex]::Match($pageCode, '(?s)case "result":.*?break;').Value
+if ($resultCode -match 'ResetGauges' -or $pageCode -notmatch 'DownloadGauge\.ShowResult' -or
+    $pageCode -notmatch 'UploadGauge\.ShowResult' -or
+    $pageCode -notmatch '(?s)private void SetRunning\(.*?if \(cancelling\)\s*\{\s*ResetGauges\(\);') {
+    throw 'Completion must keep the gauges at their final values; only cancellation and failures clear them.'
 }
 
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
@@ -101,15 +116,17 @@ function Open-SpeedTestPage {
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId SpeedTestCard) } 'reachable Speed test card'
     Invoke-SpeedElement (Find-SpeedElement AutomationId SpeedTestCard)
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId StartTestButton) } 'Speed test page'
-    foreach ($text in @('Test', 'Cloudflare', "Measure this PC's internet connection using Cloudflare. Windows chooses the internet route; the LAN scanner's selected adapter is not used.",
-        'Before each run, FingVibe explains data use and Cloudflare result reporting and asks for your confirmation.', 'Live measurement')) {
-        Show-SpeedTargets @($text) "Speed test '$text'"
+    Show-SpeedTargets @('Provider: Cloudflare, official speed-test engine', 'About this test and privacy') 'Speed test provider and About'
+    $about = Find-SpeedElement Name 'About this test and privacy'
+    $expand = $null
+    if ($about.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$expand) -and
+        $expand.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
+        throw 'About this test must start collapsed so explanatory text stays out of the way.'
     }
-    $test = (Find-SpeedElement Name 'Test').Current.BoundingRectangle
     $start = (Find-SpeedElement AutomationId StartTestButton).Current.BoundingRectangle
-    $live = (Find-SpeedElement Name 'Live measurement').Current.BoundingRectangle
-    if (-not ($test.Bottom -le $start.Top -and $start.Bottom -le $live.Top)) {
-        throw 'Start and its Test card must precede the Live measurement card.'
+    $downloadTitle = (Find-SpeedElement AutomationId DownloadGaugeTitle).Current.BoundingRectangle
+    if (-not ($start.Bottom -le $downloadTitle.Top)) {
+        throw 'Start test must precede the gauges.'
     }
 }
 
@@ -132,15 +149,31 @@ function Start-SpeedFixtureRun {
     Invoke-SpeedElement $confirm
 }
 
-function Wait-SpeedResults([string] $Theme) {
-    foreach ($name in @('Download speed: 312.4 Mbps, Good', 'Upload speed: 18.6 Mbps, Fair', 'Results')) {
+function Wait-SpeedResults([string] $Theme, [switch] $Wide) {
+    $final = @('Download speed: 312.4 Mbps, Good', 'Upload speed: 18.6 Mbps, Fair', 'HTTP latency: 14.2 ms')
+    foreach ($name in $final) {
         $null = Wait-SpeedElement Name $name "final result '$name'"
     }
-    Wait-SpeedStatus 'Speed test complete. The official engine attempted to report results to Cloudflare.'
-    Show-SpeedTargets @('Download speed: 312.4 Mbps, Good', 'Upload speed: 18.6 Mbps, Fair') "$Theme results"
-    $live = (Find-SpeedElement Name 'Live measurement').Current.BoundingRectangle
-    $results = (Find-SpeedElement Name 'Results').Current.BoundingRectangle
-    if ($results.Top -le $live.Bottom) { throw 'The Results card must follow the Live measurement card.' }
+    Wait-SpeedStatus 'Test complete.'
+    # Final values replace the provisional ones in place and stay there after the run ends.
+    Start-Sleep -Milliseconds 750
+    foreach ($name in $final) {
+        if (-not (Find-SpeedElement Name $name)) { throw "Final result '$name' must remain on its gauge after completion." }
+    }
+    Show-SpeedTargets $final "$Theme results"
+    if ($Wide) {
+        $downloadTitle = (Find-SpeedElement AutomationId DownloadGaugeTitle).Current.BoundingRectangle
+        $downloadValue = (Find-SpeedElement AutomationId DownloadGaugeValue).Current.BoundingRectangle
+        $uploadTitle = (Find-SpeedElement AutomationId UploadGaugeTitle).Current.BoundingRectangle
+        $uploadValue = (Find-SpeedElement AutomationId UploadGaugeValue).Current.BoundingRectangle
+        $latency = (Find-SpeedElement AutomationId LatencyResultText).Current.BoundingRectangle
+        if ($downloadValue.Left -le $downloadTitle.Right -or
+            -not ($uploadTitle.Left -gt $downloadValue.Right -or $uploadTitle.Top -gt $downloadValue.Bottom) -or
+            $uploadValue.Top -le $uploadTitle.Bottom -or $latency.Top -le $uploadValue.Bottom -or
+            $downloadValue.Height -le $uploadValue.Height) {
+            throw 'Results must show the larger Download value beside its dial, then Upload (beside or below) with its value below and HTTP latency beneath.'
+        }
+    }
     Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "speed-test-results-$Theme.png")
 }
 
@@ -168,8 +201,8 @@ try {
         $null = Wait-SpeedElement Name $name "provisional gauge '$name'"
     }
     $cancel = Find-SpeedElement AutomationId CancelTestButton
-    if (-not $cancel.Current.IsEnabled -or -not $cancel.Current.IsKeyboardFocusable) {
-        throw 'Cancel must be enabled and keyboard reachable while a speed test runs.'
+    if (-not $cancel -or -not $cancel.Current.IsEnabled -or -not $cancel.Current.IsKeyboardFocusable) {
+        throw 'Cancel must be shown, enabled and keyboard reachable while a speed test runs.'
     }
     Show-SpeedTargets @('Download provisional speed: 62.5 Mbps, Fair', 'Upload provisional speed: 3.2 Mbps, Slow') 'provisional gauges'
     Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory 'speed-test-provisional.png')
@@ -178,15 +211,18 @@ try {
     foreach ($name in @('Download provisional speed: no sample', 'Upload provisional speed: no sample')) {
         $null = Wait-SpeedElement Name $name "cleared gauge '$name'"
     }
+    if (Find-SpeedElement AutomationId CancelTestButton) { throw 'Cancel must be hidden when no test is running.' }
 
     $phase = Step-UiRegressionPhase $phase 'SpeedTest/failed' -Directory $ScreenshotDirectory
     Start-SpeedFixtureRun
     Wait-SpeedStatus 'The Cloudflare measurement timed out. Check the connection and retry.'
-    if (Find-SpeedElement Name 'Results') { throw 'A failed run must not show the Results card.' }
+    foreach ($name in @('Download provisional speed: no sample', 'Upload provisional speed: no sample', 'HTTP latency: no result')) {
+        if (-not (Find-SpeedElement Name $name)) { throw "A failed run must leave no result: missing '$name'." }
+    }
 
     $phase = Step-UiRegressionPhase $phase 'SpeedTest/results-light' -Directory $ScreenshotDirectory
     Start-SpeedFixtureRun
-    Wait-SpeedResults 'light'
+    Wait-SpeedResults 'light' -Wide
 
     $phase = Step-UiRegressionPhase $phase 'SpeedTest/results-dark-narrow' -Directory $ScreenshotDirectory
     Select-SpeedNavigation DevicesNavItem
@@ -203,13 +239,13 @@ try {
     Start-SpeedFixtureRun
     Wait-SpeedResults 'dark'
     $null = [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero, 0, 0, 640, 760, 0x0044)
-    $gauges = @('Download provisional speed: no sample', 'Upload provisional speed: no sample')
+    $final = @('Download speed: 312.4 Mbps, Good', 'Upload speed: 18.6 Mbps, Fair')
     $null = Wait-UiRegressionState {
-        $download = (Find-SpeedElement Name $gauges[0]).Current.BoundingRectangle
-        $upload = (Find-SpeedElement Name $gauges[1]).Current.BoundingRectangle
+        $download = (Find-SpeedElement AutomationId DownloadGaugeValue).Current.BoundingRectangle
+        $upload = (Find-SpeedElement AutomationId UploadGaugeTitle).Current.BoundingRectangle
         $upload.Top -gt $download.Bottom
     } 'stacked narrow gauges'
-    foreach ($name in @('Start Cloudflare speed test', $gauges[0], $gauges[1], 'Download speed: 312.4 Mbps, Good', 'Upload speed: 18.6 Mbps, Fair')) {
+    foreach ($name in @('Start Cloudflare speed test', $final[0], $final[1], 'HTTP latency: 14.2 ms')) {
         Show-SpeedTargets @($name) "narrow '$name'"
         if (-not (Test-UiRegressionElementWithin (Find-SpeedElement Name $name) (Find-SpeedElement AutomationId SpeedTestScroll) $script:root)) {
             throw "'$name' must stay inside the narrow Speed test page without horizontal scrolling."

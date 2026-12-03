@@ -4,7 +4,7 @@ function Find-PeopleRoomsElement([string] $Property, [string] $Value, [string] $
     } else { [System.Windows.Automation.AutomationElement]::AutomationIdProperty }
     # Wait-UiRegressionState's $Condition parameter shadows caller variables in callbacks.
     $peopleRoomsCondition = [System.Windows.Automation.PropertyCondition]::new($propertyId, $Value)
-    if ($OwnerId -in @('PersonDetailPage', 'RoomDetailPage', 'PeopleRoomsPage', 'RoomMapPage', 'PeopleRoomsDialog')) {
+    if ($OwnerId -in @('PersonDetailPage', 'RoomDetailPage', 'PeopleRoomsPage', 'RoomMapPage', 'PeopleRoomsDialog', 'ToolsLanding')) {
         $getPage = {
             $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                 [System.Windows.Automation.PropertyCondition]::new(
@@ -116,8 +116,8 @@ function Test-RoomMapEntries {
     # #755: search shares the page header, outside the scrolling People & rooms body.
     $null = Find-PeopleRoomsElement Name 'Search people and rooms'
 
-    Select-SidebarPage 'Tools' 'View room map'
-    Invoke-PeopleRoomsElement AutomationId RoomMapCard
+    Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+    Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
     Invoke-RoomMapBack 'Back to Tools'
     $null = Find-PeopleRoomsElement AutomationId RoomMapCard
 
@@ -157,8 +157,8 @@ function Test-RoomMapDetailsRoundTrip {
         $env:FINGVIBE_UI_REVIEW_INVENTORY = $inventory
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth
-        Select-SidebarPage 'Tools' 'View room map'
-        Invoke-PeopleRoomsElement Name 'View room map'
+        Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+        Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
 
         $roomId = '00000000-0000-0000-0000-000000000004'
         $room = Find-PeopleRoomsElement AutomationId "RoomMapOpenRoom-$roomId" RoomMapPage
@@ -237,8 +237,8 @@ function Test-RoomMapDetailsRoundTrip {
 }
 
 function Test-RoomMapAppearance([string] $Name) {
-    Select-SidebarPage 'Tools' 'View room map'
-    Invoke-PeopleRoomsElement Name 'View room map'
+    Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+    Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
     $null = Find-PeopleRoomsElement AutomationId RoomMapRootPlaceholder RoomMapPage
     Save-SidebarAppearance "room-map-$Name" -AssertMatchingSolid
     Invoke-RoomMapBack 'Back to Tools'
@@ -331,9 +331,9 @@ function Test-RoomMapScale {
         $env:FINGVIBE_UI_REVIEW_INVENTORY = $inventory
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth
-        Select-SidebarPage 'Tools' 'View room map'
+        Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
         $layoutClock = [Diagnostics.Stopwatch]::StartNew()
-        Invoke-PeopleRoomsElement Name 'View room map'
+        Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
         $page = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage')) `
             -Description 'Room map scale page' -Container { $root }
@@ -415,10 +415,21 @@ function Test-RoomMapScale {
             param([bool] $OnlyOnline)
             $null = Find-PeopleRoomsElement AutomationId 'RoomMapDevice-001122000063' RoomMapPage
             $geometry = @{}
+            $containerBounds = @()
             foreach ($group in @(
-                @{ Id = 'RoomMapPersonalDevices'; Name = 'Personal devices'; Total = 6; Indices = @(0, 90, 92, 94, 96, 98) },
-                @{ Id = 'RoomMapNonPersonalDevices'; Name = 'Non-personal devices'; Total = 5; Indices = @(91, 93, 95, 97, 99) }
+                @{ Id = 'RoomMapPersonalDevices'; Container = 'RoomMapPersonalContainer'; Name = 'Personal devices'; Total = 6; Indices = @(0, 90, 92, 94, 96, 98) },
+                @{ Id = 'RoomMapNonPersonalDevices'; Container = 'RoomMapNonPersonalContainer'; Name = 'Non-personal devices'; Total = 5; Indices = @(91, 93, 95, 97, 99) }
             )) {
+                $container = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $group.Container))
+                if (-not $container -or $container.Current.BoundingRectangle.IsEmpty -or
+                    $container.Current.BoundingRectangle.Width -le 0 -or
+                    $container.Current.BoundingRectangle.Height -le 0) {
+                    throw "No-room group must expose its own rendered container: $($group.Container)."
+                }
+                $groupBounds = $container.Current.BoundingRectangle
+                $containerBounds += $groupBounds
                 $heading = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                     [System.Windows.Automation.PropertyCondition]::new(
                         [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $group.Id))
@@ -439,6 +450,12 @@ function Test-RoomMapScale {
                     }
                     if (-not $tile) { throw "Missing no-room tile $id." }
                     $bounds = $tile.Current.BoundingRectangle
+                    if ($bounds.Left -lt $groupBounds.Left - 1.5 * $scale -or
+                        $bounds.Right -gt $groupBounds.Right + 1.5 * $scale -or
+                        $bounds.Top -lt $groupBounds.Top - 1.5 * $scale -or
+                        $bounds.Bottom -gt $groupBounds.Bottom + 1.5 * $scale) {
+                        throw "No-room tile $id must stay inside its own container."
+                    }
                     $offset = $bounds.Top - $heading.Current.BoundingRectangle.Top
                     if ($offset -lt $heading.Current.BoundingRectangle.Height) {
                         throw "No-room tile $id overlaps or precedes its group heading."
@@ -447,6 +464,12 @@ function Test-RoomMapScale {
                         $geometry[$id] = @($bounds.Left, $offset, $bounds.Width, $bounds.Height)
                     }
                 }
+            }
+            if ($containerBounds[0].Right -ge $containerBounds[1].Left -or
+                [Math]::Abs($containerBounds[0].Top - $containerBounds[1].Top) -gt 1.5 * $scale -or
+                [Math]::Abs($containerBounds[0].Width - $containerBounds[1].Width) -gt 1.5 * $scale -or
+                [Math]::Abs($containerBounds[0].Height - $containerBounds[1].Height) -gt 1.5 * $scale) {
+                throw 'No-room groups must use separate equal-size side-by-side containers with a visible gap.'
             }
             $geometry
         }
@@ -715,8 +738,8 @@ function Test-RoomMapAccessibility {
     $savedInventory = $env:FINGVIBE_UI_REVIEW_INVENTORY
     $tolerance = 1.5 * $scale
     $openMap = {
-        Select-SidebarPage 'Tools' 'View room map'
-        Invoke-PeopleRoomsElement Name 'View room map'
+        Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+        Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
         $null = Find-PeopleRoomsElement AutomationId 'RoomMapRoom-00000000-0000-0000-0000-000000000001' RoomMapPage
         $page = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage')) `
