@@ -140,7 +140,11 @@ function Start-RouteTrace([string] $Destination, [switch] $UseEnter) {
     $box = Get-RouteDestinationEdit
     $box.SetFocus()
     $null = Wait-UiRegressionState { (Get-RouteDestinationEdit).Current.HasKeyboardFocus } 'destination keyboard focus'
-    $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Destination)
+    # Setting the inner TextBox's ValuePattern bypasses AutoSuggestBox's user-input snapshot.
+    # Escape then restores an old value, and Enter can submit an earlier selected suggestion.
+    [System.Windows.Forms.SendKeys]::SendWait('^a')
+    $keys = $Destination -replace '([+^%~(){}\[\]])', '{$1}'
+    [System.Windows.Forms.SendKeys]::SendWait($keys)
     $null = Wait-UiRegressionState {
         (Get-RouteDestinationEdit).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $Destination
     } 'destination edit value'

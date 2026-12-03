@@ -149,16 +149,13 @@
             $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Start-RouteTrace'
         }, $true)
         Invoke-Expression ($trace.Extent.Text.Replace(
-            "[System.Windows.Forms.SendKeys]::SendWait('{ESC}')", 'Send-RouteTestEscape').Replace(
+            '[System.Windows.Forms.SendKeys]::SendWait(', 'Send-RouteTestKeys (').Replace(
             '[SidebarReviewKeyboard]::Tap(0x0D)', 'Send-RouteTestEnter'))
         $routeState = @{ Focused = $false; Committed = $false; Suggestions = $true; Invoked = 0; Entered = 0 }
         $value = [pscustomobject]@{ Current = @{ Value = '' } }
         $value | Add-Member ScriptMethod SetValue {
             param($Text)
-            if (-not $routeState.Focused) { throw 'The route editor must receive focus before changing its text.' }
-            $this.Current.Value = $Text
-            $routeState.Suggestions = $true
-            $routeState.Committed = $false
+            throw 'Inner ValuePattern bypasses the AutoSuggestBox user-input snapshot.'
         }
         $edit = [pscustomobject]@{ Current = @{ HasKeyboardFocus = $false } }
         $edit | Add-Member ScriptMethod SetFocus {
@@ -170,9 +167,13 @@
         function Get-RouteDestinationEdit { return $edit }
         function Get-RouteSuggestionItems { if ($routeState.Suggestions) { return 'stale suggestion' } }
         function Find-RouteElement { param($Property, $Value) return 'Trace button' }
-        function Send-RouteTestEscape {
-            $routeState.Suggestions = $false
-            $routeState.Committed = $true
+        function Send-RouteTestKeys([string] $Keys) {
+            if (-not $routeState.Focused) { throw 'The route editor must receive focus before changing its text.' }
+            switch ($Keys) {
+                '^a' { $value.Current.Value = ''; $routeState.Committed = $false }
+                '{ESC}' { $routeState.Suggestions = $false; $routeState.Committed = $true }
+                default { $value.Current.Value = $Keys; $routeState.Suggestions = $true }
+            }
         }
         function Send-RouteTestEnter {
             if (-not $routeState.Committed) { throw 'Enter would choose a stale suggestion.' }
