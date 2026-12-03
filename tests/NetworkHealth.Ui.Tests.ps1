@@ -217,7 +217,7 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
     $null = Wait-UiRegressionState -Description "Refresh reports keyboard focus on open" -Condition { $refresh.Current.HasKeyboardFocus }
     $null = Find-Control "Back to Network" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "controlled provider reports" -Condition { (Get-ServiceStatusEntryIds).Count -eq 12 }
-    $null = Find-Control "1 incident reported · 3 feeds without current data" ([System.Windows.Automation.ControlType]::Text)
+    $null = Find-Control "1 incident reported $([char]0x00B7) 3 feeds without current data" ([System.Windows.Automation.ControlType]::Text)
     foreach ($headline in @("No incidents reported", "Degraded service", "Feed unavailable", "Report outdated", "Feed unreadable")) {
         $null = Find-Control $headline ([System.Windows.Automation.ControlType]::Text)
     }

@@ -152,7 +152,7 @@
                     "control-Router WAN IPv4 address" { $script:currentPage -eq "NetworkHealth" }
                     "control-Service status item" { $script:currentPage -in @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus") }
                     "control-Refresh provider reports" { $script:currentPage -eq "ServiceStatus" }
-                    "control-Degraded service" { $script:currentPage -eq "ServiceStatus" }
+                    "control-Feed unreadable" { $script:currentPage -eq "ServiceStatus" }
                     "control-Back to Tools" { $script:currentPage -in @("FingImport", "SqlEditor", "DatabaseBackups", "RoomMap", "RouteMap") }
                     "control-Back to Settings" { $script:currentPage -eq "About" }
                     "control-FingVibe LAN Scanner" { $script:currentPage -eq "About" }

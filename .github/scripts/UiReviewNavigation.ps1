@@ -268,8 +268,9 @@ function Show-UiReviewCaptureScenario {
         Invoke-WebDriverElement -ElementId $itemId
         $null = Assert-VisibleUiReviewElement -Value "Back to Network"
         $null = Assert-VisibleUiReviewElement -Value "Refresh provider reports"
-        # The controlled fixture's Google Cloud incident proves the provider ledger rendered.
-        $null = Assert-VisibleUiReviewElement -Value "Degraded service"
+        # A visible row state unique to the controlled fixture proves the provider ledger rendered; the selected
+        # service's details below the table repeat its own headline, so the incident title is not unique.
+        $null = Assert-VisibleUiReviewElement -Value "Feed unreadable"
     }
     elseif ($Scenario -eq "About") {
         $cardId = Assert-VisibleUiReviewElement -Using xpath -Value "//Button[@Name='About FingVibe & updates']"
