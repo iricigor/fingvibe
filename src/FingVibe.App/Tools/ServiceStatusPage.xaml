@@ -20,6 +20,12 @@
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         </Style>
+        <!-- Service names read as row content; the external-link icon beside them carries the link color. -->
+        <Style x:Key="ServiceStatusServiceNameStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        </Style>
         <Style x:Key="ServiceStatusNeutralDotStyle" TargetType="Ellipse">
             <Setter Property="Stroke" Value="{ThemeResource TextFillColorSecondaryBrush}" />
             <Setter Property="StrokeThickness" Value="1.5" />

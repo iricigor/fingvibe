@@ -3,6 +3,7 @@ using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.UI;
@@ -31,6 +32,9 @@ public sealed partial class ServiceStatusPage : UserControl
         TimeProvider.System);
     private CancellationTokenSource? _load;
     private bool _open;
+    private bool _focusPending;
+    private bool _userSelected;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _focusGuard;
     private bool? _narrow;
     private string? _selectedId;
 
@@ -64,20 +68,52 @@ public sealed partial class ServiceStatusPage : UserControl
     public void StopForNavigation()
     {
         _open = false;
+        _focusPending = false;
+        _focusGuard?.Stop();
         _load?.Cancel();
     }
 
     private void FocusRefreshButton()
     {
-        if (RefreshButton.Focus(FocusState.Programmatic)) return;
-        // The page was collapsed until this open, so focus can only land after its first layout passes.
-        var attempts = 0;
-        void Retry(object? sender, object args)
+        _focusPending = true;
+        TryFocusRefresh();
+        // The page (and on a first visit its Tools host) was collapsed until this open, so its template can need
+        // several layout passes; meanwhile the shell may move focus away from the link that opened this page.
+        // For about a second, restore Refresh focus whenever focus is not already inside this page.
+        _focusGuard?.Stop();
+        var timer = _focusGuard = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(100);
+        var ticks = 0;
+        timer.Tick += (_, _) =>
         {
-            if (!_open || !IsLoaded || RefreshButton.Focus(FocusState.Programmatic) || ++attempts >= 3)
-                RefreshButton.LayoutUpdated -= Retry;
+            if (!_open || ++ticks >= 10)
+            {
+                timer.Stop();
+                _focusPending = false;
+                return;
+            }
+            if (!FocusIsInsidePage()) _focusPending = true;
+            TryFocusRefresh();
+        };
+        timer.Start();
+    }
+
+    private bool FocusIsInsidePage()
+    {
+        if (XamlRoot is null || FocusManager.GetFocusedElement(XamlRoot) is not DependencyObject focused) return false;
+        for (var current = focused; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (ReferenceEquals(current, this)) return true;
         }
-        RefreshButton.LayoutUpdated += Retry;
+        return false;
+    }
+
+    private bool TryFocusRefresh()
+    {
+        if (!_focusPending) return true;
+        if (!IsLoaded || !RefreshButton.IsEnabled || !RefreshButton.Focus(FocusState.Programmatic)) return false;
+        _focusPending = false;
+        return true;
     }
 
     private async Task LoadAsync(bool refresh)
@@ -103,6 +139,7 @@ public sealed partial class ServiceStatusPage : UserControl
                 RefreshProgress.IsActive = false;
                 Render();
                 OverviewChanged?.Invoke(this, _model.Overview);
+                if (_open) TryFocusRefresh();
             }
         }
     }
@@ -166,9 +203,12 @@ public sealed partial class ServiceStatusPage : UserControl
         HeaderRow.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
         EntriesPanel.Children.Clear();
         var rows = _model.VisibleRows;
-        // Keep the user's selection while it is visible; otherwise show the first entry that needs attention.
-        if (_selectedId is null || rows.All(row => row.Entry.Id != _selectedId))
+        // Keep the user's choice while it is visible; otherwise show the first entry that needs attention.
+        if (!_userSelected || rows.All(row => row.Entry.Id != _selectedId))
+        {
+            _userSelected = false;
             _selectedId = (rows.FirstOrDefault(ServiceStatusPresentation.NeedsAttention) ?? rows.FirstOrDefault())?.Entry.Id;
+        }
         var groups = rows.GroupBy(row => row.Entry.Provider).ToList();
         for (var index = 0; index < groups.Count; index++)
         {
@@ -231,18 +271,14 @@ public sealed partial class ServiceStatusPage : UserControl
     }
 
     // The external-link icon sits immediately after the service name so it reads as that service's link.
-    private static HyperlinkButton ServiceLink(ServiceStatusRow row)
+    private HyperlinkButton ServiceLink(ServiceStatusRow row)
     {
-        var name = new TextBlock
-        {
-            Text = row.Entry.Service, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap
-        };
+        var name = new TextBlock { Text = row.Entry.Service, Style = RowStyle("ServiceStatusServiceNameStyle") };
         AutomationProperties.SetAutomationId(name, $"ServiceStatusService-{row.Entry.Id}");
         AutomationProperties.SetHelpText(name, row.AccessibleName);
         var link = new HyperlinkButton
         {
             NavigateUri = row.Link, Padding = new Thickness(0, 2, 0, 2), HorizontalAlignment = HorizontalAlignment.Left,
-            Foreground = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"],
             Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal, Spacing = 6,
@@ -271,6 +307,7 @@ public sealed partial class ServiceStatusPage : UserControl
         button.Click += (_, _) =>
         {
             _selectedId = row.Entry.Id;
+            _userSelected = true;
             RenderEntries();
             DetailsPanel.StartBringIntoView();
         };
