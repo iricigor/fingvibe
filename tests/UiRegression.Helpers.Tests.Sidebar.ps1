@@ -275,7 +275,67 @@ foreach ($case in @('compact', 'name', 'help', 'clipped', 'visible-label')) {
         }
     }
 }
+foreach ($iconCase in @('collapsed', 'expanded', 'oversized', 'undersized')) {
+    & {
+        . (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Navigation.Helpers.ps1')
+        $ScreenshotDirectory = Join-Path ([IO.Path]::GetTempPath()) "fingvibe-sidebar-icons-$([Guid]::NewGuid().ToString('N'))"
+        $null = New-Item -ItemType Directory -Path $ScreenshotDirectory
+        $scale = 1
+        $windowHandle = [IntPtr]::Zero
+        $ids = @('OverviewNavItem', 'NetworkNavItem', 'DevicesNavItem', 'PeopleRoomsNavItem', 'ToolsNavItem')
+        function Get-UiReviewWindowBounds($Handle) { return [Windows.Rect]::new(0, 0, 240, 520) }
+        function Find-SidebarElement($Property, $Value) {
+            $index = [Array]::IndexOf($ids, $Value)
+            $height = if ($iconCase -eq 'collapsed') { 40 } else { 76 }
+            [pscustomobject]@{ Current = @{ BoundingRectangle = [Windows.Rect]::new(0, (20 + 100 * $index), 216, $height) } }
+        }
+        $bitmap = [Drawing.Bitmap]::new(240, 520)
+        $graphics = [Drawing.Graphics]::FromImage($bitmap)
+        try {
+            $graphics.Clear([Drawing.Color]::White)
+            $size = switch ($iconCase) { oversized { 26 }; undersized { 16 }; default { 21 } }
+            foreach ($index in 0..4) {
+                $top = 20 + 100 * $index
+                $graphics.DrawRectangle([Drawing.Pens]::Black, 1, $top, 213, 39)
+                $graphics.FillRectangle([Drawing.Brushes]::Black, 14, ($top + 8), $size, $size)
+                if ($iconCase -ne 'collapsed') {
+                    $graphics.DrawString('Room map', [Drawing.SystemFonts]::DefaultFont, [Drawing.Brushes]::Black, 54, ($top + 48))
+                }
+            }
+            $bitmap.Save((Join-Path $ScreenshotDirectory 'icons.png'))
+            if ($iconCase -in @('collapsed', 'expanded')) { Assert-SidebarFamilyIcons icons }
+            else { Assert-RegressionFailure { Assert-SidebarFamilyIcons icons } '*family icon must render at 24 DIPs*' }
+        }
+        finally {
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            Remove-Item -LiteralPath $ScreenshotDirectory -Recurse -Force
+        }
+    }
+}
+& {
+    $controlsAst = [Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Controls.Helpers.ps1'), [ref]$null, [ref]$null)
+    $selectPage = $controlsAst.Find({
+        param($node)
+        $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Select-SidebarPage'
+    }, $true)
+    Invoke-Expression $selectPage.Extent.Text
+    $selection = [pscustomobject]@{ Current = @{ IsSelected = $false } }
+    $selection | Add-Member ScriptMethod Select { $this.Current.IsSelected = $true }
+    $navigation = [pscustomobject]@{ Current = @{ IsOffscreen = $false } }
+    $navigation | Add-Member ScriptMethod GetCurrentPattern { param($Pattern) return $selection }
+    function Find-UiRegressionElement { param($Container, $Condition, $Description) return $navigation }
+    $lookups = [Collections.Generic.List[string]]::new()
+    function Find-SidebarElement { param($Property, $Value) $lookups.Add("$Property/$Value") }
+    Select-SidebarPage Tools ToolsLanding AutomationId
+    Select-SidebarPage Devices 'Search devices'
+    Assert-Regression ($selection.Current.IsSelected -and
+        $lookups[0] -eq 'AutomationId/ToolsLanding' -and $lookups[1] -eq 'Name/Search devices') `
+        'Tools readiness must use its viewport even when every card is offscreen, preserving name-based sentinels elsewhere.'
+}
 foreach ($focusable in @($true, $false)) {
+foreach ($ownerId in @('PersonDetailPage', 'ToolsLanding')) {
     & {
         $state = @{ PageLookups = 0; FocusCalls = 0; PositionCalls = 0 }
         $target = [pscustomobject]@{ Current = [pscustomobject]@{
@@ -298,7 +358,7 @@ foreach ($focusable in @($true, $false)) {
         $root = [pscustomobject]@{}
         $root | Add-Member ScriptMethod FindFirst {
             param($Scope, [System.Windows.Automation.Condition] $Match)
-            Assert-Regression ($Match.Value -eq 'PersonDetailPage') 'Person lookup must remain page-scoped.'
+            Assert-Regression ($Match.Value -eq $ownerId) 'Positioned lookup must remain scoped to its owning viewport.'
             $state.PageLookups++
             if ($state.PageLookups -gt 1) { return $page }
         }
@@ -307,11 +367,12 @@ foreach ($focusable in @($true, $false)) {
             $state.PositionCalls++
             Wait-UiRegressionState -Description $Description -Condition { & $GetTargets }
         }
-        $found = Find-PeopleRoomsElement AutomationId EditPersonDetailButton PersonDetailPage
+        $found = Find-PeopleRoomsElement AutomationId EditPersonDetailButton $ownerId
         Assert-Regression ($found -eq $target -and $state.PageLookups -ge 3) 'Person lookup must await and reacquire its page.'
         Assert-Regression ($state.FocusCalls -eq [int]$focusable) 'Focusable Person controls must retain focus-based positioning.'
         Assert-Regression ($state.PositionCalls -eq [int](-not $focusable)) 'Nonfocusable Person controls must retain viewport positioning.'
     }
+}
 }
 & {
     $state = @{ Observations = 0; Invocations = 0 }

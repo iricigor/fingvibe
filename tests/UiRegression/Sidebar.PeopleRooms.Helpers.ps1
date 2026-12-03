@@ -4,7 +4,7 @@ function Find-PeopleRoomsElement([string] $Property, [string] $Value, [string] $
     } else { [System.Windows.Automation.AutomationElement]::AutomationIdProperty }
     # Wait-UiRegressionState's $Condition parameter shadows caller variables in callbacks.
     $peopleRoomsCondition = [System.Windows.Automation.PropertyCondition]::new($propertyId, $Value)
-    if ($OwnerId -in @('PersonDetailPage', 'RoomDetailPage', 'PeopleRoomsPage', 'RoomMapPage', 'PeopleRoomsDialog')) {
+    if ($OwnerId -in @('PersonDetailPage', 'RoomDetailPage', 'PeopleRoomsPage', 'RoomMapPage', 'PeopleRoomsDialog', 'ToolsLanding')) {
         $getPage = {
             $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                 [System.Windows.Automation.PropertyCondition]::new(
@@ -116,8 +116,8 @@ function Test-RoomMapEntries {
     # #755: search shares the page header, outside the scrolling People & rooms body.
     $null = Find-PeopleRoomsElement Name 'Search people and rooms'
 
-    Select-SidebarPage 'Tools' 'View room map'
-    Invoke-PeopleRoomsElement AutomationId RoomMapCard
+    Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+    Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
     Invoke-RoomMapBack 'Back to Tools'
     $null = Find-PeopleRoomsElement AutomationId RoomMapCard
 
@@ -157,8 +157,8 @@ function Test-RoomMapDetailsRoundTrip {
         $env:FINGVIBE_UI_REVIEW_INVENTORY = $inventory
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth
-        Select-SidebarPage 'Tools' 'View room map'
-        Invoke-PeopleRoomsElement Name 'View room map'
+        Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+        Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
 
         $roomId = '00000000-0000-0000-0000-000000000004'
         $room = Find-PeopleRoomsElement AutomationId "RoomMapOpenRoom-$roomId" RoomMapPage
@@ -237,8 +237,8 @@ function Test-RoomMapDetailsRoundTrip {
 }
 
 function Test-RoomMapAppearance([string] $Name) {
-    Select-SidebarPage 'Tools' 'View room map'
-    Invoke-PeopleRoomsElement Name 'View room map'
+    Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+    Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
     $null = Find-PeopleRoomsElement AutomationId RoomMapRootPlaceholder RoomMapPage
     Save-SidebarAppearance "room-map-$Name" -AssertMatchingSolid
     Invoke-RoomMapBack 'Back to Tools'
@@ -331,9 +331,9 @@ function Test-RoomMapScale {
         $env:FINGVIBE_UI_REVIEW_INVENTORY = $inventory
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth
-        Select-SidebarPage 'Tools' 'View room map'
+        Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
         $layoutClock = [Diagnostics.Stopwatch]::StartNew()
-        Invoke-PeopleRoomsElement Name 'View room map'
+        Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
         $page = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage')) `
             -Description 'Room map scale page' -Container { $root }
@@ -738,8 +738,8 @@ function Test-RoomMapAccessibility {
     $savedInventory = $env:FINGVIBE_UI_REVIEW_INVENTORY
     $tolerance = 1.5 * $scale
     $openMap = {
-        Select-SidebarPage 'Tools' 'View room map'
-        Invoke-PeopleRoomsElement Name 'View room map'
+        Select-SidebarPage 'Tools' 'ToolsLanding' AutomationId
+        Invoke-PeopleRoomsElement AutomationId RoomMapCard ToolsLanding
         $null = Find-PeopleRoomsElement AutomationId 'RoomMapRoom-00000000-0000-0000-0000-000000000001' RoomMapPage
         $page = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage')) `

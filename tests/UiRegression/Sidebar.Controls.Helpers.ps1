@@ -189,7 +189,7 @@ function Show-SettingsSection([string] $Id) {
     throw "Settings section '$Id' could not be brought into the viewport. Heading: $($heading.Current.BoundingRectangle); page: $($page.Current.BoundingRectangle); window: $($root.Current.BoundingRectangle); scroll: $($scroll.Current.VerticalScrollPercent)."
 }
 
-function Select-SidebarPage([string] $Name, [string] $Sentinel) {
+function Select-SidebarPage([string] $Name, [string] $Sentinel, [string] $SentinelProperty = 'Name') {
     $condition = [System.Windows.Automation.AndCondition]::new(
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::NameProperty, $Name),
@@ -209,7 +209,7 @@ function Select-SidebarPage([string] $Name, [string] $Sentinel) {
     if ($Name -eq "Settings" -and $Sentinel -eq "Window backdrop") {
         Expand-UiReviewSettingsSection -Root $root -Section AppearanceSection
     }
-    $null = Find-SidebarElement Name $Sentinel
+    $null = Find-SidebarElement $SentinelProperty $Sentinel
 }
 
 function Assert-SharedNetworkHeader {

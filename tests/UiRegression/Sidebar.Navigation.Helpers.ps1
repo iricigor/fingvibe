@@ -361,7 +361,8 @@ function Assert-SidebarFamilyIcons([string] $Name) {
             # Skip the selection pill at the item's left edge, any focus border around it and the label.
             $left = [int]($item.Left - $window.Left + 8 * $scale)
             $right = [int]([Math]::Min($item.Left + 44 * $scale, $item.Right) - $window.Left)
-            $middle = $item.Top - $window.Top + $item.Height / 2
+            # Expanded parent bounds include their children; the icon stays in the 40-DIP header row.
+            $middle = $item.Top - $window.Top + [Math]::Min($item.Height, 40 * $scale) / 2
             $top = [int]($middle - 14 * $scale)
             $bottom = [int]($middle + 14 * $scale)
             $counts = @{}
