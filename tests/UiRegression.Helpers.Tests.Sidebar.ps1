@@ -334,6 +334,40 @@ foreach ($iconCase in @('collapsed', 'expanded', 'oversized', 'undersized')) {
         $lookups[0] -eq 'AutomationId/ToolsLanding' -and $lookups[1] -eq 'Name/Search devices') `
         'Tools readiness must use its viewport even when every card is offscreen, preserving name-based sentinels elsewhere.'
 }
+foreach ($leakingDivider in @($false, $true)) {
+    & {
+        $responsiveAst = [Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Responsive.Scenario.ps1'), [ref]$null, [ref]$null)
+        $overlayLoop = $responsiveAst.Find({
+            param($node)
+            $node -is [Management.Automation.Language.ForEachStatementAst] -and $node.Variable.VariablePath.UserPath -eq 'width'
+        }, $true)
+        $state = @{ Open = $false; Closed = 0 }
+        function Set-SidebarWindowWidth($Width) { $state.Open = $false }
+        function Test-TitleBarLayout {}
+        function Resize-SidebarPane($Widths) {}
+        function Assert-SidebarPaneWidth($Expected) {}
+        function Save-SidebarAppearance { param($Name, [switch] $AssertMatchingSolid) }
+        function Select-SidebarPage($Name, $Sentinel) {
+            Assert-Regression $state.Open 'Selecting a parent must leave its native overlay open for subtabs.'
+        }
+        function Switch-SidebarPane {
+            $state.Open = -not $state.Open
+            if (-not $state.Open) { $state.Closed++ }
+        }
+        function Find-SidebarElement {
+            param($Property, $Value, [switch] $Optional)
+            if ($Value -eq 'NavigationPaneHeading') { return $state.Open }
+            if ($Value -eq 'NavigationResizeGrip') { return $state.Open -or $leakingDivider }
+            return $true
+        }
+        if ($leakingDivider) {
+            Assert-RegressionFailure { Invoke-Expression $overlayLoop.Extent.Text } '*closed minimal-mode pane*resize divider*'
+        }
+        else { Invoke-Expression $overlayLoop.Extent.Text }
+        Assert-Regression ($state.Closed -eq 1) 'The minimal overlay must actually close before checking the resize divider.'
+    }
+}
 foreach ($focusable in @($true, $false)) {
 foreach ($ownerId in @('PersonDetailPage', 'ToolsLanding')) {
     & {
