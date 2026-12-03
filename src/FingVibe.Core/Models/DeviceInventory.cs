@@ -67,6 +67,7 @@ public sealed record InventoryDevice(
 {
     public IReadOnlyList<DeviceScanObservation> ScanHistory { get; init; } = [];
     public DeviceUsageCategory? UsageCategoryOverride { get; init; }
+    public string? Notes { get; init; }
 
     [JsonIgnore]
     public DeviceObservation? LatestObservation => Observations.OrderByDescending(item =>
@@ -106,6 +107,37 @@ public sealed record DeviceInventoryData(
         new Dictionary<string, DeviceClassificationOverride>(), new PeopleRoomsData());
 
     public LinkedDevice? FindLinkedDevice(string mac) => LinkedDevices.FirstOrDefault(device => device.HasMember(mac));
+
+    public string? GetNotes(LogicalDeviceId identity) => identity.Kind switch
+    {
+        "linked" when LinkedDevices.FirstOrDefault(device => device.Id.ToString("D") == identity.Id) is { } linked
+            => linked.Notes,
+        "mac" when Devices.ContainsKey(identity.Id) && FindLinkedDevice(identity.Id) is { } linked => linked.Notes,
+        "mac" when Devices.TryGetValue(identity.Id, out var device) => device.Notes,
+        "virtual" when VirtualDevices.FirstOrDefault(device => device.Id.ToString("D") == identity.Id) is { } slot
+            => slot.Notes,
+        _ => throw new ArgumentException("Notes require an existing device identity.", nameof(identity))
+    };
+
+    public DeviceInventoryData SetNotes(LogicalDeviceId identity, string? notes)
+    {
+        _ = GetNotes(identity);
+        notes = string.IsNullOrWhiteSpace(notes) ? null : notes;
+        var linked = identity.Kind == "linked"
+            ? LinkedDevices.First(device => device.Id.ToString("D") == identity.Id)
+            : identity.Kind == "mac" ? FindLinkedDevice(identity.Id) : null;
+        if (linked is not null)
+            return UpdateLinkedDevice(linked.Id, device => device with { Notes = notes });
+        if (identity.Kind == "virtual")
+            return this with
+            {
+                VirtualDevices = VirtualDevices.Select(device => device.Id.ToString("D") == identity.Id
+                    ? device with { Notes = notes } : device).ToArray()
+            };
+        var devices = Devices.ToDictionary(pair => pair.Key, pair => pair.Value);
+        devices[identity.Id] = devices[identity.Id] with { Notes = notes };
+        return this with { Devices = devices };
+    }
 
     /// <summary>The Person/Room shown for a MAC: the linked device's shared assignment, or the MAC's own.</summary>
     public DeviceAssignment? GetAssignment(string mac) => FindLinkedDevice(mac) is { } linked
@@ -151,7 +183,8 @@ public sealed record DeviceInventoryData(
         var linked = new LinkedDevice(survivor?.Id ?? Guid.NewGuid(), members, name,
             choices.Identification, new(name, choices.Identification), assignment, choices.UsageCategoryOverride)
         {
-            Representatives = representatives
+            Representatives = representatives,
+            Notes = string.IsNullOrWhiteSpace(choices.Notes) ? null : choices.Notes
         };
         if (!linked.IsValid(this)) throw new ArgumentException("The linked device values are invalid.", nameof(choices));
         var retired = absorbed?.Id;
@@ -206,7 +239,7 @@ public sealed record DeviceInventoryData(
 
         var remaining = linked.Members.Single(member => member.Mac != detached).Mac;
         var devices = Devices.ToDictionary(pair => pair.Key, pair => pair.Value);
-        devices[remaining] = devices[remaining] with { UsageCategoryOverride = linked.UsageCategoryOverride };
+        devices[remaining] = devices[remaining] with { UsageCategoryOverride = linked.UsageCategoryOverride, Notes = linked.Notes };
 
         var names = Names.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         names[remaining] = linked.Name;

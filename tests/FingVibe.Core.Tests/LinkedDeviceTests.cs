@@ -43,6 +43,67 @@ public sealed class LinkedDeviceTests : IDisposable
             new(Person.Id, Room.Id), DeviceUsageCategory.Personal);
 
     [Fact]
+    public async Task SharedNotesSurviveRepresentativeChangesRestartAndUnlinkWithoutChangingMemberNotes()
+    {
+        var original = Inventory().SetNotes(LogicalDeviceId.Mac(A), "Wi-Fi note")
+            .SetNotes(LogicalDeviceId.Mac(B), "Dock note");
+        var path = Path.Combine(_directory, "notes.sqlite");
+        var store = new DeviceInventoryStore(path);
+        var saved = await store.SaveAsync(original.LinkDevices(A, B, Choices() with { Notes = "Shared note" }, Start), Guid.Empty);
+        var edited = saved.SetNotes(LogicalDeviceId.Mac(B), "Shared\n\u65e5\u672c\u8a9e \U0001f4dd");
+        await store.SaveAsync(Scan(edited, 1, Result(B, "192.0.2.11")), saved.Revision);
+
+        var restarted = (await new DeviceInventoryStore(path).LoadMetadataAsync())!;
+        var linked = Assert.Single(restarted.LinkedDevices);
+        Assert.Equal(B, Assert.Single(linked.Representatives).Mac);
+        Assert.Equal("Shared\n\u65e5\u672c\u8a9e \U0001f4dd", restarted.GetNotes(LogicalDeviceId.Mac(A)));
+        Assert.Equal(linked.Notes, restarted.GetNotes(LogicalDeviceId.Linked(linked.Id)));
+        Assert.Equal("Wi-Fi note", restarted.Devices[A].Notes);
+        Assert.Equal("Dock note", restarted.Devices[B].Notes);
+
+        var cleared = restarted.SetNotes(LogicalDeviceId.Mac(A), "");
+        Assert.Null(cleared.GetNotes(LogicalDeviceId.Mac(B)));
+        var unlinked = restarted.UnlinkDevice(B);
+        Assert.Equal(linked.Notes, unlinked.GetNotes(LogicalDeviceId.Mac(A)));
+        Assert.Equal("Dock note", unlinked.GetNotes(LogicalDeviceId.Mac(B)));
+        var opposite = restarted.UnlinkDevice(A);
+        Assert.Equal("Wi-Fi note", opposite.GetNotes(LogicalDeviceId.Mac(A)));
+        Assert.Equal(linked.Notes, opposite.GetNotes(LogicalDeviceId.Mac(B)));
+    }
+
+    [Fact]
+    public void LinkingDraftCombinesCurrentSharedNotesAndKeepsOriginalsWhenGroupsAreCombined()
+    {
+        const string D = "001122AA0004";
+        var original = Scan(Inventory(), 1, Result(D, "192.0.2.13"))
+            .SetNotes(LogicalDeviceId.Mac(A), "A original")
+            .SetNotes(LogicalDeviceId.Mac(B), "B original")
+            .SetNotes(LogicalDeviceId.Mac(C), "C original");
+        var (a, b) = Rows(original);
+        var draft = LinkedDeviceDraft.Create(a, b, original);
+        Assert.Equal("A original\n\nB original", draft.Notes);
+        Assert.Equal("A original", draft.OriginalNotes);
+        Assert.Equal("B original", draft.OtherOriginalNotes);
+        foreach (var field in draft.Fields.Where(field => !field.IsResolved))
+            field.Choose(LinkedFieldChoice.ThisDevice);
+        draft.Notes = "Edited shared note";
+        var first = original.LinkDevices(A, B, draft.ToChoices(), Start);
+        var both = first.LinkDevices(C, D, Choices() with { Notes = "Other shared note" }, Start);
+        var rows = ScanResultRow.CreateInventoryRows(both).ToArray();
+        var combinedDraft = LinkedDeviceDraft.Create(rows.Single(row => row.LinkedDevice?.HasMember(A) == true),
+            rows.Single(row => row.LinkedDevice?.HasMember(C) == true), both);
+        Assert.Equal("Edited shared note\n\nOther shared note", combinedDraft.Notes);
+        foreach (var field in combinedDraft.Fields.Where(field => !field.IsResolved))
+            field.Choose(LinkedFieldChoice.ThisDevice);
+        var combined = both.LinkDevices(A, C, combinedDraft.ToChoices(), Start.AddDays(1));
+        Assert.Equal(combinedDraft.Notes, combined.GetNotes(LogicalDeviceId.Mac(D)));
+        Assert.Equal("A original", combined.Devices[A].Notes);
+        Assert.Equal("B original", combined.UnlinkDevice(B).GetNotes(LogicalDeviceId.Mac(B)));
+        Assert.Equal(combinedDraft.Notes, combined.UnlinkDevice(B).GetNotes(LogicalDeviceId.Mac(C)));
+        Assert.Equal("C original", combined.UnlinkDevice(C).GetNotes(LogicalDeviceId.Mac(C)));
+    }
+
+    [Fact]
     public void LinkingSavesSharedValuesAndKeepsEachMembersOwnValues()
     {
         var data = Inventory();

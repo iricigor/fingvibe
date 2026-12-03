@@ -265,6 +265,22 @@ explanation anchored at the bottom. They stack at natural height in narrow windo
 second row pairs **Observation summary** with compact **Usage category**, using
 the same column widths and equal card heights within each row. A full-width,
 read-first **Device identification** card follows, then **Ports & services**.
+The full-width **Notes** editor follows **Ports & services**. It accepts optional
+multiline plain text, including Unicode, with explicit **Save** and **Cancel**.
+Clearing and saving removes the note. There is no application-imposed length
+limit; scans and Fing imports never replace notes. Notes live in the local
+SQLite inventory and survive restarts. A failed save keeps the draft and reports
+the error without claiming it was saved.
+
+Linked devices share one note across all member MACs and representative changes.
+The merge draft prefills both devices' current notes (identical notes appear
+once), separated by a blank line, and lets the user edit before merging. Original
+member notes remain untouched while linked. Unlink restores the detached MAC's
+original note; the remaining device or group keeps the latest shared note.
+Private virtual devices keep their note on the stable virtual identity when
+their active MAC changes. Switching Overview/History retains an unsaved draft;
+reopening a device loads the saved note.
+
 Every Device details card on both tabs opens with the shared card heading from
 `CardHeadingResources.xaml`. It is a shaded band across the card top with a
 small decorative section icon, a 16-px semibold heading and a 1-DIP divider.
@@ -851,7 +867,7 @@ and that opening a device starts on Overview.
 Device details uses local **Overview** and **History** tabs (`SelectorBar`)
 in their own fixed row below the identity header (Back, device-type icon, name
 and status). Overview holds network overview and assignments,
-then observation summary and usage category, followed by full-width identification and ports.
+then observation summary and usage category, followed by full-width identification, ports and notes.
 History holds Activity and scan observations with
 Completed Scan Observations, and virtual MAC/address history. Both panels
 share one scroll viewer (`DeviceDetailsScroll`) below the header and its tabs; hidden tabs stay
@@ -1353,6 +1369,10 @@ background timer; initial/incomplete/failed checkpoints do not trigger it.
 Manual backup shares the same creation/publication/pruning path without the
 delay. A cross-process file lock serializes the backup set; competing requests
 defer. SQLite locking and disk contention can still affect foreground saves.
+When SQLite reports a busy or locked source during copying, backup waits
+cancelably for up to the existing five-second connection timeout. Persistent
+contention remains an explicit failure; no partial copy is published or old
+backup pruned.
 Shutdown cancels pending work and requests supported cancellation, without
 waiting for a final backup. Manual outcomes show a muted green **Backed up** or
 muted red **Backup failed**, disabling the button for one minute after the

@@ -174,6 +174,70 @@ public sealed class InventoryBackupTests(ITestOutputHelper output) : IDisposable
     }
 
     [Fact]
+    public async Task TransientExclusiveSourceLockWaitsForCommittedCopy()
+    {
+        await SeedAsync();
+        var existing = (await Backups.CreateAsync()).Backup!;
+        using var writer = new SqliteConnection($"Data Source={Database};Pooling=False");
+        writer.Open();
+        using var command = writer.CreateCommand();
+        command.CommandText = "BEGIN EXCLUSIVE";
+        command.ExecuteNonQuery();
+        var busy = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = new InventoryBackupStore(Database, copyCompleted: null, copyBusy: () => busy.TrySetResult());
+        var task = store.CreateAsync();
+        try
+        {
+            await busy.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.False(task.IsCompleted);
+            Assert.Equal(existing.Path, Assert.Single(await store.ListAsync()).Path);
+            command.CommandText = """UPDATE names SET data='"Committed after contention"'""";
+            command.ExecuteNonQuery();
+        }
+        finally
+        {
+            command.CommandText = "COMMIT";
+            command.ExecuteNonQuery();
+        }
+        var result = await task;
+        var copy = (await new DeviceInventoryStore(result.Backup!.Path).LoadAsync())!;
+        Assert.Equal("Committed after contention", copy.Names["001122334455"]);
+        Assert.True(File.Exists(existing.Path));
+        Assert.Empty(Directory.GetFiles(store.DirectoryPath, "*.partial"));
+    }
+
+    [Fact]
+    public async Task CancellationWhileWaitingForSourceLockPreservesPriorCopy()
+    {
+        await SeedAsync();
+        var existing = (await Backups.CreateAsync()).Backup!;
+        using var writer = new SqliteConnection($"Data Source={Database};Pooling=False");
+        writer.Open();
+        using var command = writer.CreateCommand();
+        command.CommandText = "BEGIN EXCLUSIVE";
+        command.ExecuteNonQuery();
+        var busy = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var store = new InventoryBackupStore(Database, copyCompleted: null, copyBusy: () => busy.TrySetResult());
+        using var cancellation = new CancellationTokenSource();
+        var task = store.CreateAsync(cancellation.Token);
+        try
+        {
+            await busy.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            cancellation.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task.WaitAsync(TimeSpan.FromSeconds(2)));
+            Assert.Equal(existing.Path, Assert.Single(await store.ListAsync()).Path);
+            Assert.Empty(Directory.GetFiles(store.DirectoryPath, "*.partial"));
+        }
+        finally
+        {
+            cancellation.Cancel();
+            command.CommandText = "ROLLBACK";
+            command.ExecuteNonQuery();
+        }
+        Assert.NotNull(await new DeviceInventoryStore(Database).LoadAsync());
+    }
+
+    [Fact]
     public async Task ExclusiveSourceLockReportsBusyWithoutPublishingOrPruning()
     {
         await SeedAsync();
@@ -185,7 +249,8 @@ public sealed class InventoryBackupTests(ITestOutputHelper output) : IDisposable
         command.ExecuteNonQuery();
         try
         {
-            var error = await Assert.ThrowsAsync<SqliteException>(() => Backups.CreateAsync());
+            var error = await Assert.ThrowsAsync<SqliteException>(() =>
+                Backups.CreateAsync().WaitAsync(TimeSpan.FromSeconds(7)));
             Assert.Equal(5, error.SqliteErrorCode);
         }
         finally

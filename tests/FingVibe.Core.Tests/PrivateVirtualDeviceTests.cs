@@ -23,6 +23,33 @@ public sealed class PrivateVirtualDeviceTests
         data.ObserveCompletedScan("synthetic-network", new("192.0.2.0/24", Start.AddMinutes(minute), results));
 
     [Fact]
+    public async Task NotesFollowTheStableVirtualIdentityAcrossMacRotationAndRestart()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"fingvibe-virtual-notes-{Guid.NewGuid():N}");
+        try
+        {
+            var path = Path.Combine(directory, "inventory.sqlite");
+            var data = Scan(DeviceInventoryData.Empty, 0, Result(First));
+            var id = LogicalDeviceId.Virtual(Assert.Single(data.VirtualDevices).Id);
+            data = data.SetNotes(id, "Private device\n\u65e5\u672c\u8a9e");
+            var store = new DeviceInventoryStore(path);
+            var saved = await store.SaveAsync(data, Guid.Empty);
+            await store.SaveAsync(Scan(saved, 1, Result(Second)), saved.Revision);
+            var reopened = (await new DeviceInventoryStore(path).LoadMetadataAsync())!;
+            var slot = Assert.Single(reopened.VirtualDevices);
+            Assert.Equal(Second, slot.LastActiveMac);
+            Assert.Equal(id, LogicalDeviceId.Virtual(slot.Id));
+            Assert.Equal("Private device\n\u65e5\u672c\u8a9e", reopened.GetNotes(id));
+            Assert.All(reopened.Devices.Values, device => Assert.Null(device.Notes));
+            Assert.Null(reopened.SetNotes(id, "").GetNotes(id));
+        }
+        finally
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void VirtualDeviceIconIsIndependentOfClassificationAndPreservesExplicitChoices()
     {
         var data = Scan(DeviceInventoryData.Empty, 0, Result(First));

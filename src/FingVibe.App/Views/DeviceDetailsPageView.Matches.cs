@@ -13,7 +13,8 @@ public sealed record DeviceLinkChoice(string Mac, DeviceMatchCard Card, string? 
     public bool IsSuggested => Explanation is not null;
 }
 
-public sealed record DeviceLinkRequest(string OtherMac, FingVibe.Core.Models.LinkedDeviceChoices Choices);
+public sealed record DeviceLinkRequest(string OtherMac, FingVibe.Core.Models.LinkedDeviceChoices Choices,
+    string? PreviousNotes, string? OtherPreviousNotes);
 
 /// <summary>Everything the Merge MAC addresses section shows for the selected device.</summary>
 public sealed record MergeSectionModel(
@@ -236,6 +237,7 @@ public sealed partial class DeviceDetailsPageView
         table.Children.Clear();
         table.RowDefinitions.Clear();
         if (_draft is not { } draft) return;
+        MergeMacNotes.Text = draft.Notes;
         string[] headings = ["Field", "This device", "Other MAC address", "Linked device value"];
         table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         for (var column = 0; column < headings.Length; column++)
@@ -329,6 +331,7 @@ public sealed partial class DeviceDetailsPageView
     {
         MergeMacCancel.IsEnabled = !_linking;
         MergeMacChangeDevice.IsEnabled = !_linking;
+        MergeMacNotes.IsEnabled = !_linking;
         if (_draft is not { } draft)
         {
             MergeMacMerge.IsEnabled = false;
@@ -439,7 +442,12 @@ public sealed partial class DeviceDetailsPageView
         _linking = true;
         MergeMacError.IsOpen = false;
         UpdateMergeState();
-        LinkRequested?.Invoke(this, new(selected.Mac, draft.ToChoices()));
+        LinkRequested?.Invoke(this, new(selected.Mac, draft.ToChoices(), draft.OriginalNotes, draft.OtherOriginalNotes));
+    }
+
+    private void MergeMacNotes_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_draft is { } draft) draft.Notes = MergeMacNotes.Text;
     }
 
     private void MergeMacCancel_Click(object sender, RoutedEventArgs e)
@@ -463,7 +471,7 @@ public sealed partial class DeviceDetailsPageView
         _unlinkMac = mac;
         MergeMacUnlinkPrompt.Text =
             $"Unlink {LinkedMemberLine.FormatMac(mac)}? It becomes a separate device again, with its latest "
-            + "member-specific name, identification, Person, Room and usage category; shared edits stay with the "
+            + "member-specific name, identification, Person, Room, usage category and notes; shared edits stay with the "
             + (_memberCount > 2 ? "linked device and its other MAC addresses" : "remaining device")
             + ". Its history stays with it.";
         AutomationProperties.SetName(MergeMacUnlinkPrompt, MergeMacUnlinkPrompt.Text);

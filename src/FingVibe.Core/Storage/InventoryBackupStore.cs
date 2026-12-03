@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
@@ -11,14 +12,16 @@ public sealed partial class InventoryBackupStore
 {
     private readonly string _source;
     private readonly Action? _copyCompleted;
+    private readonly Action? _copyBusy;
     public string DirectoryPath { get; }
 
     public InventoryBackupStore(string databasePath) : this(databasePath, null) { }
 
-    internal InventoryBackupStore(string databasePath, Action? copyCompleted)
+    internal InventoryBackupStore(string databasePath, Action? copyCompleted, Action? copyBusy = null)
     {
         _source = Path.GetFullPath(databasePath);
         _copyCompleted = copyCompleted;
+        _copyBusy = copyBusy;
         DirectoryPath = Path.Combine(Path.GetDirectoryName(_source)!, "Backups");
     }
 
@@ -57,8 +60,23 @@ public sealed partial class InventoryBackupStore
                 using (var source = Open(_source, SqliteOpenMode.ReadOnly))
                 using (var destination = Open(temporary, SqliteOpenMode.ReadWriteCreate))
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    source.BackupDatabase(destination);
+                    var copyClock = Stopwatch.StartNew();
+                    while (true)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        try
+                        {
+                            source.BackupDatabase(destination);
+                            break;
+                        }
+                        // BackupDatabase does not apply the connection's busy timeout.
+                        catch (SqliteException exception) when ((exception.SqliteErrorCode is 5 or 6)
+                            && copyClock.Elapsed < TimeSpan.FromSeconds(source.DefaultTimeout))
+                        {
+                            _copyBusy?.Invoke();
+                            cancellationToken.WaitHandle.WaitOne(TimeSpan.FromMilliseconds(50));
+                        }
+                    }
                     _copyCompleted?.Invoke();
                     cancellationToken.ThrowIfCancellationRequested();
                     using var check = destination.CreateCommand();
