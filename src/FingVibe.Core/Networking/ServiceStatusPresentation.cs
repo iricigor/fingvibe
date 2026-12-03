@@ -2,13 +2,6 @@ using System.Globalization;
 
 namespace FingVibe.Core.Networking;
 
-public enum ServiceStatusFilter
-{
-    All,
-    /// <summary>Providers with at least one incident or feed without current data.</summary>
-    NeedsAttention
-}
-
 public enum ServiceStatusTone
 {
     Neutral,
@@ -25,7 +18,8 @@ public sealed record ServiceStatusRow(
     string SourceLine,
     string TimestampLine,
     Uri Link,
-    string LinkLabel)
+    string LinkLabel,
+    string? ProviderTime = null)
 {
     public string CategoryText => ServiceStatusPresentation.CategoryText(Entry.Category);
 
@@ -41,9 +35,6 @@ public static class ServiceStatusPresentation
     public static string CategoryText(ServiceStatusCategory category) =>
         category == ServiceStatusCategory.Consumer ? "Consumer" : "Infrastructure";
 
-    public static int ProviderCount(IEnumerable<ServiceStatusRow> rows) =>
-        rows.Select(row => row.Entry.Provider).Distinct(StringComparer.Ordinal).Count();
-
     public static int AttentionProviderCount(IEnumerable<ServiceStatusRow> rows) =>
         rows.Where(NeedsAttention).Select(row => row.Entry.Provider).Distinct(StringComparer.Ordinal).Count();
 
@@ -54,14 +45,6 @@ public static class ServiceStatusPresentation
         var reports = snapshot?.Reports.GroupBy(report => report.EntryId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Last(), StringComparer.Ordinal) ?? [];
         return [.. ServiceStatusCatalog.Entries.Select(entry => Row(entry, reports.GetValueOrDefault(entry.Id), now))];
-    }
-
-    /// <summary>Keeps whole providers so both of a provider's services stay together in its row.</summary>
-    public static IReadOnlyList<ServiceStatusRow> Filter(IReadOnlyCollection<ServiceStatusRow> rows, ServiceStatusFilter filter)
-    {
-        if (filter == ServiceStatusFilter.All) return [.. rows];
-        var providers = rows.Where(NeedsAttention).Select(row => row.Entry.Provider).ToHashSet(StringComparer.Ordinal);
-        return [.. rows.Where(row => providers.Contains(row.Entry.Provider))];
     }
 
     public static ServiceStatusRow Row(ServiceStatusEntry entry, ProviderReport? report, DateTimeOffset now)
@@ -103,7 +86,9 @@ public static class ServiceStatusPresentation
                 ? $"Unreadable at {Time(checkedAt, now)}" : "Unreadable response",
             _ => "No feed timestamp"
         };
-        return new(entry, state, headline, detail, tone, entry.SourceName, timestamp, link, linkLabel);
+        var providerTime = state is ProviderReportState.NoIncidents or ProviderReportState.Incident
+            && report?.ProviderUpdated is { } providerUpdated ? Time(providerUpdated, now) : null;
+        return new(entry, state, headline, detail, tone, entry.SourceName, timestamp, link, linkLabel, providerTime);
     }
 
     /// <summary>Counts only what needs a reader's attention; "No incidents reported" appears only when every entry is current.</summary>
@@ -168,10 +153,8 @@ public sealed class ServiceStatusPageModel(IServiceStatusSource source, TimeProv
 {
     public ServiceStatusSnapshot? Snapshot { get; private set; }
     public string? RequestError { get; private set; }
-    public ServiceStatusFilter Filter { get; set; }
 
     public IReadOnlyList<ServiceStatusRow> AllRows => ServiceStatusPresentation.Rows(Snapshot, time.GetLocalNow());
-    public IReadOnlyList<ServiceStatusRow> VisibleRows => ServiceStatusPresentation.Filter(AllRows, Filter);
     public string Summary => ServiceStatusPresentation.Summary(AllRows);
     public string RetrievalText => ServiceStatusPresentation.RetrievalText(Snapshot, time.GetLocalNow());
     public ServiceStatusOverview Overview => ServiceStatusPresentation.Overview(Snapshot, AllRows, time.GetLocalNow());

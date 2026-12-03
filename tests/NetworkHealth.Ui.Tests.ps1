@@ -199,18 +199,6 @@ function Find-ServiceStatusId([string] $Id) {
     return $element
 }
 
-function Select-ServiceStatusFilter([string] $Name, [int] $Expected, [string] $Present, [string] $Absent) {
-    $item = Find-Named $Name
-    $pattern = $null
-    if ($item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) { $pattern.Select() }
-    elseif ($item.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) { $pattern.Invoke() }
-    else { throw "Service status filter '$Name' supports neither selection nor invocation." }
-    $null = Wait-UiRegressionState -Description "$Name filter shows $Expected entries" -Condition {
-        $ids = Get-ServiceStatusEntryIds
-        $ids.Count -eq $Expected -and $Present -in $ids -and $Absent -notin $ids
-    }
-}
-
 function Open-ServiceStatusFromNetwork([switch] $ViaBack) {
     # Narrow windows collapse the sidebar, so the enlarged-text check returns to Network through Health's Back action.
     if ($ViaBack) { Invoke-Control "Back to Network" } else { Select-Page Network }
@@ -236,6 +224,24 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
     $null = Find-Control "Back to Network" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "controlled provider reports" -Condition { (Get-ServiceStatusEntryIds).Count -eq 12 }
     $null = Find-Control "1 incident reported $([char]0x00B7) 3 feeds without current data" ([System.Windows.Automation.ControlType]::Text)
+    foreach ($text in @("All providers", "Providers needing attention")) {
+        if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $text))) {
+            throw "The six-provider list needs no filter; '$text' must not appear."
+        }
+    }
+    # Status sits on the same line as its service name, and only states with a provider report show its time.
+    $outlookName = (Find-ServiceStatusId "ServiceStatusService-microsoft-outlook").Current.BoundingRectangle
+    $outlookState = (Find-ServiceStatusId "ServiceStatusReport-microsoft-outlook").Current.BoundingRectangle
+    if ([Math]::Abs(($outlookName.Top + $outlookName.Bottom) / 2 - ($outlookState.Top + $outlookState.Bottom) / 2) -gt 6 -or
+        $outlookState.Left -le $outlookName.Right) {
+        throw "Each service's status must sit beside its name on the same line."
+    }
+    $null = Find-ServiceStatusId "ServiceStatusTime-google-cloud"
+    if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "ServiceStatusTime-github-actions"))) {
+        throw "An unavailable feed must not show a provider report time."
+    }
     foreach ($headline in @("No incidents reported", "Degraded service", "Feed unavailable", "Report outdated", "Feed unreadable")) {
         $null = Find-Control $headline ([System.Windows.Automation.ControlType]::Text)
     }
@@ -489,8 +495,6 @@ try {
         throw "The status summary must be visible above detailed diagnostics."
     }
     Test-ServiceStatusPage "service-status"
-    Select-ServiceStatusFilter "Providers needing attention" 6 "github-actions" "microsoft-outlook"
-    Select-ServiceStatusFilter "All providers" 12 "apple-icloud" "none"
     $refresh = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
     $refresh.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $retrieval = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
@@ -502,11 +506,12 @@ try {
     $bounds = Get-UiReviewWindowBounds $process.MainWindowHandle
     $null = [UiReviewNativeWindow]::SetWindowPos(
         $process.MainWindowHandle, [IntPtr]::Zero, $bounds.X, $bounds.Y, 640, 600, 0x0044)
+    # Narrow windows hide the column header and label each stacked service with its category instead.
     $null = Wait-UiRegressionState -Description "narrow Service status stacks category labels" -Condition {
         $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Consumer")) -and
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Business / infrastructure")) -and
             -not $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Business / infrastructure"))
+            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Provider"))
     }
     $narrowWindow = Get-UiReviewWindowBounds $process.MainWindowHandle
     foreach ($id in @("ServiceStatusService-microsoft-outlook", "ServiceStatusLink-microsoft-outlook", "ServiceStatusLink-microsoft-azure")) {
@@ -874,7 +879,7 @@ try {
         Remove-Item -LiteralPath $monitorPath -ErrorAction SilentlyContinue
     }
     $peerPhasePassed = $true
-    Write-Host "Network health current state, monitoring dot/learning and problem verdicts/raw observations/navigation/containment, Service status entry/states/filters/refresh/narrow/focus, checkpoints, peer outcomes/themes/accessibility, WAN validation, privacy, scrolling, Network summary/Tools navigation, and speed-test entry passed."
+    Write-Host "Network health current state, monitoring dot/learning and problem verdicts/raw observations/navigation/containment, Service status ledger/states/details/refresh/narrow/focus, checkpoints, peer outcomes/themes/accessibility, WAN validation, privacy, scrolling, Network summary/Tools navigation, and speed-test entry passed."
 }
 catch {
     if ($ScreenshotDirectory -and $process -and -not $process.HasExited -and

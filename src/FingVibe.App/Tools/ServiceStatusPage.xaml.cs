@@ -150,12 +150,6 @@ public sealed partial class ServiceStatusPage : UserControl
 
     private async void RefreshButton_Click(object sender, RoutedEventArgs e) => await LoadAsync(refresh: true);
 
-    private void FilterBar_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
-    {
-        _model.Filter = sender.SelectedItem == AttentionFilter ? ServiceStatusFilter.NeedsAttention : ServiceStatusFilter.All;
-        RenderEntries();
-    }
-
     private void PageLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         var beside = e.NewSize.Width >= NarrowHeaderWidth * _uiSettings.TextScaleFactor;
@@ -168,15 +162,11 @@ public sealed partial class ServiceStatusPage : UserControl
 
     private void TableCard_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var narrow = e.NewSize.Width < NarrowTableWidth;
+        var narrow = e.NewSize.Width < NarrowTableWidth * _uiSettings.TextScaleFactor;
         if (_narrow == narrow) return;
         _narrow = narrow;
         Grid.SetRow(SummaryText, narrow ? 1 : 0);
         Grid.SetColumn(SummaryText, narrow ? 0 : 1);
-        Grid.SetColumnSpan(SummaryText, narrow ? 2 : 1);
-        SummaryText.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-        SummaryText.TextAlignment = narrow ? TextAlignment.Left : TextAlignment.Right;
-        SummaryText.Margin = narrow ? new Thickness(4, 0, 0, 8) : new Thickness(0);
         RenderEntries();
     }
 
@@ -186,10 +176,8 @@ public sealed partial class ServiceStatusPage : UserControl
         RequestErrorText.Text = _model.RequestError ?? "";
         RequestErrorText.Visibility = _model.RequestError is null ? Visibility.Collapsed : Visibility.Visible;
         var rows = _model.AllRows;
-        var attention = ServiceStatusPresentation.AttentionProviderCount(rows);
-        AllFilter.Text = $"All providers {ServiceStatusPresentation.ProviderCount(rows)}";
-        AttentionFilter.Text = attention > 0 ? $"Needs attention {attention}" : "Needs attention";
         SummaryText.Text = _model.Snapshot?.RetrievedAt is null ? "" : _model.Summary;
+        // Only attention colors the summary; an all-clear summary stays quiet like the healthy rows.
         if (rows.Any(ServiceStatusPresentation.NeedsAttention) && !_accessibility.HighContrast)
             SummaryText.Foreground = ToneBrush(ServiceStatusTone.Attention);
         else
@@ -202,12 +190,13 @@ public sealed partial class ServiceStatusPage : UserControl
         var narrow = _narrow == true;
         HeaderRow.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
         EntriesPanel.Children.Clear();
-        var rows = _model.VisibleRows;
-        // Keep the user's choice while it is visible; otherwise show the first entry that needs attention.
+        var rows = _model.AllRows;
+        // Details open for the user's choice, otherwise for the first service that needs attention; a healthy page
+        // has nothing to explain, so no row is highlighted until the user asks.
         if (!_userSelected || rows.All(row => row.Entry.Id != _selectedId))
         {
             _userSelected = false;
-            _selectedId = (rows.FirstOrDefault(ServiceStatusPresentation.NeedsAttention) ?? rows.FirstOrDefault())?.Entry.Id;
+            _selectedId = rows.FirstOrDefault(ServiceStatusPresentation.NeedsAttention)?.Entry.Id;
         }
         var groups = rows.GroupBy(row => row.Entry.Provider).ToList();
         for (var index = 0; index < groups.Count; index++)
@@ -219,22 +208,33 @@ public sealed partial class ServiceStatusPage : UserControl
             row.BorderThickness = new Thickness(0, 0, 0, index == groups.Count - 1 ? 0 : 1);
             EntriesPanel.Children.Add(row);
         }
-        EmptyText.Visibility = groups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         RenderDetails(rows.FirstOrDefault(row => row.Entry.Id == _selectedId));
     }
 
+    // Name and status share one line per service; columns match the header row so statuses align down the table.
     private Grid WideProvider(string provider, IReadOnlyList<ServiceStatusRow> rows)
     {
-        var grid = new Grid { Padding = new Thickness(20, 12, 20, 12), ColumnSpacing = 16 };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var grid = new Grid { Padding = new Thickness(20, 10, 20, 10), ColumnSpacing = 16 };
+        foreach (var width in new[]
+        {
+            new GridLength(140), new GridLength(200), new GridLength(1, GridUnitType.Star),
+            new GridLength(200), new GridLength(1, GridUnitType.Star)
+        })
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+        }
         grid.Children.Add(ProviderText(provider));
         foreach (var row in rows)
         {
-            var cell = ServiceCell(row);
-            Grid.SetColumn(cell, row.Entry.Category == ServiceStatusCategory.Consumer ? 1 : 2);
-            grid.Children.Add(cell);
+            var column = row.Entry.Category == ServiceStatusCategory.Consumer ? 1 : 3;
+            var link = ServiceLink(row);
+            link.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(link, column);
+            grid.Children.Add(link);
+            var state = StateButton(row);
+            state.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(state, column + 1);
+            grid.Children.Add(state);
         }
         return grid;
     }
@@ -247,28 +247,24 @@ public sealed partial class ServiceStatusPage : UserControl
         foreach (var row in rows)
         {
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var cell = ServiceCell(row, row.CategoryText);
+            var cell = new StackPanel { Spacing = 2 };
+            cell.Children.Add(new TextBlock
+            {
+                Text = row.Entry.Category == ServiceStatusCategory.Consumer ? "Consumer" : "Business / infrastructure",
+                FontSize = 12, Style = RowStyle("ServiceStatusSecondaryTextStyle")
+            });
+            cell.Children.Add(ServiceLink(row));
+            cell.Children.Add(StateButton(row));
             Grid.SetRow(cell, grid.RowDefinitions.Count - 1);
             grid.Children.Add(cell);
         }
         return grid;
     }
-
     private static TextBlock ProviderText(string provider) => new()
     {
         Text = provider, FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Center
     };
-
-    private StackPanel ServiceCell(ServiceStatusRow row, string? category = null)
-    {
-        var cell = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-        if (category is not null)
-            cell.Children.Add(new TextBlock { Text = category, FontSize = 12, Style = RowStyle("ServiceStatusSecondaryTextStyle") });
-        cell.Children.Add(ServiceLink(row));
-        cell.Children.Add(StateButton(row));
-        return cell;
-    }
 
     // The external-link icon sits immediately after the service name so it reads as that service's link.
     private HyperlinkButton ServiceLink(ServiceStatusRow row)
@@ -293,17 +289,27 @@ public sealed partial class ServiceStatusPage : UserControl
 
     private Button StateButton(ServiceStatusRow row)
     {
-        var grid = new Grid { ColumnSpacing = 8 };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.Children.Add(Dot(row.Tone));
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        line.Children.Add(Dot(row.Tone));
         var headline = Headline(row);
         AutomationProperties.SetAutomationId(headline, $"ServiceStatusReport-{row.Entry.Id}");
-        Grid.SetColumn(headline, 1);
-        grid.Children.Add(headline);
-        var button = new Button { Style = RowStyle("ServiceStatusStateButtonStyle"), Content = grid };
+        line.Children.Add(headline);
+        // The provider's own report time keeps freshness visible without opening details.
+        if (row.ProviderTime is { } time)
+        {
+            var timeText = new TextBlock
+            {
+                Text = time, Style = RowStyle("ServiceStatusSecondaryTextStyle"), VerticalAlignment = VerticalAlignment.Center
+            };
+            AutomationProperties.SetAutomationId(timeText, $"ServiceStatusTime-{row.Entry.Id}");
+            line.Children.Add(timeText);
+        }
+        // A quiet info glyph marks the status as the way into the details panel.
+        line.Children.Add(new FontIcon { Style = RowStyle("ServiceStatusInfoGlyphStyle") });
+        var button = new Button { Style = RowStyle("ServiceStatusStateButtonStyle"), Content = line };
         AutomationProperties.SetName(button, $"Show details for {row.Entry.Provider} {row.Entry.Service}: {row.Headline}");
         AutomationProperties.SetAutomationId(button, $"ServiceStatusState-{row.Entry.Id}");
+        ToolTipService.SetToolTip(button, $"Show details · {row.TimestampLine}");
         button.Click += (_, _) =>
         {
             _selectedId = row.Entry.Id;
@@ -340,10 +346,12 @@ public sealed partial class ServiceStatusPage : UserControl
         ToolTipService.SetToolTip(DetailsLink, row.Link.AbsoluteUri);
     }
 
+    // Healthy statuses stay quiet (green dot, secondary text) so color only draws the eye to attention states.
     private TextBlock Headline(ServiceStatusRow row)
     {
-        var headline = new TextBlock { Text = row.Headline, Style = RowStyle("ServiceStatusPrimaryHeadlineStyle") };
-        if (!UsesThemeColors(row.Tone)) headline.Foreground = ToneBrush(row.Tone);
+        var style = row.Tone == ServiceStatusTone.Good ? "ServiceStatusQuietHeadlineStyle" : "ServiceStatusPrimaryHeadlineStyle";
+        var headline = new TextBlock { Text = row.Headline, Style = RowStyle(style), VerticalAlignment = VerticalAlignment.Center };
+        if (row.Tone == ServiceStatusTone.Attention && !_accessibility.HighContrast) headline.Foreground = ToneBrush(row.Tone);
         return headline;
     }
 

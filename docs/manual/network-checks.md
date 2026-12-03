@@ -130,11 +130,12 @@ provider has one row with its everyday (**Consumer**) service and its
 **Business / infrastructure** service side by side: Microsoft Outlook.com and
 Azure, Google Gmail and Google Cloud, Amazon Ring and AWS, Cloudflare 1.1.1.1
 public DNS and CDN/network, Apple iCloud and Developer services, and GitHub
-website/repositories and Actions. Choose a service name to open its official
-status page in your browser; choose its status line to show that service's
-details below the table. **All providers** shows every row and **Needs
-attention** keeps only providers with an incident or a feed without current
-data. **Back to Network** returns to the Network page.
+website/repositories and Actions. Each service's status sits on the same line as its name, with the provider's
+own report time when it has one; healthy services stay quiet so incidents and
+feeds without current data stand out. The line beside the caveat summarizes
+what needs attention. Choose a service name to open its official status page
+in your browser; choose its status line to show that service's details below
+the table. **Back to Network** returns to the Network page.
 
 Provider reports are not measurements of your connection, never change this
 network's measured health, and the page sends no local network probes. Each

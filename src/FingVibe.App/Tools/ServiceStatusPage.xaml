@@ -5,10 +5,10 @@
     xmlns:local="using:FingVibe.App">
     <UserControl.Resources>
         <Style x:Key="ServiceStatusColumnHeaderStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         </Style>
         <!-- Generated rows use these styles so their brushes follow the page's actual and high-contrast theme. -->
         <Style x:Key="ServiceStatusSecondaryTextStyle" TargetType="TextBlock">
@@ -19,6 +19,18 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="ServiceStatusQuietHeadlineStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="ServiceStatusInfoGlyphStyle" TargetType="FontIcon">
+            <Setter Property="Glyph" Value="&#xE946;" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
         </Style>
         <!-- Service names read as row content; the external-link icon beside them carries the link color. -->
         <Style x:Key="ServiceStatusServiceNameStyle" TargetType="TextBlock">
@@ -82,52 +94,43 @@
                       HorizontalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="ServiceStatusScroll">
         <StackPanel Spacing="16">
-            <TextBlock TextWrapping="Wrap" Text="Provider reports, not measurements of your connection."
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <!-- The caveat and the current summary share one line; the summary wraps below it when narrow. -->
+            <Grid x:Name="SummaryLayout" ColumnSpacing="24" RowSpacing="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock TextWrapping="Wrap" Text="Provider reports, not measurements of your connection."
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="SummaryText" Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold"
+                           AutomationProperties.AutomationId="ServiceStatusSummary"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Grid>
             <TextBlock x:Name="RequestErrorText" Visibility="Collapsed" TextWrapping="Wrap"
                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                        AutomationProperties.AutomationId="ServiceStatusRequestError" AutomationProperties.LiveSetting="Assertive" />
             <Border Style="{StaticResource ScannerSummaryCardStyle}" Padding="0" SizeChanged="TableCard_SizeChanged">
                 <StackPanel>
-                    <!-- The table's own toolbar: filters on the left, what needs attention on the right. -->
-                    <Grid x:Name="ToolbarLayout" Padding="16,4,20,4" ColumnSpacing="24"
-                          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <SelectorBar x:Name="FilterBar" SelectionChanged="FilterBar_SelectionChanged"
-                                     AutomationProperties.Name="Service status filter">
-                            <SelectorBarItem x:Name="AllFilter" Text="All providers 6" IsSelected="True"
-                                             AutomationProperties.Name="All providers" />
-                            <SelectorBarItem x:Name="AttentionFilter" Text="Needs attention"
-                                             AutomationProperties.Name="Providers needing attention" />
-                        </SelectorBar>
-                        <TextBlock x:Name="SummaryText" Grid.Column="1" TextWrapping="Wrap" TextAlignment="Right"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center"
-                                   AutomationProperties.AutomationId="ServiceStatusSummary"
-                                   AutomationProperties.LiveSetting="Polite" />
-                    </Grid>
                     <Grid x:Name="HeaderRow" Padding="20,10" ColumnSpacing="16"
                           BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                        <!-- Matches the generated rows: provider, then name and status for each category. -->
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="200" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="200" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Provider" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
-                        <TextBlock Grid.Column="1" Text="Consumer" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
-                        <TextBlock Grid.Column="2" Text="Business / infrastructure" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
+                        <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="Consumer" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
+                        <TextBlock Grid.Column="3" Grid.ColumnSpan="2" Text="Business / infrastructure" Style="{StaticResource ServiceStatusColumnHeaderStyle}" />
                     </Grid>
                     <StackPanel x:Name="EntriesPanel" AutomationProperties.Name="Provider reports" />
-                    <TextBlock x:Name="EmptyText" Visibility="Collapsed" Margin="20,16" TextWrapping="Wrap"
-                               Text="No provider needs attention."
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               AutomationProperties.AutomationId="ServiceStatusEmpty" />
+
                 </StackPanel>
             </Border>
             <!-- Details for the selected service, directly below the table. -->

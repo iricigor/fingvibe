@@ -69,15 +69,14 @@ public sealed class ServiceStatusPresentationTests
     }
 
     [Fact]
-    public void NeedsAttentionKeepsWholeProvidersWithAnyAttentionEntry()
+    public void AttentionCountsProvidersAndRowsCarryCompactProviderTime()
     {
         var rows = ServiceStatusPresentation.Rows(ControlledServiceStatusSource.Create(Now), Now);
 
-        Assert.Equal(12, ServiceStatusPresentation.Filter(rows, ServiceStatusFilter.All).Count);
-        var attention = ServiceStatusPresentation.Filter(rows, ServiceStatusFilter.NeedsAttention);
-        Assert.Equal(["Google", "Cloudflare", "GitHub"], attention.Select(row => row.Entry.Provider).Distinct().ToArray());
-        Assert.Equal(6, attention.Count);
-        Assert.Equal((6, 3), (ServiceStatusPresentation.ProviderCount(rows), ServiceStatusPresentation.AttentionProviderCount(rows)));
+        Assert.Equal(3, ServiceStatusPresentation.AttentionProviderCount(rows));
+        Assert.Equal("09:21", rows.Single(row => row.Entry.Id == "google-cloud").ProviderTime);
+        Assert.Null(rows.Single(row => row.Entry.Id == "github-actions").ProviderTime);
+        Assert.Null(rows.Single(row => row.Entry.Id == "cloudflare-network").ProviderTime);
     }
 
     [Fact]
