@@ -99,6 +99,17 @@ function Invoke-LinkPeerAction([scriptblock] $GetElement, [scriptblock] $Action,
     } $Description
 }
 
+function Select-LinkDeviceTypeChoice([string] $Type) {
+    $null = Show-UiRegressionScrollTargets -Description "reachable device type '$Type'" `
+        -GetViewport { Find-Link DeviceTypeViewport -Optional } -GetWindow { $script:root } `
+        -GetTargets { Find-Link "DeviceTypeOption-$Type" -Optional }
+    Invoke-LinkPeerAction -GetElement { Find-Link "DeviceTypeOption-$Type" -Optional } -Action {
+        param($tile)
+        $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        $tile.SetFocus()
+    } -Description "focused device type '$Type'"
+}
+
 function Start-LinkApp {
     $call = Start-UiRegressionCall launch
     try {
@@ -1004,11 +1015,7 @@ try {
         Invoke-Link DeviceTypePicker
         Wait-Link { Find-Link DeviceTypeSearch -Optional } "large-text device type picker"
         (Find-Link DeviceTypeSearch).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("Thermostat")
-        Invoke-LinkPeerAction -GetElement { Find-Link DeviceTypeOption-Thermostat -Optional } -Action {
-            param($tile)
-            $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-            $tile.SetFocus()
-        } -Description "large-text Thermostat choice"
+        Select-LinkDeviceTypeChoice Thermostat
         Wait-Link { -not (Find-Link DeviceTypeOption-Thermostat).Current.IsOffscreen } "visible large-text choice"
         $tile = Find-Link DeviceTypeOption-Thermostat
         if (-not $script:root.Current.BoundingRectangle.Contains($tile.Current.BoundingRectangle)) {

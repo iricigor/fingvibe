@@ -12,6 +12,7 @@
     "native-sidebar-scan-flows",
     "native-tools-sql-speed",
     "native-sidebar-presentation",
+    "native-details-linking",
     "native-tools-utilities",
     "sql-editor",
     "pr-validation",
@@ -29,6 +30,9 @@
     "Tools landing shows five native cards, a separator and Room map, Network health and Service status shortcuts in row and keyboard order.",
     "People & rooms shows Rooms before People with View room map above Rooms.",
     "SQL sidebar exposes grouped views with KEY and join columns, filters by view or column name with an empty state, inserts invoked names without running, keeps storage tables in a collapsed advanced group and loads examples with restore.",
-    "Reporting schema metadata names real columns, known groups and existing join targets."
+    "Reporting schema metadata names real columns, known groups and existing join targets.",
+    "Restored update schedules wait for startup staged-file verification or download before replacing an invalid installer, and cancellation remains responsive.",
+    "Sidebar navigation reacquires invalidated UI Automation peers after resizing while still requiring the selected item and destination sentinel.",
+    "The device type picker reveals its selected tile inside its own viewport at 200 percent text scale before checking tile and confirmation containment."
   ]
 }

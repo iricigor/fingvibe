@@ -196,11 +196,27 @@ function Select-SidebarPage([string] $Name, [string] $Sentinel, [string] $Sentin
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::ListItem))
-    $element = Find-UiRegressionElement -Container { $root } -Condition $condition -Description "navigation '$Name'"
-    if (-not $element -or $element.Current.IsOffscreen) { throw "Navigation '$Name' is not visible." }
-    $selection = $element.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
-    $selection.Select()
-    $null = Wait-UiRegressionState -Description "selected navigation '$Name'" -Condition { $selection.Current.IsSelected }
+    $state = @{ Invoked = $false }
+    $null = Wait-UiRegressionState -Description "selected navigation '$Name'" -Condition {
+        try {
+            $element = Find-UiRegressionElement -Container { $root } -Condition $condition -Description "navigation '$Name'"
+            if (-not $element -or $element.Current.IsOffscreen) { throw "Navigation '$Name' is not visible." }
+            $selection = $element.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+            if (-not $state.Invoked) {
+                $selection.Select()
+                $state.Invoked = $true
+            }
+            return $selection.Current.IsSelected
+        }
+        catch {
+            $cause = $_.Exception.GetBaseException()
+            # NavigationView can invalidate its item index while rebuilding after a window resize.
+            if ($cause -isnot [System.Windows.Automation.ElementNotAvailableException] -and
+                -not ($cause -is [Runtime.InteropServices.COMException] -and $cause.HResult -eq -2147483637)) { throw }
+            Write-Host "Reacquiring navigation '$Name' after UI Automation invalidated its peer: $($cause.Message)"
+            return $false
+        }
+    }
     if ($Name -eq "Settings") {
         $scroll = (Find-SidebarElement AutomationId SettingsPage).GetCurrentPattern(
             [System.Windows.Automation.ScrollPattern]::Pattern)

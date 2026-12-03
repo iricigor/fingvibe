@@ -4,6 +4,7 @@
         @{ File = 'DeviceScanHistory.Ui.Tests.Shared.ps1'; Function = 'Find-HistoryDeviceRow' },
         @{ File = 'DatabaseBackups.Ui.Tests.ps1'; Function = 'Expand-BackupCopies' },
         @{ File = 'DeviceLinking.Ui.Tests.ps1'; Function = 'Invoke-LinkPeerAction' },
+        @{ File = 'DeviceLinking.Ui.Tests.ps1'; Function = 'Select-LinkDeviceTypeChoice' },
         @{ File = 'DeviceLinking.Ui.Tests.ps1'; Function = 'Open-LinkDevice' })) {
         $errors = $null
         $ast = [Management.Automation.Language.Parser]::ParseFile(
@@ -40,6 +41,33 @@
         Assert-RegressionFailure {
             Invoke-LinkPeerAction -GetElement { 'peer' } -Action { throw 'unexpected action failure' } -Description 'bad action'
         } 'unexpected action failure'
+        & {
+            $pickerState = @{ Positioned = $false; Selected = $false; Focused = $false }
+            $pattern = [pscustomobject]@{}
+            $pattern | Add-Member ScriptMethod Select {
+                if (-not $pickerState.Positioned) { throw 'Cannot select a tile outside its picker viewport.' }
+                $pickerState.Selected = $true
+            }
+            $tile = [pscustomobject]@{}
+            $tile | Add-Member ScriptMethod GetCurrentPattern { param($Id) return $pattern }
+            $tile | Add-Member ScriptMethod SetFocus { $pickerState.Focused = $true }
+            function Find-Link([string] $Id, [switch] $Optional) {
+                switch ($Id) {
+                    DeviceTypeViewport { return 'picker viewport' }
+                    DeviceTypeOption-Thermostat { return $tile }
+                    default { throw "Unexpected picker target '$Id'." }
+                }
+            }
+            function Show-UiRegressionScrollTargets {
+                param($Description, $GetViewport, $GetWindow, $GetTargets)
+                Assert-Regression ((& $GetViewport) -eq 'picker viewport' -and (& $GetTargets) -eq $tile) `
+                    'Large-text choices must be positioned inside their own picker, not Device Details.'
+                $pickerState.Positioned = $true
+            }
+            Select-LinkDeviceTypeChoice Thermostat
+            Assert-Regression ($pickerState.Positioned -and $pickerState.Selected -and $pickerState.Focused) `
+                'Picker selection must reveal its target before selecting and focusing it.'
+        }
         function Show-LinkDevices([string] $Search) {}
         $state = @{ Rows = 0; Focused = 0 }
         $row = [pscustomobject]@{}

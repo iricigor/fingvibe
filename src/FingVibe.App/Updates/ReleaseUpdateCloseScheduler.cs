@@ -183,10 +183,15 @@ internal sealed class ReleaseUpdateCloseScheduler : IDisposable
 
     private async Task ReconcileAsync()
     {
-        await _gate.WaitAsync().ConfigureAwait(false);
+        var gateAcquired = false;
         StableRelease? release = null;
         try
         {
+            // Startup verification can still be discarding an invalid staged file. Wait before
+            // replacing it, without holding the schedule gate needed to cancel an active download.
+            await _actions.WaitForDownloadAsync().ConfigureAwait(false);
+            await _gate.WaitAsync().ConfigureAwait(false);
+            gateAcquired = true;
             if (_disposed) return;
             if (_schedule is null || !StableRelease.TryParseVersion(_schedule.Version, out var scheduledVersion))
                 return;
@@ -221,7 +226,7 @@ internal sealed class ReleaseUpdateCloseScheduler : IDisposable
         }
         finally
         {
-            _gate.Release();
+            if (gateAcquired) _gate.Release();
         }
         if (release is null || _schedule is null || _actions.IsDownloading ||
             !StableRelease.TryParseVersion(_schedule.Version, out var targetVersion) ||

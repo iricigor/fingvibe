@@ -333,6 +333,37 @@ foreach ($iconCase in @('collapsed', 'expanded', 'oversized', 'undersized')) {
     Assert-Regression ($selection.Current.IsSelected -and
         $lookups[0] -eq 'AutomationId/ToolsLanding' -and $lookups[1] -eq 'Name/Search devices') `
         'Tools readiness must use its viewport even when every card is offscreen, preserving name-based sentinels elsewhere.'
+    $peerState = @{ Lookups = 0; Selects = 0; Failure = 'bounds' }
+    $selection | Add-Member ScriptMethod Select {
+        $peerState.Selects++
+        switch ($peerState.Failure) {
+            bounds {
+                if ($peerState.Selects -eq 1) {
+                    throw [Runtime.InteropServices.COMException]::new('Invalidated item index.', -2147483637)
+                }
+            }
+            unavailable { throw [System.Windows.Automation.ElementNotAvailableException]::new() }
+            unexpected { throw 'Unexpected selection failure.' }
+        }
+        $this.Current.IsSelected = $true
+    } -Force
+    function Find-UiRegressionElement {
+        param($Container, $Condition, $Description)
+        $peerState.Lookups++
+        return $navigation
+    }
+    function Wait-UiRegressionState {
+        param([scriptblock] $Condition, [string] $Description)
+        foreach ($attempt in 1..3) { if (& $Condition) { return } }
+        throw "Timed out waiting for $Description."
+    }
+    Select-SidebarPage Tools ToolsLanding AutomationId
+    Assert-Regression ($peerState.Lookups -eq 2 -and $peerState.Selects -eq 2) `
+        'An invalidated navigation index must reacquire its peer rather than reusing the failed provider.'
+    $peerState.Failure = 'unavailable'
+    Assert-RegressionFailure { Select-SidebarPage Tools ToolsLanding AutomationId } '*Timed out*selected navigation*'
+    $peerState.Failure = 'unexpected'
+    Assert-RegressionFailure { Select-SidebarPage Tools ToolsLanding AutomationId } '*Unexpected selection failure*'
 }
 foreach ($leakingDivider in @($false, $true)) {
     & {
