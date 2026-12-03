@@ -84,6 +84,21 @@ function Wait-Link([scriptblock] $Condition, [string] $Description) {
     finally { Complete-UiRegressionCall $call }
 }
 
+function Invoke-LinkPeerAction([scriptblock] $GetElement, [scriptblock] $Action, [string] $Description) {
+    Wait-Link {
+        try {
+            $element = & $GetElement
+            if (-not $element) { return $false }
+            & $Action $element
+            return $true
+        }
+        catch {
+            if ($_.Exception.GetBaseException() -isnot [System.Windows.Automation.ElementNotAvailableException]) { throw }
+            return $false
+        }
+    } $Description
+}
+
 function Start-LinkApp {
     $call = Start-UiRegressionCall launch
     try {
@@ -142,15 +157,14 @@ function Show-LinkDevices([string] $Search) {
 # Opens the only row matching a search (a name or a MAC address) and expects its displayed name.
 function Open-LinkDevice([string] $Search, [string] $Name = $Search) {
     Show-LinkDevices $Search
-    Wait-Link {
+    Invoke-LinkPeerAction -GetElement {
         $list = Find-Link ResultsList -Optional
         $all = if ($list) { @($list.FindAll([System.Windows.Automation.TreeScope]::Children,
             [System.Windows.Automation.PropertyCondition]::new(
                 [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) } else { @() }
-        $all.Count -eq 1 -and @(Get-LinkRows $Name).Count -eq 1
-    } "the only '$Name' row for '$Search'"
-    $row = @(Get-LinkRows $Name)[0]
-    $row.SetFocus()
+        $rows = @(Get-LinkRows $Name)
+        if ($all.Count -eq 1 -and $rows.Count -eq 1) { return $rows[0] }
+    } -Action { param($row) $row.SetFocus() } -Description "the only '$Name' row for '$Search'"
     [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
     Wait-Link { $scroll = Find-Link DeviceDetailsScroll -Optional; $scroll -and -not $scroll.Current.IsOffscreen } "device details"
 }
@@ -990,11 +1004,13 @@ try {
         Invoke-Link DeviceTypePicker
         Wait-Link { Find-Link DeviceTypeSearch -Optional } "large-text device type picker"
         (Find-Link DeviceTypeSearch).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("Thermostat")
-        Wait-Link { Find-Link DeviceTypeOption-Thermostat -Optional } "large-text Thermostat choice"
-        $tile = Find-Link DeviceTypeOption-Thermostat
-        $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-        $tile.SetFocus()
+        Invoke-LinkPeerAction -GetElement { Find-Link DeviceTypeOption-Thermostat -Optional } -Action {
+            param($tile)
+            $tile.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+            $tile.SetFocus()
+        } -Description "large-text Thermostat choice"
         Wait-Link { -not (Find-Link DeviceTypeOption-Thermostat).Current.IsOffscreen } "visible large-text choice"
+        $tile = Find-Link DeviceTypeOption-Thermostat
         if (-not $script:root.Current.BoundingRectangle.Contains($tile.Current.BoundingRectangle)) {
             throw "Device type tile is clipped at 200 percent text in a narrow window."
         }
