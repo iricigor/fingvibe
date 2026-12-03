@@ -690,10 +690,9 @@ try {
             if ($ScreenshotDirectory) {
                 Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-health-peer-text-200-high-contrast.png")
             }
-            (Scroll-Control "NetworkHealthScroll").SetScrollPercent(-1, 0)
-            Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
+            Open-ServiceStatusFromNetwork
             $null = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
-            foreach ($text in @("Microsoft - Outlook.com", "Degraded service", "Feed unavailable")) {
+            foreach ($text in @("Outlook.com", "Degraded service", "Feed unavailable")) {
                 $null = Find-Control $text ([System.Windows.Automation.ControlType]::Text)
             }
             if ($ScreenshotDirectory) {
