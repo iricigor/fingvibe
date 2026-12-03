@@ -1176,16 +1176,22 @@ metered or mobile connection. Results are reported to Cloudflare.</p>
 <p><em>Native test-build ready state. No live test was run for this screenshot,
 and no measured result is implied. <a href="../screenshots/">Screenshot sources</a>.</em></p>
 <h2 id="read-the-measurements">Read the measurements<a class="headerlink" href="#read-the-measurements" title="Permanent link">&para;</a></h2>
-<p>The page has three cards: <strong>Test</strong> (provider, route and data-use notes, status
-and the Start/Cancel buttons), <strong>Live measurement</strong> (the Download and Upload
-gauges, stacked on narrow windows) and <strong>Results</strong> (the completed measurement).</p>
+<p>The page shows the provider (<strong>Cloudflare</strong>, official speed-test engine) with
+<strong>Start test</strong> beside it; <strong>Cancel</strong> appears there while a test runs. Below,
+the larger <strong>Download</strong> gauge shows its value, rating and the test status
+beside the dial. The smaller <strong>Upload</strong> gauge shows its value below it, followed
+by <strong>HTTP latency</strong>. On narrow windows, Upload moves below Download.
+<strong>About this test &amp; privacy</strong> is collapsed by default and holds the route,
+data-use, provisional-estimate and scale notes.</p>
 <p><strong>Download</strong> measures receiving data from the internet.
 <strong>Upload</strong> measures sending data.
 Both are shown in <strong>Mbps</strong>: megabits per second, not megabytes per second.</p>
 <p><strong>HTTP latency</strong> is the measured delay for the engine's web requests.
 It is different from a LAN device's ping response.</p>
 <p>Gauge values during the run are <strong>provisional</strong> estimates.
-Use the completed result for the final measurement.
+When the test completes, the final results replace them in the same place and
+the needles stay at the final values until you start another test or leave the
+page. A cancelled or failed run clears the gauges.
 The gauge scale is logarithmic from <strong>1 Mbps</strong> to <strong>10 Gbps</strong>: each labeled
 mark (1 Mbps, 10, 100, 1 Gbps, 10 Gbps) is 10 times the previous one, with
 smaller marks at 2 and 5. Readings outside that range rest at the end of the
