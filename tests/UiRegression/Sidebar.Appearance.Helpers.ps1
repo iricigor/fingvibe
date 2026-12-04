@@ -44,7 +44,9 @@ function Select-AppearanceTile([string] $Gallery, [string] $Name) {
             [System.Windows.Automation.AutomationElement]::NameProperty, $Name))
     if (-not $item) { throw "Missing $Gallery tile '$Name'." }
     $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Focus-SidebarWindow
     $item.SetFocus()
+    $null = Wait-UiRegressionState -Description "$Gallery keyboard focus" -Condition { $item.Current.HasKeyboardFocus }
     return $item
 }
 
@@ -59,22 +61,31 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
         $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
         if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
     }
-    $buttonId = if ($Path) { '1' } else { '2' }
+    $buttonName = if ($Path) { 'Open' } else { 'Cancel' }
     if ($Path) {
-        $edit = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.AndCondition]::new(
-                [System.Windows.Automation.PropertyCondition]::new(
-                    [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-                    [System.Windows.Automation.ControlType]::Edit),
-                [System.Windows.Automation.PropertyCondition]::new(
-                    [System.Windows.Automation.AutomationElement]::NameProperty, 'File name:')))
-        if (-not $edit) { throw 'Header image picker has no file-name edit.' }
+        $edit = Wait-UiRegressionState -Description 'header image picker file-name edit' -Condition {
+            $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.AndCondition]::new(
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                        [System.Windows.Automation.ControlType]::Edit),
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::NameProperty, 'File name:')))
+        }
         $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
     }
-    $button = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-        [System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $buttonId))
-    if (-not $button) { throw "Header image picker has no action '$buttonId'." }
+    $button = Wait-UiRegressionState -Description "header image picker $buttonName action" -Condition {
+        $candidates = $dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty, $buttonName))
+        foreach ($candidate in $candidates) {
+            $invoke = $null
+            if ($candidate.Current.IsEnabled -and
+                $candidate.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
+                return $candidate
+            }
+        }
+    }
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Wait-UiRegressionState -Description 'header image picker closed' -Condition {
         [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
@@ -228,6 +239,14 @@ function Test-AppearanceAssets {
         Write-Host 'Appearance surface tint, gallery keyboard selection, PNG/JPEG import, cancellation, invalid files, restart and asset feedback passed.'
     }
     finally {
+        $foreground = [UiReviewNativeWindow]::GetForegroundWindow()
+        if ($foreground -ne [IntPtr]::Zero -and $foreground -ne $windowHandle -and
+            [System.Windows.Automation.AutomationElement]::FromHandle($foreground).Current.ClassName -eq '#32770') {
+            [SidebarReviewKeyboard]::Tap(0x1B)
+            $null = Wait-UiRegressionState -Description 'dismiss file picker before appearance cleanup' -Condition {
+                [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
+            }
+        }
         Stop-SidebarApp
         $env:FINGVIBE_UI_REVIEW_APPEARANCE = $savedAppearance
         Start-SidebarApp

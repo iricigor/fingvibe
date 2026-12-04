@@ -13,7 +13,8 @@
     "native-sidebar-preferences-scheduling",
     "native-devices-presentation",
     "native-details-usage",
-    "native-tools-utilities"
+    "native-tools-utilities",
+    "native-tools-sql-speed"
   ],
   "expectedAssertions": [
     "Existing appearance.json files with only backdrop and theme load unchanged and render their previous palettes.",
@@ -24,6 +25,6 @@
     "Sidebar and identity-row backgrounds still match for each reviewed appearance, and device rows remain readable.",
     "The title bar, sidebar and identity row share the solid window color; switching Blue/Rose tints the title, sidebar and content for every backdrop.",
     "Image Browse cancellation and invalid imports preserve the previous image; PNG/JPEG imports and the chosen font survive restart in an isolated store.",
-    "Settings checks scroll each target into its viewport and page-header focus checks ignore same-named controls on hidden pages."
+    "Settings and revisited Speed test checks scroll each target into its viewport and page-header focus checks ignore same-named controls on hidden pages."
   ]
 }

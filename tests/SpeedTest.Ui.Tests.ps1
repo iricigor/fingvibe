@@ -115,6 +115,8 @@ function Open-SpeedTestPage {
     }
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId SpeedTestCard) } 'reachable Speed test card'
     Invoke-SpeedElement (Find-SpeedElement AutomationId SpeedTestCard)
+    $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId SpeedTestScroll) } 'Speed test viewport'
+    Show-SpeedTargets @('Start Cloudflare speed test') 'Speed test actions'
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId StartTestButton) } 'Speed test page'
     Show-SpeedTargets @('Provider: Cloudflare, official speed-test engine', 'About this test and privacy') 'Speed test provider and About'
     $about = Find-SpeedElement Name 'About this test and privacy'
