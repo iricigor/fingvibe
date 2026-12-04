@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 780,
   "category": "ui",
-  "changedBehavior": "Network shows compact Health, Activity and Provider status cards with icon tiles and link buttons above one Connection details card with copyable values; subnet details and data sources move into collapsed expanders. Network health places Connection and checks beside current health, keeps the path diagram unchanged without the View room map link, and moves checkpoint details, traceroute and incident history into tabs. Network Activity uses one filter toolbar, a swatch legend and an interval evidence inspector beside the heatmap, and known-zero cells use a quiet neutral style distinct from unknown and low counts.",
+  "changedBehavior": "Network shows compact Health, Activity and Service status cards with icon tiles and link buttons above one Connection details card with copyable values; subnet details and data sources move into collapsed expanders. Network health places Connection and checks beside current health, keeps the path diagram unchanged without the View room map link, and moves checkpoint details, traceroute and incident history into tabs. Network Activity uses one filter toolbar, a swatch legend and an interval evidence inspector beside the heatmap, and known-zero cells use a quiet neutral style distinct from unknown and low counts.",
   "selectors": [
     "core-tests",
     "ui-regression-helpers",
