@@ -1276,12 +1276,17 @@
 
 <h1 id="network-health">Network health<a class="headerlink" href="#network-health" title="Permanent link">&para;</a></h1>
 <p>Use <strong>Network &gt; Health</strong> to run connection checks manually. The
-<strong>Open network health</strong> button in the Network page's <strong>Network health</strong>
-section opens the same page. Opening the page does not send diagnostic probes.</p>
-<p>The top of the page shows the background monitoring state. With monitoring off,
+<strong>Open network health</strong> link in the Network page's <strong>Health</strong> card opens the
+same page. Opening the page does not send diagnostic probes.</p>
+<p>The chip beside the page title shows the background monitoring state. With monitoring off,
 it shows <strong>Monitoring off</strong>: no background checks run, so FingVibe shows no
 current health result instead of implying that the network is healthy.
-Turn monitoring on under <strong>Settings &gt; Background activity</strong>
+Select <strong>Turn on</strong> in that chip (it changes to <strong>Turn off</strong> while monitoring
+runs), or use the switch in the <strong>Background monitoring</strong> card. That card
+explains what monitoring does: while FingVibe is open it pings the router,
+<code>1.1.1.1</code> and <code>8.8.8.8</code> and tests DNS every minute, and saves confirmed problems
+to <strong>Incident history</strong>. This is the same saved setting as <strong>Monitor network
+health</strong> under <strong>Settings &gt; Background activity</strong>
 (<a href="../scheduled-scans/">Scheduled scans and monitoring</a>).</p>
 <h2 id="monitoring-state-and-health-verdicts">Monitoring state and health verdicts<a class="headerlink" href="#monitoring-state-and-health-verdicts" title="Permanent link">&para;</a></h2>
 <p>A small dot beside <strong>Network:</strong> in the header shows the monitoring state on every
@@ -1378,7 +1383,7 @@ the Windows, Cloudflare and Google DNS results. Results kept while monitoring is
 off or paused are marked as not current.</p>
 <h2 id="incident-history">Incident history<a class="headerlink" href="#incident-history" title="Permanent link">&para;</a></h2>
 <p>When monitoring confirms a problem, FingVibe saves it as an incident in the
-<strong>Incident history</strong> section, newest first. Each network keeps at most one
+<strong>Incident history</strong> section below the network path, newest first. Each network keeps at most one
 active incident: further symptoms are added to it rather than creating a new
 incident every 30 seconds. After recovery is confirmed, a new problem becomes a
 new incident. Each entry shows its symptoms, when the problem was first observed
@@ -1471,12 +1476,12 @@ is shown as unreadable rather than healthy.</p>
 <h2 id="run-diagnostics">Run diagnostics<a class="headerlink" href="#run-diagnostics" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Open <strong>Network &gt; Health</strong>.</li>
-<li>Review the <strong>LAN adapter context</strong> under <strong>Connection and checks</strong>.</li>
-<li>Use <strong>Refresh adapters</strong> if your connection changed.</li>
+<li>Review the <strong>LAN adapter context</strong> under <strong>Diagnostic setup</strong>.</li>
+<li>Use the <strong>Refresh adapters</strong> icon button if your connection changed.</li>
 <li>Leave the optional router WAN address blank unless you know it.</li>
 <li>Read <strong>What these checks send</strong>.</li>
-<li>Choose <strong>Run diagnostics</strong> at the top of the page.</li>
-<li>Read each checkpoint and the traceroute result.</li>
+<li>Choose <strong>Run diagnostics</strong> at the top right of the <strong>Network path and status</strong> card.</li>
+<li>Expand <strong>Last run results</strong> to read the table, grouped by hop, then expand <strong>Traceroute</strong> for the route result.</li>
 </ol>
 <p><a href="../../screenshots/manual/network-checks.png"><img alt="Current Network health with Monitoring off, Run diagnostics and empty incident history" src="../../screenshots/manual/network-checks.png" /></a></p>
 <p><em>Safe UI-review ready state with no completed checks or incidents.
@@ -1566,9 +1571,9 @@ map and does not prove that devices are directly connected to one another.
 Read each label and status rather than interpreting colored lines alone.
 The selected peer sits above the router with its checkpoint below the icon.
 Muted icons on the separate left branch are decorative, not additional probes.
-Use <strong>View room map</strong> above the diagram to compare saved room assignments with
-the selected network's latest evidence. That page is organizational and does
-not replace these diagnostics or prove physical network topology.</p>
+Saved room assignments live in <strong>People &amp; rooms &gt; Room map</strong>, which is
+organizational and does not replace these diagnostics or prove physical network
+topology.</p>
 <p><a href="../../screenshots/network-troubleshooting.png"><img alt="Complete troubleshooting diagram with private network-specific addresses redacted" src="../../screenshots/network-troubleshooting.png" /></a></p>
 <p><em>Earlier user-supplied ready-state screenshot, with approved address redactions.
 No checks had run. Its exact application revision is unknown.
