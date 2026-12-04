@@ -1,3 +1,4 @@
+Test-AppearanceAssets
 Test-TitleBarInteractions
 foreach ($theme in $UiReviewAppearanceThemes) {
     Set-SidebarAppearance ThemePicker $theme
@@ -51,4 +52,3 @@ foreach ($backdrop in @("Mica", "Mica Alt", "Acrylic", "Thin Acrylic", "None")) 
     Save-SidebarAppearance "sidebar-$backdrop"
 }
 Set-SidebarAppearance BackdropPicker Mica
-Test-AppearanceAssets

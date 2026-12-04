@@ -238,6 +238,24 @@ function Test-AppearanceAssets {
         else { Write-Host 'Unavailable-font case not exercised: every candidate font is installed.' }
         Write-Host 'Appearance surface tint, gallery keyboard selection, PNG/JPEG import, cancellation, invalid files, restart and asset feedback passed.'
     }
+    catch {
+        Write-Host "Appearance asset failure: $_"
+        Write-Host "Saved appearance: $(Get-Content -LiteralPath $appearancePath -Raw)"
+        $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
+        Write-Host "Keyboard focus: '$($focused.Current.Name)' [$($focused.Current.AutomationId)]."
+        $foreground = [UiReviewNativeWindow]::GetForegroundWindow()
+        if ($foreground -ne [IntPtr]::Zero -and $foreground -ne $windowHandle) {
+            $dialog = [System.Windows.Automation.AutomationElement]::FromHandle($foreground)
+            Write-Host "Foreground dialog: '$($dialog.Current.Name)' [$($dialog.Current.ClassName)]."
+            foreach ($element in $dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.Condition]::TrueCondition)) {
+                Write-Host "Dialog element: '$($element.Current.Name)' [$($element.Current.AutomationId)] $($element.Current.ControlType.ProgrammaticName); patterns=$($element.GetSupportedPatterns().ProgrammaticName -join ',')."
+            }
+        }
+        $Name = 'appearance-assets-failure'
+        Save-SidebarAppearance $Name
+        throw
+    }
     finally {
         $foreground = [UiReviewNativeWindow]::GetForegroundWindow()
         if ($foreground -ne [IntPtr]::Zero -and $foreground -ne $windowHandle -and
