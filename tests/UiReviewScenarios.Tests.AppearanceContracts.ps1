@@ -7,12 +7,12 @@
         $choices.Add("$Picker=$Choice")
     }
     $expectedChoices = @(
-        @("ModePicker=Light", "ThemePicker=Standard"),
-        @("ModePicker=Light", "ThemePicker=Warm"),
-        @("ModePicker=Light", "ThemePicker=Colorful"),
-        @("ModePicker=Dark", "ThemePicker=Standard"),
-        @("ModePicker=Dark", "ThemePicker=True Black (OLED)"),
-        @("ModePicker=Dark", "ThemePicker=Colorful")
+        @("ModePicker=Light", "ThemePicker=Default"),
+        @("ModePicker=Light", "ThemePicker=Yellow gold"),
+        @("ModePicker=Light", "ThemePicker=Iris"),
+        @("ModePicker=Dark", "ThemePicker=Default"),
+        @("ModePicker=Dark", "ThemePicker=Plain white / black"),
+        @("ModePicker=Dark", "ThemePicker=Iris")
     )
     Assert-Equal $UiReviewAppearanceThemes.Count 6 "Every appearance variant has UI coverage"
     for ($index = 0; $index -lt $UiReviewAppearanceThemes.Count; $index++) {

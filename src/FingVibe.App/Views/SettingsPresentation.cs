@@ -19,6 +19,8 @@ public static class SettingsPresentation
             ThemeVariant.ColorfulDark => ("Dark", "Colorful"),
             _ => throw new ArgumentOutOfRangeException(nameof(settings))
         };
+        if (settings.ColorPreset is { } id)
+            theme = AppearanceChoices.Colors.Single(choice => choice.Id == id).Name;
         var backdrop = settings.Backdrop == WindowBackdrop.MicaAlt ? "Mica Alt" : settings.Backdrop.ToString();
         var summary = $"{mode} mode \u00b7 {theme} theme \u00b7 {backdrop} backdrop";
         return materialStatus is null ? summary : $"{summary}. {materialStatus}";

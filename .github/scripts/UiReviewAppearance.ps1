@@ -75,12 +75,12 @@ function Set-UiReviewTheme {
         [string] $Theme
     )
     $mode, $style = switch ($Theme) {
-        "Standard Light" { "Light"; "Standard" }
-        "Warm Light" { "Light"; "Warm" }
-        "Colorful Light" { "Light"; "Colorful" }
-        "Standard Dark" { "Dark"; "Standard" }
-        "True Black (OLED)" { "Dark"; "True Black (OLED)" }
-        "Colorful Dark" { "Dark"; "Colorful" }
+        "Standard Light" { "Light"; "Default" }
+        "Warm Light" { "Light"; "Yellow gold" }
+        "Colorful Light" { "Light"; "Iris" }
+        "Standard Dark" { "Dark"; "Default" }
+        "True Black (OLED)" { "Dark"; "Plain white / black" }
+        "Colorful Dark" { "Dark"; "Iris" }
     }
     Set-UiReviewAppearanceChoice -Root $Root -Picker ModePicker -Choice $mode
     Set-UiReviewAppearanceChoice -Root $Root -Picker ThemePicker -Choice $style

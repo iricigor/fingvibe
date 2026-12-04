@@ -34,7 +34,11 @@ public sealed class AppearanceSettingsStore
                 ? new AppearanceSettings(Theme: defaultTheme)
                 : new AppearanceSettings(
                     Enum.IsDefined(settings.Backdrop) ? settings.Backdrop : WindowBackdrop.Solid,
-                    settings.Theme is { } theme && Enum.IsDefined(theme) ? theme : defaultTheme);
+                    settings.Theme is { } theme && Enum.IsDefined(theme) ? theme : defaultTheme,
+                    AppearanceChoices.IsValidColor(settings.ColorPreset) ? settings.ColorPreset : null,
+                    settings.CustomColor <= 0xFFFFFF ? settings.CustomColor : 0x7FAAD4,
+                    AppearanceChoices.HeaderImages.Contains(settings.HeaderImage) ? settings.HeaderImage : "architecture",
+                    AppearanceChoices.Fonts.Contains(settings.Font) ? settings.Font : "Default");
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -44,12 +48,19 @@ public sealed class AppearanceSettingsStore
 
     private sealed record StoredAppearanceSettings(
         WindowBackdrop Backdrop = WindowBackdrop.Solid,
-        ThemeVariant? Theme = null);
+        ThemeVariant? Theme = null,
+        string? ColorPreset = null,
+        uint CustomColor = 0x7FAAD4,
+        string HeaderImage = "architecture",
+        string Font = "Default");
 
     public void Save(AppearanceSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        if (!Enum.IsDefined(settings.Backdrop) || !Enum.IsDefined(settings.Theme))
+        if (!Enum.IsDefined(settings.Backdrop) || !Enum.IsDefined(settings.Theme)
+            || !AppearanceChoices.IsValidColor(settings.ColorPreset) || settings.CustomColor > 0xFFFFFF
+            || !AppearanceChoices.HeaderImages.Contains(settings.HeaderImage)
+            || !AppearanceChoices.Fonts.Contains(settings.Font))
         {
             throw new ArgumentException("The appearance settings are invalid.", nameof(settings));
         }

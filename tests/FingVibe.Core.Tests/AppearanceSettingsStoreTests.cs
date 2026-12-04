@@ -98,6 +98,51 @@ public sealed class AppearanceSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void SaveAndLoad_IndependentChoicesSurviveModeChanges()
+    {
+        var store = new AppearanceSettingsStore(FilePath);
+        foreach (var color in AppearanceChoices.Colors)
+        foreach (var image in AppearanceChoices.HeaderImages)
+        {
+            var settings = new AppearanceSettings(WindowBackdrop.MicaAlt, ThemeVariant.StandardLight,
+                color.Id, 0x123456, image, "Verdana");
+            store.Save(settings);
+            Assert.Equal(settings, store.Load());
+            var dark = AppearanceModes.WithMode(store.Load(), dark: true);
+            Assert.Equal(settings with { Theme = ThemeVariant.StandardDark }, dark);
+            store.Save(dark);
+            Assert.Equal(settings, AppearanceModes.WithMode(store.Load(), dark: false));
+        }
+    }
+
+    [Fact]
+    public void Load_InvalidNewFields_DoesNotDiscardValidLegacyChoices()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(FilePath, """
+            {"theme":"WarmLight","backdrop":"Acrylic","colorPreset":"future",
+             "customColor":4294967295,"headerImage":"outside","font":"Unknown"}
+            """);
+        Assert.Equal(new AppearanceSettings(WindowBackdrop.Acrylic, ThemeVariant.WarmLight),
+            new AppearanceSettingsStore(FilePath).Load());
+    }
+
+    [Fact]
+    public void Save_InvalidNewPreference_DoesNotOverwriteSavedChoices()
+    {
+        var store = new AppearanceSettingsStore(FilePath);
+        var settings = new AppearanceSettings(ColorPreset: "plain", HeaderImage: "none", Font: "Arial");
+        store.Save(settings);
+        foreach (var invalid in new[]
+        {
+            settings with { ColorPreset = "unknown" }, settings with { CustomColor = 0x1000000 },
+            settings with { HeaderImage = @"..\secret.png" }, settings with { Font = "Unknown" }
+        })
+            Assert.Throws<ArgumentException>(() => store.Save(invalid));
+        Assert.Equal(settings, store.Load());
+    }
+
+    [Fact]
     public void Load_InvalidDefaultTheme_Throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>

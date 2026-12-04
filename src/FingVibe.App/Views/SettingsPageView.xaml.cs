@@ -10,9 +10,8 @@ namespace FingVibe.App.Views;
 
 public sealed partial class SettingsPageView : UserControl
 {
-    private static readonly ThemeVariant[] LightThemes = [.. AppearanceModes.LightThemes];
-    private static readonly ThemeVariant[] DarkThemes = [.. AppearanceModes.DarkThemes];
-    private bool _updatingAppearance;
+    private bool _updatingAppearance = true;
+    private AppearanceSettings _selectedAppearance = new();
     private bool _updatingPeriodicScan;
     private bool _updatingNetworkMonitor;
     private string? _appearanceSaveError;
@@ -25,6 +24,7 @@ public sealed partial class SettingsPageView : UserControl
     public SettingsPageView()
     {
         InitializeComponent();
+        InitializeAppearanceChoices();
         foreach (var minutes in PeriodicScanSettings.IntervalChoices)
         {
             ScanIntervalPicker.Items.Add(new ComboBoxItem { Content = PeriodicScanPresentation.IntervalLabel(minutes) });
@@ -47,11 +47,7 @@ public sealed partial class SettingsPageView : UserControl
     public event EventHandler? PeriodicScanChanged;
     public event EventHandler? NetworkMonitorChanged;
 
-    private ThemeVariant[] ModeThemes => ModePicker.SelectedIndex == 1 ? DarkThemes : LightThemes;
-    internal AppearanceSettings? SelectedAppearance =>
-        ModePicker.SelectedIndex < 0 || ThemePicker.SelectedIndex < 0 || BackdropPicker.SelectedIndex < 0
-            ? null
-            : new AppearanceSettings((WindowBackdrop)BackdropPicker.SelectedIndex, ModeThemes[ThemePicker.SelectedIndex]);
+    internal AppearanceSettings SelectedAppearance => _selectedAppearance;
     internal string? SaveError { set { _appearanceSaveError = value; UpdateAppearanceStatus(); } }
     internal string? MaterialStatus { set { _materialStatus = value; UpdateAppearanceStatus(); } }
     internal string ColumnSaveStatus
@@ -259,9 +255,18 @@ public sealed partial class SettingsPageView : UserControl
         _updatingAppearance = true;
         try
         {
-            ModePicker.SelectedIndex = Array.IndexOf(DarkThemes, appearance.Theme) >= 0 ? 1 : 0;
-            ThemePicker.SelectedIndex = Array.IndexOf(ModeThemes, appearance.Theme);
+            _selectedAppearance = appearance;
+            ModePicker.SelectedIndex = AppearanceModes.IsDark(appearance.Theme) ? 1 : 0;
+            ThemePicker.SelectedIndex = AppearanceChoices.Colors.ToList().FindIndex(
+                choice => choice.Id == AppearanceChoices.ColorId(appearance));
+            ColorGallery.SelectedIndex = ThemePicker.SelectedIndex;
             BackdropPicker.SelectedIndex = (int)appearance.Backdrop;
+            FontPicker.SelectedItem = FontPicker.Items.OfType<ComboBoxItem>()
+                .First(item => (string)item.Tag == (AppearanceAssets.IsFontAvailable(appearance.Font) ? appearance.Font : "Default"));
+            HeaderImageGallery.SelectedIndex = AppearanceChoices.HeaderImages.ToList().IndexOf(appearance.HeaderImage);
+            HeaderImageSummary.Text = HeaderImageName(appearance.HeaderImage);
+            CustomColorPicker.Color = ToColor(appearance.CustomColor);
+            RefreshColorPreviews();
         }
         finally
         {
@@ -272,46 +277,23 @@ public sealed partial class SettingsPageView : UserControl
 
     private void ModePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var styleIndex = ThemePicker.SelectedIndex;
-        var wasUpdating = _updatingAppearance;
-        _updatingAppearance = true;
-        try
-        {
-            // Replace the item so the selected display and automation name refresh together.
-            ThemePicker.Items[1] = new ComboBoxItem
-            {
-                Content = ModePicker.SelectedIndex == 1 ? "True Black (OLED)" : "Warm"
-            };
-            ThemePicker.SelectedIndex = styleIndex;
-        }
-        finally
-        {
-            _updatingAppearance = wasUpdating;
-        }
+        if (_updatingAppearance || ModePicker.SelectedIndex < 0) return;
+        var color = AppearanceChoices.ColorId(_selectedAppearance);
+        _selectedAppearance = AppearanceModes.WithMode(_selectedAppearance, ModePicker.SelectedIndex == 1)
+            with { ColorPreset = color };
+        RefreshColorPreviews();
         AppearancePicker_SelectionChanged(sender, e);
     }
 
     private void AppearancePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_updatingAppearance)
-            UpdateAppearanceStatus();
-        if (!_updatingAppearance && SelectedAppearance is not null)
-        {
-            AppearanceChanged?.Invoke(this, e);
-        }
-    }
-
-    private void AppearanceOptions_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        var inline = e.NewSize.Width >= 632;
-        AppearanceOptions.RowSpacing = inline ? 0 : 12;
-        FrameworkElement[] pickers = [ModePicker, ThemePicker, BackdropPicker];
-        for (var index = 0; index < pickers.Length; index++)
-        {
-            Grid.SetRow(pickers[index], inline ? 0 : index);
-            Grid.SetColumn(pickers[index], inline ? index : 0);
-            Grid.SetColumnSpan(pickers[index], inline ? 1 : 3);
-        }
+        if (_updatingAppearance) return;
+        if (BackdropPicker.SelectedIndex >= 0)
+            _selectedAppearance = _selectedAppearance with { Backdrop = (WindowBackdrop)BackdropPicker.SelectedIndex };
+        if (ReferenceEquals(sender, FontPicker) && FontPicker.SelectedItem is ComboBoxItem { Tag: string font })
+            _selectedAppearance = _selectedAppearance with { Font = font };
+        UpdateAppearanceStatus();
+        AppearanceChanged?.Invoke(this, e);
     }
 
     private void ColumnFooter_SizeChanged(object sender, SizeChangedEventArgs e)

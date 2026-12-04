@@ -9,6 +9,7 @@
     mc:Ignorable="d"
     Title="FingVibe LAN Scanner">
 
+    <ContentControl x:Name="AppearanceRoot" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsTabStop="False">
     <Grid x:Name="RootGrid" Loaded="RootGrid_Loaded" Background="{ThemeResource ScannerPageBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -574,4 +575,5 @@
             </Button>
         </Canvas>
     </Grid>
+    </ContentControl>
 </Window>

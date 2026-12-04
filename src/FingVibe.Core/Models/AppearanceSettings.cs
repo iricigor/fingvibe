@@ -20,4 +20,8 @@ public enum ThemeVariant
 
 public sealed record AppearanceSettings(
     WindowBackdrop Backdrop = WindowBackdrop.Solid,
-    ThemeVariant Theme = ThemeVariant.StandardLight);
+    ThemeVariant Theme = ThemeVariant.StandardLight,
+    string? ColorPreset = null,
+    uint CustomColor = 0x7FAAD4,
+    string HeaderImage = "architecture",
+    string Font = "Default");
