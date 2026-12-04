@@ -69,7 +69,6 @@ public sealed partial class NetworkHealthPage : UserControl
     }
 
     public event EventHandler? BackRequested;
-    public event EventHandler? RoomMapRequested;
     internal NetworkActivityCoordinator? ActivityCoordinator { get; set; }
     public bool HasActiveTest => _runTask is { IsCompleted: false };
 
@@ -193,13 +192,13 @@ public sealed partial class NetworkHealthPage : UserControl
     internal void ConfigurePeerCandidates(Func<LanNetwork, Guid?, IReadOnlyList<IPAddress>> peers) =>
         _peerCandidates = peers;
 
-    public async Task OpenAsync(bool focusRoomMap = false)
+    public async Task OpenAsync()
     {
         _open = true;
         if (_runTask is { } run) await run;
         if (!_open) return;
         RefreshNetworks(_shellNetwork);
-        FocusAfterOpen(focusRoomMap ? RoomMapButton : RunButton);
+        FocusAfterOpen(RunButton);
     }
 
     private void FocusAfterOpen(Control target)
@@ -214,9 +213,6 @@ public sealed partial class NetworkHealthPage : UserControl
         }
         target.LayoutUpdated += Retry;
     }
-
-    private void RoomMapButton_Click(object sender, RoutedEventArgs e) =>
-        RoomMapRequested?.Invoke(this, EventArgs.Empty);
 
     public async Task StopForNavigationAsync()
     {
@@ -568,6 +564,28 @@ public sealed partial class NetworkHealthPage : UserControl
         Grid.SetRow(RunControls, narrow ? 1 : 0);
         Grid.SetColumn(RunControls, narrow ? 0 : 1);
         Grid.SetRow(ProgressText, narrow ? 2 : 1);
+    }
+
+    // Current health leads when stacked so Run diagnostics stays at the top of narrow windows.
+    private void HealthTopLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var wide = e.NewSize.Width >= 880;
+        Grid.SetRow(CurrentHealthCard, 0);
+        Grid.SetColumn(CurrentHealthCard, wide ? 1 : 0);
+        Grid.SetColumnSpan(CurrentHealthCard, wide ? 1 : 2);
+        Grid.SetRow(ConnectionChecksCard, wide ? 0 : 1);
+        Grid.SetColumnSpan(ConnectionChecksCard, wide ? 1 : 2);
+        HealthTopStatusColumn.Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        HealthTopLayout.ColumnSpacing = wide ? 16 : 0;
+    }
+
+    private void HealthDetailTabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        if (IncidentHistoryCard is null) return;
+        var selected = sender.SelectedItem;
+        CheckpointsCard.Visibility = selected == TracerouteTab || selected == IncidentsTab ? Visibility.Collapsed : Visibility.Visible;
+        TracerouteCard.Visibility = selected == TracerouteTab ? Visibility.Visible : Visibility.Collapsed;
+        IncidentHistoryCard.Visibility = selected == IncidentsTab ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Render()

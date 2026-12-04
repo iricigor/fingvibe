@@ -72,7 +72,7 @@ public sealed partial class MainWindow
         RoomMapPage.RestoreNavigation();
     }
 
-    private async void BackToRoomsFromMapButton_Click(object sender, RoutedEventArgs e)
+    private void BackToRoomsFromMapButton_Click(object sender, RoutedEventArgs e)
     {
         if (_roomMapOrigin == RoomMapOrigin.PeopleRooms)
         {
@@ -83,11 +83,6 @@ public sealed partial class MainWindow
 
         MainNavigation.SelectedItem = ToolsNavItem;
         if (ToolsPage.Visibility != Visibility.Visible) ShowPage(ToolsPage);
-        if (_roomMapOrigin == RoomMapOrigin.NetworkHealth)
-        {
-            // Network health keeps its scroll position, so focus its visible Room map entry rather than the top Run button.
-            await ToolsPage.OpenNetworkHealthAsync(focusRoomMap: true);
-        }
     }
 
     private void UpdateRoomMapPage()

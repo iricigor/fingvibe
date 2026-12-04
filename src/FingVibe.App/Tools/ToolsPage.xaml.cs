@@ -174,7 +174,7 @@ public sealed partial class ToolsPage : UserControl
     private async void SqlEditorView_BackRequested(object? sender, EventArgs e) =>
         await ReturnToLandingAsync(SqlEditorCard);
 
-    internal async Task OpenNetworkHealthAsync(bool focusRoomMap = false)
+    internal async Task OpenNetworkHealthAsync()
     {
         ToolsLandingContainer.Visibility = Visibility.Collapsed;
         FingImportView.Visibility = Visibility.Collapsed;
@@ -182,7 +182,7 @@ public sealed partial class ToolsPage : UserControl
         ServiceStatusView.Visibility = Visibility.Collapsed;
         NetworkHealthView.Visibility = Visibility.Visible;
         DestinationChanged?.Invoke(this, ToolDestination.NetworkHealth);
-        await NetworkHealthView.OpenAsync(focusRoomMap);
+        await NetworkHealthView.OpenAsync();
     }
 
     private async void NetworkHealthView_BackRequested(object? sender, EventArgs e)
@@ -249,9 +249,6 @@ public sealed partial class ToolsPage : UserControl
 
     private void RoomMapCard_Click(object sender, RoutedEventArgs e) =>
         RoomMapRequested?.Invoke(this, RoomMapOrigin.Tools);
-
-    private void NetworkHealthView_RoomMapRequested(object? sender, EventArgs e) =>
-        RoomMapRequested?.Invoke(this, RoomMapOrigin.NetworkHealth);
 
     private void ShowImport()
     {

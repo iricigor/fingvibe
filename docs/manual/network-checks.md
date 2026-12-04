@@ -1,8 +1,8 @@
 # Network health
 
 Use **Network > Health** to run connection checks manually. The
-**Open network health** button in the Network page's **Network health**
-section opens the same page. Opening the page does not send diagnostic probes.
+**Open network health** link in the Network page's **Health** card opens the
+same page. Opening the page does not send diagnostic probes.
 
 The top of the page shows the background monitoring state. With monitoring off,
 it shows **Monitoring off**: no background checks run, so FingVibe shows no
@@ -66,7 +66,7 @@ off or paused are marked as not current.
 ## Incident history
 
 When monitoring confirms a problem, FingVibe saves it as an incident in the
-**Incident history** section, newest first. Each network keeps at most one
+**Incident history** tab below the network path, newest first. Each network keeps at most one
 active incident: further symptoms are added to it rather than creating a new
 incident every 30 seconds. After recovery is confirmed, a new problem becomes a
 new incident. Each entry shows its symptoms, when the problem was first observed
@@ -176,8 +176,8 @@ is shown as unreadable rather than healthy.
 3. Use **Refresh adapters** if your connection changed.
 4. Leave the optional router WAN address blank unless you know it.
 5. Read **What these checks send**.
-6. Choose **Run diagnostics** at the top of the page.
-7. Read each checkpoint and the traceroute result.
+6. Choose **Run diagnostics** in the **Current health** card.
+7. Read each checkpoint, then open the **Traceroute** tab for the route result.
 
 [![Current Network health with Monitoring off, Run diagnostics and empty incident history](../screenshots/manual/network-checks.png)](../screenshots/manual/network-checks.png)
 
@@ -247,9 +247,9 @@ map and does not prove that devices are directly connected to one another.
 Read each label and status rather than interpreting colored lines alone.
 The selected peer sits above the router with its checkpoint below the icon.
 Muted icons on the separate left branch are decorative, not additional probes.
-Use **View room map** above the diagram to compare saved room assignments with
-the selected network's latest evidence. That page is organizational and does
-not replace these diagnostics or prove physical network topology.
+Saved room assignments live in **People & rooms > Room map**, which is
+organizational and does not replace these diagnostics or prove physical network
+topology.
 
 [![Complete troubleshooting diagram with private network-specific addresses redacted](../screenshots/network-troubleshooting.png)](../screenshots/network-troubleshooting.png)
 

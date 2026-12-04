@@ -19,11 +19,12 @@ active checks, results, and animation. Notifications are coalesced, and an
 awaited cancellation cannot reset a newer run or selection. If context
 verification fails, the page stops active work and reports the error while
 retaining existing results as potentially stale.
-**Run diagnostics**, **Cancel**, and run progress appear in the current-health
-card at the top. Below it, **Manual diagnostics** shows **Network path and
-status**, **Detailed checkpoint diagnostics**, **Traceroute**, and
-**Connection and checks** in bordered cards. Network-request disclosure and
-interpretation notes are expandable within their relevant cards.
+**Connection and checks** sits beside the **Current health** card, which holds
+**Run diagnostics**, **Cancel**, and run progress; narrow windows show current
+health first. **Network path and status** follows. Below it, tabs switch
+between **Checkpoint details**, **Traceroute**, and **Incident history**.
+Network-request disclosure and interpretation notes are expandable within their
+relevant sections.
 
 <a href="screenshots/manual/network-checks.png"><img src="screenshots/manual/network-checks.png" alt="Current Network health ready state with Monitoring off, manual diagnostics action and Incident history" width="960"></a>
 
@@ -37,7 +38,7 @@ User-supplied native screenshot of the earlier Network troubleshooting layout,
 showing **Connection and checks** together with
 the complete **Network path and status** diagram, without the top-right
 test-build ribbon. The earlier layout is historical, not a screenshot of the documented release.
-The current-health card sits above manual diagnostics and connection settings.
+The current-health card sits beside connection settings, above the path diagram and detail tabs.
 Network-specific LAN, subnet, gateway, and WAN addresses
 were redacted with the user's approval. This is the ready state: no diagnostic
 checks have run, and the diagram is illustrative, not discovered topology.

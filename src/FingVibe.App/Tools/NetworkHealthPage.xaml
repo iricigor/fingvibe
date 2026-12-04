@@ -1,4 +1,4 @@
-<UserControl
+﻿<UserControl
     x:Class="FingVibe.App.NetworkHealthPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -20,129 +20,108 @@
         </Grid>
         <ScrollViewer x:Name="NetworkHealthScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="16">
-            <Border x:Name="CurrentHealthCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="NetworkHealthCurrent" AutomationProperties.Name="Current network health">
-                <Grid x:Name="CurrentHealthLayout" ColumnSpacing="24" RowSpacing="12" SizeChanged="CurrentHealthLayout_SizeChanged">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <StackPanel Spacing="6">
+            <!-- Setup sits beside current health; narrow windows stack health first so Run diagnostics stays at the top. -->
+            <Grid x:Name="HealthTopLayout" ColumnSpacing="16" RowSpacing="16" SizeChanged="HealthTopLayout_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="HealthTopSetupColumn" Width="*" />
+                    <ColumnDefinition x:Name="HealthTopStatusColumn" Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border x:Name="ConnectionChecksCard" Style="{StaticResource ScannerSummaryCardStyle}"
+                        AutomationProperties.AutomationId="NetworkHealthConnectionChecks" AutomationProperties.Name="Connection and checks">
+                    <StackPanel Spacing="12">
+                        <Border Style="{StaticResource CardHeadingBandStyle}">
+                            <Grid Style="{StaticResource CardHeadingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE839;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Connection and checks" Style="{StaticResource CardHeadingTextStyle}" />
+                            </Grid>
+                        </Border>
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" MinWidth="160" /><ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Ellipse x:Name="HealthStateDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
-                                     Style="{StaticResource NetworkMonitorDotOffStyle}"
-                                     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock x:Name="HealthStateText" Grid.Column="1" Text="Monitoring off" Style="{ThemeResource SubtitleTextBlockStyle}"
-                                       TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthState" />
+                            <ComboBox x:Name="AdapterPicker" Header="LAN adapter context" HorizontalAlignment="Stretch"
+                                      SelectionChanged="AdapterPicker_SelectionChanged" AutomationProperties.Name="Diagnostics LAN adapter" />
+                            <Button x:Name="RefreshButton" Grid.Column="1" Content="Refresh adapters" Click="RefreshButton_Click" VerticalAlignment="Bottom" />
                         </Grid>
-                        <TextBlock x:Name="HealthStateDetailText" Text="Background health checks are not running, so there is no current health result. This is not a healthy state."
-                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   AutomationProperties.AutomationId="NetworkHealthStateDetail" />
-                        <TextBlock x:Name="LastCheckText" Text="No raw check has completed yet." TextWrapping="Wrap"
-                                   AutomationProperties.AutomationId="NetworkHealthLastCheck" />
-                        <StackPanel x:Name="RawObservationsPanel" Spacing="4" Visibility="Collapsed"
-                                    AutomationProperties.AutomationId="NetworkHealthRawObservations"
-                                    AutomationProperties.Name="Latest raw monitoring observations">
-                            <TextBlock Text="Latest raw observations" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <StackPanel x:Name="RawObservationRows" Spacing="2" />
-                        </StackPanel>
-                        <TextBlock x:Name="ContextText" TextWrapping="Wrap" />
-                        <TextBlock Text="Windows chooses routes and DNS settings. Selecting an adapter does not bind probes to it; VPNs and multiple adapters can change the path."
-                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="ContextText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBox x:Name="WanInput" Header="Optional router WAN IPv4 address" MaxWidth="440" HorizontalAlignment="Stretch"
+                                 PlaceholderText="Leave blank if unknown" TextChanged="WanInput_TextChanged" AutomationProperties.Name="Router WAN IPv4 address" />
+                        <TextBlock x:Name="SettingsStatus" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <Expander Header="How to find the router WAN address" HorizontalAlignment="Stretch">
+                            <TextBlock x:Name="WanHelp" TextWrapping="Wrap" />
+                        </Expander>
                     </StackPanel>
-                    <StackPanel x:Name="RunControls" Grid.Column="1" Spacing="8">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button x:Name="RunButton" Content="Run diagnostics" Click="RunButton_Click"
-                                    Style="{ThemeResource AccentButtonStyle}" AutomationProperties.Name="Run network diagnostics" />
-                            <Button x:Name="CancelRunButton" Content="Cancel" IsEnabled="False" Click="CancelButton_Click" AutomationProperties.Name="Cancel network diagnostics" />
-                            <ProgressRing x:Name="RunProgress" IsActive="False" Width="24" Height="24" />
-                        </StackPanel>
-                        <TextBlock Text="Manual run of the checks below, using Connection and checks settings." TextWrapping="Wrap" MaxWidth="320"
-                                   FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <TextBlock x:Name="ProgressText" Grid.Row="1" Grid.ColumnSpan="2" Text="Ready. No checks have run."
-                               TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                </Grid>
-            </Border>
-            <Border x:Name="IncidentHistoryCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="NetworkIncidentHistory" AutomationProperties.Name="Incident history">
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE81C;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Incident history" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <TextBlock x:Name="IncidentHistoryNote" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Text="Saved history only: viewing it sends no probes. Current health is shown above." />
-                    <TextBlock x:Name="IncidentStorageText" Visibility="Collapsed" TextWrapping="Wrap" FontWeight="SemiBold"
-                               AutomationProperties.AutomationId="NetworkIncidentStorage" AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock x:Name="IncidentEmptyText" TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkIncidentEmpty"
-                               Text="No confirmed incidents are saved. Background monitoring records an incident after two suspicious checks in a row." />
-                    <Grid x:Name="IncidentLayout" ColumnSpacing="24" RowSpacing="16" SizeChanged="IncidentLayout_SizeChanged">
+                </Border>
+                <Border x:Name="CurrentHealthCard" Grid.Column="1" Style="{StaticResource ScannerSummaryCardStyle}"
+                        AutomationProperties.AutomationId="NetworkHealthCurrent" AutomationProperties.Name="Current network health">
+                    <Grid x:Name="CurrentHealthLayout" ColumnSpacing="24" RowSpacing="12" SizeChanged="CurrentHealthLayout_SizeChanged">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition x:Name="IncidentEvidenceColumn" Width="1.2*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <ListView x:Name="IncidentList" SelectionMode="Single" SelectionChanged="IncidentList_SelectionChanged"
-                                  ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                  AutomationProperties.AutomationId="NetworkIncidentList" AutomationProperties.Name="Saved incidents, newest first" />
-                        <StackPanel x:Name="IncidentEvidencePanel" Grid.Column="1" Spacing="6"
-                                    AutomationProperties.AutomationId="NetworkIncidentEvidence" AutomationProperties.Name="Saved incident evidence">
-                            <TextBlock Text="Saved evidence" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock x:Name="IncidentEvidenceContext" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceContext"
-                                       Text="Select an incident to view its saved deeper diagnostic evidence. Viewing evidence sends no probes." />
-                            <TextBlock x:Name="IncidentEvidenceOutcome" TextWrapping="Wrap" Visibility="Collapsed"
-                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceOutcome" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock x:Name="IncidentEvidenceSummary" TextWrapping="Wrap" FontWeight="SemiBold" Visibility="Collapsed"
-                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceSummary" />
-                            <StackPanel x:Name="IncidentEvidenceChecks" Spacing="2" />
-                            <TextBlock x:Name="IncidentEvidenceTrace" TextWrapping="Wrap" Visibility="Collapsed"
-                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceTrace" />
-                            <StackPanel x:Name="IncidentEvidenceHops" Spacing="2" />
+                        <StackPanel Spacing="6">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="HealthStateDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
+                                         Style="{StaticResource NetworkMonitorDotOffStyle}"
+                                         IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock x:Name="HealthStateText" Grid.Column="1" Text="Monitoring off" Style="{ThemeResource SubtitleTextBlockStyle}"
+                                           TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthState" />
+                            </Grid>
+                            <TextBlock x:Name="HealthStateDetailText" Text="Background health checks are not running, so there is no current health result. This is not a healthy state."
+                                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       AutomationProperties.AutomationId="NetworkHealthStateDetail" />
+                            <TextBlock x:Name="LastCheckText" Text="No raw check has completed yet." TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="NetworkHealthLastCheck" />
+                            <StackPanel x:Name="RawObservationsPanel" Spacing="4" Visibility="Collapsed"
+                                        AutomationProperties.AutomationId="NetworkHealthRawObservations"
+                                        AutomationProperties.Name="Latest raw monitoring observations">
+                                <TextBlock Text="Latest raw observations" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <StackPanel x:Name="RawObservationRows" Spacing="2" />
+                            </StackPanel>
                         </StackPanel>
+                        <StackPanel x:Name="RunControls" Grid.Column="1" Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="RunButton" Content="Run diagnostics" Click="RunButton_Click"
+                                        Style="{ThemeResource AccentButtonStyle}" AutomationProperties.Name="Run network diagnostics" />
+                                <Button x:Name="CancelRunButton" Content="Cancel" IsEnabled="False" Click="CancelButton_Click" AutomationProperties.Name="Cancel network diagnostics" />
+                                <ProgressRing x:Name="RunProgress" IsActive="False" Width="24" Height="24" />
+                            </StackPanel>
+                            <TextBlock Text="Manual run of the path checks below, using Connection and checks settings." TextWrapping="Wrap" MaxWidth="240"
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <TextBlock x:Name="ProgressText" Grid.Row="1" Grid.ColumnSpan="2" Text="Ready. No checks have run."
+                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     </Grid>
-                </StackPanel>
-            </Border>
-            <StackPanel Spacing="4">
-                <TextBlock Text="Manual diagnostics" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
-                <TextBlock Text="Results from the latest Run diagnostics on this page. Opening or viewing this page sends no probes."
-                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
+                </Border>
+            </Grid>
+            <Border x:Name="NetworkPathCard" Style="{StaticResource ScannerSummaryCardStyle}">
                 <StackPanel Spacing="12">
                     <Border Style="{StaticResource CardHeadingBandStyle}">
                         <Grid Style="{StaticResource CardHeadingRowStyle}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <FontIcon Glyph="&#xE968;" Style="{StaticResource CardHeadingIconStyle}" />
                             <TextBlock Grid.Column="1" Text="Network path and status" Style="{StaticResource CardHeadingTextStyle}" />
-                            <HyperlinkButton x:Name="RoomMapButton" Grid.Column="2" Content="View room map"
-                                             HorizontalAlignment="Left" VerticalAlignment="Center"
-                                             AutomationProperties.AutomationId="NetworkHealthViewRoomMapButton"
-                                             AutomationProperties.Name="View room map"
-                                             Click="RoomMapButton_Click" />
                         </Grid>
                     </Border>
                     <TextBlock x:Name="DiagramPlaybackText" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12"
@@ -221,73 +200,118 @@
                     </Expander>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                <StackPanel Spacing="12">
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9D9;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Detailed checkpoint diagnostics" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <StackPanel x:Name="DiagnosticsPanel" Spacing="6" />
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE774;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Traceroute" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <Expander Header="Traceroute details toward 1.1.1.1" HorizontalAlignment="Stretch">
-                        <StackPanel Spacing="8">
-                            <TextBlock x:Name="TraceStatus" Text="Not run." TextWrapping="Wrap" />
-                            <StackPanel x:Name="TracePanel" Spacing="6" />
-                        </StackPanel>
-                    </Expander>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                <StackPanel Spacing="12">
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE839;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Connection and checks" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <Grid ColumnSpacing="8">
+            <!-- Detail panels stay loaded while hidden so diagnostics, traceroute and incident evidence keep updating. -->
+            <StackPanel x:Name="HealthDetailsSection" Spacing="12">
+                <SelectorBar x:Name="HealthDetailTabs" SelectionChanged="HealthDetailTabs_SelectionChanged"
+                             AutomationProperties.AutomationId="NetworkHealthDetailTabs" AutomationProperties.Name="Diagnostic details">
+                    <SelectorBarItem x:Name="CheckpointsTab" Text="Checkpoint details" IsSelected="True"
+                                     AutomationProperties.AutomationId="NetworkHealthCheckpointsTab" />
+                    <SelectorBarItem x:Name="TracerouteTab" Text="Traceroute"
+                                     AutomationProperties.AutomationId="NetworkHealthTracerouteTab" />
+                    <SelectorBarItem x:Name="IncidentsTab" Text="Incident history"
+                                     AutomationProperties.AutomationId="NetworkHealthIncidentsTab" />
+                </SelectorBar>
+                <Border x:Name="CheckpointsCard" Style="{StaticResource ScannerSummaryCardStyle}"
+                        AutomationProperties.AutomationId="NetworkHealthCheckpoints" AutomationProperties.Name="Detailed checkpoint diagnostics">
+                    <StackPanel Spacing="12">
+                        <Border Style="{StaticResource CardHeadingBandStyle}">
+                            <Grid Style="{StaticResource CardHeadingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE9D9;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Detailed checkpoint diagnostics" Style="{StaticResource CardHeadingTextStyle}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Results from the latest Run diagnostics on this page. Opening or viewing this page sends no probes."
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel x:Name="DiagnosticsPanel" Spacing="6" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="TracerouteCard" Style="{StaticResource ScannerSummaryCardStyle}" Visibility="Collapsed"
+                        AutomationProperties.AutomationId="NetworkHealthTraceroute" AutomationProperties.Name="Traceroute">
+                    <StackPanel Spacing="8">
+                        <Border Style="{StaticResource CardHeadingBandStyle}">
+                            <Grid Style="{StaticResource CardHeadingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE774;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Traceroute toward 1.1.1.1" Style="{StaticResource CardHeadingTextStyle}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="TraceStatus" Text="Not run." TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthTraceStatus" />
+                        <StackPanel x:Name="TracePanel" Spacing="6" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="IncidentHistoryCard" Style="{StaticResource ScannerSummaryCardStyle}" Visibility="Collapsed"
+                        AutomationProperties.AutomationId="NetworkIncidentHistory" AutomationProperties.Name="Incident history">
+                    <StackPanel Spacing="8">
+                        <Border Style="{StaticResource CardHeadingBandStyle}">
+                            <Grid Style="{StaticResource CardHeadingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE81C;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Incident history" Style="{StaticResource CardHeadingTextStyle}" />
+                            </Grid>
+                        </Border>
+                    <TextBlock x:Name="IncidentHistoryNote" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="Saved history only: viewing it sends no probes. Current health is shown above." />
+                    <TextBlock x:Name="IncidentStorageText" Visibility="Collapsed" TextWrapping="Wrap" FontWeight="SemiBold"
+                               AutomationProperties.AutomationId="NetworkIncidentStorage" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="IncidentEmptyText" TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkIncidentEmpty"
+                               Text="No confirmed incidents are saved. Background monitoring records an incident after two suspicious checks in a row." />
+                    <Grid x:Name="IncidentLayout" ColumnSpacing="24" RowSpacing="16" SizeChanged="IncidentLayout_SizeChanged">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" MinWidth="200" MaxWidth="560" /><ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition x:Name="IncidentEvidenceColumn" Width="1.2*" />
                         </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="AdapterPicker" Header="LAN adapter context" HorizontalAlignment="Stretch"
-                                  SelectionChanged="AdapterPicker_SelectionChanged" AutomationProperties.Name="Diagnostics LAN adapter" />
-                        <Button x:Name="RefreshButton" Grid.Column="1" Content="Refresh adapters" Click="RefreshButton_Click" VerticalAlignment="Bottom" />
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ListView x:Name="IncidentList" SelectionMode="Single" SelectionChanged="IncidentList_SelectionChanged"
+                                  ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  AutomationProperties.AutomationId="NetworkIncidentList" AutomationProperties.Name="Saved incidents, newest first" />
+                        <StackPanel x:Name="IncidentEvidencePanel" Grid.Column="1" Spacing="6"
+                                    AutomationProperties.AutomationId="NetworkIncidentEvidence" AutomationProperties.Name="Saved incident evidence">
+                            <TextBlock Text="Saved evidence" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="IncidentEvidenceContext" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceContext"
+                                       Text="Select an incident to view its saved deeper diagnostic evidence. Viewing evidence sends no probes." />
+                            <TextBlock x:Name="IncidentEvidenceOutcome" TextWrapping="Wrap" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceOutcome" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="IncidentEvidenceSummary" TextWrapping="Wrap" FontWeight="SemiBold" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceSummary" />
+                            <StackPanel x:Name="IncidentEvidenceChecks" Spacing="2" />
+                            <TextBlock x:Name="IncidentEvidenceTrace" TextWrapping="Wrap" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="NetworkIncidentEvidenceTrace" />
+                            <StackPanel x:Name="IncidentEvidenceHops" Spacing="2" />
+                        </StackPanel>
                     </Grid>
-                    <TextBox x:Name="WanInput" Header="Optional router WAN IPv4 address" MaxWidth="440" HorizontalAlignment="Left"
-                             PlaceholderText="Leave blank if unknown" TextChanged="WanInput_TextChanged" AutomationProperties.Name="Router WAN IPv4 address" />
-                    <TextBlock x:Name="SettingsStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                    <Expander Header="How to find the router WAN address" HorizontalAlignment="Stretch">
-                        <TextBlock x:Name="WanHelp" TextWrapping="Wrap" />
-                    </Expander>
-                    <Expander Header="What these checks send" HorizontalAlignment="Stretch">
-                        <TextBlock Text="On Run diagnostics, ICMP probes go to local checkpoints, one random online LAN peer when available, and both public IPs, a trace goes toward 1.1.1.1, and DNS queries for example.com use Windows DNS and UDP port 53 on Cloudflare and Google. Providers see your public source IP and query. No extra LAN discovery scan, router credentials or new public-IP lookup are requested."
-                                   TextWrapping="Wrap" FontSize="12" />
-                    </Expander>
-                </StackPanel>
-            </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE946;" FontSize="14" VerticalAlignment="Top" Margin="0,2,0,0"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                    <TextBlock Grid.Column="1" Text="Windows chooses routes and DNS settings. Selecting an adapter does not bind probes to it; VPNs and multiple adapters can change the path."
+                               TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Grid>
+                <Expander Header="What these checks send" HorizontalAlignment="Stretch">
+                    <TextBlock Text="On Run diagnostics, ICMP probes go to local checkpoints, one random online LAN peer when available, and both public IPs, a trace goes toward 1.1.1.1, and DNS queries for example.com use Windows DNS and UDP port 53 on Cloudflare and Google. Providers see your public source IP and query. No extra LAN discovery scan, router credentials or new public-IP lookup are requested."
+                               TextWrapping="Wrap" FontSize="12" />
+                </Expander>
+            </StackPanel>
         </StackPanel>
         </ScrollViewer>
     </Grid>
