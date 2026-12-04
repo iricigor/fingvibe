@@ -115,9 +115,17 @@ function Select-Page([string] $Name) {
 function Scroll-Control([string] $Id) {
     $condition = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $Id)
-    $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
-    if (-not $element) { throw "Missing scroll control: $Id." }
-    return $element.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+    # Window resizes can briefly rebuild the UIA subtree, so poll instead of failing on the first lookup.
+    $deadline = [DateTime]::UtcNow.AddSeconds(8)
+    do {
+        $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+        if ($element) {
+            $pattern = $null
+            if ($element.TryGetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern, [ref] $pattern)) { return $pattern }
+        }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw "Missing scroll control: $Id."
 }
 
 function Show-Address([string] $Checkpoint) {
@@ -533,13 +541,27 @@ try {
         throw "Provider checkpoints must be raised, with Google aligned to the local checkpoint baseline."
     }
     if ($diagramScroll.Current.HorizontallyScrollable) { $diagramScroll.SetScrollPercent(0, -1); Start-Sleep -Milliseconds 200 }
-    Show-Controls @("Ready / not tested", "Last run results")
-    $summary = Find-Control "Ready / not tested" ([System.Windows.Automation.ControlType]::Text)
-    $details = Find-Control "Last run results" ([System.Windows.Automation.ControlType]::Text)
-    if ($summary.Current.IsOffscreen -or $details.Current.IsOffscreen -or
-        $summary.Current.BoundingRectangle.Bottom -ge $details.Current.BoundingRectangle.Top) {
+    # The setup cards sit between the summary and the collapsed results, so on short windows both cannot be visible at once;
+    # verify order by the scroll position where each first appears, and by bounds whenever both are on screen.
+    $scroll = Scroll-Control "NetworkHealthScroll"
+    $summaryFirst = $null; $detailsFirst = $null
+    foreach ($percent in 0..20) {
+        $scroll.SetScrollPercent(-1, $percent * 5)
+        Start-Sleep -Milliseconds 100
+        $summary = Find-Control "Ready / not tested" ([System.Windows.Automation.ControlType]::Text)
+        $details = Find-ById "NetworkHealthCheckpointsSection"
+        if ($null -eq $summaryFirst -and -not $summary.Current.IsOffscreen) { $summaryFirst = $percent }
+        if ($null -eq $detailsFirst -and -not $details.Current.IsOffscreen) { $detailsFirst = $percent }
+        if (-not $summary.Current.IsOffscreen -and -not $details.Current.IsOffscreen -and
+            $summary.Current.BoundingRectangle.Bottom -ge $details.Current.BoundingRectangle.Top) {
+            throw "The status summary must be visible above detailed diagnostics."
+        }
+        if ($null -ne $detailsFirst) { break }
+    }
+    if ($null -eq $summaryFirst -or $null -eq $detailsFirst -or $summaryFirst -gt $detailsFirst) {
         throw "The status summary must be visible above detailed diagnostics."
     }
+    $scroll.SetScrollPercent(-1, 0)
     Test-ServiceStatusPage "service-status"
     $refresh = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
     $refresh.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -818,7 +840,7 @@ try {
             GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
             throw "The monitoring dot must open Network health, selected under Network."
         }
-        $null = Find-Control "Latest raw observations" ([System.Windows.Automation.ControlType]::Text)
+        $null = Find-Control "Latest monitoring check" ([System.Windows.Automation.ControlType]::Text)
         $null = Wait-UiRegressionState -Description "Network health shows raw ping and DNS observations" -Condition {
             $result = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                 [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "NetworkHealthRawResult2"))
