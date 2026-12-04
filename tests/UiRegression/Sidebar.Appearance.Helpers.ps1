@@ -7,7 +7,7 @@ function Get-AppearanceSurfaceSamples([string] $Name) {
         return @{
             Title = $bitmap.GetPixel([int](16 * $scale), [int]($title.Bottom - $window.Top - 2 * $scale))
             Sidebar = $bitmap.GetPixel([int](16 * $scale), [int]($window.Height - 160 * $scale))
-            Content = $bitmap.GetPixel([int]($window.Width - 8 * $scale), [int]($window.Height - 24 * $scale))
+            Content = $bitmap.GetPixel([int]($window.Width - 48 * $scale), [int]($window.Height - 64 * $scale))
         }
     }
     finally { $bitmap.Dispose() }
@@ -160,7 +160,15 @@ function Test-AppearanceAssets {
                 throw 'An invalid image must not replace the saved custom image or appearance choice.'
             }
         }
-        Set-UiReviewAppearanceChoice -Root $root -Picker FontPicker -Choice Arial
+        foreach ($choice in @('Arial', 'Default (Windows)', 'Arial')) {
+            Set-UiReviewAppearanceChoice -Root $root -Picker FontPicker -Choice $choice
+            $identity = Find-SidebarElement AutomationId AppIdentityName
+            $font = $identity.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern).DocumentRange.GetAttributeValue(
+                [System.Windows.Automation.TextPattern]::FontNameAttribute)
+            if (($choice -eq 'Arial') -ne ($font -eq 'Arial')) {
+                throw "Selected font '$choice' must immediately apply to styled headings; got '$font'."
+            }
+        }
         Stop-SidebarApp
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth

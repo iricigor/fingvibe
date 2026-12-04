@@ -36,6 +36,8 @@ public sealed partial class MainWindow
     private string? _headerImageError;
     private string? _fontError;
     private bool _browsingHeaderImage;
+    private readonly FontFamily _defaultTextFont = (FontFamily)Application.Current.Resources["ContentControlThemeFontFamily"];
+    private string? _appliedTextFont;
 
     private void InitializeAppearance()
     {
@@ -152,12 +154,22 @@ public sealed partial class MainWindow
         SetAppearanceBrush(resources, "ControlFillColorDefaultBrush", palette.Control);
         SetAppearanceBrush(resources, "ControlFillColorSecondaryBrush", palette.Hover);
         SetAppearanceBrush(resources, "ControlFillColorTertiaryBrush", palette.Pressed);
-        // System backdrops take light/dark from the window's root content, so the theme belongs on AppearanceRoot.
-        AppearanceRoot.RequestedTheme = RootGrid.RequestedTheme = palette.IsDark ? ElementTheme.Dark : ElementTheme.Light;
         var availableFont = AppearanceAssets.IsFontAvailable(_appearance.Font);
-        AppearanceRoot.FontFamily = availableFont && _appearance.Font != "Default"
-            ? new FontFamily(_appearance.Font)
-            : (FontFamily)Application.Current.Resources["ContentControlThemeFontFamily"];
+        var font = availableFont && _appearance.Font != "Default" ? _appearance.Font : "Default";
+        var requestedTheme = palette.IsDark ? ElementTheme.Dark : ElementTheme.Light;
+        if (_appliedTextFont != font)
+        {
+            var family = font == "Default" ? _defaultTextFont : new FontFamily(font);
+            Application.Current.Resources["ContentControlThemeFontFamily"] = family;
+            AppearanceRoot.FontFamily = family;
+            // FontFamily resources are immutable. Re-evaluate existing ThemeResource references when the font changes.
+            if (_appliedTextFont is not null && AppearanceRoot.RequestedTheme == requestedTheme)
+                AppearanceRoot.RequestedTheme = RootGrid.RequestedTheme =
+                    requestedTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+            _appliedTextFont = font;
+        }
+        // System backdrops take light/dark from the window's root content, so the theme belongs on AppearanceRoot.
+        AppearanceRoot.RequestedTheme = RootGrid.RequestedTheme = requestedTheme;
         _fontError = availableFont ? null : $"The font {_appearance.Font} is unavailable. Default Windows text is used.";
         var rowBackground = (ResultRowBackgroundConverter)Application.Current.Resources["ResultRowBackgroundConverter"];
         rowBackground.AlternateBackground.Color = _accessibilitySettings.HighContrast
