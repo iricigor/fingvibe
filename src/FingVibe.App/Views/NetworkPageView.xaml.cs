@@ -1,8 +1,11 @@
 using FingVibe.Core.Models;
 using FingVibe.Core.Networking;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace FingVibe.App.Views;
 
@@ -61,6 +64,74 @@ public sealed partial class NetworkPageView : UserControl
                 ? "ServiceStatusGoodDotStyle" : "ServiceStatusCautionDotStyle"];
     }
 
+    // Local and internet details sit side by side, and stack when each column would be too narrow for its values.
+    private void ConnectionDetails_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var stacked = e.NewSize.Width < 720;
+        Grid.SetRow(InternetDetails, stacked ? 1 : 0);
+        Grid.SetColumn(InternetDetails, stacked ? 0 : 1);
+        Grid.SetColumnSpan(LocalDetails, stacked ? 2 : 1);
+        Grid.SetColumnSpan(InternetDetails, stacked ? 2 : 1);
+    }
+
+    private void CopyValue_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string valueName } button || FindName(valueName) is not TextBlock value)
+            return;
+        var label = (AutomationProperties.GetName(button) ?? "").Replace("Copy ", "", StringComparison.Ordinal);
+        var message = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 320 };
+        AutomationProperties.SetLiveSetting(message, AutomationLiveSetting.Polite);
+        try
+        {
+            var data = new DataPackage();
+            data.SetText(value.Text);
+            Clipboard.SetContent(data);
+            Clipboard.Flush();
+            message.Text = $"{char.ToUpperInvariant(label[0])}{label[1..]} copied.";
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException
+            or UnauthorizedAccessException or InvalidOperationException)
+        {
+            var detail = string.IsNullOrWhiteSpace(exception.Message)
+                ? $"Clipboard unavailable (0x{exception.HResult:X8}). Try again."
+                : exception.Message;
+            message.Text = $"Could not copy {label}: {detail}";
+        }
+        new Flyout { Content = message }.ShowAt(button);
+    }
+
+    // Copy buttons stay hidden (Opacity 0, still focusable and in UIA) until the row is hovered or focused.
+    private void ConnectionRow_PointerEntered(object sender, RoutedEventArgs e) => SetRowCopyVisible(sender, true);
+
+    private void ConnectionRow_PointerExited(object sender, RoutedEventArgs e) => SetRowCopyVisible(sender, false);
+
+    private static void SetRowCopyVisible(object sender, bool visible)
+    {
+        if (sender is not DependencyObject row || FindCopyButton(row) is not Button copy)
+            return;
+        copy.Opacity = visible || copy.FocusState != FocusState.Unfocused ? 1 : 0;
+    }
+
+    private static Button? FindCopyButton(DependencyObject parent)
+    {
+        for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is Button button)
+                return button;
+            if (FindCopyButton(child) is Button nested)
+                return nested;
+        }
+        return null;
+    }
+
+    // Copy is offered only for real values, never for placeholders such as Detecting... or Unavailable.
+    private static void SetCopyable(TextBlock value, Button copy, string text, bool copyable)
+    {
+        value.Text = text;
+        copy.IsEnabled = copyable && !string.IsNullOrWhiteSpace(text);
+    }
+
     internal void ShowSummary(string summary) => NetworkIdentityText.Text = summary;
 
     internal void ShowNetworkMonitor(NetworkMonitorView view)
@@ -68,7 +139,7 @@ public sealed partial class NetworkPageView : UserControl
         NetworkMonitorDots.Apply(SummaryStateDot, view.Kind);
         SummaryStateText.Text = view.Title;
         SummaryDetailText.Text = view.Kind == NetworkMonitorIndicatorKind.Off
-            ? "Background health checks are not running, so no current health is shown. Run diagnostics on the Network health page to check now."
+            ? "Background checks are off. Run diagnostics to check now."
             : view.Detail;
         SummaryLastCheckText.Text = view.LastCheck;
         SummaryLastCheckText.Visibility = view.Kind == NetworkMonitorIndicatorKind.Off && view.Rows.Count == 0
@@ -85,10 +156,14 @@ public sealed partial class NetworkPageView : UserControl
 
     internal void ShowLocalNetwork(LanNetwork? network)
     {
-        MachineAddressText.Text = network?.LocalAddress.ToString() ?? "No active IPv4 interface";
-        LanAddressText.Text = network?.Cidr ?? "Unavailable";
+        SetCopyable(MachineAddressText, CopyMachineAddressButton,
+            network?.LocalAddress.ToString() ?? "No active IPv4 interface", network is not null);
+        SetCopyable(GatewayAddressText, CopyGatewayAddressButton,
+            network?.GatewayAddress?.ToString() ?? "Unavailable", network?.GatewayAddress is not null);
+        SetCopyable(LanAddressText, CopyLanAddressButton, network?.Cidr ?? "Unavailable", network is not null);
         if (network is null)
         {
+            SubnetSummaryText.Text = "Unavailable";
             SubnetSizeText.Text = "Unavailable";
             SubnetMaskText.Text = "Masked bits: unavailable";
             SubnetAddressCountText.Text = "Unavailable";
@@ -101,13 +176,17 @@ public sealed partial class NetworkPageView : UserControl
         SubnetMaskText.Text = subnet.Mask;
         SubnetAddressCountText.Text = subnet.AddressCount;
         SubnetScopeText.Text = subnet.Scope;
+        SubnetSummaryText.Text = $"{subnet.Scope} · /{network.PrefixLength} · {subnet.AddressCount}";
     }
 
     internal void ShowPublicIdentity(PublicNetworkIdentity? identity)
     {
-        PublicAddressText.Text = identity?.PublicAddress.ToString() ?? "Unavailable";
-        IspNameText.Text = identity?.IspName ?? "Unavailable";
-        LocationText.Text = identity?.LocationText ?? PublicNetworkIdentity.UnknownLocation;
+        SetCopyable(PublicAddressText, CopyPublicAddressButton,
+            identity?.PublicAddress.ToString() ?? "Unavailable", identity is not null);
+        SetCopyable(IspNameText, CopyIspNameButton, identity?.IspName ?? "Unavailable", identity is not null);
+        var location = identity?.LocationText ?? PublicNetworkIdentity.UnknownLocation;
+        SetCopyable(LocationText, CopyLocationButton, location,
+            identity is not null && location != PublicNetworkIdentity.UnknownLocation);
     }
 
     internal void ShowLogo(ImageSource? source)

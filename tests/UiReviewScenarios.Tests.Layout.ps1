@@ -497,8 +497,8 @@
     # #688: content cards on the main pages start with the shared H4 card heading used by Device Details (#578).
     foreach ($page in @(
         @{ Path = "Views\OverviewPageView.xaml"; Headings = @("Network", "Network setup") },
-        @{ Path = "Views\NetworkPageView.xaml"; Headings = @("NetworkIdentityText", "Health", "Activity", "Service status") },
-        @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity") },
+        @{ Path = "Views\NetworkPageView.xaml"; Headings = @("Connection details") },
+        @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity", "Interval evidence") },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("Rooms", "People") },
         @{ Path = "Views\PersonDetailsPageView.xaml"; Headings = @("Equipment activity") },
         @{ Path = "Views\RoomDetailsPageView.xaml"; Headings = @("Assigned devices") }
@@ -529,10 +529,33 @@
             throw "$($page.Path) must use the shared card heading for exactly: $($page.Headings -join ', '); found $($titles -join ', ')."
         }
     }
+    # #780: the Network section links keep their text and accessible name, and add one decorative chevron that UI
+    # Automation skips; the visible text still names the destination.
+    $networkLinkDocument = [System.Xml.XmlDocument]::new()
+    $networkLinkDocument.Load((Join-Path $appDirectory "Views\NetworkPageView.xaml"))
+    $chevronStyle = $networkLinkDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='NetworkSectionLinkChevronStyle']")
+    if (-not $chevronStyle -or -not $chevronStyle.SelectSingleNode("./*[@Property='AutomationProperties.AccessibilityView' and @Value='Raw']")) {
+        throw "Network section link chevrons must be hidden from UI Automation."
+    }
+    foreach ($networkLink in @(
+        @{ Id = "OpenNetworkHealthButton"; Text = "Open network health" },
+        @{ Id = "OpenNetworkActivityButton"; Text = "View network activity" },
+        @{ Id = "OpenServiceStatusButton"; Text = "Open service status" }
+    )) {
+        $linkNode = $networkLinkDocument.SelectSingleNode("//*[@*[local-name()='Name']='$($networkLink.Id)']")
+        $icons = @(); $texts = @()
+        if ($linkNode) {
+            $icons = @($linkNode.SelectNodes(".//*[local-name()='FontIcon']"))
+            $texts = @($linkNode.SelectNodes(".//*[local-name()='TextBlock']"))
+        }
+        if (-not $linkNode -or $linkNode.LocalName -cne "HyperlinkButton" -or
+            $linkNode.GetAttribute("AutomationProperties.Name") -cne $networkLink.Text -or
+            $texts.Count -ne 1 -or $texts[0].GetAttribute("Text") -cne $networkLink.Text -or
+            $icons.Count -ne 1 -or $icons[0].GetAttribute("Style") -cne "{StaticResource NetworkSectionLinkChevronStyle}") {
+            throw "$($networkLink.Id) must be a text link named '$($networkLink.Text)' with one decorative chevron."
+        }
+    }
     foreach ($link in @(
-        @{ Path = "Views\NetworkPageView.xaml"; Id = "OpenNetworkHealthButton" },
-        @{ Path = "Views\NetworkPageView.xaml"; Id = "OpenServiceStatusButton" },
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Id = "NetworkHealthViewRoomMapButton" },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Id = "ViewRoomMapButton" },
         @{ Path = "Views\DeviceDetailsPageView.xaml"; Id = "DeviceViewHistory" }
     )) {
@@ -588,10 +611,7 @@
     # #689: content cards on the tool pages start with the shared H4 card heading used by Device Details (#578).
     # Speed test (#776) uses a gauge-first layout without card headings; SpeedTest.Ui.Tests.ps1 owns its structure.
     foreach ($toolPage in @(
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Incident history", "Network path and status",
-            "Detailed checkpoint diagnostics", "Traceroute", "Connection and checks")
-            # The live health state keeps its own status treatment.
-            Excluded = @("CurrentHealthCard") },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Network path and status", "Background monitoring", "Diagnostic setup") },
         @{ Path = "Tools\FingImportPage.xaml"; Headings = @("1   Choose a file", "2   Analysis", "3   Changes and conflicts") },
         @{ Path = "Tools\AboutPage.xaml"; Headings = @("FingVibe LAN Scanner", "Updates") }
     )) {
@@ -772,7 +792,7 @@
         @{ Path = "Tools\SpeedTestPage.xaml"; Icon = "speed-test"; Title = "Speed test"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Tools\RouteMapPage.xaml"; Icon = "route-map"; Title = "Route map"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton" },
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click" },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click"; Actions = "MonitoringStatusChip" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network"; Click = "BackButton_Click"; Actions = "RefreshControls" },
         @{ Path = "Tools\DatabaseBackupsPage.xaml"; Icon = "database-backups"; Title = "Database backups"; Back = "Tools"; Click = "Back_Click"; BackName = "BackupsBackButton" },
         @{ Path = "Tools\AboutPage.xaml"; Icon = "about"; Title = "About FingVibe"; Back = "Settings"; Click = "Back_Click"; BackName = "BackToSettingsButton"; TitleName = "PageHeading" }
@@ -1068,7 +1088,7 @@
     foreach ($runtime in @(
         @{ Path = "Views\DeviceDetailsPageView.xaml.cs"; Button = "DeviceBackButton"; Pattern = 'DeviceBackButton\.Destination = roomMap \? "Room map" : "Devices"' },
         @{ Path = "Views\RoomDetailsPageView.xaml.cs"; Button = "RoomBackButton"; Pattern = 'RoomBackButton\.Destination = roomMap \? "Room map" : "People & rooms"' },
-        @{ Path = "Views\RoomMapPageView.xaml.cs"; Button = "RoomMapBackButton"; Pattern = '(?s)RoomMapBackButton\.Destination = origin switch.*RoomMapOrigin\.Tools => "Tools".*RoomMapOrigin\.NetworkHealth => "Network health".*_ => "Rooms"' }
+        @{ Path = "Views\RoomMapPageView.xaml.cs"; Button = "RoomMapBackButton"; Pattern = '(?s)RoomMapBackButton\.Destination = origin switch.*RoomMapOrigin\.Tools => "Tools".*_ => "Rooms"' }
     )) {
         $runtimeCode = Get-Content (Join-Path $appDirectory $runtime.Path) -Raw
         if ($runtimeCode -notmatch $runtime.Pattern -or

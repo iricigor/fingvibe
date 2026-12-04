@@ -13,8 +13,7 @@ namespace FingVibe.App.Views;
 public enum RoomMapOrigin
 {
     PeopleRooms,
-    Tools,
-    NetworkHealth
+    Tools
 }
 
 public sealed partial class RoomMapPageView : UserControl
@@ -95,7 +94,6 @@ public sealed partial class RoomMapPageView : UserControl
         RoomMapBackButton.Destination = origin switch
         {
             RoomMapOrigin.Tools => "Tools",
-            RoomMapOrigin.NetworkHealth => "Network health",
             _ => "Rooms"
         };
         RoomMapBackButton.UpdateLayout();

@@ -127,7 +127,7 @@ public sealed partial class NetworkActivityPageView : UserControl
         if (request is null) return;
         ClearActivity();
         NetworkActivityWindow.Text = selection;
-        NetworkActivityHoursLabel.Text = $"Group hours: {hours} {(hours == 1 ? "hour" : "hours")} per cell";
+        NetworkActivityHoursLabel.Text = $"Hours per cell: {hours}";
         NetworkActivityError.IsOpen = false;
         NetworkActivityRefresh.Content = "Refresh activity";
         NetworkActivityStatus.Text = _activityUnavailable ?? "Loading completed scan evidence...";
@@ -202,10 +202,23 @@ public sealed partial class NetworkActivityPageView : UserControl
     private void ActivityHours_Changed(object sender, RangeBaseValueChangedEventArgs e) => _ = LoadActivityAsync();
     private void ActivityRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadActivityAsync();
 
+    private void ActivityLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // The evidence inspector sits beside the grid when there is room, and below it otherwise.
+        var wide = e.NewSize.Width >= 1000 * _activityColors.TextScaleFactor;
+        if ((NetworkActivityLayout.ColumnDefinitions.Count == 2) == wide) return;
+        NetworkActivityLayout.ColumnDefinitions.Clear();
+        NetworkActivityLayout.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
+        if (wide) NetworkActivityLayout.ColumnDefinitions.Add(new() { Width = new GridLength(320) });
+        Grid.SetColumn(NetworkActivityInspector, wide ? 1 : 0);
+        Grid.SetRow(NetworkActivityInspector, wide ? 0 : 1);
+    }
+
     private void ActivityFields_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (sender is not Grid grid) return;
-        var columns = e.NewSize.Width >= 640 ? grid.Children.Count : 1;
+        var fit = (int)(e.NewSize.Width / (170 * _activityColors.TextScaleFactor));
+        var columns = Math.Clamp(fit, 1, grid.Children.Count);
         if (grid.ColumnDefinitions.Count == columns) return;
         grid.ColumnDefinitions.Clear();
         grid.RowDefinitions.Clear();

@@ -289,7 +289,7 @@ the heading wraps. Windows high contrast draws the band and its edge in system
 colors. Activity's period and hour controls now sit below the band at full card
 width.
 The same heading opens the applicable content cards on **Overview** (Network,
-Network setup), **Network** (the network identity card, Network health and
+Network setup), **Network** (Connection details, Network health and
 Device activity), **Settings** (Appearance, Devices page, Background activity
 and About FingVibe & updates), **People & rooms** (People and Rooms, with their
 counts and Add actions in the band), **Person details** (Equipment activity) and
@@ -301,14 +301,15 @@ chevron included, stays one uniform surface. The Room
 assigned-device action stays in its band. Whole-card navigation tiles and
 summary tiles without a heading keep their own treatments.
 The tool pages use the same heading on their content cards: **Network health**
-(Incident history, Network path and status, Detailed checkpoint diagnostics,
-Traceroute, Connection and checks), **Import from Fing** (the three numbered
+(Network path and status, Background monitoring, Diagnostic setup, and the tabbed
+Last run results, Traceroute and Incident history), **Import from Fing** (the three numbered
 steps) and **About** (FingVibe LAN Scanner, Updates). **Speed test** uses a
 gauge-first layout without card headings. Actions that shared a heading row, such as **View room
 map** and **Analyze again**, stay in the band. The live health state, the Fing
 import action bar and the Service status provider ledger keep their own
 treatments. The Network overview's **Health**, **Activity** and **Service
-status** section cards use the shared heading and a text link to their page.
+status** section cards lead the page with a coloured icon tile, a shared title
+style and a text link followed by a decorative chevron that UI Automation skips.
 Identification and compact service tiles use up to three columns,
 reducing to one as width and text scaling require. The **Rename device** pencil in the
 identity header reveals the existing name editor only when requested. Copy and
@@ -745,15 +746,19 @@ it contains no inferred uptime or scalar duration estimates.
 
 ### Network activity
 
-The Network overview retains its identity and subnet information cards, with
-**Health**, **Activity** and **Service status** section cards between them in
-sidebar order. All three destinations also appear as contextual sidebar
+The Network overview leads with **Health**, **Activity** and **Service status**
+section cards in sidebar order, followed by Connection details and collapsed
+Subnet details and Data sources sections. All three destinations also appear as contextual sidebar
 children under **Network**; Network health is no longer a Tools menu item or
 landing card. Back from each returns to Network, focusing its card (Service
 status does so even when opened from its Tools shortcut), while Room map
 preserves its origin.
 
-The dedicated **Activity** page owns the **Device activity** grid. The 7-day,
+The dedicated **Activity** page owns the **Device activity** grid. Period, room,
+type, category and hours-per-cell controls share one toolbar row that wraps as
+width requires, with Refresh in the card heading. Selecting or focusing a cell
+fills the **Interval evidence** inspector, which sits beside the grid in wide
+windows and below it otherwise. The 7-day,
 30-day and weekday modes use the same local
 calendar, 1-4 hour grouping, keyboard navigation and scrollable grid as Device
 Activity. Daily values count the union of distinct logical devices across scans,
@@ -769,7 +774,10 @@ scans, network/period/filter changes, returning to the page and local date/timez
 rollover refresh the evidence. No historical assignment reconstruction is used.
 
 Green intensity and its numeric legend rescale to the current filtered grid.
-Slate with `0` is known zero; a muted `?` means the count is unavailable. A small
+Known zero, common at night or during off hours, uses a quiet near-background
+grey with a muted but legible `0` so positive counts stand out; Equipment
+activity's count grid shares this treatment. A muted `?` on a darker grey means
+the count is unavailable. A small
 trailing `?` beside a weekday average marks excluded unknown or partial dates. `N+` means
 **at least N**, including `0+`, and incomplete daily counts never enter an exact
 weekday mean. Imported-only or ambiguous contributors are disclosed rather than

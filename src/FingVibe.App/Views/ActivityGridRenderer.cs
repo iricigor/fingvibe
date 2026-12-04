@@ -25,8 +25,9 @@ internal static class ActivityGridRenderer
             {
                 var sample = new DeviceActivityCell("", "", 0, 1, true,
                     fraction == 0 ? AnalyticsResponse.DidNotRespond : AnalyticsResponse.Responded, fraction, false, "", "");
-                target.Inlines.Add(new Run { Text = "\u25A0 ", Foreground = new SolidColorBrush(contrast
-                    ? colors.GetColorValue(UIColorType.Foreground) : CellColor(sample, false, theme, colors)) });
+                target.Inlines.Add(new Run { Text = fraction == 0 ? "\u25A1 " : "\u25A0 ", Foreground = new SolidColorBrush(contrast
+                    ? colors.GetColorValue(UIColorType.Foreground)
+                    : fraction == 0 ? QuietZeroText(theme) : CellColor(sample, false, theme, colors)) });
                 target.Inlines.Add(new Run { Text = $"{max * fraction:0.#}  " });
             }
         }
@@ -104,7 +105,11 @@ internal static class ActivityGridRenderer
                 var index = row * columns + column;
                 var cell = cells[index];
                 var background = CellColor(cell, contrast, theme, colors, deviceStyle);
-                var foreground = contrast ? colors.GetColorValue(UIColorType.Foreground) : TextColor(background);
+                // Known zero is common (nights, off hours), so its count stays legible but recedes behind positive counts.
+                var quietZero = !deviceStyle && !contrast && cell.IsApplicable && !cell.IsFuture
+                    && cell.Response == AnalyticsResponse.DidNotRespond;
+                var foreground = contrast ? colors.GetColorValue(UIColorType.Foreground)
+                    : quietZero ? QuietZeroText(theme) : TextColor(background);
                 var content = new Grid { MinWidth = 28, MinHeight = rows > 7 ? 22 : 32,
                     Background = new SolidColorBrush(background) };
                 var glyph = new TextBlock
@@ -155,12 +160,16 @@ internal static class ActivityGridRenderer
             return deviceStyle ? theme == ElementTheme.Dark ? Color.FromArgb(255, 32, 32, 32) : Colors.White
                 : theme == ElementTheme.Dark ? Color.FromArgb(255, 55, 60, 67) : Color.FromArgb(255, 233, 237, 241);
         if (cell.Response == AnalyticsResponse.DidNotRespond)
-            return deviceStyle ? Color.FromArgb(255, 230, 174, 66) : Color.FromArgb(255, 100, 116, 139);
+            return deviceStyle ? Color.FromArgb(255, 230, 174, 66)
+                : theme == ElementTheme.Dark ? Color.FromArgb(255, 42, 45, 49) : Color.FromArgb(255, 243, 245, 247);
         var fraction = (double)(cell.Fraction ?? 0);
         var low = theme == ElementTheme.Dark ? Color.FromArgb(255, 38, 60, 47) : Color.FromArgb(255, 206, 232, 216);
         return Color.FromArgb(255, (byte)(low.R + (21 - low.R) * fraction),
             (byte)(low.G + (114 - low.G) * fraction), (byte)(low.B + (60 - low.B) * fraction));
     }
+
+    private static Color QuietZeroText(ElementTheme theme) =>
+        theme == ElementTheme.Dark ? Color.FromArgb(255, 160, 166, 174) : Color.FromArgb(255, 96, 104, 115);
 
     private static Color TextColor(Color background)
     {

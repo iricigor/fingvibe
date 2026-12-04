@@ -25,15 +25,20 @@ $children = @($xaml.SelectNodes("//ui:ScrollViewer[@x:Name='NetworkPage']/ui:Sta
 $sections = $xaml.SelectSingleNode("//ui:Grid[@x:Name='NetworkSectionsLayout']", $namespaces)
 $sectionCards = if ($sections) { @($sections.SelectNodes("./ui:Border", $namespaces)) } else { @() }
 $expectedLinks = @("OpenNetworkHealthButton", "OpenNetworkActivityButton", "OpenServiceStatusButton")
-if ($children.Count -ne 3 -or
-    -not $children[0].SelectSingleNode(".//ui:TextBlock[@x:Name='PublicAddressText']", $namespaces) -or
+# #780: status first. Identity subtitle, then the three section cards, then connection details, then subnet facts.
+if ($children.Count -ne 5 -or
+    $children[0].GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") -cne "NetworkIdentityText" -or
     $children[1] -ne $sections -or $sectionCards.Count -ne 3 -or
+    -not $children[2].SelectSingleNode(".//ui:TextBlock[@x:Name='PublicAddressText']", $namespaces) -or
+    -not $children[2].SelectSingleNode(".//ui:TextBlock[@x:Name='GatewayAddressText']", $namespaces) -or
     $sectionCards[0].GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") -cne "NetworkHealthSummary" -or
     @(0..2 | Where-Object { -not $sectionCards[$_].SelectSingleNode(
         ".//ui:HyperlinkButton[@x:Name='$($expectedLinks[$_])']", $namespaces) }).Count -ne 0 -or
-    -not $children[2].SelectSingleNode(".//ui:TextBlock[@x:Name='SubnetSizeText']", $namespaces) -or
+    $children[3].LocalName -cne "Expander" -or
+    -not $children[3].SelectSingleNode(".//ui:TextBlock[@x:Name='SubnetSizeText']", $namespaces) -or
+    $children[4].LocalName -cne "Expander" -or
     $xaml.SelectSingleNode("//ui:ComboBox[@x:Name='NetworkActivityPeriod']", $namespaces)) {
-    throw "Network must retain identity, then Health, Activity and Service status section cards in sidebar order, then subnet facts, not the activity grid."
+    throw "Network must show identity, then Health, Activity and Service status section cards in sidebar order, then connection details, then subnet and data-source expanders, not the activity grid."
 }
 $activity = [xml](Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.App\Views\NetworkActivityPageView.xaml") -Raw)
 if (-not $activity.SelectSingleNode("//*[@*[local-name()='Name']='NetworkActivityPeriod']") -or

@@ -38,12 +38,16 @@ public sealed partial class NetworkHealthPage : UserControl
     private bool _open;
     private bool _processingNetworkChange;
     private bool _networkChangePending;
+    private bool _updatingMonitoring;
     private NetworkDiagnosticReport? _report;
     private static bool IsUiReview => Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW") == "1";
 
     public NetworkHealthPage()
     {
         InitializeComponent();
+        // Collapsed result headers mirror the live status so they stay informative without expanding.
+        ProgressText.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => CheckpointsSummary.Text = ProgressText.Text);
+        TraceStatus.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => TracerouteSummary.Text = TraceStatus.Text);
         _runSurface.StateChanged += (_, _) => AutomationProperties.SetItemStatus(NetworkHealthScroll, _runSurface.Status);
         AutomationProperties.SetItemStatus(NetworkHealthScroll, _runSurface.Status);
         _diagramTimer.Tick += DiagramTimer_Tick;
@@ -69,7 +73,8 @@ public sealed partial class NetworkHealthPage : UserControl
     }
 
     public event EventHandler? BackRequested;
-    public event EventHandler? RoomMapRequested;
+    /// <summary>Raised when the user turns background monitoring on or off from this page.</summary>
+    internal event EventHandler<bool>? MonitoringChangeRequested;
     internal NetworkActivityCoordinator? ActivityCoordinator { get; set; }
     public bool HasActiveTest => _runTask is { IsCompleted: false };
 
@@ -82,6 +87,18 @@ public sealed partial class NetworkHealthPage : UserControl
         HealthStateDetailText.Text = view.Detail;
         LastCheckText.Text = view.LastCheck;
         NetworkMonitorDots.RenderRows(RawObservationsPanel, RawObservationRows, view.Rows, "NetworkHealthRawResult");
+        var off = view.Kind == NetworkMonitorIndicatorKind.Off;
+        MonitoringToggleLink.Content = off ? "Turn on" : "Turn off";
+        AutomationProperties.SetName(MonitoringToggleLink, off ? "Turn on network health monitoring" : "Turn off network health monitoring");
+        _updatingMonitoring = true;
+        try
+        {
+            MonitoringSwitch.IsOn = !off;
+        }
+        finally
+        {
+            _updatingMonitoring = false;
+        }
     }
 
     internal void ShowIncidentHistory(IReadOnlyList<NetworkIncidentRow> rows,
@@ -90,6 +107,12 @@ public sealed partial class NetworkHealthPage : UserControl
         IncidentStorageText.Text = storageMessage ?? "";
         IncidentStorageText.Visibility = storageMessage is null ? Visibility.Collapsed : Visibility.Visible;
         IncidentEmptyText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        IncidentsSummary.Text = storageMessage ?? (rows.Count switch
+        {
+            0 => "No confirmed incidents saved.",
+            1 => "1 saved incident.",
+            _ => $"{rows.Count} saved incidents, newest first."
+        });
         IncidentLayout.Visibility = rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         _incidentEvidence = evidence;
         _rebuildingIncidents = true;
@@ -193,13 +216,13 @@ public sealed partial class NetworkHealthPage : UserControl
     internal void ConfigurePeerCandidates(Func<LanNetwork, Guid?, IReadOnlyList<IPAddress>> peers) =>
         _peerCandidates = peers;
 
-    public async Task OpenAsync(bool focusRoomMap = false)
+    public async Task OpenAsync()
     {
         _open = true;
         if (_runTask is { } run) await run;
         if (!_open) return;
         RefreshNetworks(_shellNetwork);
-        FocusAfterOpen(focusRoomMap ? RoomMapButton : RunButton);
+        FocusAfterOpen(RunButton);
     }
 
     private void FocusAfterOpen(Control target)
@@ -214,9 +237,6 @@ public sealed partial class NetworkHealthPage : UserControl
         }
         target.LayoutUpdated += Retry;
     }
-
-    private void RoomMapButton_Click(object sender, RoutedEventArgs e) =>
-        RoomMapRequested?.Invoke(this, EventArgs.Empty);
 
     public async Task StopForNavigationAsync()
     {
@@ -562,25 +582,37 @@ public sealed partial class NetworkHealthPage : UserControl
 
     private void BackButton_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 
-    private void CurrentHealthLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void PageLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var narrow = e.NewSize.Width < 560;
-        Grid.SetRow(RunControls, narrow ? 1 : 0);
-        Grid.SetColumn(RunControls, narrow ? 0 : 1);
-        Grid.SetRow(ProgressText, narrow ? 2 : 1);
+        var beside = e.NewSize.Width >= 640 * _uiSettings.TextScaleFactor;
+        Grid.SetRow(MonitoringStatusChip, beside ? 0 : 1);
+        Grid.SetColumn(MonitoringStatusChip, beside ? 1 : 0);
+        Grid.SetColumnSpan(MonitoringStatusChip, beside ? 1 : 2);
+        MonitoringStatusChip.HorizontalAlignment = beside ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        MonitoringStatusChip.Margin = new Thickness(0, beside ? 0 : 12, 0, 0);
     }
+
+    private void SetupRow_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var beside = e.NewSize.Width >= 880 * _uiSettings.TextScaleFactor;
+        Grid.SetRow(ConnectionChecksCard, beside ? 0 : 1);
+        Grid.SetColumn(ConnectionChecksCard, beside ? 1 : 0);
+        SetupSecondColumn.Width = beside ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        SetupRow.ColumnSpacing = beside ? 16 : 0;
+    }
+
+    private void MonitoringSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_updatingMonitoring) MonitoringChangeRequested?.Invoke(this, MonitoringSwitch.IsOn);
+    }
+
+    private void MonitoringToggleLink_Click(object sender, RoutedEventArgs e) => MonitoringSwitch.IsOn = !MonitoringSwitch.IsOn;
 
     private void Render()
     {
         if (SummaryBanner is null) return;
         _diagramPorts.Clear();
-        DiagnosticsPanel.Children.Clear();
-        foreach (var observation in _observations.Values)
-        {
-            var row = new TextBlock { Text = $"{Label(observation.Checkpoint)} - {NetworkDiagnosticFormatter.Describe(observation)}", TextWrapping = TextWrapping.Wrap };
-            AutomationProperties.SetName(row, row.Text);
-            DiagnosticsPanel.Children.Add(row);
-        }
+        RenderDiagnosticsTable();
         Node(PcNode, "This PC", "\uE7F4", DiagnosticCheckpoint.Loopback, DiagnosticCheckpoint.LocalAddress);
         Node(RouterNode, "Home router", "\uE968", DiagnosticCheckpoint.Gateway, DiagnosticCheckpoint.RouterWan);
         PeerNode();

@@ -126,24 +126,11 @@ function Test-RoomMapEntries {
         [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
     # The visible "Run diagnostics" button is exposed to UI Automation as "Run network diagnostics".
     $null = Find-PeopleRoomsElement AutomationId RunButton
-    # Saved incident history sits above the manual diagnostic path, so scroll the entry into view like a user would.
-    $null = Show-UiRegressionScrollTargets -Description "Network health Room map entry" -GetWindow { $root } -GetViewport {
-        $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+    # #780: Network health no longer links to the organizational Room map.
+    if ($root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
             [System.Windows.Automation.PropertyCondition]::new(
-                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'NetworkHealthScroll'))
-    } -GetTargets {
-        $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new(
-                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'NetworkHealthViewRoomMapButton'))
-    }
-    Invoke-PeopleRoomsElement AutomationId NetworkHealthViewRoomMapButton
-    Invoke-RoomMapBack 'Back to Network health'
-    # Network health keeps the scroll position of its Room map entry and returns keyboard focus to that entry.
-    $null = Wait-UiRegressionState -Description 'Network health Room map entry focused after Back' -Condition {
-        $entry = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new(
-                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'NetworkHealthViewRoomMapButton'))
-        if ((Test-UiRegressionElementVisible $entry) -and $entry.Current.HasKeyboardFocus) { $entry }
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'NetworkHealthViewRoomMapButton'))) {
+        throw 'Network health must not offer a Room map entry.'
     }
     Write-Host 'Room map entry points, conceptual gateway fallback, focus reachability and origin-aware Back passed.'
 }

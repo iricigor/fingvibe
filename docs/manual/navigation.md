@@ -40,9 +40,9 @@ their own menu sections. Scroll down in a small window to reach later cards.
 Keyboard focus follows that same order.
 
 **Room map** is a menu sub-item of **People & rooms**. You can also open it
-from the **View room map** link above Rooms on **People & rooms**, the Tools
-shortcut card, or the Network health diagram. Its Back action names the page
-where you opened it: **Rooms**, **Tools**, or **Network health**. It keeps that
+from the **View room map** link above Rooms on **People & rooms** or the Tools
+shortcut card. Its Back action names the page where you opened it: **Rooms** or
+**Tools**. It keeps that
 destination after a visit to device or room details.
 
 **Network** lists **Health**, **Activity** and **Service status** as menu
@@ -67,8 +67,13 @@ unknown counts as measurements.
 not measurements of the user's connection. [Screenshot sources](screenshots.md).*
 
 The **Machine IPv4 address** is this PC's address on the selected network.
+The **Gateway** is the router address the network reports, or *Unavailable*.
 The **LAN address** includes the subnet prefix, such as `/24`.
 The **Public IP address** is the address internet services see.
+**Connection details** groups these values into **Local network** and
+**Internet** columns (stacked in a narrow window); each available value has a
+copy button. **Subnet details** and **Data sources and privacy** are collapsed
+by default; the subnet header still shows its scope, prefix and address count.
 
 While Network or one of its subpages is open, three subordinate menu entries
 appear in this order: **Health**, **Activity**, then **Service status**. In the

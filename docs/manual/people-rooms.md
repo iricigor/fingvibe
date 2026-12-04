@@ -123,8 +123,7 @@ for the full name and status; screen readers also announce both.
 
 Open **People & rooms**, then choose **View room map** above the **Rooms**
 section, or choose **Room map** under **People & rooms** in the menu. You can
-also open the same page from the **Room map** shortcut card in **Tools**, or from
-the **Network path and status** section in **Network health**. **Back** returns
+also open the same page from the **Room map** shortcut card in **Tools**. **Back** returns
 to the page where you opened the map and names it, even after you visit a room
 or device from the map.
 

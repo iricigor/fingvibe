@@ -8,17 +8,41 @@ $ErrorActionPreference = "Stop"
 $diagramDocument = [System.Xml.XmlDocument]::new()
 $diagramDocument.Load((Join-Path $PSScriptRoot "..\src\FingVibe.App\Tools\NetworkHealthPage.xaml"))
 $diagramCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][.//*[@*[local-name()='Name']='DiagramScroll']]")
-$healthCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='CurrentHealthCard']")
-$incidentCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='IncidentHistoryCard']")
-foreach ($name in @("RunButton", "CancelRunButton", "RunProgress", "ProgressText", "HealthStateText")) {
-    if (-not $healthCard -or -not $healthCard.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
-        throw "Run controls, progress and current health must belong to the top current-health card: $name."
+$statusChip = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='MonitoringStatusChip']")
+$resultExpanders = @($diagramDocument.SelectNodes("//*[@*[local-name()='Name']='HealthDetailsSection']/*[local-name()='Expander']"))
+foreach ($name in @("RunButton", "CancelRunButton", "RunProgress", "ProgressText")) {
+    if (-not $diagramCard -or -not $diagramCard.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
+        throw "Run controls and progress must belong to the network path card they drive: $name."
     }
 }
-$cards = @($diagramDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*[local-name()='Border']"))
-if ($cards.Count -lt 3 -or $cards[0] -ne $healthCard -or $cards[1] -ne $incidentCard -or $cards[2] -ne $diagramCard -or
-    $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ServiceStatusEntryCard']")) {
-    throw "Current health must be the first card, followed by saved incident history and then the manual diagnostic path and status; Service status is a Network section, not a Network health card."
+foreach ($name in @("HealthStateText", "MonitoringToggleLink")) {
+    if (-not $statusChip -or -not $statusChip.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
+        throw "Current monitoring state and its Turn on/Turn off action must stay in the page header chip: $name."
+    }
+}
+$xamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml"
+$sectionNames = @($diagramDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*") |
+    ForEach-Object { $_.GetAttribute("Name", $xamlNamespace) } | Where-Object { $_ })
+$mainLayout = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='HealthMainLayout']")
+$setupRow = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='SetupRow']")
+$monitoringCard = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='MonitoringCard']")
+$connectionCard = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ConnectionChecksCard']")
+$detailsSection = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='HealthDetailsSection']")
+if (($sectionNames -join ",") -ne "HealthMainLayout,HealthDetailsSection" -or
+    $diagramCard.ParentNode -ne $mainLayout -or
+    $setupRow.ParentNode -ne $mainLayout -or
+    $monitoringCard.ParentNode -ne $setupRow -or
+    $connectionCard.ParentNode -ne $setupRow -or
+    -not $monitoringCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringSwitch']") -or
+    -not $monitoringCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringExplanation']") -or
+    $connectionCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringSwitch']") -or
+    -not $connectionCard.SelectSingleNode(".//*[@*[local-name()='Name']='AdapterPicker']") -or
+    $diagramCard.GetAttribute("Name", $xamlNamespace) -ne "NetworkPathCard" -or
+    ($resultExpanders | ForEach-Object { $_.GetAttribute("Name", $xamlNamespace) }) -join "," -ne "CheckpointsExpander,TracerouteExpander,IncidentsExpander" -or
+    @($resultExpanders | Where-Object { $_.HasAttribute("IsExpanded") }).Count -ne 0 -or
+    $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ServiceStatusEntryCard']") -or
+    $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomMapButton']")) {
+    throw "The network path diagram must lead above separate Background monitoring and Diagnostic setup cards, followed by initially collapsed last run results, traceroute and incident history expanders; Service status and the room map are not Network health cards."
 }
 $connectors = @($diagramDocument.SelectNodes("//*[local-name()='Canvas']/*[local-name()='Path']"))
 if ($connectors.Count -ne 8 -or @($connectors | Where-Object { $_.GetAttribute("Data") -match '\bQ' }).Count -ne 2 -or
@@ -91,9 +115,17 @@ function Select-Page([string] $Name) {
 function Scroll-Control([string] $Id) {
     $condition = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $Id)
-    $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
-    if (-not $element) { throw "Missing scroll control: $Id." }
-    return $element.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+    # Window resizes can briefly rebuild the UIA subtree, so poll instead of failing on the first lookup.
+    $deadline = [DateTime]::UtcNow.AddSeconds(8)
+    do {
+        $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+        if ($element) {
+            $pattern = $null
+            if ($element.TryGetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern, [ref] $pattern)) { return $pattern }
+        }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw "Missing scroll control: $Id."
 }
 
 function Show-Address([string] $Checkpoint) {
@@ -139,6 +171,12 @@ function Find-ById([string] $Id) {
         Start-Sleep -Milliseconds 100
     } while ([DateTime]::UtcNow -lt $deadline)
     throw "Missing element with automation ID: $Id."
+}
+
+function Expand-HealthSection([string] $Id) {
+    $pattern = (Find-ById $Id).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    if ($pattern.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded) { $pattern.Expand() }
+    Start-Sleep -Milliseconds 300
 }
 
 function Show-IncidentEvidenceLayout {
@@ -210,10 +248,10 @@ function Open-ServiceStatusFromNetwork([switch] $ViaBack) {
 function Test-ServiceStatusPage([string] $ScreenshotName) {
     Select-Page Network
     # The section cards follow the identity card, so a short window must scroll them into view first.
-    Show-Controls @("Open network health", "View activity", "Open service status") "NetworkPage"
+    Show-Controls @("Open network health", "View network activity", "Open service status") "NetworkPage"
     $open = Find-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
     $openHealth = (Find-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
-    $openActivity = (Find-Control "View activity" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
+    $openActivity = (Find-Control "View network activity" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
     if ($open.Current.IsOffscreen -or -not ($openHealth.Left -lt $openActivity.Left -and $openActivity.Left -lt $open.Current.BoundingRectangle.Left)) {
         throw "Network must show Health, Activity and Service status section cards side by side in sidebar order."
     }
@@ -366,13 +404,24 @@ try {
     Assert-MonitorIndicatorContained
     Select-Page Network
     Select-Page "Health"
-    foreach ($heading in @("Monitoring off", "Manual diagnostics", "Connection and checks", "Network path and status", "Detailed checkpoint diagnostics", "Traceroute")) {
+    foreach ($heading in     @("Monitoring off", "Background monitoring", "Diagnostic setup", "Network path and status", "Last run results")) {
         $null = Find-Control $heading ([System.Windows.Automation.ControlType]::Text)
     }
     $null = Find-Control "Background health checks are not running, so there is no current health result. This is not a healthy state." ([System.Windows.Automation.ControlType]::Text)
     $null = Find-Control "Back to Network" ([System.Windows.Automation.ControlType]::Button)
     $run = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "Run diagnostics keyboard focus on open" -Condition { $run.Current.HasKeyboardFocus }
+        $hopsText = "Every hop from the latest Run diagnostics on this page. Background monitoring results are in Background monitoring above."
+        foreach ($sectionId in @("NetworkHealthCheckpointsSection", "NetworkHealthTracerouteSection", "NetworkHealthIncidentsSection")) {
+            if ((Find-ById $sectionId).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState -ne
+                [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
+                throw "Health result sets must start collapsed so the page opens without scrolling: $sectionId."
+            }
+        }
+        $null = Find-Control "Traceroute toward 1.1.1.1" ([System.Windows.Automation.ControlType]::Text)
+        $null = Find-ById "NetworkHealthTracerouteSummary"
+        Expand-HealthSection "NetworkHealthCheckpointsSection"
+        $null = Find-Control $hopsText ([System.Windows.Automation.ControlType]::Text)
     $wan = Find-Control "Router WAN IPv4 address" ([System.Windows.Automation.ControlType]::Edit)
     $value = $wan.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
     $value.SetValue("bad-address")
@@ -400,11 +449,16 @@ try {
     Start-Sleep -Milliseconds 200
     $state = Find-Control "Monitoring off" ([System.Windows.Automation.ControlType]::Text)
     $pathHeading = Find-Control "Network path and status" ([System.Windows.Automation.ControlType]::Text)
+    $runBounds = $run.Current.BoundingRectangle
+    $headingBounds = $pathHeading.Current.BoundingRectangle
     if ($run.Current.IsOffscreen -or $state.Current.IsOffscreen -or
-        $run.Current.BoundingRectangle.Bottom -ge $pathHeading.Current.BoundingRectangle.Top -or
-        $state.Current.BoundingRectangle.Bottom -ge $pathHeading.Current.BoundingRectangle.Top) {
-        throw "Current health and Run diagnostics must be visible at the top, above the manual diagnostic path."
+        $runBounds.Top -ge $headingBounds.Bottom -or $runBounds.Bottom -le $headingBounds.Top -or
+        $runBounds.Left -le $headingBounds.Right -or
+        $state.Current.BoundingRectangle.Bottom -ge $headingBounds.Top) {
+        throw "Monitoring state must be visible in the header and Run diagnostics must sit in the network path heading row."
     }
+    $null = Find-Control "Turn on network health monitoring" ([System.Windows.Automation.ControlType]::Hyperlink)
+    $null = Find-Control "Monitor network health" ([System.Windows.Automation.ControlType]::Button)
     Show-Controls @("Network path and status", "Ready / not tested")
     $null = Find-Control "LAN peers" ([System.Windows.Automation.ControlType]::Text)
     $peerHeading = Find-Control "Selected peer" ([System.Windows.Automation.ControlType]::Text)
@@ -487,13 +541,27 @@ try {
         throw "Provider checkpoints must be raised, with Google aligned to the local checkpoint baseline."
     }
     if ($diagramScroll.Current.HorizontallyScrollable) { $diagramScroll.SetScrollPercent(0, -1); Start-Sleep -Milliseconds 200 }
-    Show-Controls @("Ready / not tested", "Detailed checkpoint diagnostics")
-    $summary = Find-Control "Ready / not tested" ([System.Windows.Automation.ControlType]::Text)
-    $details = Find-Control "Detailed checkpoint diagnostics" ([System.Windows.Automation.ControlType]::Text)
-    if ($summary.Current.IsOffscreen -or $details.Current.IsOffscreen -or
-        $summary.Current.BoundingRectangle.Bottom -ge $details.Current.BoundingRectangle.Top) {
+    # The setup cards sit between the summary and the collapsed results, so on short windows both cannot be visible at once;
+    # verify order by the scroll position where each first appears, and by bounds whenever both are on screen.
+    $scroll = Scroll-Control "NetworkHealthScroll"
+    $summaryFirst = $null; $detailsFirst = $null
+    foreach ($percent in 0..20) {
+        $scroll.SetScrollPercent(-1, $percent * 5)
+        Start-Sleep -Milliseconds 100
+        $summary = Find-Control "Ready / not tested" ([System.Windows.Automation.ControlType]::Text)
+        $details = Find-ById "NetworkHealthCheckpointsSection"
+        if ($null -eq $summaryFirst -and -not $summary.Current.IsOffscreen) { $summaryFirst = $percent }
+        if ($null -eq $detailsFirst -and -not $details.Current.IsOffscreen) { $detailsFirst = $percent }
+        if (-not $summary.Current.IsOffscreen -and -not $details.Current.IsOffscreen -and
+            $summary.Current.BoundingRectangle.Bottom -ge $details.Current.BoundingRectangle.Top) {
+            throw "The status summary must be visible above detailed diagnostics."
+        }
+        if ($null -ne $detailsFirst) { break }
+    }
+    if ($null -eq $summaryFirst -or $null -eq $detailsFirst -or $summaryFirst -gt $detailsFirst) {
         throw "The status summary must be visible above detailed diagnostics."
     }
+    $scroll.SetScrollPercent(-1, 0)
     Test-ServiceStatusPage "service-status"
     $refresh = Find-Control "Refresh provider reports" ([System.Windows.Automation.ControlType]::Button)
     $refresh.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
@@ -607,10 +675,9 @@ try {
     Select-Page Network
     $summaryState = (Find-Control "Monitoring off" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
     $publicLabel = (Find-Control "Public IP address" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
-    $sizeLabel = (Find-Control "Network size" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
     $openHealth = (Find-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
-    if ($summaryState.Top -le $publicLabel.Bottom -or $summaryState.Bottom -ge $sizeLabel.Top -or $openHealth.Bottom -ge $sizeLabel.Top) {
-        throw "The Network health summary must be the second Network section, after identity and before network size."
+    if ($summaryState.Bottom -ge $publicLabel.Top -or $openHealth.Bottom -ge $publicLabel.Top) {
+        throw "The Network health summary must lead the Network page, above the connection details."
     }
     Invoke-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)
     $summaryRun = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
@@ -773,7 +840,7 @@ try {
             GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
             throw "The monitoring dot must open Network health, selected under Network."
         }
-        $null = Find-Control "Latest raw observations" ([System.Windows.Automation.ControlType]::Text)
+        $null = Find-Control "Latest monitoring check" ([System.Windows.Automation.ControlType]::Text)
         $null = Wait-UiRegressionState -Description "Network health shows raw ping and DNS observations" -Condition {
             $result = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
                 [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "NetworkHealthRawResult2"))
@@ -782,6 +849,7 @@ try {
         if ((Find-ById "NetworkHealthState").Current.Name -notin @("Learning - no problems found", "Healthy")) {
             throw "Network health must show the learning or healthy verdict for the healthy fixture."
         }
+        Expand-HealthSection "NetworkHealthIncidentsSection"
         if ((Find-ById "NetworkIncidentEmpty").Current.Name -notlike "No confirmed incidents are saved.*") {
             throw "Network health must state that no incidents are saved before a problem is confirmed."
         }
@@ -820,6 +888,7 @@ try {
             (Find-ById "NetworkHealthState").Current.Name -eq "Problem confirmed" -and
                 (Find-ById "NetworkHealthStateDetail").Current.Name -like "*Recovery: 0 of 5 consecutive healthy checks*"
         }
+        Expand-HealthSection "NetworkHealthIncidentsSection"
         $null = Wait-UiRegressionState -Description "Network health lists the ongoing incident newest first" -Condition {
             (Find-ById "NetworkIncidentStatus0").Current.Name -like "Ongoing incident. *High latency: Cloudflare 1.1.1.1*First observed today *confirmed today *Recovery: 0 of 5 consecutive healthy checks.*"
         }

@@ -4,14 +4,96 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App">
     <UserControl.Resources>
-        <Style x:Key="ServiceStatusGoodDotStyle" TargetType="Ellipse">
-            <Setter Property="Stroke" Value="{ThemeResource SystemFillColorSuccessBrush}" />
-            <Setter Property="Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
-        </Style>
-        <Style x:Key="ServiceStatusCautionDotStyle" TargetType="Ellipse">
-            <Setter Property="Stroke" Value="{ThemeResource SystemFillColorCautionBrush}" />
-            <Setter Property="Fill" Value="{ThemeResource SystemFillColorCautionBrush}" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!-- #780: decorative tiles tell the three Network sections apart at a glance. Meaning always comes from
+                     the title and status text, and high contrast uses system colors. -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="NetworkHealthTileBackground" Color="#FDE7EC" />
+                    <SolidColorBrush x:Key="NetworkHealthTileForeground" Color="#B4233F" />
+                    <SolidColorBrush x:Key="NetworkActivityTileBackground" Color="#EEE9FB" />
+                    <SolidColorBrush x:Key="NetworkActivityTileForeground" Color="#5B3FC4" />
+                    <SolidColorBrush x:Key="NetworkServiceTileBackground" Color="#E3F4EA" />
+                    <SolidColorBrush x:Key="NetworkServiceTileForeground" Color="#0F7038" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="NetworkHealthTileBackground" Color="#3B2228" />
+                    <SolidColorBrush x:Key="NetworkHealthTileForeground" Color="#FF9AAD" />
+                    <SolidColorBrush x:Key="NetworkActivityTileBackground" Color="#2C2640" />
+                    <SolidColorBrush x:Key="NetworkActivityTileForeground" Color="#C7B8FF" />
+                    <SolidColorBrush x:Key="NetworkServiceTileBackground" Color="#1E3327" />
+                    <SolidColorBrush x:Key="NetworkServiceTileForeground" Color="#7FD6A0" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="NetworkHealthTileBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="NetworkHealthTileForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="NetworkActivityTileBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="NetworkActivityTileForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="NetworkServiceTileBackground" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="NetworkServiceTileForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <Style x:Key="ServiceStatusGoodDotStyle" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+                <Setter Property="Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            </Style>
+            <Style x:Key="ServiceStatusCautionDotStyle" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                <Setter Property="Fill" Value="{ThemeResource SystemFillColorCautionBrush}" />
+            </Style>
+            <Style x:Key="NetworkSectionTileStyle" TargetType="Border">
+                <Setter Property="Width" Value="40" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+            </Style>
+            <Style x:Key="NetworkSectionTileIconStyle" TargetType="FontIcon">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="IsTextScaleFactorEnabled" Value="False" />
+                <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+            </Style>
+            <Style x:Key="NetworkSectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <!-- The link text names the destination; the trailing chevron is decorative and hidden from UI Automation. -->
+            <Style x:Key="NetworkSectionLinkChevronStyle" TargetType="FontIcon">
+                <Setter Property="Glyph" Value="&#xE76C;" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="IsTextScaleFactorEnabled" Value="False" />
+                <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+            </Style>
+            <Style x:Key="ConnectionGroupStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="Margin" Value="0,0,0,4" />
+            </Style>
+            <Style x:Key="ConnectionLabelStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="ConnectionValueStyle" TargetType="TextBlock">
+                <Setter Property="IsTextSelectionEnabled" Value="True" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="ConnectionRowStyle" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="Padding" Value="0,4" />
+                <Setter Property="MinHeight" Value="44" />
+            </Style>
+            <Style x:Key="ConnectionCopyButtonStyle" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="IsEnabled" Value="False" />
+                <Setter Property="Opacity" Value="0" />
+            </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
     <Grid Margin="{StaticResource ScannerPageContentMargin}" RowSpacing="16">
         <Grid.RowDefinitions>
@@ -28,89 +110,11 @@
         </Grid>
         <ScrollViewer x:Name="NetworkPage" Grid.Row="1" AutomationProperties.AutomationId="NetworkPage">
         <StackPanel Spacing="16">
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                <Grid ColumnSpacing="24" RowSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <Border Grid.ColumnSpan="2" Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE968;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock x:Name="NetworkIdentityText" Grid.Column="1"
-                                       Text="Detecting network identity..."
-                                       Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <StackPanel Grid.Row="1" Spacing="2">
-                        <TextBlock Text="Public IP address" FontWeight="SemiBold" />
-                        <TextBlock x:Name="PublicAddressText" Text="Detecting..." FontSize="16" IsTextSelectionEnabled="True" />
-                        <TextBlock Text="The address visible to websites and internet services."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
-                        <TextBlock Text="ISP name" FontWeight="SemiBold" />
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid Width="32" Height="32" VerticalAlignment="Center"
-                                  AutomationProperties.AccessibilityView="Raw">
-                                <FontIcon x:Name="IspLogoFallback" Glyph="&#xE968;" FontSize="24"
-                                          Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <Image x:Name="IspLogoImage" Stretch="Uniform" Visibility="Collapsed" />
-                            </Grid>
-                            <TextBlock x:Name="IspNameText" Grid.Column="1" Text="Detecting..." FontSize="16"
-                                       TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True" />
-                        </Grid>
-                        <TextBlock Text="The internet provider associated with the public IP address."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="2" Spacing="2">
-                        <TextBlock Text="Machine IPv4 address" FontWeight="SemiBold" />
-                        <TextBlock x:Name="MachineAddressText" Text="Detecting..." FontSize="16" IsTextSelectionEnabled="True" />
-                        <TextBlock Text="This computer's address on the selected local network."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="2">
-                        <TextBlock Text="LAN address" FontWeight="SemiBold" />
-                        <TextBlock x:Name="LanAddressText" Text="Detecting..." FontSize="16" IsTextSelectionEnabled="True" />
-                        <TextBlock Text="The local subnet and prefix currently selected for scanning."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <StackPanel Grid.Row="3" Spacing="2">
-                        <TextBlock Text="Location" FontWeight="SemiBold" />
-                        <TextBlock x:Name="LocationText" Text="Detecting..." FontSize="16" IsTextSelectionEnabled="True" />
-                        <TextBlock Text="Approximate location of the public IP address. It may differ from the physical location."
-                                   TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <TextBlock Grid.Row="4"
-                               Grid.ColumnSpan="2"
-                               Text="Public IP, ISP, and location details are retrieved from ipwho.is, which receives your public IP as part of the request. When configured, ISP logos are loaded from Logo.dev, which receives the ISP name and your public IP, but no LAN addresses, device inventory, or scan results."
-                               TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </Grid>
-            </Border>
-            <!-- The three Network sections, in sidebar order. Each summarizes its page and links to it. -->
-            <Grid x:Name="NetworkSectionsLayout" ColumnSpacing="16" RowSpacing="16" SizeChanged="NetworkSections_SizeChanged">
+            <TextBlock x:Name="NetworkIdentityText" Text="Detecting network identity..." TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       AutomationProperties.AutomationId="NetworkIdentityText" />
+            <!-- #780: status first. The three Network sections, in sidebar order, each summarize and open their page. -->
+            <Grid x:Name="NetworkSectionsLayout" ColumnSpacing="12" RowSpacing="12" SizeChanged="NetworkSections_SizeChanged">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -121,126 +125,333 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-            <Border x:Name="NetworkHealthSummary" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="NetworkHealthSummary" AutomationProperties.Name="Network health summary">
-                <Grid RowSpacing="12">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Border Style="{StaticResource CardHeadingBandStyle}">
-                    <Grid Style="{StaticResource CardHeadingRowStyle}">
+                <Border x:Name="NetworkHealthSummary" Style="{StaticResource ScannerSummaryCardStyle}"
+                        AutomationProperties.AutomationId="NetworkHealthSummary" AutomationProperties.Name="Network health summary">
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource NetworkSectionTileStyle}" Background="{ThemeResource NetworkHealthTileBackground}">
+                                <FontIcon Glyph="&#xE95E;" Style="{StaticResource NetworkSectionTileIconStyle}"
+                                          Foreground="{ThemeResource NetworkHealthTileForeground}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="Health" Style="{StaticResource NetworkSectionTitleStyle}" />
+                        </Grid>
+                        <StackPanel Grid.Row="1" Spacing="4">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="SummaryStateDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
+                                         Style="{StaticResource NetworkMonitorDotOffStyle}"
+                                         IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock x:Name="SummaryStateText" Grid.Column="1" Text="Monitoring off" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="NetworkHealthSummaryState" />
+                            </Grid>
+                            <TextBlock x:Name="SummaryDetailText" AutomationProperties.AutomationId="NetworkHealthSummaryDetail" Text="Background checks are off. Run diagnostics to check now."
+                                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="SummaryLastCheckText" Visibility="Collapsed" TextWrapping="Wrap"
+                                       AutomationProperties.AutomationId="NetworkHealthSummaryLastCheck" />
+                            <StackPanel x:Name="SummaryRawPanel" Spacing="2" Visibility="Collapsed"
+                                        AutomationProperties.Name="Latest raw monitoring observations">
+                                <StackPanel x:Name="SummaryRawRows" Spacing="2" />
+                            </StackPanel>
+                            <TextBlock x:Name="SummaryIncidentText" TextWrapping="Wrap" Text="Incident history: no confirmed incidents saved."
+                                       AutomationProperties.AutomationId="NetworkHealthSummaryIncident" />
+                            <TextBlock x:Name="SummaryIncidentStorageText" TextWrapping="Wrap" FontWeight="SemiBold" Visibility="Collapsed"
+                                       AutomationProperties.AutomationId="NetworkHealthSummaryIncidentStorage" />
+                        </StackPanel>
+                        <HyperlinkButton x:Name="OpenNetworkHealthButton" Grid.Row="2"
+                                         HorizontalAlignment="Center" Padding="0,4"
+                                         Click="OpenNetworkHealthButton_Click"
+                                         AutomationProperties.AutomationId="OpenNetworkHealthButton"
+                                         AutomationProperties.Name="Open network health">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Open network health" />
+                                <FontIcon Style="{StaticResource NetworkSectionLinkChevronStyle}" />
+                            </StackPanel>
+                        </HyperlinkButton>
+                    </Grid>
+                </Border>
+                <Border x:Name="NetworkActivitySummary" Grid.Column="1" Style="{StaticResource ScannerSummaryCardStyle}"
+                        AutomationProperties.AutomationId="NetworkActivitySummary" AutomationProperties.Name="Activity summary">
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource NetworkSectionTileStyle}" Background="{ThemeResource NetworkActivityTileBackground}">
+                                <FontIcon Glyph="&#xE9D2;" Style="{StaticResource NetworkSectionTileIconStyle}"
+                                          Foreground="{ThemeResource NetworkActivityTileForeground}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="Activity" Style="{StaticResource NetworkSectionTitleStyle}" />
+                        </Grid>
+                        <StackPanel Grid.Row="1" Spacing="4">
+                            <TextBlock Text="Device activity over time" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="See which devices were active each hour, grouped by room, device type and usage. It is built from saved LAN scans, so viewing it sends no probes." TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <HyperlinkButton x:Name="OpenNetworkActivityButton" Grid.Row="2" Click="OpenActivityButton_Click"
+                                         AutomationProperties.AutomationId="OpenNetworkActivityButton"
+                                         AutomationProperties.Name="View network activity"
+                                         HorizontalAlignment="Center" Padding="0,4">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="View network activity" />
+                                <FontIcon Style="{StaticResource NetworkSectionLinkChevronStyle}" />
+                            </StackPanel>
+                        </HyperlinkButton>
+                    </Grid>
+                </Border>
+                <Border x:Name="ServiceStatusSummary" Grid.Column="2" Style="{StaticResource ScannerSummaryCardStyle}"
+                        AutomationProperties.AutomationId="NetworkServiceStatusSummary" AutomationProperties.Name="Service status summary">
+                    <Grid RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource NetworkSectionTileStyle}" Background="{ThemeResource NetworkServiceTileBackground}">
+                                <FontIcon Glyph="&#xE774;" Style="{StaticResource NetworkSectionTileIconStyle}"
+                                          Foreground="{ThemeResource NetworkServiceTileForeground}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="Service status" Style="{StaticResource NetworkSectionTitleStyle}" />
+                        </Grid>
+                        <StackPanel Grid.Row="1" Spacing="4">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="ServiceStatusDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
+                                         Style="{StaticResource NetworkMonitorDotOffStyle}"
+                                         IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock x:Name="ServiceStatusHeadline" Grid.Column="1" Text="Not checked yet" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkServiceStatusHeadline" />
+                            </Grid>
+                            <TextBlock x:Name="ServiceStatusDetail" TextWrapping="Wrap"
+                                       Text="Open Service status to retrieve provider reports."
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       AutomationProperties.AutomationId="NetworkServiceStatusDetail" />
+                            <TextBlock Text="Provider reports, not measurements of your connection." TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <HyperlinkButton x:Name="OpenServiceStatusButton" Grid.Row="2"
+                                         HorizontalAlignment="Center" Padding="0,4" Click="OpenServiceStatusButton_Click"
+                                         AutomationProperties.AutomationId="OpenServiceStatusButton"
+                                         AutomationProperties.Name="Open service status">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Open service status" />
+                                <FontIcon Style="{StaticResource NetworkSectionLinkChevronStyle}" />
+                            </StackPanel>
+                        </HyperlinkButton>
+                    </Grid>
+                </Border>
+            </Grid>
+            <!-- #780: one Connection details card; local values beside internet values, each with a copy action. -->
+            <Border x:Name="ConnectionDetailsCard" Style="{StaticResource ScannerSummaryCardStyle}"
+                    AutomationProperties.AutomationId="NetworkConnectionDetails">
+                <StackPanel Spacing="12">
+                    <Border Style="{StaticResource CardHeadingBandStyle}">
+                        <Grid Style="{StaticResource CardHeadingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE968;" Style="{StaticResource CardHeadingIconStyle}" />
+                            <TextBlock Grid.Column="1" Text="Connection details" Style="{StaticResource CardHeadingTextStyle}" />
+                        </Grid>
+                    </Border>
+                    <Grid x:Name="ConnectionDetailsGrid" ColumnSpacing="32" RowSpacing="20" SizeChanged="ConnectionDetails_SizeChanged">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel x:Name="LocalDetails">
+                            <TextBlock Text="Local network" Style="{StaticResource ConnectionGroupStyle}" />
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="144" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Machine IPv4 address" Style="{StaticResource ConnectionLabelStyle}"
+                                               ToolTipService.ToolTip="This computer's address on the selected local network." />
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="MachineAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                               AutomationProperties.HelpText="This computer's address on the selected local network." />
+                                        <Button x:Name="CopyMachineAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                            Tag="MachineAddressText" Click="CopyValue_Click"
+                                            AutomationProperties.Name="Copy machine IPv4 address" ToolTipService.ToolTip="Copy machine IPv4 address">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                    </Button>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="144" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Gateway" Style="{StaticResource ConnectionLabelStyle}" />
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="GatewayAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                               AutomationProperties.AutomationId="NetworkGatewayAddress" />
+                                        <Button x:Name="CopyGatewayAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                            Tag="GatewayAddressText" Click="CopyValue_Click"
+                                            AutomationProperties.Name="Copy gateway" ToolTipService.ToolTip="Copy gateway">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                    </Button>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited" BorderThickness="0">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="144" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="LAN address" Style="{StaticResource ConnectionLabelStyle}"
+                                               ToolTipService.ToolTip="The local subnet and prefix currently selected for scanning." />
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="LanAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                               AutomationProperties.HelpText="The local subnet and prefix currently selected for scanning." />
+                                        <Button x:Name="CopyLanAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                            Tag="LanAddressText" Click="CopyValue_Click"
+                                            AutomationProperties.Name="Copy LAN address" ToolTipService.ToolTip="Copy LAN address">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                    </Button>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel x:Name="InternetDetails" Grid.Column="1">
+                            <TextBlock Text="Internet" Style="{StaticResource ConnectionGroupStyle}" />
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="144" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Public IP address" Style="{StaticResource ConnectionLabelStyle}"
+                                               ToolTipService.ToolTip="The address visible to websites and internet services." />
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="PublicAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                               AutomationProperties.HelpText="The address visible to websites and internet services." />
+                                        <Button x:Name="CopyPublicAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                            Tag="PublicAddressText" Click="CopyValue_Click"
+                                            AutomationProperties.Name="Copy public IP address" ToolTipService.ToolTip="Copy public IP address">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                    </Button>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="144" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="ISP name" Style="{StaticResource ConnectionLabelStyle}"
+                                               ToolTipService.ToolTip="The internet provider associated with the public IP address." />
+                                    <Grid Grid.Column="1" ColumnSpacing="8" HorizontalAlignment="Left">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="24" Height="24" VerticalAlignment="Center"
+                                              AutomationProperties.AccessibilityView="Raw">
+                                            <FontIcon x:Name="IspLogoFallback" Glyph="&#xE968;" FontSize="18"
+                                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <Image x:Name="IspLogoImage" Stretch="Uniform" Visibility="Collapsed" />
+                                        </Grid>
+                                        <TextBlock x:Name="IspNameText" Grid.Column="1" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                                   AutomationProperties.HelpText="The internet provider associated with the public IP address." />
+                                        <Button x:Name="CopyIspNameButton" Grid.Column="2" Margin="-4,0,0,0" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                                Tag="IspNameText" Click="CopyValue_Click"
+                                                AutomationProperties.Name="Copy ISP name" ToolTipService.ToolTip="Copy ISP name">
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited" BorderThickness="0">
+                                <Grid ColumnSpacing="12" RowSpacing="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="144" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Location" Style="{StaticResource ConnectionLabelStyle}" />
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="LocationText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}" />
+                                        <Button x:Name="CopyLocationButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                            Tag="LocationText" Click="CopyValue_Click"
+                                            AutomationProperties.Name="Copy location" ToolTipService.ToolTip="Copy location">
+                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                    </Button>
+                                    </Grid>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
+                                               Style="{StaticResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Text="Approximate location of the public IP address. It may differ from the physical location." />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Expander x:Name="SubnetDetailsExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      AutomationProperties.AutomationId="NetworkSubnetDetails" AutomationProperties.Name="Subnet details">
+                <Expander.Header>
+                    <Grid ColumnSpacing="12" Padding="0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE95E;" Style="{StaticResource CardHeadingIconStyle}" />
-                        <TextBlock Grid.Column="1" Text="Health" Style="{StaticResource CardHeadingTextStyle}" />
-                    </Grid>
-                </Border>
-                    <StackPanel Grid.Row="1" Spacing="4">
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Ellipse x:Name="SummaryStateDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
-                                     Style="{StaticResource NetworkMonitorDotOffStyle}"
-                                     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock x:Name="SummaryStateText" Grid.Column="1" Text="Monitoring off" FontWeight="SemiBold" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="NetworkHealthSummaryState" />
-                        </Grid>
-                        <TextBlock x:Name="SummaryDetailText" AutomationProperties.AutomationId="NetworkHealthSummaryDetail" Text="Background health checks are not running, so no current health is shown. Run diagnostics on the Network health page to check now."
-                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="SummaryLastCheckText" Visibility="Collapsed" TextWrapping="Wrap"
-                                   AutomationProperties.AutomationId="NetworkHealthSummaryLastCheck" />
-                        <StackPanel x:Name="SummaryRawPanel" Spacing="2" Visibility="Collapsed"
-                                    AutomationProperties.Name="Latest raw monitoring observations">
-                            <StackPanel x:Name="SummaryRawRows" Spacing="2" />
+                        <FontIcon Glyph="&#xE81E;" FontSize="18" VerticalAlignment="Center"
+                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="Subnet details" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="SubnetSummaryText" Text="Unavailable" TextWrapping="Wrap"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       AutomationProperties.AutomationId="NetworkSubnetSummary" />
                         </StackPanel>
-                        <TextBlock x:Name="SummaryIncidentText" TextWrapping="Wrap" Text="Incident history: no confirmed incidents saved."
-                                   AutomationProperties.AutomationId="NetworkHealthSummaryIncident" />
-                        <TextBlock x:Name="SummaryIncidentStorageText" TextWrapping="Wrap" FontWeight="SemiBold" Visibility="Collapsed"
-                                   AutomationProperties.AutomationId="NetworkHealthSummaryIncidentStorage" />
-                    </StackPanel>
-                    <HyperlinkButton x:Name="OpenNetworkHealthButton" Grid.Row="2" Content="Open network health"
-                                     HorizontalAlignment="Left" Padding="0,4"
-                                     Click="OpenNetworkHealthButton_Click"
-                                     AutomationProperties.AutomationId="OpenNetworkHealthButton"
-                                     AutomationProperties.Name="Open network health" />
-                </Grid>
-            </Border>
-            <Border x:Name="NetworkActivitySummary" Grid.Column="1" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="NetworkActivitySummary" AutomationProperties.Name="Activity summary">
-                <Grid RowSpacing="12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9D2;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Activity" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <TextBlock Grid.Row="1" Text="Explore device activity over time, by room, device type and usage." TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <HyperlinkButton x:Name="OpenNetworkActivityButton" Grid.Row="2" Content="View activity" Click="OpenActivityButton_Click"
-                                     AutomationProperties.AutomationId="OpenNetworkActivityButton"
-                                     HorizontalAlignment="Left" Padding="0,4" />
-                </Grid>
-            </Border>
-            <Border x:Name="ServiceStatusSummary" Grid.Column="2" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="NetworkServiceStatusSummary" AutomationProperties.Name="Service status summary">
-                <Grid RowSpacing="12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE774;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Service status" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <StackPanel Grid.Row="1" Spacing="4">
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Ellipse x:Name="ServiceStatusDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
-                                     Style="{StaticResource NetworkMonitorDotOffStyle}"
-                                     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock x:Name="ServiceStatusHeadline" Grid.Column="1" Text="Not checked yet" FontWeight="SemiBold"
-                                       TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkServiceStatusHeadline" />
-                        </Grid>
-                        <TextBlock x:Name="ServiceStatusDetail" TextWrapping="Wrap"
-                                   Text="Open Service status to retrieve provider reports."
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   AutomationProperties.AutomationId="NetworkServiceStatusDetail" />
-                        <TextBlock Text="Provider reports, not measurements of your connection." TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                    <HyperlinkButton x:Name="OpenServiceStatusButton" Grid.Row="2" Content="Open service status"
-                                     HorizontalAlignment="Left" Padding="0,4" Click="OpenServiceStatusButton_Click"
-                                     AutomationProperties.AutomationId="OpenServiceStatusButton"
-                                     AutomationProperties.Name="Open service status" />
-                </Grid>
-            </Border>
-            </Grid>
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
+                    </Grid>
+                </Expander.Header>
                 <Grid ColumnSpacing="24" RowSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -280,7 +491,25 @@
                                TextWrapping="Wrap"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
-            </Border>
+            </Expander>
+            <Expander x:Name="DataSourcesExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      AutomationProperties.AutomationId="NetworkDataSources" AutomationProperties.Name="Data sources and privacy">
+                <Expander.Header>
+                    <Grid ColumnSpacing="12" Padding="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE72E;" FontSize="18" VerticalAlignment="Center"
+                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock Grid.Column="1" Text="Data sources and privacy" VerticalAlignment="Center"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    </Grid>
+                </Expander.Header>
+                <TextBlock Text="Public IP, ISP, and location details are retrieved from ipwho.is, which receives your public IP as part of the request. When configured, ISP logos are loaded from Logo.dev, which receives the ISP name and your public IP, but no LAN addresses, device inventory, or scan results."
+                           TextWrapping="Wrap"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Expander>
         </StackPanel>
         </ScrollViewer>
     </Grid>
