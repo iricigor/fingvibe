@@ -9,6 +9,7 @@
     "ui-review-scenarios",
     "native-pr-matrix",
     "network-activity",
+    "equipment-activity",
     "native-network-activity",
     "native-sidebar-presentation",
     "native-tools-utilities"
