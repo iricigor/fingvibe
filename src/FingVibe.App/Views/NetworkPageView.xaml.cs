@@ -100,6 +100,31 @@ public sealed partial class NetworkPageView : UserControl
         new Flyout { Content = message }.ShowAt(button);
     }
 
+    // Copy buttons stay hidden (Opacity 0, still focusable and in UIA) until the row is hovered or focused.
+    private void ConnectionRow_PointerEntered(object sender, RoutedEventArgs e) => SetRowCopyVisible(sender, true);
+
+    private void ConnectionRow_PointerExited(object sender, RoutedEventArgs e) => SetRowCopyVisible(sender, false);
+
+    private static void SetRowCopyVisible(object sender, bool visible)
+    {
+        if (sender is not DependencyObject row || FindCopyButton(row) is not Button copy)
+            return;
+        copy.Opacity = visible || copy.FocusState != FocusState.Unfocused ? 1 : 0;
+    }
+
+    private static Button? FindCopyButton(DependencyObject parent)
+    {
+        for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is Button button)
+                return button;
+            if (FindCopyButton(child) is Button nested)
+                return nested;
+        }
+        return null;
+    }
+
     // Copy is offered only for real values, never for placeholders such as Detecting... or Unavailable.
     private static void SetCopyable(TextBlock value, Button copy, string text, bool copyable)
     {

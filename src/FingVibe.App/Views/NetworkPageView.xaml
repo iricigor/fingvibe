@@ -91,6 +91,7 @@
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="IsEnabled" Value="False" />
+                <Setter Property="Opacity" Value="0" />
             </Style>
         </ResourceDictionary>
     </UserControl.Resources>
@@ -110,7 +111,7 @@
         <ScrollViewer x:Name="NetworkPage" Grid.Row="1" AutomationProperties.AutomationId="NetworkPage">
         <StackPanel Spacing="16">
             <TextBlock x:Name="NetworkIdentityText" Text="Detecting network identity..." TextWrapping="Wrap"
-                       Margin="0,-8,0,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        AutomationProperties.AutomationId="NetworkIdentityText" />
             <!-- #780: status first. The three Network sections, in sidebar order, each summarize and open their page. -->
             <Grid x:Name="NetworkSectionsLayout" ColumnSpacing="12" RowSpacing="12" SizeChanged="NetworkSections_SizeChanged">
@@ -201,9 +202,7 @@
                         </Grid>
                         <StackPanel Grid.Row="1" Spacing="4">
                             <TextBlock Text="Device activity over time" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="By room, device type and usage." TextWrapping="Wrap"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="Built from saved LAN scans; viewing sends no probes." TextWrapping="Wrap"
+                            <TextBlock Text="See which devices were active each hour, grouped by room, device type and usage. It is built from saved LAN scans, so viewing it sends no probes." TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <HyperlinkButton x:Name="OpenNetworkActivityButton" Grid.Row="2" Click="OpenActivityButton_Click"
@@ -292,93 +291,101 @@
                         </Grid.RowDefinitions>
                         <StackPanel x:Name="LocalDetails">
                             <TextBlock Text="Local network" Style="{StaticResource ConnectionGroupStyle}" />
-                            <Border Style="{StaticResource ConnectionRowStyle}">
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="144" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Machine IPv4 address" Style="{StaticResource ConnectionLabelStyle}"
                                                ToolTipService.ToolTip="This computer's address on the selected local network." />
-                                    <TextBlock x:Name="MachineAddressText" Grid.Column="1" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="MachineAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
                                                AutomationProperties.HelpText="This computer's address on the selected local network." />
-                                    <Button x:Name="CopyMachineAddressButton" Grid.Column="2" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                        <Button x:Name="CopyMachineAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
                                             Tag="MachineAddressText" Click="CopyValue_Click"
                                             AutomationProperties.Name="Copy machine IPv4 address" ToolTipService.ToolTip="Copy machine IPv4 address">
                                         <FontIcon Glyph="&#xE8C8;" FontSize="14" />
                                     </Button>
+                                    </Grid>
                                 </Grid>
                             </Border>
-                            <Border Style="{StaticResource ConnectionRowStyle}">
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="144" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Gateway" Style="{StaticResource ConnectionLabelStyle}" />
-                                    <TextBlock x:Name="GatewayAddressText" Grid.Column="1" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="GatewayAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
                                                AutomationProperties.AutomationId="NetworkGatewayAddress" />
-                                    <Button x:Name="CopyGatewayAddressButton" Grid.Column="2" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                        <Button x:Name="CopyGatewayAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
                                             Tag="GatewayAddressText" Click="CopyValue_Click"
                                             AutomationProperties.Name="Copy gateway" ToolTipService.ToolTip="Copy gateway">
                                         <FontIcon Glyph="&#xE8C8;" FontSize="14" />
                                     </Button>
+                                    </Grid>
                                 </Grid>
                             </Border>
-                            <Border Style="{StaticResource ConnectionRowStyle}" BorderThickness="0">
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited" BorderThickness="0">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="144" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="LAN address" Style="{StaticResource ConnectionLabelStyle}"
                                                ToolTipService.ToolTip="The local subnet and prefix currently selected for scanning." />
-                                    <TextBlock x:Name="LanAddressText" Grid.Column="1" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="LanAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
                                                AutomationProperties.HelpText="The local subnet and prefix currently selected for scanning." />
-                                    <Button x:Name="CopyLanAddressButton" Grid.Column="2" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                        <Button x:Name="CopyLanAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
                                             Tag="LanAddressText" Click="CopyValue_Click"
                                             AutomationProperties.Name="Copy LAN address" ToolTipService.ToolTip="Copy LAN address">
                                         <FontIcon Glyph="&#xE8C8;" FontSize="14" />
                                     </Button>
+                                    </Grid>
                                 </Grid>
                             </Border>
                         </StackPanel>
                         <StackPanel x:Name="InternetDetails" Grid.Column="1">
                             <TextBlock Text="Internet" Style="{StaticResource ConnectionGroupStyle}" />
-                            <Border Style="{StaticResource ConnectionRowStyle}">
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="144" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Public IP address" Style="{StaticResource ConnectionLabelStyle}"
                                                ToolTipService.ToolTip="The address visible to websites and internet services." />
-                                    <TextBlock x:Name="PublicAddressText" Grid.Column="1" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="PublicAddressText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
                                                AutomationProperties.HelpText="The address visible to websites and internet services." />
-                                    <Button x:Name="CopyPublicAddressButton" Grid.Column="2" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                        <Button x:Name="CopyPublicAddressButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
                                             Tag="PublicAddressText" Click="CopyValue_Click"
                                             AutomationProperties.Name="Copy public IP address" ToolTipService.ToolTip="Copy public IP address">
                                         <FontIcon Glyph="&#xE8C8;" FontSize="14" />
                                     </Button>
+                                    </Grid>
                                 </Grid>
                             </Border>
-                            <Border Style="{StaticResource ConnectionRowStyle}">
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="144" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="ISP name" Style="{StaticResource ConnectionLabelStyle}"
                                                ToolTipService.ToolTip="The internet provider associated with the public IP address." />
-                                    <Grid Grid.Column="1" ColumnSpacing="8">
+                                    <Grid Grid.Column="1" ColumnSpacing="8" HorizontalAlignment="Left">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <Grid Width="24" Height="24" VerticalAlignment="Center"
                                               AutomationProperties.AccessibilityView="Raw">
@@ -388,32 +395,34 @@
                                         </Grid>
                                         <TextBlock x:Name="IspNameText" Grid.Column="1" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}"
                                                    AutomationProperties.HelpText="The internet provider associated with the public IP address." />
+                                        <Button x:Name="CopyIspNameButton" Grid.Column="2" Margin="-4,0,0,0" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                                Tag="IspNameText" Click="CopyValue_Click"
+                                                AutomationProperties.Name="Copy ISP name" ToolTipService.ToolTip="Copy ISP name">
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                                        </Button>
                                     </Grid>
-                                    <Button x:Name="CopyIspNameButton" Grid.Column="2" Style="{StaticResource ConnectionCopyButtonStyle}"
-                                            Tag="IspNameText" Click="CopyValue_Click"
-                                            AutomationProperties.Name="Copy ISP name" ToolTipService.ToolTip="Copy ISP name">
-                                        <FontIcon Glyph="&#xE8C8;" FontSize="14" />
-                                    </Button>
                                 </Grid>
                             </Border>
-                            <Border Style="{StaticResource ConnectionRowStyle}" BorderThickness="0">
+                            <Border Style="{StaticResource ConnectionRowStyle}" PointerEntered="ConnectionRow_PointerEntered" PointerExited="ConnectionRow_PointerExited" GotFocus="ConnectionRow_PointerEntered" LostFocus="ConnectionRow_PointerExited" BorderThickness="0">
                                 <Grid ColumnSpacing="12" RowSpacing="2">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="144" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="Location" Style="{StaticResource ConnectionLabelStyle}" />
-                                    <TextBlock x:Name="LocationText" Grid.Column="1" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}" />
-                                    <Button x:Name="CopyLocationButton" Grid.Column="2" Style="{StaticResource ConnectionCopyButtonStyle}"
+                                    <Grid Grid.Column="1" HorizontalAlignment="Left" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="LocationText" Text="Detecting..." Style="{StaticResource ConnectionValueStyle}" />
+                                        <Button x:Name="CopyLocationButton" Grid.Column="1" Style="{StaticResource ConnectionCopyButtonStyle}"
                                             Tag="LocationText" Click="CopyValue_Click"
                                             AutomationProperties.Name="Copy location" ToolTipService.ToolTip="Copy location">
                                         <FontIcon Glyph="&#xE8C8;" FontSize="14" />
                                     </Button>
+                                    </Grid>
                                     <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap"
                                                Style="{StaticResource CaptionTextBlockStyle}"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
