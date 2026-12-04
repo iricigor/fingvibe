@@ -45,6 +45,9 @@ public sealed partial class NetworkHealthPage : UserControl
     public NetworkHealthPage()
     {
         InitializeComponent();
+        // Collapsed result headers mirror the live status so they stay informative without expanding.
+        ProgressText.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => CheckpointsSummary.Text = ProgressText.Text);
+        TraceStatus.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => TracerouteSummary.Text = TraceStatus.Text);
         _runSurface.StateChanged += (_, _) => AutomationProperties.SetItemStatus(NetworkHealthScroll, _runSurface.Status);
         AutomationProperties.SetItemStatus(NetworkHealthScroll, _runSurface.Status);
         _diagramTimer.Tick += DiagramTimer_Tick;
@@ -104,6 +107,12 @@ public sealed partial class NetworkHealthPage : UserControl
         IncidentStorageText.Text = storageMessage ?? "";
         IncidentStorageText.Visibility = storageMessage is null ? Visibility.Collapsed : Visibility.Visible;
         IncidentEmptyText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        IncidentsSummary.Text = storageMessage ?? (rows.Count switch
+        {
+            0 => "No confirmed incidents saved.",
+            1 => "1 saved incident.",
+            _ => $"{rows.Count} saved incidents, newest first."
+        });
         IncidentLayout.Visibility = rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         _incidentEvidence = evidence;
         _rebuildingIncidents = true;
@@ -598,15 +607,6 @@ public sealed partial class NetworkHealthPage : UserControl
     }
 
     private void MonitoringToggleLink_Click(object sender, RoutedEventArgs e) => MonitoringSwitch.IsOn = !MonitoringSwitch.IsOn;
-
-    private void HealthDetailTabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
-    {
-        if (IncidentHistoryCard is null) return;
-        var selected = sender.SelectedItem;
-        CheckpointsCard.Visibility = selected == TracerouteTab || selected == IncidentsTab ? Visibility.Collapsed : Visibility.Visible;
-        TracerouteCard.Visibility = selected == TracerouteTab ? Visibility.Visible : Visibility.Collapsed;
-        IncidentHistoryCard.Visibility = selected == IncidentsTab ? Visibility.Visible : Visibility.Collapsed;
-    }
 
     private void Render()
     {

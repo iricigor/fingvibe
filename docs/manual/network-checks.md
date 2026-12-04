@@ -71,7 +71,7 @@ off or paused are marked as not current.
 ## Incident history
 
 When monitoring confirms a problem, FingVibe saves it as an incident in the
-**Incident history** tab below the network path, newest first. Each network keeps at most one
+**Incident history** section below the network path, newest first. Each network keeps at most one
 active incident: further symptoms are added to it rather than creating a new
 incident every 30 seconds. After recovery is confirmed, a new problem becomes a
 new incident. Each entry shows its symptoms, when the problem was first observed
@@ -182,7 +182,7 @@ is shown as unreadable rather than healthy.
 4. Leave the optional router WAN address blank unless you know it.
 5. Read **What these checks send**.
 6. Choose **Run diagnostics** at the top right of the **Network path and status** card.
-7. Read the **Last run results** table, grouped by hop, then open the **Traceroute** tab for the route result.
+7. Expand **Last run results** to read the table, grouped by hop, then expand **Traceroute** for the route result.
 
 [![Current Network health with Monitoring off, Run diagnostics and empty incident history](../screenshots/manual/network-checks.png)](../screenshots/manual/network-checks.png)
 

@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 780,
   "category": "ui",
-  "changedBehavior": "Network shows compact Health, Activity and Service status cards with icon tiles and link buttons above one Connection details card with copyable values; subnet details and data sources move into collapsed expanders. Network health leads with the unchanged path diagram and moves Run diagnostics into its heading, shows monitoring state in a header chip with a Turn on/Turn off toggle, splits a Background monitoring card (switch synced with Settings, plain-language explanation and latest check) from a Diagnostic setup card, and renders Last run results as a hop-grouped table beside traceroute and incident tabs. Network Activity uses one filter toolbar, a swatch legend and an interval evidence inspector beside the heatmap, and known-zero cells use a quiet neutral style distinct from unknown and low counts.",
+  "changedBehavior": "Network shows compact Health, Activity and Service status cards with icon tiles and link buttons above one Connection details card with copyable values; subnet details and data sources move into collapsed expanders. Network health leads with the unchanged path diagram and moves Run diagnostics into its heading, shows monitoring state in a header chip with a Turn on/Turn off toggle, splits a Background monitoring card (switch synced with Settings, plain-language explanation and latest check) from a Diagnostic setup card, and renders Last run results as a hop-grouped table; results, traceroute and incident history are initially collapsed sections whose headers summarize the latest status. Network Activity uses one filter toolbar, a swatch legend and an interval evidence inspector beside the heatmap, and known-zero cells use a quiet neutral style distinct from unknown and low counts.",
   "selectors": [
     "core-tests",
     "ui-regression-helpers",
@@ -19,7 +19,7 @@
     "Connection values remain selectable and copyable; subnet and data-source text is preserved inside collapsed expanders.",
     "Network health opens without probes, shows Run diagnostics in the path heading row and the monitoring chip with Turn on, and keeps cancel, adapter refresh, WAN input, monitoring switch and incident evidence working.",
     "The health diagram nodes, connectors and animation are unchanged and no View room map link remains.",
-    "Checkpoint, traceroute and incident tabs expose their existing content.",
+    "Checkpoint, traceroute and incident sections start collapsed and expose their existing content when expanded.",
     "Activity filters, grouping, refresh, legend and cell details keep their automation IDs and keyboard navigation.",
     "Known-zero cells are visually quieter than low counts and distinct from unknown cells, including in high contrast."
   ]

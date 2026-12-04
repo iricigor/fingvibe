@@ -28,8 +28,9 @@ retaining existing results as potentially stale.
 **Cancel**, and run progress in its heading row. Below it, **Background
 monitoring** (the switch, what it does and its latest check) and **Diagnostic
 setup** (adapter and WAN settings used by Run diagnostics) sit side by side on
-wider windows and stack otherwise. Below them, tabs switch between **Last run results**
-(a results table grouped by hop), **Traceroute**, and **Incident history**.
+wider windows and stack otherwise. Below them, **Last run results** (a results
+table grouped by hop), **Traceroute**, and **Incident history** are collapsed
+sections whose headers show the latest status; select a header to expand it.
 Network-request disclosure and interpretation notes are expandable within their
 relevant sections.
 

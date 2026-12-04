@@ -611,8 +611,7 @@
     # #689: content cards on the tool pages start with the shared H4 card heading used by Device Details (#578).
     # Speed test (#776) uses a gauge-first layout without card headings; SpeedTest.Ui.Tests.ps1 owns its structure.
     foreach ($toolPage in @(
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Network path and status", "Background monitoring", "Diagnostic setup",
-            "Last run results", "Traceroute toward 1.1.1.1", "Incident history") },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Network path and status", "Background monitoring", "Diagnostic setup") },
         @{ Path = "Tools\FingImportPage.xaml"; Headings = @("1   Choose a file", "2   Analysis", "3   Changes and conflicts") },
         @{ Path = "Tools\AboutPage.xaml"; Headings = @("FingVibe LAN Scanner", "Updates") }
     )) {

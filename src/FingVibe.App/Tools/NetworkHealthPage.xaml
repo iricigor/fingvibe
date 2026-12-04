@@ -45,7 +45,7 @@
         <StackPanel Spacing="16">
             <!-- The path diagram takes the main column with its own Run controls; the Connection panel sits beside it on wide
                  windows and below it otherwise, so the fixed-size diagram never shrinks. -->
-            <Grid x:Name="HealthMainLayout" ColumnSpacing="16" RowSpacing="16">
+            <Grid x:Name="HealthMainLayout" RowSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition x:Name="HealthSideColumn" Width="0" />
@@ -248,65 +248,74 @@
                 </Border>
                 </Grid>
             </Grid>
-            <!-- Detail panels stay loaded while hidden so diagnostics, traceroute and incident evidence keep updating. -->
-            <StackPanel x:Name="HealthDetailsSection" Spacing="12">
-                <SelectorBar x:Name="HealthDetailTabs" SelectionChanged="HealthDetailTabs_SelectionChanged"
-                             AutomationProperties.AutomationId="NetworkHealthDetailTabs" AutomationProperties.Name="Diagnostic details">
-                    <SelectorBarItem x:Name="CheckpointsTab" Text="Last run results" IsSelected="True"
-                                     AutomationProperties.AutomationId="NetworkHealthCheckpointsTab" />
-                    <SelectorBarItem x:Name="TracerouteTab" Text="Traceroute"
-                                     AutomationProperties.AutomationId="NetworkHealthTracerouteTab" />
-                    <SelectorBarItem x:Name="IncidentsTab" Text="Incident history"
-                                     AutomationProperties.AutomationId="NetworkHealthIncidentsTab" />
-                </SelectorBar>
-                <Border x:Name="CheckpointsCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                        AutomationProperties.AutomationId="NetworkHealthCheckpoints" AutomationProperties.Name="Last run results">
-                    <StackPanel Spacing="12">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE9F9;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Last run results" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
+            <!-- Result sets start collapsed so the page opens without scrolling; their content stays loaded and keeps updating. -->
+            <StackPanel x:Name="HealthDetailsSection" Spacing="8">
+                <Expander x:Name="CheckpointsExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          AutomationProperties.AutomationId="NetworkHealthCheckpointsSection" AutomationProperties.Name="Last run results">
+                    <Expander.Header>
+                        <Grid ColumnSpacing="12" Padding="0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE9F9;" FontSize="18" VerticalAlignment="Center"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Last run results" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Name="CheckpointsSummary" Text="Not run yet." TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="NetworkHealthCheckpointsSummary"
+                                           Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Expander.Header>
+                    <StackPanel x:Name="CheckpointsCard" Spacing="12" Padding="0,4" AutomationProperties.AutomationId="NetworkHealthCheckpoints" AutomationProperties.Name="Last run results">
                         <TextBlock Text="Every hop from the latest Run diagnostics on this page. Background monitoring results are in Background monitoring above."
                                    TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <StackPanel x:Name="DiagnosticsPanel" Spacing="6" />
                     </StackPanel>
-                </Border>
-                <Border x:Name="TracerouteCard" Style="{StaticResource ScannerSummaryCardStyle}" Visibility="Collapsed"
-                        AutomationProperties.AutomationId="NetworkHealthTraceroute" AutomationProperties.Name="Traceroute">
-                    <StackPanel Spacing="8">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE774;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Traceroute toward 1.1.1.1" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
+                </Expander>
+                <Expander x:Name="TracerouteExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          AutomationProperties.AutomationId="NetworkHealthTracerouteSection" AutomationProperties.Name="Traceroute toward 1.1.1.1">
+                    <Expander.Header>
+                        <Grid ColumnSpacing="12" Padding="0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE774;" FontSize="18" VerticalAlignment="Center"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Traceroute toward 1.1.1.1" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Name="TracerouteSummary" Text="Not run yet." TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="NetworkHealthTracerouteSummary"
+                                           Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Expander.Header>
+                    <StackPanel x:Name="TracerouteCard" Spacing="8" Padding="0,4" AutomationProperties.AutomationId="NetworkHealthTraceroute" AutomationProperties.Name="Traceroute">
                         <TextBlock x:Name="TraceStatus" Text="Not run." TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthTraceStatus" />
                         <StackPanel x:Name="TracePanel" Spacing="6" />
                     </StackPanel>
-                </Border>
-                <Border x:Name="IncidentHistoryCard" Style="{StaticResource ScannerSummaryCardStyle}" Visibility="Collapsed"
-                        AutomationProperties.AutomationId="NetworkIncidentHistory" AutomationProperties.Name="Incident history">
-                    <StackPanel Spacing="8">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE81C;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Incident history" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
+                </Expander>
+                <Expander x:Name="IncidentsExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          AutomationProperties.AutomationId="NetworkHealthIncidentsSection" AutomationProperties.Name="Incident history">
+                    <Expander.Header>
+                        <Grid ColumnSpacing="12" Padding="0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE81C;" FontSize="18" VerticalAlignment="Center"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Incident history" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock x:Name="IncidentsSummary" Text="No confirmed incidents saved." TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="NetworkHealthIncidentsSummary"
+                                           Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Expander.Header>
+                    <StackPanel x:Name="IncidentHistoryCard" Spacing="8" Padding="0,4" AutomationProperties.AutomationId="NetworkIncidentHistory" AutomationProperties.Name="Incident history">
                     <TextBlock x:Name="IncidentHistoryNote" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                Text="Saved history only: viewing it sends no probes. Current health is shown above." />
                     <TextBlock x:Name="IncidentStorageText" Visibility="Collapsed" TextWrapping="Wrap" FontWeight="SemiBold"
@@ -342,7 +351,7 @@
                         </StackPanel>
                     </Grid>
                     </StackPanel>
-                </Border>
+                </Expander>
             </StackPanel>
             <StackPanel Spacing="8">
                 <Grid ColumnSpacing="8">
