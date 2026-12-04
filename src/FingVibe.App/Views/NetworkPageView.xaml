@@ -203,6 +203,8 @@
                             <TextBlock Text="Device activity over time" FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock Text="By room, device type and usage." TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Text="Built from saved LAN scans; viewing sends no probes." TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <HyperlinkButton x:Name="OpenNetworkActivityButton" Grid.Row="2" Click="OpenActivityButton_Click"
                                          AutomationProperties.AutomationId="OpenNetworkActivityButton"
