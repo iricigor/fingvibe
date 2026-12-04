@@ -1,7 +1,7 @@
 function Get-AppearanceSurfaceSamples([string] $Name) {
     Save-SidebarAppearance $Name
     $window = Get-UiReviewWindowBounds $windowHandle
-    $title = (Find-SidebarElement AutomationId AppTitleBar).Current.BoundingRectangle
+    $title = (Find-SidebarElement AutomationId TitleBarMinimizeButton).Current.BoundingRectangle
     $bitmap = [Drawing.Bitmap]::new((Join-Path $ScreenshotDirectory "$Name.png"))
     try {
         return @{
