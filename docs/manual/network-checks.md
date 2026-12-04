@@ -7,8 +7,11 @@ same page. Opening the page does not send diagnostic probes.
 The chip beside the page title shows the background monitoring state. With monitoring off,
 it shows **Monitoring off**: no background checks run, so FingVibe shows no
 current health result instead of implying that the network is healthy.
-Select **Turn on** in that chip, or turn on **Background monitoring** under
-**Connection and checks**. This is the same saved setting as **Monitor network
+Select **Turn on** in that chip (it changes to **Turn off** while monitoring
+runs), or use the switch in the **Background monitoring** card. That card
+explains what monitoring does: while FingVibe is open it pings the router,
+`1.1.1.1` and `8.8.8.8` and tests DNS every minute, and saves confirmed problems
+to **Incident history**. This is the same saved setting as **Monitor network
 health** under **Settings > Background activity**
 ([Scheduled scans and monitoring](scheduled-scans.md)).
 
@@ -174,12 +177,12 @@ is shown as unreadable rather than healthy.
 ## Run diagnostics
 
 1. Open **Network > Health**.
-2. Review the **LAN adapter context** under **Connection and checks**.
+2. Review the **LAN adapter context** under **Diagnostic setup**.
 3. Use the **Refresh adapters** icon button if your connection changed.
 4. Leave the optional router WAN address blank unless you know it.
 5. Read **What these checks send**.
 6. Choose **Run diagnostics** at the top right of the **Network path and status** card.
-7. Read the checkpoint table, grouped by hop, then open the **Traceroute** tab for the route result.
+7. Read the **Last run results** table, grouped by hop, then open the **Traceroute** tab for the route result.
 
 [![Current Network health with Monitoring off, Run diagnostics and empty incident history](../screenshots/manual/network-checks.png)](../screenshots/manual/network-checks.png)
 

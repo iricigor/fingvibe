@@ -6,10 +6,13 @@ Review the LAN adapter context and select **Run diagnostics** in the top-right o
 the **Network path and status** card. Use the **Refresh adapters** icon button
 after changing connections.
 The header chip beside the page title shows the separately opt-in background
-monitoring state. Monitoring is off by default; select **Turn on** in the chip,
-turn on **Background monitoring** under **Connection and checks**, or use
-**Settings > Background activity**; all three change the same saved setting. It can judge completed connectivity checks,
+monitoring state. Monitoring is off by default; select **Turn on** (or **Turn off**) in the chip,
+use the switch in the **Background monitoring** card, or use
+**Settings > Background activity**; all three change the same saved setting.
+While FingVibe is open, monitoring pings the router, `1.1.1.1` and `8.8.8.8` and
+tests DNS every minute. It can judge completed connectivity checks,
 save confirmed incidents and collect one bounded deeper check per incident.
+**Run diagnostics** is separate: it tests every hop once, when you ask.
 Opening this page does not itself start diagnostic probes. See the
 [current monitoring, incident and service-status guide](manual/network-checks.md).
 Run is blocked while a LAN scan,
@@ -22,9 +25,10 @@ awaited cancellation cannot reset a newer run or selection. If context
 verification fails, the page stops active work and reports the error while
 retaining existing results as potentially stale.
 **Network path and status** leads with the diagram, **Run diagnostics**,
-**Cancel**, and run progress in its heading row. **Connection and checks**
-(background monitoring, adapter and WAN setup) sits beside it on wide windows
-and below it otherwise. Below them, tabs switch between **Checkpoint details**
+**Cancel**, and run progress in its heading row. Below it, **Background
+monitoring** (the switch, what it does and its latest check) and **Diagnostic
+setup** (adapter and WAN settings used by Run diagnostics) sit side by side on
+wider windows and stack otherwise. Below them, tabs switch between **Last run results**
 (a results table grouped by hop), **Traceroute**, and **Incident history**.
 Network-request disclosure and interpretation notes are expandable within their
 relevant sections.
@@ -41,7 +45,7 @@ User-supplied native screenshot of the earlier Network troubleshooting layout,
 showing **Connection and checks** together with
 the complete **Network path and status** diagram, without the top-right
 test-build ribbon. The earlier layout is historical, not a screenshot of the documented release.
-The current layout puts the path diagram first, with connection settings beside or below it and detail tabs underneath.
+The current layout puts the path diagram first, with separate monitoring and diagnostic setup cards below it and detail tabs underneath.
 Network-specific LAN, subnet, gateway, and WAN addresses
 were redacted with the user's approval. This is the ready state: no diagnostic
 checks have run, and the diagram is illustrative, not discovered topology.

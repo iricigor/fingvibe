@@ -15,26 +15,33 @@ foreach ($name in @("RunButton", "CancelRunButton", "RunProgress", "ProgressText
         throw "Run controls and progress must belong to the network path card they drive: $name."
     }
 }
-foreach ($name in @("HealthStateText", "MonitoringTurnOnLink")) {
+foreach ($name in @("HealthStateText", "MonitoringToggleLink")) {
     if (-not $statusChip -or -not $statusChip.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
-        throw "Current monitoring state and its Turn on action must stay in the page header chip: $name."
+        throw "Current monitoring state and its Turn on/Turn off action must stay in the page header chip: $name."
     }
 }
 $xamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml"
 $sectionNames = @($diagramDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*") |
     ForEach-Object { $_.GetAttribute("Name", $xamlNamespace) } | Where-Object { $_ })
 $mainLayout = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='HealthMainLayout']")
+$setupRow = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='SetupRow']")
+$monitoringCard = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='MonitoringCard']")
 $connectionCard = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ConnectionChecksCard']")
 $detailsSection = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='HealthDetailsSection']")
 if (($sectionNames -join ",") -ne "HealthMainLayout,HealthDetailsSection" -or
     $diagramCard.ParentNode -ne $mainLayout -or
-    $connectionCard.ParentNode -ne $mainLayout -or
-    -not $connectionCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringSwitch']") -or
+    $setupRow.ParentNode -ne $mainLayout -or
+    $monitoringCard.ParentNode -ne $setupRow -or
+    $connectionCard.ParentNode -ne $setupRow -or
+    -not $monitoringCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringSwitch']") -or
+    -not $monitoringCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringExplanation']") -or
+    $connectionCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringSwitch']") -or
+    -not $connectionCard.SelectSingleNode(".//*[@*[local-name()='Name']='AdapterPicker']") -or
     $diagramCard.GetAttribute("Name", $xamlNamespace) -ne "NetworkPathCard" -or
     $incidentCard.ParentNode -ne $detailsSection -or
     $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ServiceStatusEntryCard']") -or
     $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomMapButton']")) {
-    throw "The network path diagram must lead beside or above the connection and monitoring panel, followed by the tabbed checkpoint, traceroute and incident details; Service status and the room map are not Network health cards."
+    throw "The network path diagram must lead above separate Background monitoring and Diagnostic setup cards, followed by the tabbed last run results, traceroute and incident details; Service status and the room map are not Network health cards."
 }
 $connectors = @($diagramDocument.SelectNodes("//*[local-name()='Canvas']/*[local-name()='Path']"))
 if ($connectors.Count -ne 8 -or @($connectors | Where-Object { $_.GetAttribute("Data") -match '\bQ' }).Count -ne 2 -or
@@ -387,18 +394,18 @@ try {
     Assert-MonitorIndicatorContained
     Select-Page Network
     Select-Page "Health"
-    foreach ($heading in     @("Monitoring off", "Connection and checks", "Network path and status", "Detailed checkpoint diagnostics")) {
+    foreach ($heading in     @("Monitoring off", "Background monitoring", "Diagnostic setup", "Network path and status", "Last run results")) {
         $null = Find-Control $heading ([System.Windows.Automation.ControlType]::Text)
     }
     $null = Find-Control "Background health checks are not running, so there is no current health result. This is not a healthy state." ([System.Windows.Automation.ControlType]::Text)
         Select-HealthTab "NetworkHealthTracerouteTab"
         $null = Find-Control "Traceroute toward 1.1.1.1" ([System.Windows.Automation.ControlType]::Text)
         if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Detailed checkpoint diagnostics"))) {
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Every hop from the latest Run diagnostics on this page. Background monitoring results are in Background monitoring above."))) {
             throw "Health detail tabs must show one detail panel at a time."
         }
         Select-HealthTab "NetworkHealthCheckpointsTab"
-        $null = Find-Control "Detailed checkpoint diagnostics" ([System.Windows.Automation.ControlType]::Text)
+        $null = Find-Control "Every hop from the latest Run diagnostics on this page. Background monitoring results are in Background monitoring above." ([System.Windows.Automation.ControlType]::Text)
     $null = Find-Control "Back to Network" ([System.Windows.Automation.ControlType]::Button)
     $run = Find-Control "Run network diagnostics" ([System.Windows.Automation.ControlType]::Button)
     $null = Wait-UiRegressionState -Description "Run diagnostics keyboard focus on open" -Condition { $run.Current.HasKeyboardFocus }
@@ -521,9 +528,9 @@ try {
         throw "Provider checkpoints must be raised, with Google aligned to the local checkpoint baseline."
     }
     if ($diagramScroll.Current.HorizontallyScrollable) { $diagramScroll.SetScrollPercent(0, -1); Start-Sleep -Milliseconds 200 }
-    Show-Controls @("Ready / not tested", "Detailed checkpoint diagnostics")
+    Show-Controls @("Ready / not tested", "Last run results")
     $summary = Find-Control "Ready / not tested" ([System.Windows.Automation.ControlType]::Text)
-    $details = Find-Control "Detailed checkpoint diagnostics" ([System.Windows.Automation.ControlType]::Text)
+    $details = Find-Control "Last run results" ([System.Windows.Automation.ControlType]::Text)
     if ($summary.Current.IsOffscreen -or $details.Current.IsOffscreen -or
         $summary.Current.BoundingRectangle.Bottom -ge $details.Current.BoundingRectangle.Top) {
         throw "The status summary must be visible above detailed diagnostics."

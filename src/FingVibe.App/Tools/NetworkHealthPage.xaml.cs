@@ -85,7 +85,8 @@ public sealed partial class NetworkHealthPage : UserControl
         LastCheckText.Text = view.LastCheck;
         NetworkMonitorDots.RenderRows(RawObservationsPanel, RawObservationRows, view.Rows, "NetworkHealthRawResult");
         var off = view.Kind == NetworkMonitorIndicatorKind.Off;
-        MonitoringTurnOnLink.Visibility = off ? Visibility.Visible : Visibility.Collapsed;
+        MonitoringToggleLink.Content = off ? "Turn on" : "Turn off";
+        AutomationProperties.SetName(MonitoringToggleLink, off ? "Turn on network health monitoring" : "Turn off network health monitoring");
         _updatingMonitoring = true;
         try
         {
@@ -572,9 +573,6 @@ public sealed partial class NetworkHealthPage : UserControl
 
     private void BackButton_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 
-    // The diagram keeps its fixed drawing size, so the Connection panel only moves beside it when both fit without scrolling.
-    private const double SideBySideWidth = 1540;
-
     private void PageLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         var beside = e.NewSize.Width >= 640 * _uiSettings.TextScaleFactor;
@@ -585,13 +583,13 @@ public sealed partial class NetworkHealthPage : UserControl
         MonitoringStatusChip.Margin = new Thickness(0, beside ? 0 : 12, 0, 0);
     }
 
-    private void HealthMainLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void SetupRow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var wide = e.NewSize.Width >= SideBySideWidth;
-        Grid.SetRow(ConnectionChecksCard, wide ? 0 : 1);
-        Grid.SetColumn(ConnectionChecksCard, wide ? 1 : 0);
-        HealthSideColumn.Width = wide ? new GridLength(340) : new GridLength(0);
-        HealthMainLayout.ColumnSpacing = wide ? 16 : 0;
+        var beside = e.NewSize.Width >= 880 * _uiSettings.TextScaleFactor;
+        Grid.SetRow(ConnectionChecksCard, beside ? 0 : 1);
+        Grid.SetColumn(ConnectionChecksCard, beside ? 1 : 0);
+        SetupSecondColumn.Width = beside ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        SetupRow.ColumnSpacing = beside ? 16 : 0;
     }
 
     private void MonitoringSwitch_Toggled(object sender, RoutedEventArgs e)
@@ -599,7 +597,7 @@ public sealed partial class NetworkHealthPage : UserControl
         if (!_updatingMonitoring) MonitoringChangeRequested?.Invoke(this, MonitoringSwitch.IsOn);
     }
 
-    private void MonitoringTurnOnLink_Click(object sender, RoutedEventArgs e) => MonitoringSwitch.IsOn = true;
+    private void MonitoringToggleLink_Click(object sender, RoutedEventArgs e) => MonitoringSwitch.IsOn = !MonitoringSwitch.IsOn;
 
     private void HealthDetailTabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
     {

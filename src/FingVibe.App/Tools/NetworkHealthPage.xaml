@@ -36,15 +36,16 @@
                     <TextBlock x:Name="HealthStateText" Text="Monitoring off" Style="{ThemeResource BodyStrongTextBlockStyle}"
                                VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                AutomationProperties.AutomationId="NetworkHealthState" />
-                    <HyperlinkButton x:Name="MonitoringTurnOnLink" Content="Turn on" Padding="6,2" VerticalAlignment="Center"
-                                     Click="MonitoringTurnOnLink_Click" AutomationProperties.Name="Turn on network health monitoring" />
+                    <HyperlinkButton x:Name="MonitoringToggleLink" Content="Turn on" Padding="6,2" VerticalAlignment="Center"
+                                     Click="MonitoringToggleLink_Click" AutomationProperties.Name="Turn on network health monitoring"
+                                     ToolTipService.ToolTip="Background monitoring checks your connection every minute while FingVibe is open." />
                 </StackPanel>
             </Border>
         <ScrollViewer x:Name="NetworkHealthScroll" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,16,0,0" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="16">
             <!-- The path diagram takes the main column with its own Run controls; the Connection panel sits beside it on wide
                  windows and below it otherwise, so the fixed-size diagram never shrinks. -->
-            <Grid x:Name="HealthMainLayout" ColumnSpacing="16" RowSpacing="16" SizeChanged="HealthMainLayout_SizeChanged">
+            <Grid x:Name="HealthMainLayout" ColumnSpacing="16" RowSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition x:Name="HealthSideColumn" Width="0" />
@@ -70,7 +71,7 @@
                                 <Button x:Name="CancelRunButton" Content="Cancel" IsEnabled="False" Click="CancelButton_Click" AutomationProperties.Name="Cancel network diagnostics" />
                                 <Button x:Name="RunButton" Click="RunButton_Click"
                                         Style="{ThemeResource AccentButtonStyle}" AutomationProperties.Name="Run network diagnostics"
-                                        ToolTipService.ToolTip="Runs the path checks once, using the Connection and checks settings.">
+                                        ToolTipService.ToolTip="Tests every hop once, using the Diagnostic setup below.">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <FontIcon Glyph="&#xE768;" FontSize="14" />
                                         <TextBlock Text="Run diagnostics" />
@@ -157,25 +158,44 @@
                     </Expander>
                 </StackPanel>
             </Border>
-                <Border x:Name="ConnectionChecksCard" Grid.Row="1" Style="{StaticResource ScannerSummaryCardStyle}" VerticalAlignment="Top"
-                        AutomationProperties.AutomationId="NetworkHealthConnectionChecks" AutomationProperties.Name="Connection and checks">
-                    <StackPanel Spacing="12">
+                <!-- Background monitoring and the manual-run setup are different jobs, so they get separate cards side by side. -->
+                <Grid x:Name="SetupRow" Grid.Row="1" ColumnSpacing="16" RowSpacing="16" SizeChanged="SetupRow_SizeChanged">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition x:Name="SetupSecondColumn" Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                <Border x:Name="MonitoringCard" Style="{StaticResource ScannerSummaryCardStyle}" VerticalAlignment="Stretch"
+                        AutomationProperties.AutomationId="NetworkHealthMonitoring" AutomationProperties.Name="Background monitoring">
+                    <StackPanel Spacing="10">
                         <Border Style="{StaticResource CardHeadingBandStyle}">
                             <Grid Style="{StaticResource CardHeadingRowStyle}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE839;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Connection and checks" Style="{StaticResource CardHeadingTextStyle}" />
+                                <FontIcon Glyph="&#xE9D9;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Background monitoring" Style="{StaticResource CardHeadingTextStyle}" />
                             </Grid>
                         </Border>
-                        <StackPanel x:Name="MonitoringSection" Spacing="6">
-                            <ToggleSwitch x:Name="MonitoringSwitch" Header="Background monitoring" Toggled="MonitoringSwitch_Toggled"
+                        <StackPanel x:Name="MonitoringSection" Spacing="8">
+                            <ToggleSwitch x:Name="MonitoringSwitch" OnContent="On - checking every minute" OffContent="Off"
+                                          Toggled="MonitoringSwitch_Toggled"
                                           AutomationProperties.Name="Monitor network health"
                                           AutomationProperties.AutomationId="NetworkHealthMonitoringSwitch" />
-                            <TextBlock Text="Checks the gateway, Cloudflare and Google every minute while FingVibe runs. Also in Settings."
-                                       TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel x:Name="MonitoringExplanation" Spacing="4"
+                                        AutomationProperties.AutomationId="NetworkHealthMonitoringExplanation">
+                                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="While FingVibe is open, it pings your router, 1.1.1.1 and 8.8.8.8 and tests DNS every minute, and learns what is normal for this network." />
+                                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="The same problem in two checks in a row is saved in Incident history with deeper evidence." />
+                                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Text="Run diagnostics is separate: it tests every hop once, when you ask. This is the same setting as Monitor network health in Settings." />
+                            </StackPanel>
+                            <Border Height="1" Background="{ThemeResource CardHeadingDividerBrush}" Margin="0,2" />
                             <TextBlock x:Name="HealthStateDetailText" Text="Background health checks are not running, so there is no current health result. This is not a healthy state."
                                        TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthStateDetail" />
                             <TextBlock x:Name="LastCheckText" Text="No raw check has completed yet." TextWrapping="Wrap" FontSize="12"
@@ -184,11 +204,27 @@
                             <StackPanel x:Name="RawObservationsPanel" Spacing="4" Visibility="Collapsed"
                                         AutomationProperties.AutomationId="NetworkHealthRawObservations"
                                         AutomationProperties.Name="Latest raw monitoring observations">
-                                <TextBlock Text="Latest raw observations" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="Latest monitoring check" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <StackPanel x:Name="RawObservationRows" Spacing="2" />
                             </StackPanel>
                         </StackPanel>
-                        <Border Height="1" Background="{ThemeResource CardHeadingDividerBrush}" Margin="0,4" />
+                    </StackPanel>
+                </Border>
+                <Border x:Name="ConnectionChecksCard" Grid.Column="1" Style="{StaticResource ScannerSummaryCardStyle}" VerticalAlignment="Stretch"
+                        AutomationProperties.AutomationId="NetworkHealthConnectionChecks" AutomationProperties.Name="Diagnostic setup">
+                    <StackPanel Spacing="12">
+                        <Border Style="{StaticResource CardHeadingBandStyle}">
+                            <Grid Style="{StaticResource CardHeadingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE839;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Diagnostic setup" Style="{StaticResource CardHeadingTextStyle}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Used by Run diagnostics." TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" MinWidth="160" /><ColumnDefinition Width="Auto" />
@@ -210,12 +246,13 @@
                         </Expander>
                     </StackPanel>
                 </Border>
+                </Grid>
             </Grid>
             <!-- Detail panels stay loaded while hidden so diagnostics, traceroute and incident evidence keep updating. -->
             <StackPanel x:Name="HealthDetailsSection" Spacing="12">
                 <SelectorBar x:Name="HealthDetailTabs" SelectionChanged="HealthDetailTabs_SelectionChanged"
                              AutomationProperties.AutomationId="NetworkHealthDetailTabs" AutomationProperties.Name="Diagnostic details">
-                    <SelectorBarItem x:Name="CheckpointsTab" Text="Checkpoint details" IsSelected="True"
+                    <SelectorBarItem x:Name="CheckpointsTab" Text="Last run results" IsSelected="True"
                                      AutomationProperties.AutomationId="NetworkHealthCheckpointsTab" />
                     <SelectorBarItem x:Name="TracerouteTab" Text="Traceroute"
                                      AutomationProperties.AutomationId="NetworkHealthTracerouteTab" />
@@ -223,7 +260,7 @@
                                      AutomationProperties.AutomationId="NetworkHealthIncidentsTab" />
                 </SelectorBar>
                 <Border x:Name="CheckpointsCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                        AutomationProperties.AutomationId="NetworkHealthCheckpoints" AutomationProperties.Name="Detailed checkpoint diagnostics">
+                        AutomationProperties.AutomationId="NetworkHealthCheckpoints" AutomationProperties.Name="Last run results">
                     <StackPanel Spacing="12">
                         <Border Style="{StaticResource CardHeadingBandStyle}">
                             <Grid Style="{StaticResource CardHeadingRowStyle}">
@@ -231,11 +268,11 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE9D9;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Detailed checkpoint diagnostics" Style="{StaticResource CardHeadingTextStyle}" />
+                                <FontIcon Glyph="&#xE9F9;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Last run results" Style="{StaticResource CardHeadingTextStyle}" />
                             </Grid>
                         </Border>
-                        <TextBlock Text="Results from the latest Run diagnostics on this page. Opening or viewing this page sends no probes."
+                        <TextBlock Text="Every hop from the latest Run diagnostics on this page. Background monitoring results are in Background monitoring above."
                                    TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <StackPanel x:Name="DiagnosticsPanel" Spacing="6" />
                     </StackPanel>
