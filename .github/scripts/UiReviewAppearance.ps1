@@ -27,7 +27,7 @@ function Set-UiReviewAppearanceChoice {
         [Parameter(Mandatory)][string] $Picker,
         [Parameter(Mandatory)][string] $Choice
     )
-    if ($Picker -in @("ModePicker", "ThemePicker", "BackdropPicker", "ScanIntervalPicker")) {
+    if ($Picker -in @("ModePicker", "ThemePicker", "BackdropPicker", "FontPicker", "ScanIntervalPicker")) {
         $section = if ($Picker -eq "ScanIntervalPicker") { "ScheduledScansSection" } else { "AppearanceSection" }
         Expand-UiReviewSettingsSection -Root $Root -Section $section
     }

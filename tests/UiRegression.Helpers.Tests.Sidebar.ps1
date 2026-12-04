@@ -35,23 +35,40 @@
             $node.GetCommandName() -eq 'Wait-UiRegressionState' -and
             $node.Extent.Text.Contains('"$id visible in high contrast"')
     }, $true)
+    $positioning = $identityAst.Find({
+        param($node)
+        $node -is [Management.Automation.Language.CommandAst] -and
+            $node.GetCommandName() -eq 'Show-UiRegressionScrollTargets' -and
+            $node.Extent.Text.Contains('"high-contrast preference')
+    }, $true)
+    Assert-Regression ($null -ne $positioning) 'High-contrast preferences must be scrolled into the Settings viewport before waiting.'
     Assert-Regression ($null -ne $readiness) 'High-contrast preferences must wait for actual rendered visibility after expanding.'
     $preferenceCondition = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'CompactRowsSwitch')
     $preferencePeer = [pscustomobject]@{ Current = [pscustomobject]@{
         IsOffscreen = $true; BoundingRectangle = [System.Windows.Rect]::new(0, 0, 100, 30)
     } }
-    $state = @{ Lookups = 0 }
+    $state = @{ Lookups = 0; Positioned = $false }
+    $settingsViewport = [pscustomobject]@{}
+    function Show-UiRegressionScrollTargets {
+        param($Description, $GetViewport, $GetWindow, $GetTargets)
+        Assert-Regression ((& $GetViewport) -eq $settingsViewport -and
+            (& $GetWindow) -eq $script:root -and (& $GetTargets) -eq $preferencePeer) `
+            'High-contrast preferences must be positioned inside Settings, not the whole window.'
+        $state.Positioned = $true
+    }
     $previousRoot = $script:root
     try {
         $script:root = [pscustomobject]@{}
         $script:root | Add-Member ScriptMethod FindFirst {
             param($Scope, [System.Windows.Automation.Condition] $Match)
+            if ($Match.Value -eq 'SettingsPage') { return $settingsViewport }
             Assert-Regression ($Match.Value -eq 'CompactRowsSwitch') 'High-contrast readiness must retain the preference identity inside the wait.'
             $state.Lookups++
-            $preferencePeer.Current.IsOffscreen = $state.Lookups -lt 3
+            $preferencePeer.Current.IsOffscreen = -not $state.Positioned -or $state.Lookups -lt 3
             return $preferencePeer
         }
+        Invoke-Expression $positioning.Extent.Text
         $found = Invoke-Expression $readiness.Extent.Text
         Assert-Regression ($found -eq $preferencePeer -and $state.Lookups -eq 3) 'Preference readiness must await the expanded content layout, not merely its peer.'
     }

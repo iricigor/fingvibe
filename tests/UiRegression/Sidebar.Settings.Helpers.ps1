@@ -225,11 +225,12 @@ function Test-SettingsLayout {
         if ((Find-SidebarElement AutomationId AppearanceSummary).Current.Name -notlike "$mode mode*No backdrop*") {
             throw "Appearance summary must reflect the selected mode and backdrop."
         }
-        Show-SettingsSection DevicesSettingsHeading
+        Show-SettingsSection AppearanceSaveStatus
         $footer = Find-SidebarElement AutomationId AppearanceSaveStatus
         if ($footer.Current.Name -ne "Appearance changes apply immediately and save automatically, with material effects depending on Windows transparency settings.") {
             throw "Normal Appearance feedback must be one consolidated sentence."
         }
+        Show-SettingsSection DevicesSettingsHeading
         foreach ($id in @("CompactRowsSwitch", "EnlargedCellPreviews")) {
             $switch = Find-SidebarElement AutomationId $id
             $toggle = $switch.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
@@ -516,6 +517,7 @@ function Test-AppearanceShortcutPersistence {
             throw 'An unsaved mode must still apply without being written.'
         }
         Select-SidebarPage Settings "Window backdrop"
+        Show-SettingsSection AppearanceSaveStatus
         if ((Find-SidebarElement AutomationId AppearanceSaveStatus).Current.Name -notlike "*$failure*") {
             throw 'Settings must keep its existing appearance save-error feedback.'
         }

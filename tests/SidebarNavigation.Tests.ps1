@@ -19,6 +19,7 @@ $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Controls.Helpers.ps1')
 . (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Navigation.Helpers.ps1')
 . (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Settings.Helpers.ps1')
+. (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Appearance.Helpers.ps1')
 . (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Scans.Helpers.ps1')
 . (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Scheduled.Helpers.ps1')
 . (Join-Path $PSScriptRoot 'UiRegression\Sidebar.PeopleRooms.Helpers.ps1')

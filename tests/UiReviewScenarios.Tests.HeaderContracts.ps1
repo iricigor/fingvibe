@@ -126,12 +126,16 @@
         } '*Raw caption provider failed*'
         Assert-Equal $script:UiRegressionCallStack.Count 0 'Failed raw-caption lookup completes call accounting'
         $captionState.Failure = $false
+        $hiddenBack = [pscustomobject]@{ Current = [pscustomobject]@{
+            IsOffscreen = $true; BoundingRectangle = $back
+        } }
+        $hiddenBack | Add-Member ScriptMethod SetFocus { throw 'Cannot focus the hidden page with the same Back destination.' }
         $measurementRoot = [pscustomobject]@{ Current = [pscustomobject]@{ BoundingRectangle = $window } }
         $measurementRoot | Add-Member ScriptMethod FindAll {
             param([Windows.Automation.TreeScope] $Scope, [Windows.Automation.Condition] $HeaderQuery)
             if ($Scope -ne [Windows.Automation.TreeScope]::Descendants) { throw 'Wrong measurement lookup scope.' }
             if ($HeaderQuery -is [Windows.Automation.AndCondition] -and
-                $HeaderQuery.GetConditions()[0].Value -eq 'Back to devices') { return $captionButton }
+                $HeaderQuery.GetConditions()[0].Value -eq 'Back to devices') { return @($hiddenBack, $captionButton) }
             if ($HeaderQuery.Value -eq 'DeviceOverviewTab') {
                 return [pscustomobject]@{ Current = [pscustomobject]@{
                     IsOffscreen = $false; BoundingRectangle = $reference

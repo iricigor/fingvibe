@@ -1,0 +1,228 @@
+function Get-AppearanceSurfaceSamples([string] $Name) {
+    Save-SidebarAppearance $Name
+    $window = Get-UiReviewWindowBounds $windowHandle
+    $title = (Find-SidebarElement AutomationId AppTitleBar).Current.BoundingRectangle
+    $bitmap = [Drawing.Bitmap]::new((Join-Path $ScreenshotDirectory "$Name.png"))
+    try {
+        return @{
+            Title = $bitmap.GetPixel([int](16 * $scale), [int]($title.Bottom - $window.Top - 2 * $scale))
+            Sidebar = $bitmap.GetPixel([int](16 * $scale), [int]($window.Height - 160 * $scale))
+            Content = $bitmap.GetPixel([int]($window.Width - 8 * $scale), [int]($window.Height - 24 * $scale))
+        }
+    }
+    finally { $bitmap.Dispose() }
+}
+
+function Test-AppearanceSurfaceTint {
+    Set-SidebarAppearance ThemePicker 'Standard Light'
+    foreach ($material in @('None', 'Mica', 'Mica Alt', 'Acrylic', 'Thin Acrylic')) {
+        Set-SidebarAppearance BackdropPicker $material
+        $samples = @{}
+        foreach ($color in @('Blue', 'Rose')) {
+            Select-SidebarPage Settings 'Window backdrop'
+            Set-UiReviewAppearanceChoice -Root $root -Picker ThemePicker -Choice $color
+            Select-SidebarPage 'People & rooms' 'Search people and rooms'
+            $samples[$color] = Get-AppearanceSurfaceSamples "tint-$($material -replace ' ', '-')-$color"
+        }
+        foreach ($surface in @('Title', 'Sidebar', 'Content')) {
+            $blue = $samples.Blue[$surface]
+            $rose = $samples.Rose[$surface]
+            if ($rose.R - $blue.R -lt 2 -or $blue.B - $rose.B -lt 1) {
+                throw "$material must apply the selected palette to $surface, not just the content cards: Blue=$blue; Rose=$rose."
+            }
+        }
+    }
+    Set-SidebarAppearance BackdropPicker None
+    Save-SidebarAppearance 'coordinated-solid-rose' -AssertMatchingSolid
+}
+
+function Select-AppearanceTile([string] $Gallery, [string] $Name) {
+    Show-SettingsSection $Gallery
+    $galleryElement = Find-SidebarElement AutomationId $Gallery
+    $item = $galleryElement.FindFirst([System.Windows.Automation.TreeScope]::Children,
+        [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::NameProperty, $Name))
+    if (-not $item) { throw "Missing $Gallery tile '$Name'." }
+    $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $item.SetFocus()
+    return $item
+}
+
+function Invoke-AppearanceImageBrowse([string] $Path) {
+    Show-SettingsSection BrowseHeaderImageButton
+    (Find-SidebarElement AutomationId BrowseHeaderImageButton).GetCurrentPattern(
+        [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    # FileOpenPicker is a separate native dialog, not a descendant of the XAML window.
+    $dialog = Wait-UiRegressionState -Description 'header image file picker' -Condition {
+        $handle = [UiReviewNativeWindow]::GetForegroundWindow()
+        if ($handle -eq $windowHandle -or $handle -eq [IntPtr]::Zero) { return }
+        $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
+        if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
+    }
+    $buttonId = if ($Path) { '1' } else { '2' }
+    if ($Path) {
+        $edit = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.AndCondition]::new(
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                    [System.Windows.Automation.ControlType]::Edit),
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::NameProperty, 'File name:')))
+        if (-not $edit) { throw 'Header image picker has no file-name edit.' }
+        $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
+    }
+    $button = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $buttonId))
+    if (-not $button) { throw "Header image picker has no action '$buttonId'." }
+    $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description 'header image picker closed' -Condition {
+        [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
+    }
+}
+
+function Test-AppearanceAssets {
+    if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Appearance asset checks require a disposable GitHub Actions desktop.' }
+    $savedAppearance = $env:FINGVIBE_UI_REVIEW_APPEARANCE
+    $directory = Join-Path $fixtureDirectory 'appearance-assets'
+    $null = New-Item -ItemType Directory -Path $directory
+    $appearancePath = Join-Path $directory 'appearance.json'
+    $customPath = Join-Path $directory 'appearance-header.image'
+    $initial = @{ theme = 'StandardLight'; backdrop = 'Solid'; colorPreset = 'default'; headerImage = 'none'; font = 'Default' }
+    $initial | ConvertTo-Json | Set-Content -LiteralPath $appearancePath
+    Stop-SidebarApp
+    try {
+        $env:FINGVIBE_UI_REVIEW_APPEARANCE = $appearancePath
+        Start-SidebarApp
+        Set-SidebarWindowWidth $expandedWidth
+        Test-AppearanceSurfaceTint
+        Select-SidebarPage Settings 'Window backdrop'
+        $tile = Select-AppearanceTile ColorGallery Default
+        [SidebarReviewKeyboard]::Tap(0x27)
+        [SidebarReviewKeyboard]::Tap(0x20)
+        $null = Wait-UiRegressionState -Description 'keyboard color gallery selection saved' -Condition {
+            (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).colorPreset -eq 'plain'
+        }
+        (Find-SidebarElement AutomationId HeaderImageSection).GetCurrentPattern(
+            [System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+        $tile = Select-AppearanceTile HeaderImageGallery 'Network architecture'
+        [SidebarReviewKeyboard]::Tap(0x27)
+        [SidebarReviewKeyboard]::Tap(0x20)
+        $null = Wait-UiRegressionState -Description 'keyboard header gallery selection saved' -Condition {
+            (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).headerImage -eq 'nodes'
+        }
+        foreach ($name in @('Circuit lines', 'None')) { $null = Select-AppearanceTile HeaderImageGallery $name }
+        $before = Get-Content -LiteralPath $appearancePath -Raw
+        Invoke-AppearanceImageBrowse
+        if ((Get-Content -LiteralPath $appearancePath -Raw) -cne $before -or (Test-Path -LiteralPath $customPath)) {
+            throw 'Cancelling Browse must preserve both the current choice and the custom image.'
+        }
+        foreach ($format in @('Png', 'Jpeg')) {
+            $extension = if ($format -eq 'Png') { 'png' } else { 'jpg' }
+            $imagePath = Join-Path $directory "import.$extension"
+            $bitmap = [Drawing.Bitmap]::new(64, 32)
+            $graphics = [Drawing.Graphics]::FromImage($bitmap)
+            try {
+                $graphics.Clear([Drawing.Color]::Coral)
+                $bitmap.Save($imagePath, [Drawing.Imaging.ImageFormat]::$format)
+            }
+            finally { $graphics.Dispose(); $bitmap.Dispose() }
+            Invoke-AppearanceImageBrowse $imagePath
+            $null = Wait-UiRegressionState -Description "validated $format header import saved" -Condition {
+                (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).headerImage -eq 'custom' -and
+                    (Test-Path -LiteralPath $customPath) -and
+                    (Get-FileHash -LiteralPath $imagePath).Hash -eq (Get-FileHash -LiteralPath $customPath).Hash
+            }
+            Remove-Item -LiteralPath $imagePath
+        }
+        $before = Get-Content -LiteralPath $appearancePath -Raw
+        $hash = (Get-FileHash -LiteralPath $customPath).Hash
+        $invalid = Join-Path $directory 'invalid.png'
+        Set-Content -LiteralPath $invalid -Value 'Not an image'
+        $large = Join-Path $directory 'oversize.png'
+        $file = [IO.File]::Create($large)
+        try { $file.SetLength(10 * 1024 * 1024 + 1) } finally { $file.Dispose() }
+        $huge = Join-Path $directory 'too-many-pixels.png'
+        $bitmap = [Drawing.Bitmap]::new(4096, 4096)
+        try { $bitmap.Save($huge, [Drawing.Imaging.ImageFormat]::Png) } finally { $bitmap.Dispose() }
+        foreach ($case in @(
+            @{ Path = $invalid; Message = '*not changed*' },
+            @{ Path = $large; Message = '*smaller than 10 MB*' },
+            @{ Path = $huge; Message = '*16 megapixels*' }
+        )) {
+            Invoke-AppearanceImageBrowse $case.Path
+            Show-SettingsSection AppearanceAssetStatus
+            $null = Wait-UiRegressionState -Description 'invalid image keeps prior choice and reports failure' -Condition {
+                (Find-SidebarElement AutomationId AppearanceAssetStatus).Current.Name -like $case.Message
+            }
+            if ((Get-Content -LiteralPath $appearancePath -Raw) -cne $before -or
+                (Get-FileHash -LiteralPath $customPath).Hash -ne $hash) {
+                throw 'An invalid image must not replace the saved custom image or appearance choice.'
+            }
+        }
+        Set-UiReviewAppearanceChoice -Root $root -Picker FontPicker -Choice Arial
+        Stop-SidebarApp
+        Start-SidebarApp
+        Set-SidebarWindowWidth $expandedWidth
+        Select-SidebarPage Settings 'Window backdrop'
+        Show-SettingsSection HeaderImageSection
+        if ((Find-SidebarElement AutomationId HeaderImageSummary).Current.Name -ne 'Custom image') {
+            throw 'Custom header image must remain selected after restart, even after moving the original.'
+        }
+        $identity = Find-SidebarElement AutomationId AppIdentityName
+        $font = $identity.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern).DocumentRange.GetAttributeValue(
+            [System.Windows.Automation.TextPattern]::FontNameAttribute)
+        if ($font -ne 'Arial') { throw "Saved text font must render after restart; got '$font'." }
+        Remove-Item -LiteralPath $customPath
+        Stop-SidebarApp
+        Start-SidebarApp
+        Set-SidebarWindowWidth $expandedWidth
+        Select-SidebarPage Settings 'Window backdrop'
+        Show-SettingsSection AppearanceAssetStatus
+        if ((Find-SidebarElement AutomationId AppearanceAssetStatus).Current.Name -notlike '*Header image unavailable*') {
+            throw 'A missing saved image must explain how to recover.'
+        }
+        $fontKey = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'
+        $installed = @()
+        foreach ($hive in @([Microsoft.Win32.Registry]::LocalMachine, [Microsoft.Win32.Registry]::CurrentUser)) {
+            $key = $hive.OpenSubKey($fontKey)
+            if ($key) {
+                try { $installed += $key.GetValueNames() } finally { $key.Dispose() }
+            }
+        }
+        $missingFont = @('Candara', 'Century Gothic', 'Corbel', 'Calibri', 'Bahnschrift') |
+            Where-Object {
+                $family = $_
+                -not @($installed | Where-Object { $_ -eq $family -or $_.StartsWith("$family (") }).Count
+            } | Select-Object -First 1
+        if ($missingFont) {
+            Stop-SidebarApp
+            $saved = Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json
+            $saved.font = $missingFont
+            $saved.headerImage = 'none'
+            $saved | ConvertTo-Json | Set-Content -LiteralPath $appearancePath
+            Start-SidebarApp
+            Set-SidebarWindowWidth $expandedWidth
+            Select-SidebarPage Settings 'Window backdrop'
+            Show-SettingsSection AppearanceAssetStatus
+            if ((Find-SidebarElement AutomationId AppearanceAssetStatus).Current.Name -notlike "*$missingFont*unavailable*") {
+                throw 'An unavailable saved font must produce explicit fallback feedback.'
+            }
+            Show-SettingsSection FontPicker
+            $selected = (Find-SidebarElement AutomationId FontPicker).GetCurrentPattern(
+                [System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+            if ($selected[0].Current.Name -ne 'Default (Windows)' -or
+                (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).font -ne $missingFont) {
+                throw 'An unavailable font must display Default without overwriting the saved preference.'
+            }
+        }
+        else { Write-Host 'Unavailable-font case not exercised: every candidate font is installed.' }
+        Write-Host 'Appearance surface tint, gallery keyboard selection, PNG/JPEG import, cancellation, invalid files, restart and asset feedback passed.'
+    }
+    finally {
+        Stop-SidebarApp
+        $env:FINGVIBE_UI_REVIEW_APPEARANCE = $savedAppearance
+        Start-SidebarApp
+        Set-SidebarWindowWidth $expandedWidth
+    }
+}

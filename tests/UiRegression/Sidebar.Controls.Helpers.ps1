@@ -157,7 +157,7 @@ function Find-SidebarElement([string] $Property, [string] $Value, [switch] $Opti
 
 function Show-SettingsSection([string] $Id) {
     $section = if ($Id -match '^(Scheduled|ScanInterval|NetworkMonitor)') { "ScheduledScansSection" }
-        elseif ($Id -match '^(Appearance|ModePicker|ThemePicker|BackdropPicker)') { "AppearanceSection" }
+        elseif ($Id -match '^(Appearance|ModePicker|ThemePicker|BackdropPicker|FontPicker|Color|HeaderImage|BrowseHeaderImage)') { "AppearanceSection" }
         else { "DevicesSection" }
     Expand-UiReviewSettingsSection -Root $root -Section $section
     $page = Find-SidebarElement AutomationId SettingsPage
@@ -301,7 +301,8 @@ function Save-SidebarAppearance {
         [switch] $AssertMatchingSolid,
         [ValidateSet(480, 640)][int] $MinimumWidth = 640
     )
-    $path = Join-Path $ScreenshotDirectory "$Name.png"
+    $fileName = $Name -replace '[<>:"/\\|?*\x00-\x1f]', '-'
+    $path = Join-Path $ScreenshotDirectory "$fileName.png"
     Focus-SidebarWindow
     Start-Sleep -Milliseconds 250
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path $path -MinimumWidth $MinimumWidth
@@ -320,6 +321,11 @@ function Save-SidebarAppearance {
         $identityY = [int] (($identityBounds.Top + $identityBounds.Bottom) / 2 - $windowBounds.Top)
         if ($bitmap.GetPixel($x, $y).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
             throw "The sidebar and application identity row background colors must match in '$Name'."
+        }
+        $titleBounds = (Find-SidebarElement AutomationId AppTitleBar).Current.BoundingRectangle
+        $titleY = [int]($titleBounds.Bottom - $windowBounds.Top - 2 * $scale)
+        if ($bitmap.GetPixel($x, $titleY).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
+            throw "The title bar must share the sidebar and application identity row background in '$Name'."
         }
     }
     finally { $bitmap.Dispose() }

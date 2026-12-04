@@ -130,7 +130,7 @@
                                            TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                         </Expander>
-                        <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        <Expander x:Name="HeaderImageSection" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                   AutomationProperties.Name="Header image options">
                             <Expander.Header>
                                 <StackPanel Orientation="Horizontal" Spacing="12">
@@ -144,6 +144,7 @@
                             <StackPanel Spacing="12">
                                 <GridView x:Name="HeaderImageGallery" SelectionMode="Single" IsMultiSelectCheckBoxEnabled="False"
                                           SelectionChanged="HeaderImageGallery_SelectionChanged" AutomationProperties.Name="Header images"
+                                          ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                           ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
                                     <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate></GridView.ItemsPanel>
                                 </GridView>

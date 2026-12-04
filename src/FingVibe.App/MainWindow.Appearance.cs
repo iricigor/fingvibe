@@ -190,7 +190,7 @@ public sealed partial class MainWindow
         var highContrast = _accessibilitySettings.HighContrast;
         var palette = AppearancePalette.For(_appearance);
         var background = highContrast ? _uiSettings.GetColorValue(UIColorType.Background)
-            : Color.FromArgb(255, (byte)(palette.Header >> 16), (byte)(palette.Header >> 8), (byte)palette.Header);
+            : Color.FromArgb(255, (byte)(palette.Page >> 16), (byte)(palette.Page >> 8), (byte)palette.Page);
         var foreground = highContrast ? _uiSettings.GetColorValue(UIColorType.Foreground)
             : CompositeTitleBarColor(((SolidColorBrush)AppTitleBar.Resources["TitleBarForegroundBrush"]).Color, background);
         var inactive = highContrast ? foreground
@@ -199,7 +199,8 @@ public sealed partial class MainWindow
             : Color.FromArgb(255, (byte)(palette.Hover >> 16), (byte)(palette.Hover >> 8), (byte)palette.Hover);
         var pressed = highContrast ? foreground
             : Color.FromArgb(255, (byte)(palette.Pressed >> 16), (byte)(palette.Pressed >> 8), (byte)palette.Pressed);
-        AppTitleBar.Background = new SolidColorBrush(background);
+        // Share the window's tinted material instead of painting a second, opaque header palette over it.
+        AppTitleBar.Background = new SolidColorBrush(highContrast ? background : Color.FromArgb(0, 0, 0, 0));
         TitleBarAppName.Foreground = new SolidColorBrush(_titleBarActive ? foreground : inactive);
         TitleBarBuildText.Foreground = new SolidColorBrush(inactive);
         foreach (var button in new[] { TitleBarAppearanceButton, TitleBarMinimizeButton, TitleBarMaximizeButton, TitleBarCloseButton })
@@ -244,8 +245,10 @@ public sealed partial class MainWindow
             var palette = AppearancePalette.For(_appearance);
             var resources = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[
                 palette.IsDark ? "Dark" : "Light"];
+            // Keep the selected color over materials as well as solid backgrounds. Opening an overlay pane
+            // must not change the rest of the window's tint.
             SetAppearanceBrush(resources, "ScannerPageBackgroundBrush", palette.Page,
-                isOverlay || SystemBackdrop is null ? (byte)255 : (byte)0);
+                SystemBackdrop is null ? (byte)255 : (byte)0xB3);
             SetAppearanceBrush(MainNavigation.Resources, "NavigationViewDefaultPaneBackground",
                 palette.Page, isOverlay ? (byte)255 : (byte)0);
             // The rounded content surface is 70% opaque, so the header artwork shows faintly through it.

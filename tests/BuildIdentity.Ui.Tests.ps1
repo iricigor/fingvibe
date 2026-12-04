@@ -274,6 +274,14 @@ try {
                 foreach ($id in @("CompactRowsSwitch", "EnlargedCellPreviews")) {
                     $preferenceCondition = [System.Windows.Automation.PropertyCondition]::new(
                         [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+                    $null = Show-UiRegressionScrollTargets -Description "high-contrast preference '$id'" `
+                        -GetViewport {
+                            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                                [System.Windows.Automation.PropertyCondition]::new(
+                                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "SettingsPage"))
+                        } -GetWindow { $root } -GetTargets {
+                            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $preferenceCondition)
+                        }
                     $preference = Wait-UiRegressionState -Description "$id visible in high contrast" -TimeoutMilliseconds 5000 -Condition {
                         Find-UiRegressionElement -Container { $script:root } -Condition $preferenceCondition `
                             -Description "high-contrast preference '$id'" -Optional
