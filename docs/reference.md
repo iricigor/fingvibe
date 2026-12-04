@@ -301,7 +301,7 @@ chevron included, stays one uniform surface. The Room
 assigned-device action stays in its band. Whole-card navigation tiles and
 summary tiles without a heading keep their own treatments.
 The tool pages use the same heading on their content cards: **Network health**
-(Connection and checks, Network path and status, and the tabbed Detailed
+(Network path and status, Connection and checks, and the tabbed Detailed
 checkpoint diagnostics, Traceroute and Incident history), **Import from Fing** (the three numbered
 steps) and **About** (FingVibe LAN Scanner, Updates). **Speed test** uses a
 gauge-first layout without card headings. Actions that shared a heading row, such as **View room

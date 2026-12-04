@@ -38,6 +38,7 @@ public sealed partial class NetworkHealthPage : UserControl
     private bool _open;
     private bool _processingNetworkChange;
     private bool _networkChangePending;
+    private bool _updatingMonitoring;
     private NetworkDiagnosticReport? _report;
     private static bool IsUiReview => Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW") == "1";
 
@@ -69,6 +70,8 @@ public sealed partial class NetworkHealthPage : UserControl
     }
 
     public event EventHandler? BackRequested;
+    /// <summary>Raised when the user turns background monitoring on or off from this page.</summary>
+    internal event EventHandler<bool>? MonitoringChangeRequested;
     internal NetworkActivityCoordinator? ActivityCoordinator { get; set; }
     public bool HasActiveTest => _runTask is { IsCompleted: false };
 
@@ -81,6 +84,17 @@ public sealed partial class NetworkHealthPage : UserControl
         HealthStateDetailText.Text = view.Detail;
         LastCheckText.Text = view.LastCheck;
         NetworkMonitorDots.RenderRows(RawObservationsPanel, RawObservationRows, view.Rows, "NetworkHealthRawResult");
+        var off = view.Kind == NetworkMonitorIndicatorKind.Off;
+        MonitoringTurnOnLink.Visibility = off ? Visibility.Visible : Visibility.Collapsed;
+        _updatingMonitoring = true;
+        try
+        {
+            MonitoringSwitch.IsOn = !off;
+        }
+        finally
+        {
+            _updatingMonitoring = false;
+        }
     }
 
     internal void ShowIncidentHistory(IReadOnlyList<NetworkIncidentRow> rows,
@@ -558,26 +572,34 @@ public sealed partial class NetworkHealthPage : UserControl
 
     private void BackButton_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 
-    private void CurrentHealthLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    // The diagram keeps its fixed drawing size, so the Connection panel only moves beside it when both fit without scrolling.
+    private const double SideBySideWidth = 1540;
+
+    private void PageLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var narrow = e.NewSize.Width < 560;
-        Grid.SetRow(RunControls, narrow ? 1 : 0);
-        Grid.SetColumn(RunControls, narrow ? 0 : 1);
-        Grid.SetRow(ProgressText, narrow ? 2 : 1);
+        var beside = e.NewSize.Width >= 640 * _uiSettings.TextScaleFactor;
+        Grid.SetRow(MonitoringStatusChip, beside ? 0 : 1);
+        Grid.SetColumn(MonitoringStatusChip, beside ? 1 : 0);
+        Grid.SetColumnSpan(MonitoringStatusChip, beside ? 1 : 2);
+        MonitoringStatusChip.HorizontalAlignment = beside ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        MonitoringStatusChip.Margin = new Thickness(0, beside ? 0 : 12, 0, 0);
     }
 
-    // Current health leads when stacked so Run diagnostics stays at the top of narrow windows.
-    private void HealthTopLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void HealthMainLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var wide = e.NewSize.Width >= 880;
-        Grid.SetRow(CurrentHealthCard, 0);
-        Grid.SetColumn(CurrentHealthCard, wide ? 1 : 0);
-        Grid.SetColumnSpan(CurrentHealthCard, wide ? 1 : 2);
+        var wide = e.NewSize.Width >= SideBySideWidth;
         Grid.SetRow(ConnectionChecksCard, wide ? 0 : 1);
-        Grid.SetColumnSpan(ConnectionChecksCard, wide ? 1 : 2);
-        HealthTopStatusColumn.Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        HealthTopLayout.ColumnSpacing = wide ? 16 : 0;
+        Grid.SetColumn(ConnectionChecksCard, wide ? 1 : 0);
+        HealthSideColumn.Width = wide ? new GridLength(340) : new GridLength(0);
+        HealthMainLayout.ColumnSpacing = wide ? 16 : 0;
     }
+
+    private void MonitoringSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_updatingMonitoring) MonitoringChangeRequested?.Invoke(this, MonitoringSwitch.IsOn);
+    }
+
+    private void MonitoringTurnOnLink_Click(object sender, RoutedEventArgs e) => MonitoringSwitch.IsOn = true;
 
     private void HealthDetailTabs_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
     {
@@ -592,13 +614,7 @@ public sealed partial class NetworkHealthPage : UserControl
     {
         if (SummaryBanner is null) return;
         _diagramPorts.Clear();
-        DiagnosticsPanel.Children.Clear();
-        foreach (var observation in _observations.Values)
-        {
-            var row = new TextBlock { Text = $"{Label(observation.Checkpoint)} - {NetworkDiagnosticFormatter.Describe(observation)}", TextWrapping = TextWrapping.Wrap };
-            AutomationProperties.SetName(row, row.Text);
-            DiagnosticsPanel.Children.Add(row);
-        }
+        RenderDiagnosticsTable();
         Node(PcNode, "This PC", "\uE7F4", DiagnosticCheckpoint.Loopback, DiagnosticCheckpoint.LocalAddress);
         Node(RouterNode, "Home router", "\uE968", DiagnosticCheckpoint.Gateway, DiagnosticCheckpoint.RouterWan);
         PeerNode();

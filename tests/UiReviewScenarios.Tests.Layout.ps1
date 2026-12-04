@@ -611,10 +611,8 @@
     # #689: content cards on the tool pages start with the shared H4 card heading used by Device Details (#578).
     # Speed test (#776) uses a gauge-first layout without card headings; SpeedTest.Ui.Tests.ps1 owns its structure.
     foreach ($toolPage in @(
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Connection and checks", "Network path and status",
-            "Detailed checkpoint diagnostics", "Traceroute toward 1.1.1.1", "Incident history")
-            # The live health state keeps its own status treatment.
-            Excluded = @("CurrentHealthCard") },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Network path and status", "Connection and checks",
+            "Detailed checkpoint diagnostics", "Traceroute toward 1.1.1.1", "Incident history") },
         @{ Path = "Tools\FingImportPage.xaml"; Headings = @("1   Choose a file", "2   Analysis", "3   Changes and conflicts") },
         @{ Path = "Tools\AboutPage.xaml"; Headings = @("FingVibe LAN Scanner", "Updates") }
     )) {
@@ -795,7 +793,7 @@
         @{ Path = "Tools\SpeedTestPage.xaml"; Icon = "speed-test"; Title = "Speed test"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Tools\RouteMapPage.xaml"; Icon = "route-map"; Title = "Route map"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton" },
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click" },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click"; Actions = "MonitoringStatusChip" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network"; Click = "BackButton_Click"; Actions = "RefreshControls" },
         @{ Path = "Tools\DatabaseBackupsPage.xaml"; Icon = "database-backups"; Title = "Database backups"; Back = "Tools"; Click = "Back_Click"; BackName = "BackupsBackButton" },
         @{ Path = "Tools\AboutPage.xaml"; Icon = "about"; Title = "About FingVibe"; Back = "Settings"; Click = "Back_Click"; BackName = "BackToSettingsButton"; TitleName = "PageHeading" }

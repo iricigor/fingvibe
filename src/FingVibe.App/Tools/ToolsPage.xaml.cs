@@ -21,10 +21,12 @@ public sealed partial class ToolsPage : UserControl
     internal event EventHandler<ToolDestination>? DestinationChanged;
     internal event EventHandler<NetworkSection>? NetworkOverviewRequested;
     internal event EventHandler<ServiceStatusOverview>? ServiceStatusOverviewChanged;
+    internal event EventHandler<bool>? NetworkMonitorChangeRequested;
 
     public ToolsPage()
     {
         InitializeComponent();
+        NetworkHealthView.MonitoringChangeRequested += (_, isOn) => NetworkMonitorChangeRequested?.Invoke(this, isOn);
         // Native tools and shortcuts to other sections each fill their own two-column grid in source order.
         foreach (var grid in new[] { ToolsLandingGrid, ToolsShortcutsGrid })
         {

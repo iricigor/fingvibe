@@ -8,26 +8,33 @@ $ErrorActionPreference = "Stop"
 $diagramDocument = [System.Xml.XmlDocument]::new()
 $diagramDocument.Load((Join-Path $PSScriptRoot "..\src\FingVibe.App\Tools\NetworkHealthPage.xaml"))
 $diagramCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][.//*[@*[local-name()='Name']='DiagramScroll']]")
-$healthCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='CurrentHealthCard']")
+$statusChip = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='MonitoringStatusChip']")
 $incidentCard = $diagramDocument.SelectSingleNode("//*[local-name()='Border'][@*[local-name()='Name']='IncidentHistoryCard']")
-foreach ($name in @("RunButton", "CancelRunButton", "RunProgress", "ProgressText", "HealthStateText")) {
-    if (-not $healthCard -or -not $healthCard.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
-        throw "Run controls, progress and current health must belong to the top current-health card: $name."
+foreach ($name in @("RunButton", "CancelRunButton", "RunProgress", "ProgressText")) {
+    if (-not $diagramCard -or -not $diagramCard.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
+        throw "Run controls and progress must belong to the network path card they drive: $name."
+    }
+}
+foreach ($name in @("HealthStateText", "MonitoringTurnOnLink")) {
+    if (-not $statusChip -or -not $statusChip.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
+        throw "Current monitoring state and its Turn on action must stay in the page header chip: $name."
     }
 }
 $xamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml"
 $sectionNames = @($diagramDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*") |
     ForEach-Object { $_.GetAttribute("Name", $xamlNamespace) } | Where-Object { $_ })
-$topLayout = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='HealthTopLayout']")
+$mainLayout = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='HealthMainLayout']")
+$connectionCard = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ConnectionChecksCard']")
 $detailsSection = $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='HealthDetailsSection']")
-if (($sectionNames -join ",") -ne "HealthTopLayout,NetworkPathCard,HealthDetailsSection" -or
-    $healthCard.ParentNode -ne $topLayout -or
-    -not $topLayout.SelectSingleNode("./*[@*[local-name()='Name']='ConnectionChecksCard']") -or
+if (($sectionNames -join ",") -ne "HealthMainLayout,HealthDetailsSection" -or
+    $diagramCard.ParentNode -ne $mainLayout -or
+    $connectionCard.ParentNode -ne $mainLayout -or
+    -not $connectionCard.SelectSingleNode(".//*[@*[local-name()='Name']='MonitoringSwitch']") -or
     $diagramCard.GetAttribute("Name", $xamlNamespace) -ne "NetworkPathCard" -or
     $incidentCard.ParentNode -ne $detailsSection -or
     $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='ServiceStatusEntryCard']") -or
     $diagramDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomMapButton']")) {
-    throw "Connection setup and current health must lead, followed by the network path diagram and then the tabbed checkpoint, traceroute and incident details; Service status and the room map are not Network health cards."
+    throw "The network path diagram must lead beside or above the connection and monitoring panel, followed by the tabbed checkpoint, traceroute and incident details; Service status and the room map are not Network health cards."
 }
 $connectors = @($diagramDocument.SelectNodes("//*[local-name()='Canvas']/*[local-name()='Path']"))
 if ($connectors.Count -ne 8 -or @($connectors | Where-Object { $_.GetAttribute("Data") -match '\bQ' }).Count -ne 2 -or
@@ -422,11 +429,16 @@ try {
     Start-Sleep -Milliseconds 200
     $state = Find-Control "Monitoring off" ([System.Windows.Automation.ControlType]::Text)
     $pathHeading = Find-Control "Network path and status" ([System.Windows.Automation.ControlType]::Text)
+    $runBounds = $run.Current.BoundingRectangle
+    $headingBounds = $pathHeading.Current.BoundingRectangle
     if ($run.Current.IsOffscreen -or $state.Current.IsOffscreen -or
-        $run.Current.BoundingRectangle.Bottom -ge $pathHeading.Current.BoundingRectangle.Top -or
-        $state.Current.BoundingRectangle.Bottom -ge $pathHeading.Current.BoundingRectangle.Top) {
-        throw "Current health and Run diagnostics must be visible at the top, above the manual diagnostic path."
+        $runBounds.Top -ge $headingBounds.Bottom -or $runBounds.Bottom -le $headingBounds.Top -or
+        $runBounds.Left -le $headingBounds.Right -or
+        $state.Current.BoundingRectangle.Bottom -ge $headingBounds.Top) {
+        throw "Monitoring state must be visible in the header and Run diagnostics must sit in the network path heading row."
     }
+    $null = Find-Control "Turn on network health monitoring" ([System.Windows.Automation.ControlType]::Hyperlink)
+    $null = Find-Control "Monitor network health" ([System.Windows.Automation.ControlType]::Button)
     Show-Controls @("Network path and status", "Ready / not tested")
     $null = Find-Control "LAN peers" ([System.Windows.Automation.ControlType]::Text)
     $peerHeading = Find-Control "Selected peer" ([System.Windows.Automation.ControlType]::Text)

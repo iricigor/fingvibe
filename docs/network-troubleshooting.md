@@ -2,11 +2,13 @@
 
 Open **Network > Health**, or choose **Open network health** in the
 **Network health** section of the Network page; both open the same page.
-Review the LAN adapter context and select **Run diagnostics**. Use
-**Refresh adapters** after changing connections.
-The top **Current health** card shows the separately opt-in background
-monitoring state. Monitoring is off by default; turn it on in
-**Settings > Background activity**. It can judge completed connectivity checks,
+Review the LAN adapter context and select **Run diagnostics** in the top-right of
+the **Network path and status** card. Use the **Refresh adapters** icon button
+after changing connections.
+The header chip beside the page title shows the separately opt-in background
+monitoring state. Monitoring is off by default; select **Turn on** in the chip,
+turn on **Background monitoring** under **Connection and checks**, or use
+**Settings > Background activity**; all three change the same saved setting. It can judge completed connectivity checks,
 save confirmed incidents and collect one bounded deeper check per incident.
 Opening this page does not itself start diagnostic probes. See the
 [current monitoring, incident and service-status guide](manual/network-checks.md).
@@ -19,10 +21,11 @@ active checks, results, and animation. Notifications are coalesced, and an
 awaited cancellation cannot reset a newer run or selection. If context
 verification fails, the page stops active work and reports the error while
 retaining existing results as potentially stale.
-**Connection and checks** sits beside the **Current health** card, which holds
-**Run diagnostics**, **Cancel**, and run progress; narrow windows show current
-health first. **Network path and status** follows. Below it, tabs switch
-between **Checkpoint details**, **Traceroute**, and **Incident history**.
+**Network path and status** leads with the diagram, **Run diagnostics**,
+**Cancel**, and run progress in its heading row. **Connection and checks**
+(background monitoring, adapter and WAN setup) sits beside it on wide windows
+and below it otherwise. Below them, tabs switch between **Checkpoint details**
+(a results table grouped by hop), **Traceroute**, and **Incident history**.
 Network-request disclosure and interpretation notes are expandable within their
 relevant sections.
 
@@ -38,7 +41,7 @@ User-supplied native screenshot of the earlier Network troubleshooting layout,
 showing **Connection and checks** together with
 the complete **Network path and status** diagram, without the top-right
 test-build ribbon. The earlier layout is historical, not a screenshot of the documented release.
-The current-health card sits beside connection settings, above the path diagram and detail tabs.
+The current layout puts the path diagram first, with connection settings beside or below it and detail tabs underneath.
 Network-specific LAN, subnet, gateway, and WAN addresses
 were redacted with the user's approval. This is the ready state: no diagnostic
 checks have run, and the diagram is illustrative, not discovered topology.

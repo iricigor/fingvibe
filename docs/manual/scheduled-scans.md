@@ -26,7 +26,9 @@ observation. The visible interval remains four hours.
 ## Monitor network health in the background
 
 Turn **Monitor network health** on in the same Background activity section
-when you want raw connectivity observations while FingVibe is open. Enabling
+when you want raw connectivity observations while FingVibe is open. The
+**Network health** page's **Turn on** link and **Background monitoring** switch
+change the same setting. Enabling
 monitoring does not enable scheduled LAN scans, and enabling scheduled scans
 does not enable monitoring.
 

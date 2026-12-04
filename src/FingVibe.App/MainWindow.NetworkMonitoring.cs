@@ -54,10 +54,12 @@ public sealed partial class MainWindow
     {
         SettingsPage.SetNetworkMonitor(_networkMonitorController.Settings);
         SettingsPage.NetworkMonitorChanged += SettingsPage_NetworkMonitorChanged;
+        ToolsPage.NetworkMonitorChangeRequested += ToolsPage_NetworkMonitorChangeRequested;
         _networkMonitorScheduler.StatusChanged += NetworkMonitorScheduler_StatusChanged;
         Closed += (_, _) =>
         {
             SettingsPage.NetworkMonitorChanged -= SettingsPage_NetworkMonitorChanged;
+            ToolsPage.NetworkMonitorChangeRequested -= ToolsPage_NetworkMonitorChangeRequested;
             _networkMonitorScheduler.StatusChanged -= NetworkMonitorScheduler_StatusChanged;
             StopIncidentDiagnosticsForClose();
             _ = _networkMonitorController.ShutdownAsync();
@@ -76,14 +78,24 @@ public sealed partial class MainWindow
         UpdateNetworkMonitorPresentation();
     }
 
-    private async void SettingsPage_NetworkMonitorChanged(object? sender, EventArgs e)
+    private async void SettingsPage_NetworkMonitorChanged(object? sender, EventArgs e) =>
+        await ApplyNetworkMonitorSettingsAsync(SettingsPage.SelectedNetworkMonitor);
+
+    // Network health has its own switch; Settings is kept in step without raising its change event again.
+    private async void ToolsPage_NetworkMonitorChangeRequested(object? sender, bool isOn)
+    {
+        var settings = new NetworkMonitorSettings(isOn);
+        SettingsPage.SetNetworkMonitor(settings);
+        await ApplyNetworkMonitorSettingsAsync(settings);
+    }
+
+    private async Task ApplyNetworkMonitorSettingsAsync(NetworkMonitorSettings settings)
     {
         if (_periodicScansClosed)
         {
             return;
         }
 
-        var settings = SettingsPage.SelectedNetworkMonitor;
         if (!settings.IsEnabled)
         {
             // Turning monitoring off is an observation gap, never evidence that an incident recovered.
