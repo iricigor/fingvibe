@@ -93,10 +93,7 @@
                             <FontIcon Glyph="&#xE7F4;" FontSize="20" FontFamily="Segoe Fluent Icons" />
                             <TextBlock Text="Backdrop" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <ComboBox x:Name="BackdropPicker" Grid.Column="2" MinWidth="120" AutomationProperties.Name="Window backdrop"
-                                      SelectionChanged="AppearancePicker_SelectionChanged">
-                                <ComboBoxItem Content="Solid" /><ComboBoxItem Content="Mica" />
-                                <ComboBoxItem Content="Mica Alt" /><ComboBoxItem Content="Acrylic" />
-                            </ComboBox>
+                                      SelectionChanged="AppearancePicker_SelectionChanged" />
                         </Grid>
                         <Expander x:Name="ColorSection" IsExpanded="True" HorizontalAlignment="Stretch"
                                   HorizontalContentAlignment="Stretch" AutomationProperties.Name="Background color previews">

@@ -21,10 +21,18 @@ public static class SettingsPresentation
         };
         if (settings.ColorPreset is { } id)
             theme = AppearanceChoices.Colors.Single(choice => choice.Id == id).Name;
-        var backdrop = settings.Backdrop == WindowBackdrop.MicaAlt ? "Mica Alt" : settings.Backdrop.ToString();
-        var summary = $"{mode} mode \u00b7 {theme} theme \u00b7 {backdrop} backdrop";
+        var backdrop = BackdropName(settings.Backdrop);
+        var summary = $"{mode} mode \u00b7 {theme} theme \u00b7 {(settings.Backdrop == WindowBackdrop.Solid ? "No" : backdrop)} backdrop";
         return materialStatus is null ? summary : $"{summary}. {materialStatus}";
     }
+
+    public static string BackdropName(WindowBackdrop backdrop) => backdrop switch
+    {
+        WindowBackdrop.Solid => "None",
+        WindowBackdrop.MicaAlt => "Mica Alt",
+        WindowBackdrop.ThinAcrylic => "Thin Acrylic",
+        _ => backdrop.ToString()
+    };
 
     public static string DevicesSummary(bool compactRows, bool hoverPreviews, int visibleColumns) =>
         $"Compact rows {(compactRows ? "on" : "off")} \u00b7 Cell hover previews {(hoverPreviews ? "on" : "off")} \u00b7 {visibleColumns} visible columns";

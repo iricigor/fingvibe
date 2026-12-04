@@ -41,19 +41,22 @@ public sealed partial class SettingsPageView
                     Source = new BitmapImage(new Uri(AppearanceAssets.HeaderPath(id))),
                     Stretch = Stretch.Uniform
                 };
-            else
+            else if (id == "none")
                 preview.Child = new TextBlock
                 {
-                    Text = id == "none" ? "No artwork" : "Browse…", HorizontalAlignment = HorizontalAlignment.Center,
+                    Text = "No artwork", HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
-            if (id == "custom") _customHeaderPreview = preview;
             panel.Children.Add(preview);
             panel.Children.Add(new TextBlock { Text = HeaderImageName(id), TextWrapping = TextWrapping.Wrap });
             var item = new GridViewItem { Content = panel, Tag = id, Padding = new Thickness(6), Margin = new Thickness(2) };
             AutomationProperties.SetName(item, HeaderImageName(id));
+            if (id == "custom") { _customHeaderPreview = preview; _customHeaderItem = item; }
             HeaderImageGallery.Items.Add(item);
         }
+        foreach (var backdrop in new[] { WindowBackdrop.Solid, WindowBackdrop.Acrylic, WindowBackdrop.ThinAcrylic,
+                     WindowBackdrop.Mica, WindowBackdrop.MicaAlt })
+            BackdropPicker.Items.Add(new ComboBoxItem { Content = SettingsPresentation.BackdropName(backdrop), Tag = backdrop });
         foreach (var font in AppearanceChoices.Fonts.Where(AppearanceAssets.IsFontAvailable))
             FontPicker.Items.Add(new ComboBoxItem
             {
@@ -64,14 +67,24 @@ public sealed partial class SettingsPageView
     }
 
     private Border? _customHeaderPreview;
+    private GridViewItem? _customHeaderItem;
 
+    private void UpdateCustomHeaderTile()
+    {
+        if (_customHeaderItem is { } item)
+            item.Visibility = File.Exists(AppearanceAssets.CustomHeaderPath) || _selectedAppearance.HeaderImage == "custom"
+                ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // Browse is the only way to add an image; the Custom tile appears once one has been imported.
     // Reads bytes rather than a URI so the thumbnail is never stale from image caching and never locks the file.
     internal async void RefreshCustomHeaderPreview()
     {
+        UpdateCustomHeaderTile();
         if (_customHeaderPreview is not { } preview) return;
+        var path = AppearanceAssets.CustomHeaderPath;
         try
         {
-            var path = AppearanceAssets.CustomHeaderPath;
             if (!File.Exists(path)) return;
             var bytes = await File.ReadAllBytesAsync(path);
             using var stream = new MemoryStream(bytes).AsRandomAccessStream();
@@ -146,12 +159,6 @@ public sealed partial class SettingsPageView
     private void HeaderImageGallery_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_updatingAppearance || HeaderImageGallery.SelectedItem is not GridViewItem { Tag: string id }) return;
-        if (id == "custom" && !File.Exists(AppearanceAssets.CustomHeaderPath))
-        {
-            SetAppearance(_selectedAppearance);
-            HeaderImageBrowseRequested?.Invoke(this, EventArgs.Empty);
-            return;
-        }
         _selectedAppearance = _selectedAppearance with { HeaderImage = id };
         HeaderImageSummary.Text = HeaderImageName(id);
         AppearancePicker_SelectionChanged(sender, e);

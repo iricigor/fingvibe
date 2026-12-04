@@ -152,7 +152,8 @@ public sealed partial class MainWindow
         SetAppearanceBrush(resources, "ControlFillColorDefaultBrush", palette.Control);
         SetAppearanceBrush(resources, "ControlFillColorSecondaryBrush", palette.Hover);
         SetAppearanceBrush(resources, "ControlFillColorTertiaryBrush", palette.Pressed);
-        RootGrid.RequestedTheme = palette.IsDark ? ElementTheme.Dark : ElementTheme.Light;
+        // System backdrops take light/dark from the window's root content, so the theme belongs on AppearanceRoot.
+        AppearanceRoot.RequestedTheme = RootGrid.RequestedTheme = palette.IsDark ? ElementTheme.Dark : ElementTheme.Light;
         var availableFont = AppearanceAssets.IsFontAvailable(_appearance.Font);
         AppearanceRoot.FontFamily = availableFont && _appearance.Font != "Default"
             ? new FontFamily(_appearance.Font)
@@ -272,6 +273,8 @@ public sealed partial class MainWindow
                     new MicaBackdrop { Kind = MicaKind.BaseAlt },
                 WindowBackdrop.Acrylic when DesktopAcrylicController.IsSupported() =>
                     new DesktopAcrylicBackdrop(),
+                WindowBackdrop.ThinAcrylic when DesktopAcrylicController.IsSupported() =>
+                    new ThinAcrylicBackdrop(),
                 _ => null
             };
             return SystemBackdrop is not null;

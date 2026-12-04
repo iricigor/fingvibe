@@ -260,11 +260,13 @@ public sealed partial class SettingsPageView : UserControl
             ThemePicker.SelectedIndex = AppearanceChoices.Colors.ToList().FindIndex(
                 choice => choice.Id == AppearanceChoices.ColorId(appearance));
             ColorGallery.SelectedIndex = ThemePicker.SelectedIndex;
-            BackdropPicker.SelectedIndex = (int)appearance.Backdrop;
+            BackdropPicker.SelectedItem = BackdropPicker.Items.OfType<ComboBoxItem>()
+                .First(item => (WindowBackdrop)item.Tag == appearance.Backdrop);
             FontPicker.SelectedItem = FontPicker.Items.OfType<ComboBoxItem>()
                 .First(item => (string)item.Tag == (AppearanceAssets.IsFontAvailable(appearance.Font) ? appearance.Font : "Default"));
             HeaderImageGallery.SelectedIndex = AppearanceChoices.HeaderImages.ToList().IndexOf(appearance.HeaderImage);
             HeaderImageSummary.Text = HeaderImageName(appearance.HeaderImage);
+            UpdateCustomHeaderTile();
             CustomColorPicker.Color = ToColor(appearance.CustomColor);
             RefreshColorPreviews();
         }
@@ -288,8 +290,8 @@ public sealed partial class SettingsPageView : UserControl
     private void AppearancePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_updatingAppearance) return;
-        if (BackdropPicker.SelectedIndex >= 0)
-            _selectedAppearance = _selectedAppearance with { Backdrop = (WindowBackdrop)BackdropPicker.SelectedIndex };
+        if (BackdropPicker.SelectedItem is ComboBoxItem { Tag: WindowBackdrop backdrop })
+            _selectedAppearance = _selectedAppearance with { Backdrop = backdrop };
         if (ReferenceEquals(sender, FontPicker) && FontPicker.SelectedItem is ComboBoxItem { Tag: string font })
             _selectedAppearance = _selectedAppearance with { Font = font };
         UpdateAppearanceStatus();

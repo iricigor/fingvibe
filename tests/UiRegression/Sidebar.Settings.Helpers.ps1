@@ -201,7 +201,7 @@ function Test-SettingsLayout {
         $ribbon.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 250
     }
-    Set-UiReviewAppearanceChoice -Root $root -Picker BackdropPicker -Choice Solid
+    Set-UiReviewAppearanceChoice -Root $root -Picker BackdropPicker -Choice None
     foreach ($style in @("Default", "Yellow gold", "Iris", "Plain white / black", "Slate")) {
         Set-UiReviewAppearanceChoice -Root $root -Picker ModePicker -Choice Light
         Set-UiReviewAppearanceChoice -Root $root -Picker ThemePicker -Choice $style
@@ -222,7 +222,7 @@ function Test-SettingsLayout {
     foreach ($theme in $UiReviewAppearanceThemes) {
         Set-UiReviewTheme -Root $root -Theme $theme
         $mode = if ($theme -match 'Dark|OLED') { "Dark" } else { "Light" }
-        if ((Find-SidebarElement AutomationId AppearanceSummary).Current.Name -notlike "$mode mode*Solid backdrop*") {
+        if ((Find-SidebarElement AutomationId AppearanceSummary).Current.Name -notlike "$mode mode*No backdrop*") {
             throw "Appearance summary must reflect the selected mode and backdrop."
         }
         Show-SettingsSection DevicesSettingsHeading

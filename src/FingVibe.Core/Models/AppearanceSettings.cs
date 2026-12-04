@@ -5,7 +5,9 @@ public enum WindowBackdrop
     Solid,
     Mica,
     MicaAlt,
-    Acrylic
+    Acrylic,
+    // Appended so previously saved numeric values keep their meaning.
+    ThinAcrylic
 }
 
 public enum ThemeVariant

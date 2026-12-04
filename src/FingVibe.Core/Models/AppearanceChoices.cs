@@ -25,7 +25,8 @@ public static class AppearanceChoices
     public static IReadOnlyList<string> HeaderImages { get; } =
         ["architecture", "nodes", "circuits", "none", "custom"];
     public static IReadOnlyList<string> Fonts { get; } =
-        ["Default", "Segoe UI", "Arial", "Calibri", "Verdana"];
+        ["Default", "Segoe UI", "Segoe UI Variable", "Arial", "Bahnschrift", "Calibri", "Candara", "Century Gothic",
+         "Corbel", "Georgia", "Lucida Sans Unicode", "Tahoma", "Trebuchet MS", "Verdana"];
 
     public static string ColorId(AppearanceSettings settings) => settings.ColorPreset ?? settings.Theme switch
     {

@@ -8,8 +8,8 @@ public sealed class SettingsPresentationTests
 {
     [Theory]
     [InlineData(ThemeVariant.WarmLight, WindowBackdrop.MicaAlt, "Light mode", "Warm theme", "Mica Alt backdrop")]
-    [InlineData(ThemeVariant.OledDark, WindowBackdrop.Solid, "Dark mode", "True Black (OLED) theme", "Solid backdrop")]
-    [InlineData(ThemeVariant.ColorfulDark, WindowBackdrop.Acrylic, "Dark mode", "Colorful theme", "Acrylic backdrop")]
+    [InlineData(ThemeVariant.OledDark, WindowBackdrop.Solid, "Dark mode", "True Black (OLED) theme", "No backdrop")]
+    [InlineData(ThemeVariant.ColorfulDark, WindowBackdrop.ThinAcrylic, "Dark mode", "Colorful theme", "Thin Acrylic backdrop")]
     public void AppearanceSummary_ReflectsSelectionAndMaterialLimits(
         ThemeVariant theme, WindowBackdrop backdrop, string modeText, string themeText, string backdropText)
     {

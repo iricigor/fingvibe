@@ -46,7 +46,7 @@ finally {
     }
 }
 Set-SidebarAppearance ThemePicker "Standard Dark"
-foreach ($backdrop in @("Mica", "Mica Alt", "Acrylic", "Solid")) {
+foreach ($backdrop in @("Mica", "Mica Alt", "Acrylic", "Thin Acrylic", "None")) {
     Set-SidebarAppearance BackdropPicker $backdrop
     Save-SidebarAppearance "sidebar-$backdrop"
 }
