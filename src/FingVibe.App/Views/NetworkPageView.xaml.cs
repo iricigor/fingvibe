@@ -114,7 +114,7 @@ public sealed partial class NetworkPageView : UserControl
         NetworkMonitorDots.Apply(SummaryStateDot, view.Kind);
         SummaryStateText.Text = view.Title;
         SummaryDetailText.Text = view.Kind == NetworkMonitorIndicatorKind.Off
-            ? "Background health checks are not running, so no current health is shown. Run diagnostics on the Network health page to check now."
+            ? "Background checks are off. Run diagnostics to check now."
             : view.Detail;
         SummaryLastCheckText.Text = view.LastCheck;
         SummaryLastCheckText.Visibility = view.Kind == NetworkMonitorIndicatorKind.Off && view.Rows.Count == 0

@@ -539,7 +539,7 @@
     }
     foreach ($networkLink in @(
         @{ Id = "OpenNetworkHealthButton"; Text = "Open network health" },
-        @{ Id = "OpenNetworkActivityButton"; Text = "View activity" },
+        @{ Id = "OpenNetworkActivityButton"; Text = "View network activity" },
         @{ Id = "OpenServiceStatusButton"; Text = "Open service status" }
     )) {
         $linkNode = $networkLinkDocument.SelectSingleNode("//*[@*[local-name()='Name']='$($networkLink.Id)']")

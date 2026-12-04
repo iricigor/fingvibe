@@ -155,7 +155,7 @@
                                 <TextBlock x:Name="SummaryStateText" Grid.Column="1" Text="Monitoring off" FontWeight="SemiBold" TextWrapping="Wrap"
                                            AutomationProperties.AutomationId="NetworkHealthSummaryState" />
                             </Grid>
-                            <TextBlock x:Name="SummaryDetailText" AutomationProperties.AutomationId="NetworkHealthSummaryDetail" Text="Background health checks are not running, so no current health is shown. Run diagnostics on the Network health page to check now."
+                            <TextBlock x:Name="SummaryDetailText" AutomationProperties.AutomationId="NetworkHealthSummaryDetail" Text="Background checks are off. Run diagnostics to check now."
                                        TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock x:Name="SummaryLastCheckText" Visibility="Collapsed" TextWrapping="Wrap"
                                        AutomationProperties.AutomationId="NetworkHealthSummaryLastCheck" />
@@ -169,7 +169,7 @@
                                        AutomationProperties.AutomationId="NetworkHealthSummaryIncidentStorage" />
                         </StackPanel>
                         <HyperlinkButton x:Name="OpenNetworkHealthButton" Grid.Row="2"
-                                         HorizontalAlignment="Left" Padding="0,4"
+                                         HorizontalAlignment="Center" Padding="0,4"
                                          Click="OpenNetworkHealthButton_Click"
                                          AutomationProperties.AutomationId="OpenNetworkHealthButton"
                                          AutomationProperties.Name="Open network health">
@@ -199,14 +199,17 @@
                             </Border>
                             <TextBlock Grid.Column="1" Text="Activity" Style="{StaticResource NetworkSectionTitleStyle}" />
                         </Grid>
-                        <TextBlock Grid.Row="1" Text="Explore device activity over time, by room, device type and usage." TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel Grid.Row="1" Spacing="4">
+                            <TextBlock Text="Device activity over time" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="By room, device type and usage." TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
                         <HyperlinkButton x:Name="OpenNetworkActivityButton" Grid.Row="2" Click="OpenActivityButton_Click"
                                          AutomationProperties.AutomationId="OpenNetworkActivityButton"
-                                         AutomationProperties.Name="View activity"
-                                         HorizontalAlignment="Left" Padding="0,4">
+                                         AutomationProperties.Name="View network activity"
+                                         HorizontalAlignment="Center" Padding="0,4">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="View activity" />
+                                <TextBlock Text="View network activity" />
                                 <FontIcon Style="{StaticResource NetworkSectionLinkChevronStyle}" />
                             </StackPanel>
                         </HyperlinkButton>
@@ -251,7 +254,7 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                         <HyperlinkButton x:Name="OpenServiceStatusButton" Grid.Row="2"
-                                         HorizontalAlignment="Left" Padding="0,4" Click="OpenServiceStatusButton_Click"
+                                         HorizontalAlignment="Center" Padding="0,4" Click="OpenServiceStatusButton_Click"
                                          AutomationProperties.AutomationId="OpenServiceStatusButton"
                                          AutomationProperties.Name="Open service status">
                             <StackPanel Orientation="Horizontal" Spacing="6">

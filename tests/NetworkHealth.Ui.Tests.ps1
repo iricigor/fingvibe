@@ -224,10 +224,10 @@ function Open-ServiceStatusFromNetwork([switch] $ViaBack) {
 function Test-ServiceStatusPage([string] $ScreenshotName) {
     Select-Page Network
     # The section cards follow the identity card, so a short window must scroll them into view first.
-    Show-Controls @("Open network health", "View activity", "Open service status") "NetworkPage"
+    Show-Controls @("Open network health", "View network activity", "Open service status") "NetworkPage"
     $open = Find-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
     $openHealth = (Find-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
-    $openActivity = (Find-Control "View activity" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
+    $openActivity = (Find-Control "View network activity" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
     if ($open.Current.IsOffscreen -or -not ($openHealth.Left -lt $openActivity.Left -and $openActivity.Left -lt $open.Current.BoundingRectangle.Left)) {
         throw "Network must show Health, Activity and Service status section cards side by side in sidebar order."
     }
