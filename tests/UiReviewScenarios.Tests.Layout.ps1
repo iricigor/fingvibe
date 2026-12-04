@@ -498,7 +498,7 @@
     foreach ($page in @(
         @{ Path = "Views\OverviewPageView.xaml"; Headings = @("Network", "Network setup") },
         @{ Path = "Views\NetworkPageView.xaml"; Headings = @("Connection details") },
-        @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity") },
+        @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity", "Interval evidence") },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("Rooms", "People") },
         @{ Path = "Views\PersonDetailsPageView.xaml"; Headings = @("Equipment activity") },
         @{ Path = "Views\RoomDetailsPageView.xaml"; Headings = @("Assigned devices") }

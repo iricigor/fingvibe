@@ -19,84 +19,100 @@
             <TextBlock Grid.Column="2" Text="Activity" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer Grid.Row="1" AutomationProperties.AutomationId="NetworkActivityPage">
-            <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                <StackPanel Spacing="12">
-                    <Border Style="{StaticResource CardHeadingBandStyle}">
-                        <Grid Style="{StaticResource CardHeadingRowStyle}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9D2;" Style="{StaticResource CardHeadingIconStyle}" />
-                            <TextBlock Grid.Column="1" Text="Device activity" Style="{StaticResource CardHeadingTextStyle}" />
-                        </Grid>
-                    </Border>
-                    <Grid ColumnSpacing="16" RowSpacing="12" SizeChanged="ActivityFields_SizeChanged">
+            <Grid x:Name="NetworkActivityLayout" ColumnSpacing="16" RowSpacing="16" SizeChanged="ActivityLayout_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource ScannerSummaryCardStyle}">
+                    <StackPanel Spacing="12">
+                        <Border Style="{StaticResource CardHeadingBandStyle}">
+                            <Grid Style="{StaticResource CardHeadingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE9D2;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Device activity" Style="{StaticResource CardHeadingTextStyle}" />
+                                <Button x:Name="NetworkActivityRefresh" Grid.Column="2" Content="Refresh activity"
+                                        Click="ActivityRefresh_Click" VerticalAlignment="Center"
+                                        AutomationProperties.AutomationId="NetworkActivityRefresh" />
+                            </Grid>
+                        </Border>
                         <TextBlock Text="Distinct devices seen per interval, not simultaneous-online counts."
                                    TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <ComboBox x:Name="NetworkActivityPeriod" HorizontalAlignment="Stretch" VerticalAlignment="Top"
-                                  AutomationProperties.AutomationId="NetworkActivityPeriod" AutomationProperties.Name="Network activity period"
-                                  SelectedIndex="0" SelectionChanged="ActivitySelection_Changed">
-                            <ComboBoxItem Content="Last 7 days" />
-                            <ComboBoxItem Content="Last 30 days" />
-                            <ComboBoxItem Content="30 days by weekday" />
-                        </ComboBox>
-                    </Grid>
-                    <TextBlock x:Name="NetworkActivityWindow" Text="Activity is not loaded." TextWrapping="Wrap"
-                               AutomationProperties.AutomationId="NetworkActivityWindow" />
-                    <TextBlock Text="Filters use current room, effective device type and usage category, not historical assignments."
-                               TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <Grid ColumnSpacing="12" RowSpacing="12" SizeChanged="ActivityFields_SizeChanged">
-                        <ComboBox x:Name="NetworkActivityRoom" Header="Room" HorizontalAlignment="Stretch"
-                                  AutomationProperties.AutomationId="NetworkActivityRoom" AutomationProperties.Name="Activity room"
-                                  SelectionChanged="ActivitySelection_Changed" />
-                        <ComboBox x:Name="NetworkActivityType" Header="Device type" HorizontalAlignment="Stretch"
-                                  AutomationProperties.AutomationId="NetworkActivityType" AutomationProperties.Name="Activity device type"
-                                  SelectionChanged="ActivitySelection_Changed" />
-                        <ComboBox x:Name="NetworkActivityCategory" Header="Usage category" HorizontalAlignment="Stretch"
-                                  AutomationProperties.AutomationId="NetworkActivityCategory" AutomationProperties.Name="Activity usage category"
-                                  SelectionChanged="ActivitySelection_Changed" />
-                    </Grid>
-                    <StackPanel Spacing="4" MaxWidth="340" HorizontalAlignment="Left">
-                        <TextBlock x:Name="NetworkActivityHoursLabel" Text="Group hours: 1 hour per cell" TextWrapping="Wrap" FontWeight="SemiBold" />
-                        <Slider x:Name="NetworkActivityHours" Minimum="1" Maximum="4" Value="1" StepFrequency="1"
-                                TickFrequency="1" TickPlacement="BottomRight" SnapsTo="Ticks" MinWidth="200"
-                                HorizontalAlignment="Stretch" ValueChanged="ActivityHours_Changed"
-                                AutomationProperties.AutomationId="NetworkActivityHours" AutomationProperties.Name="Network activity group hours" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="1 h" FontSize="12" />
-                            <TextBlock Text="2 h" FontSize="12" Grid.Column="1" HorizontalAlignment="Center" />
-                            <TextBlock Text="3 h" FontSize="12" Grid.Column="2" HorizontalAlignment="Center" />
-                            <TextBlock Text="4 h" FontSize="12" Grid.Column="3" HorizontalAlignment="Right" />
+                        <Grid x:Name="NetworkActivityToolbar" ColumnSpacing="12" RowSpacing="12" SizeChanged="ActivityFields_SizeChanged">
+                            <ComboBox x:Name="NetworkActivityPeriod" Header="Period" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                                      AutomationProperties.AutomationId="NetworkActivityPeriod" AutomationProperties.Name="Network activity period"
+                                      SelectedIndex="0" SelectionChanged="ActivitySelection_Changed">
+                                <ComboBoxItem Content="Last 7 days" />
+                                <ComboBoxItem Content="Last 30 days" />
+                                <ComboBoxItem Content="30 days by weekday" />
+                            </ComboBox>
+                            <ComboBox x:Name="NetworkActivityRoom" Header="Room" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                                      AutomationProperties.AutomationId="NetworkActivityRoom" AutomationProperties.Name="Activity room"
+                                      SelectionChanged="ActivitySelection_Changed" />
+                            <ComboBox x:Name="NetworkActivityType" Header="Device type" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                                      AutomationProperties.AutomationId="NetworkActivityType" AutomationProperties.Name="Activity device type"
+                                      SelectionChanged="ActivitySelection_Changed" />
+                            <ComboBox x:Name="NetworkActivityCategory" Header="Usage category" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                                      AutomationProperties.AutomationId="NetworkActivityCategory" AutomationProperties.Name="Activity usage category"
+                                      SelectionChanged="ActivitySelection_Changed" />
+                            <StackPanel Spacing="0" VerticalAlignment="Top">
+                                <TextBlock x:Name="NetworkActivityHoursLabel" Text="Hours per cell: 1" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                <Slider x:Name="NetworkActivityHours" Minimum="1" Maximum="4" Value="1" StepFrequency="1"
+                                        TickFrequency="1" TickPlacement="BottomRight" SnapsTo="Ticks" MinWidth="120"
+                                        HorizontalAlignment="Stretch" ValueChanged="ActivityHours_Changed"
+                                        AutomationProperties.AutomationId="NetworkActivityHours" AutomationProperties.Name="Network activity group hours" />
+                            </StackPanel>
                         </Grid>
+                        <TextBlock Text="Filters use current room, effective device type and usage category, not historical assignments."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="NetworkActivityWindow" Text="Activity is not loaded." TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   AutomationProperties.AutomationId="NetworkActivityWindow" />
+                        <TextBlock x:Name="NetworkActivityStatus" Text="Activity is not loaded." TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="NetworkActivityStatus" />
+                        <ProgressBar x:Name="NetworkActivityLoading" IsIndeterminate="False" Visibility="Collapsed"
+                                     AutomationProperties.Name="Loading network activity" />
+                        <InfoBar x:Name="NetworkActivityError" IsOpen="False" IsClosable="False" Severity="Error"
+                                 Title="Activity could not be loaded" AutomationProperties.AutomationId="NetworkActivityError" />
+                        <ScrollViewer x:Name="NetworkActivityScroll" MaxHeight="560" HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled"
+                                      AutomationProperties.AutomationId="NetworkActivityScroll" AutomationProperties.Name="Network activity grid">
+                            <Grid x:Name="NetworkActivityGrid" RowSpacing="4" ColumnSpacing="4" TabFocusNavigation="Once" />
+                        </ScrollViewer>
+                        <TextBlock x:Name="NetworkActivityLegend" Text="Counts are unavailable until evidence is loaded."
+                                   TextWrapping="Wrap" FontSize="12" AutomationProperties.AutomationId="NetworkActivityLegend" />
+                        <Expander Header="How to read this grid" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                            <TextBlock TextWrapping="Wrap" Text="Daily counts union logical devices across scans; addresses and private-MAC associations do not add extra devices. Weekday values average exact daily counts, including known zero, and exclude unknown or incomplete counts. A small trailing ? beside an average marks excluded unknown or partial dates. N+ means at least N, including 0+, never exact zero. Cell details expose the exact numerator and denominator. Green strength is recalculated for this filtered grid; a quiet grey cell with a muted 0 is known zero, such as night or off hours, and a muted ? on a darker grey cell means the count is unavailable. Today contains only evidence collected so far. Skipped DST hours are not applicable (-); repeated hours share a cell. Use arrow keys and Home/End within the grid; focus or Enter shows details in Interval evidence. Scroll horizontally at narrow widths." />
+                        </Expander>
                     </StackPanel>
-                    <TextBlock x:Name="NetworkActivityStatus" Text="Activity is not loaded." TextWrapping="Wrap"
-                               AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="NetworkActivityStatus" />
-                    <ProgressBar x:Name="NetworkActivityLoading" IsIndeterminate="False" Visibility="Collapsed"
-                                 AutomationProperties.Name="Loading network activity" />
-                    <InfoBar x:Name="NetworkActivityError" IsOpen="False" IsClosable="False" Severity="Error"
-                             Title="Activity could not be loaded" AutomationProperties.AutomationId="NetworkActivityError" />
-                    <Button x:Name="NetworkActivityRefresh" Content="Refresh activity" Click="ActivityRefresh_Click"
-                            AutomationProperties.AutomationId="NetworkActivityRefresh" />
-                    <ScrollViewer x:Name="NetworkActivityScroll" MaxHeight="560" HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled"
-                                  AutomationProperties.AutomationId="NetworkActivityScroll" AutomationProperties.Name="Network activity grid">
-                        <Grid x:Name="NetworkActivityGrid" RowSpacing="4" ColumnSpacing="4" TabFocusNavigation="Once" />
-                    </ScrollViewer>
-                    <TextBlock x:Name="NetworkActivityLegend" Text="Counts are unavailable until evidence is loaded."
-                               TextWrapping="Wrap" FontSize="12" AutomationProperties.AutomationId="NetworkActivityLegend" />
-                    <TextBlock x:Name="NetworkActivityDetail" Text="Select a cell to show its scan evidence."
-                               TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"
-                               AutomationProperties.AutomationId="NetworkActivityDetail" />
-                    <Expander Header="How to read this grid" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                        <TextBlock TextWrapping="Wrap" Text="Daily counts union logical devices across scans; addresses and private-MAC associations do not add extra devices. Weekday values average exact daily counts, including known zero, and exclude unknown or incomplete counts. A small trailing ? beside an average marks excluded unknown or partial dates. N+ means at least N, including 0+, never exact zero. Cell details expose the exact numerator and denominator. Green strength is recalculated for this filtered grid; slate with 0 is known zero and a muted ? means the count is unavailable. Today contains only evidence collected so far. Skipped DST hours are not applicable (-); repeated hours share a cell. Use arrow keys and Home/End within the grid; focus or Enter shows details. Scroll horizontally at narrow widths." />
-                    </Expander>
-                </StackPanel>
-            </Border>
+                </Border>
+                <Border x:Name="NetworkActivityInspector" Grid.Row="1" Style="{StaticResource ScannerSummaryCardStyle}" VerticalAlignment="Top">
+                    <StackPanel Spacing="12">
+                        <Border Style="{StaticResource CardHeadingBandStyle}">
+                            <Grid Style="{StaticResource CardHeadingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE823;" Style="{StaticResource CardHeadingIconStyle}" />
+                                <TextBlock Grid.Column="1" Text="Interval evidence" Style="{StaticResource CardHeadingTextStyle}" />
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="NetworkActivityDetail" Text="Select a cell to show its scan evidence."
+                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="NetworkActivityDetail" />
+                        <TextBlock Text="An interval count is the union of devices seen across its scans, not their sum."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </UserControl>

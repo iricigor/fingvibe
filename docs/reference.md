@@ -754,7 +754,11 @@ landing card. Back from each returns to Network, focusing its card (Service
 status does so even when opened from its Tools shortcut), while Room map
 preserves its origin.
 
-The dedicated **Activity** page owns the **Device activity** grid. The 7-day,
+The dedicated **Activity** page owns the **Device activity** grid. Period, room,
+type, category and hours-per-cell controls share one toolbar row that wraps as
+width requires, with Refresh in the card heading. Selecting or focusing a cell
+fills the **Interval evidence** inspector, which sits beside the grid in wide
+windows and below it otherwise. The 7-day,
 30-day and weekday modes use the same local
 calendar, 1-4 hour grouping, keyboard navigation and scrollable grid as Device
 Activity. Daily values count the union of distinct logical devices across scans,
@@ -770,7 +774,10 @@ scans, network/period/filter changes, returning to the page and local date/timez
 rollover refresh the evidence. No historical assignment reconstruction is used.
 
 Green intensity and its numeric legend rescale to the current filtered grid.
-Slate with `0` is known zero; a muted `?` means the count is unavailable. A small
+Known zero, common at night or during off hours, uses a quiet near-background
+grey with a muted but legible `0` so positive counts stand out; Equipment
+activity's count grid shares this treatment. A muted `?` on a darker grey means
+the count is unavailable. A small
 trailing `?` beside a weekday average marks excluded unknown or partial dates. `N+` means
 **at least N**, including `0+`, and incomplete daily counts never enter an exact
 weekday mean. Imported-only or ambiguous contributors are disclosed rather than
