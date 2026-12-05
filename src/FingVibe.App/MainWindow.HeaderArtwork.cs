@@ -21,25 +21,14 @@ public sealed partial class MainWindow
     private CompositionColorGradientStop? _headerArtworkFadeStart;
     private CompositionColorGradientStop? _headerArtworkFadeEnd;
     private LoadedImageSurface? _headerArtworkSurface;
+    private string? _loadedHeaderImage;
+    private bool _headerImageReady;
 
     private void InitializeHeaderArtwork()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Assets", "Header", "NetworkArchitecture.png");
-        if (!File.Exists(path))
-        {
-            HeaderArtworkHost.Visibility = Visibility.Collapsed;
-            return;
-        }
-
         try
         {
             var compositor = ElementCompositionPreview.GetElementVisual(HeaderArtworkHost).Compositor;
-            // Decoding is asynchronous, so the file stays open until the surface reports completion.
-            var stream = File.OpenRead(path).AsRandomAccessStream();
-            _headerArtworkSurface = LoadedImageSurface.StartLoadFromStream(stream);
-            _headerArtworkSurface.LoadCompleted += (_, _) => stream.Dispose();
-            var image = compositor.CreateSurfaceBrush(_headerArtworkSurface);
-            image.Stretch = CompositionStretch.Fill;
 
             // The mask fades the artwork where the window edge cuts it off.
             _headerArtworkMask = compositor.CreateLinearGradientBrush();
@@ -52,7 +41,7 @@ public sealed partial class MainWindow
             _headerArtworkMask.ColorStops.Add(_headerArtworkFadeEnd);
 
             var masked = compositor.CreateMaskBrush();
-            masked.Source = image;
+            masked.Source = compositor.CreateSurfaceBrush();
             masked.Mask = _headerArtworkMask;
             _headerArtwork = compositor.CreateSpriteVisual();
             _headerArtwork.Brush = masked;
@@ -65,6 +54,8 @@ public sealed partial class MainWindow
         {
             // Decoration is optional; the shell stays fully usable without it.
             Debug.WriteLine(exception);
+            _headerImageError = "Header artwork is unavailable. Try selecting an image again.";
+            UpdateAppearanceAssetStatus();
             HeaderArtworkHost.Visibility = Visibility.Collapsed;
             return;
         }
@@ -74,6 +65,7 @@ public sealed partial class MainWindow
         Closed += (_, _) =>
         {
             _headerArtworkSurface?.Dispose();
+            _headerArtworkMask?.Dispose();
             _headerArtwork?.Dispose();
         };
         UpdateHeaderArtwork();
@@ -85,10 +77,13 @@ public sealed partial class MainWindow
         {
             return;
         }
+        if (_loadedHeaderImage != _appearance.HeaderImage)
+            LoadHeaderArtwork();
 
         var left = AppIdentityRow.ActualWidth + HeaderArtworkGap;
         var available = RootGrid.ActualWidth - left;
-        var visible = !_accessibilitySettings.HighContrast && RootGrid.ActualWidth >= HeaderArtworkMinimumWindowWidth
+        var visible = _headerImageReady && _appearance.HeaderImage != "none"
+            && !_accessibilitySettings.HighContrast && RootGrid.ActualWidth >= HeaderArtworkMinimumWindowWidth
             && available > HeaderArtworkEdgeFade;
         HeaderArtworkHost.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         if (!visible)
@@ -102,6 +97,56 @@ public sealed partial class MainWindow
         _headerArtworkFadeStart.Offset = Math.Max(0, edge - HeaderArtworkEdgeFade / HeaderArtworkWidth);
         _headerArtworkFadeEnd.Offset = edge;
         _headerArtworkFadeEnd.Color = edge < 1 ? Colors.Transparent : Colors.White;
-        _headerArtwork.Opacity = AppearancePalette.For(_appearance.Theme).IsDark ? 0.32f : 0.6f;
+        _headerArtwork.Opacity = AppearancePalette.For(_appearance).IsDark ? 0.32f : 0.6f;
+    }
+
+    private void LoadHeaderArtwork()
+    {
+        _loadedHeaderImage = _appearance.HeaderImage;
+        _headerImageReady = false;
+        _headerImageError = null;
+        _headerArtworkSurface?.Dispose();
+        _headerArtworkSurface = null;
+        if (_appearance.HeaderImage == "none")
+        {
+            UpdateAppearanceAssetStatus();
+            return;
+        }
+        try
+        {
+            var path = AppearanceAssets.HeaderPath(_appearance.HeaderImage);
+            if (new FileInfo(path).Length > 10 * 1024 * 1024)
+                throw new InvalidDataException("The saved image exceeds 10 MB.");
+            // Own the compressed bytes so a new custom file can replace the old one during decoding.
+            var stream = new MemoryStream(File.ReadAllBytes(path)).AsRandomAccessStream();
+            LoadedImageSurface surface;
+            try { surface = LoadedImageSurface.StartLoadFromStream(stream); }
+            catch { stream.Dispose(); throw; }
+            _headerArtworkSurface = surface;
+            surface.LoadCompleted += (_, result) =>
+            {
+                stream.Dispose();
+                if (_appearanceClosed || _headerArtworkSurface != surface) return;
+                _headerImageReady = result.Status == LoadedImageSourceLoadStatus.Success;
+                _headerImageError = _headerImageReady ? null : "The header image could not be decoded. Browse for another PNG or JPEG.";
+                UpdateAppearanceAssetStatus();
+                UpdateHeaderArtwork();
+            };
+            var compositor = _headerArtwork!.Compositor;
+            var image = compositor.CreateSurfaceBrush(surface);
+            // Fill the header band and crop overflow so custom photos neither stretch nor shrink to a tile.
+            image.Stretch = CompositionStretch.UniformToFill;
+            var masked = (CompositionMaskBrush)_headerArtwork.Brush;
+            var previous = masked.Source;
+            masked.Source = image;
+            previous?.Dispose();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+                                        or InvalidDataException or ArgumentException or InvalidOperationException
+                                        or System.Runtime.InteropServices.COMException)
+        {
+            _headerImageError = $"Header image unavailable. Choose another image or None. {exception.Message}";
+        }
+        UpdateAppearanceAssetStatus();
     }
 }

@@ -1,0 +1,33 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 782,
+  "category": "validation",
+  "changedBehavior": "Settings > Appearance replaces the Mode/Theme/Window backdrop dropdowns with Files-style Theme, Backdrop, Background color, Header image and Font rows. Background color adds a wrapping preview gallery with pastel presets, Plain white/black and a custom color picker, chosen independently of Light/Dark mode. Header image switches the existing top-right artwork between Network architecture, two new presets, None and a validated imported PNG/JPEG. Font applies an installed curated text family while preserving icon and code fonts. Legacy saved themes keep their exact palettes, and Windows high contrast still overrides colors, materials and artwork.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-sidebar-preferences-scheduling",
+    "native-devices-presentation",
+    "native-details-usage",
+    "native-tools-utilities",
+    "native-tools-sql-speed"
+  ],
+  "expectedAssertions": [
+    "Existing appearance.json files with only backdrop and theme load unchanged and render their previous palettes.",
+    "Color, custom RGB, header image and font round-trip independently; invalid optional fields default without discarding valid ones.",
+    "Every preset and extreme custom color keeps primary text at 7:1 contrast or better in Light and Dark.",
+    "Light-mode colored page and card surfaces have recognizable tint and distinguish similar hue families; previews include a color stripe. Default, Plain and legacy palettes are unchanged, and Plain labels follow Light/Dark without changing the saved preset.",
+    "Switching Light/Dark from Settings or the title bar keeps the selected color, backdrop, image and font.",
+    "Appearance rows stack vertically in Settings, and the color gallery and dropdown stay synchronized.",
+    "The Header image dropdown mirrors gallery selection and imports, and selecting it updates the gallery and saved image choice.",
+    "Custom color/image corner buttons open their editor or Browse without selecting the tile; cancelling preserves the choice, and the tile body reuses the saved custom value.",
+    "Sidebar and identity-row backgrounds still match for each reviewed appearance, and device rows remain readable.",
+    "The title bar, sidebar and identity row share the solid window color; switching Blue/Rose tints the title, sidebar and content for every backdrop.",
+    "Image Browse cancellation and invalid imports preserve the previous image; PNG/JPEG imports and the chosen font survive restart in an isolated store.",
+    "Settings and revisited Speed test checks scroll each target into its viewport and page-header focus checks ignore same-named controls on hidden pages."
+  ]
+}

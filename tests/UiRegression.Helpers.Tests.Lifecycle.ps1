@@ -145,6 +145,11 @@ try {
         }, $true)
         foreach ($width in @(480, 640)) { Invoke-Expression $scaledCapture.Extent.Text }
         Assert-Regression (($state.MinimumWidths -join ',') -eq '640,640,480,640') 'The actual scaled Settings captures must forward their intentional width without changing ordinary capture defaults.'
+        Save-SidebarAppearance 'settings-mode-Plain white / black'
+        $lastCapture = Get-Content -LiteralPath (Join-Path $directory 'phases.jsonl') |
+            Select-Object -Last 1 | ConvertFrom-Json
+        Assert-Regression ($lastCapture.phase -eq 'capture/settings-mode-Plain white - black.png' -and
+            $lastCapture.succeeded) 'Display labels must remain a single safe capture filename, not create nonexistent subdirectories.'
     }
 }
 finally {

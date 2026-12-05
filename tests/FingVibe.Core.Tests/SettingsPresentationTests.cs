@@ -8,8 +8,8 @@ public sealed class SettingsPresentationTests
 {
     [Theory]
     [InlineData(ThemeVariant.WarmLight, WindowBackdrop.MicaAlt, "Light mode", "Warm theme", "Mica Alt backdrop")]
-    [InlineData(ThemeVariant.OledDark, WindowBackdrop.Solid, "Dark mode", "True Black (OLED) theme", "Solid backdrop")]
-    [InlineData(ThemeVariant.ColorfulDark, WindowBackdrop.Acrylic, "Dark mode", "Colorful theme", "Acrylic backdrop")]
+    [InlineData(ThemeVariant.OledDark, WindowBackdrop.Solid, "Dark mode", "True Black (OLED) theme", "No backdrop")]
+    [InlineData(ThemeVariant.ColorfulDark, WindowBackdrop.ThinAcrylic, "Dark mode", "Colorful theme", "Thin Acrylic backdrop")]
     public void AppearanceSummary_ReflectsSelectionAndMaterialLimits(
         ThemeVariant theme, WindowBackdrop backdrop, string modeText, string themeText, string backdropText)
     {
@@ -19,6 +19,23 @@ public sealed class SettingsPresentationTests
         Assert.Contains(themeText, summary);
         Assert.Contains(backdropText, summary);
         Assert.EndsWith(material, summary);
+    }
+
+    [Fact]
+    public void PlainColorNameFollowsTheModeWithoutChangingTheSavedPreset()
+    {
+        var settings = new AppearanceSettings(ColorPreset: "plain", Theme: ThemeVariant.StandardLight);
+        var plain = AppearanceChoices.Colors.Single(choice => choice.Id == "plain");
+        Assert.Equal("Plain white", plain.DisplayName(settings.Theme));
+        Assert.Contains("Plain white theme", SettingsPresentation.AppearanceSummary(settings, null));
+        var dark = AppearanceModes.WithMode(settings, dark: true);
+        Assert.Equal("plain", dark.ColorPreset);
+        Assert.Equal("Plain black", plain.DisplayName(dark.Theme));
+        Assert.Contains("Plain black theme", SettingsPresentation.AppearanceSummary(dark, null));
+        var light = AppearanceModes.WithMode(dark, dark: false);
+        Assert.Equal("Plain white", plain.DisplayName(light.Theme));
+        Assert.Equal(settings, light);
+        Assert.Equal("Rose", AppearanceChoices.Colors.Single(choice => choice.Id == "rose").DisplayName(dark.Theme));
     }
 
     [Fact]

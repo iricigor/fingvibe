@@ -157,7 +157,7 @@ function Find-SidebarElement([string] $Property, [string] $Value, [switch] $Opti
 
 function Show-SettingsSection([string] $Id) {
     $section = if ($Id -match '^(Scheduled|ScanInterval|NetworkMonitor)') { "ScheduledScansSection" }
-        elseif ($Id -match '^(Appearance|ModePicker|ThemePicker|BackdropPicker)') { "AppearanceSection" }
+        elseif ($Id -match '^(Appearance|ModePicker|ThemePicker|BackdropPicker|FontPicker|Color|HeaderImage|BrowseHeaderImage|EditCustomColor)') { "AppearanceSection" }
         else { "DevicesSection" }
     Expand-UiReviewSettingsSection -Root $root -Section $section
     $page = Find-SidebarElement AutomationId SettingsPage
@@ -175,14 +175,8 @@ function Show-SettingsSection([string] $Id) {
             $heading.Current.BoundingRectangle.Top -ge $targetTop -and
             $heading.Current.BoundingRectangle.Top -le $targetTop + 80 * $scale) { return }
         if ($percent -eq 50 -and $heading -and -not $heading.Current.IsOffscreen) {
-            $pageBounds = $page.Current.BoundingRectangle
-            $resetCondition = [System.Windows.Automation.PropertyCondition]::new(
-                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "ResetColumnsButton")
-            $reset = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $resetCondition)
-            # A shorter Settings card can reach the scroll limit before the old alignment target.
-            if ($reset -and -not $reset.Current.IsOffscreen -and
-                $heading.Current.BoundingRectangle.Top -ge $pageBounds.Top -and
-                $reset.Current.BoundingRectangle.Bottom -le $pageBounds.Bottom) { return }
+            # A final control can be fully visible without reaching the preferred heading alignment.
+            if (Test-UiRegressionElementWithin $heading $page $root) { return }
         }
     }
     Save-SidebarAppearance "settings-section-failure"
@@ -301,7 +295,8 @@ function Save-SidebarAppearance {
         [switch] $AssertMatchingSolid,
         [ValidateSet(480, 640)][int] $MinimumWidth = 640
     )
-    $path = Join-Path $ScreenshotDirectory "$Name.png"
+    $fileName = $Name -replace '[<>:"/\\|?*\x00-\x1f]', '-'
+    $path = Join-Path $ScreenshotDirectory "$fileName.png"
     Focus-SidebarWindow
     Start-Sleep -Milliseconds 250
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path $path -MinimumWidth $MinimumWidth
@@ -320,6 +315,11 @@ function Save-SidebarAppearance {
         $identityY = [int] (($identityBounds.Top + $identityBounds.Bottom) / 2 - $windowBounds.Top)
         if ($bitmap.GetPixel($x, $y).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
             throw "The sidebar and application identity row background colors must match in '$Name'."
+        }
+        $titleBounds = (Find-SidebarElement AutomationId TitleBarMinimizeButton).Current.BoundingRectangle
+        $titleY = [int]($titleBounds.Bottom - $windowBounds.Top - 2 * $scale)
+        if ($bitmap.GetPixel($x, $titleY).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
+            throw "The title bar must share the sidebar and application identity row background in '$Name'."
         }
     }
     finally { $bitmap.Dispose() }

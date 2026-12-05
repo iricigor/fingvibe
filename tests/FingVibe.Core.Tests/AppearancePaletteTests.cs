@@ -19,6 +19,87 @@ public sealed class AppearancePaletteTests
     }
 
     [Fact]
+    public void For_LegacySettingsKeepTheirExactPalette()
+    {
+        foreach (var theme in Enum.GetValues<ThemeVariant>())
+            Assert.Equal(AppearancePalette.For(theme), AppearancePalette.For(new AppearanceSettings(Theme: theme)));
+    }
+
+    [Fact]
+    public void For_AllPresetAndExtremeCustomSurfacesRetainReadableText()
+    {
+        static double Linear(uint channel)
+        {
+            var value = channel / 255.0;
+            return value <= .04045 ? value / 12.92 : Math.Pow((value + .055) / 1.055, 2.4);
+        }
+        foreach (var dark in new[] { false, true })
+        foreach (var choice in AppearanceChoices.Colors)
+        foreach (var custom in new uint[] { 0, 0xFFFFFF, 0xFF0000, 0x00FF00, 0x0000FF, 0x123456 })
+        {
+            var settings = new AppearanceSettings(Theme: dark ? ThemeVariant.StandardDark : ThemeVariant.StandardLight,
+                ColorPreset: choice.Id, CustomColor: custom);
+            var palette = AppearancePalette.For(settings);
+            Assert.Equal(dark, palette.IsDark);
+            foreach (var rgb in new[] { palette.Page, palette.Header, palette.Card, palette.Control,
+                         palette.Hover, palette.Pressed, palette.AlternateRow })
+            {
+                var luminance = .2126 * Linear((rgb >> 16) & 255) + .7152 * Linear((rgb >> 8) & 255)
+                    + .0722 * Linear(rgb & 255);
+                var contrast = dark ? 1.05 / (luminance + .05) : (luminance + .05) / .05;
+                Assert.True(contrast >= 7, $"{choice.Id} {dark} {custom:X6}: {rgb:X6} contrast {contrast:F2}");
+            }
+        }
+    }
+
+    [Fact]
+    public void LightColoredPresetsRemainRecognizableOnThePageAndContentCards()
+    {
+        foreach (var (id, pageMinimum, cardMinimum) in new[]
+                 { ("blue", 30, 16), ("rose", 22, 12), ("gold", 35, 20), ("iris", 25, 14) })
+        {
+            var palette = AppearancePalette.For(new AppearanceSettings(
+                Theme: ThemeVariant.StandardLight, ColorPreset: id));
+            int Chroma(uint rgb)
+            {
+                var channels = new[] { (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255 };
+                return (int)(channels.Max() - channels.Min());
+            }
+            Assert.True(Chroma(palette.Page) >= pageMinimum, $"{id} page tint is too faint.");
+            Assert.True(Chroma(palette.Card) >= cardMinimum, $"{id} content tint is too faint.");
+        }
+    }
+
+    [Fact]
+    public void SimilarPresetFamiliesHaveDistinctLightPageAndCardColors()
+    {
+        int DistanceSquared(uint first, uint second) => new[] { 0, 8, 16 }.Sum(shift =>
+        {
+            var difference = (int)((first >> shift) & 255) - (int)((second >> shift) & 255);
+            return difference * difference;
+        });
+        foreach (var (first, second) in new[]
+                 { ("blue", "iris"), ("iris", "violet"), ("seafoam", "mint"),
+                     ("mint", "green"), ("slate", "gray"), ("gold", "orange") })
+        {
+            var a = AppearancePalette.For(new AppearanceSettings(ColorPreset: first));
+            var b = AppearancePalette.For(new AppearanceSettings(ColorPreset: second));
+            Assert.True(DistanceSquared(a.Page, b.Page) >= 100, $"{first}/{second} page hues are too similar.");
+            Assert.True(DistanceSquared(a.Card, b.Card) >= 20, $"{first}/{second} content hues are too similar.");
+        }
+    }
+
+    [Fact]
+    public void Plain_IsNearWhiteOrBlackWithoutChangingTheMaterialOrSelection()
+    {
+        var light = new AppearanceSettings(ColorPreset: "plain");
+        Assert.Equal(0xFFFFFFu, AppearancePalette.For(light).Page);
+        Assert.Equal(0u, AppearancePalette.For(AppearanceModes.WithMode(light, true)).Page);
+        Assert.Equal(0xFFFFFFu, AppearancePalette.For(AppearanceModes.WithMode(
+            AppearanceModes.WithMode(light, true), false)).Page);
+    }
+
+    [Fact]
     public void For_AllVariantsHaveDistinctPageAndControlColors()
     {
         var palettes = Enum.GetValues<ThemeVariant>().Select(AppearancePalette.For).ToArray();

@@ -201,12 +201,12 @@ function Test-SettingsLayout {
         $ribbon.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Start-Sleep -Milliseconds 250
     }
-    Set-UiReviewAppearanceChoice -Root $root -Picker BackdropPicker -Choice Solid
-    foreach ($style in @("Standard", "Warm", "Colorful")) {
+    Set-UiReviewAppearanceChoice -Root $root -Picker BackdropPicker -Choice None
+    foreach ($style in @("Default", "Yellow gold", "Iris", "Plain white", "Slate")) {
         Set-UiReviewAppearanceChoice -Root $root -Picker ModePicker -Choice Light
         Set-UiReviewAppearanceChoice -Root $root -Picker ThemePicker -Choice $style
         Set-UiReviewAppearanceChoice -Root $root -Picker ModePicker -Choice Dark
-        $expected = if ($style -eq "Warm") { "True Black (OLED)" } else { $style }
+        $expected = if ($style -eq "Plain white") { "Plain black" } else { $style }
         $picker = Find-SidebarElement AutomationId ThemePicker
         $selection = $picker.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern)
         $actual = $selection.Current.GetSelection()[0].Current.Name
@@ -214,7 +214,21 @@ function Test-SettingsLayout {
         if ($actual -ne $expected) {
             throw "Mode switching did not preserve/map theme '$style' to '$expected'; got '$actual'."
         }
+        if ($style -eq "Plain white") {
+            $gallery = Find-SidebarElement AutomationId ColorGallery
+            $tile = $gallery.FindFirst([System.Windows.Automation.TreeScope]::Children,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::NameProperty, 'Plain black'))
+            if (-not $tile -or
+                (Find-SidebarElement AutomationId AppearanceSummary).Current.Name -notlike '*Plain black theme*') {
+                throw 'The Plain tile and Settings summary must use the active Dark-mode name.'
+            }
+        }
         Set-UiReviewAppearanceChoice -Root $root -Picker ModePicker -Choice Light
+        if ($style -eq "Plain white" -and
+            $selection.Current.GetSelection()[0].Current.Name -ne 'Plain white') {
+            throw 'Returning to Light mode must restore the Plain white display name.'
+        }
         if ($selection.Current.GetSelection()[0].Current.Name -ne $style) {
             throw "Mode switching did not restore theme '$style'."
         }
@@ -222,14 +236,15 @@ function Test-SettingsLayout {
     foreach ($theme in $UiReviewAppearanceThemes) {
         Set-UiReviewTheme -Root $root -Theme $theme
         $mode = if ($theme -match 'Dark|OLED') { "Dark" } else { "Light" }
-        if ((Find-SidebarElement AutomationId AppearanceSummary).Current.Name -notlike "$mode mode*Solid backdrop*") {
+        if ((Find-SidebarElement AutomationId AppearanceSummary).Current.Name -notlike "$mode mode*No backdrop*") {
             throw "Appearance summary must reflect the selected mode and backdrop."
         }
-        Show-SettingsSection DevicesSettingsHeading
+        Show-SettingsSection AppearanceSaveStatus
         $footer = Find-SidebarElement AutomationId AppearanceSaveStatus
         if ($footer.Current.Name -ne "Appearance changes apply immediately and save automatically, with material effects depending on Windows transparency settings.") {
             throw "Normal Appearance feedback must be one consolidated sentence."
         }
+        Show-SettingsSection DevicesSettingsHeading
         foreach ($id in @("CompactRowsSwitch", "EnlargedCellPreviews")) {
             $switch = Find-SidebarElement AutomationId $id
             $toggle = $switch.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
@@ -258,17 +273,11 @@ function Test-SettingsLayout {
             [System.Windows.Automation.ScrollPattern]::Pattern)
         if ($scroll.Current.VerticallyScrollable) { $scroll.SetScrollPercent(-1, 0) }
         Start-Sleep -Milliseconds 200
-        $pickers = @("ModePicker", "ThemePicker", "BackdropPicker") |
+        $pickers = @("ModePicker", "BackdropPicker", "ThemePicker") |
             ForEach-Object { (Find-SidebarElement AutomationId $_).Current.BoundingRectangle }
         $inline = $width -eq $expandedWidth
-        if ($inline) {
-            if ([Math]::Abs($pickers[0].Top - $pickers[2].Top) -gt 2 * $scale -or
-                $pickers[0].Right -gt $pickers[1].Left -or $pickers[1].Right -gt $pickers[2].Left) {
-                throw "Appearance selectors must share a non-overlapping row at $width."
-            }
-        }
-        elseif ($pickers[0].Bottom -gt $pickers[1].Top -or $pickers[1].Bottom -gt $pickers[2].Top) {
-            throw "Appearance selectors must stack without overlap at $width."
+        if ($pickers[0].Bottom -gt $pickers[1].Top -or $pickers[1].Bottom -gt $pickers[2].Top) {
+            throw "Files-style Appearance rows must stack without overlap at $width."
         }
         $reset = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
             [System.Windows.Automation.PropertyCondition]::new(
@@ -477,22 +486,22 @@ function Test-AppearanceShortcutPersistence {
         Set-SidebarWindowWidth $expandedWidth
         Set-SidebarAppearance BackdropPicker Acrylic
         foreach ($pair in @(
-            @{ Light = 'Standard Light'; Style = 'Standard'; DarkStyle = 'Standard'; LightFile = 'StandardLight'; DarkFile = 'StandardDark' },
-            @{ Light = 'Warm Light'; Style = 'Warm'; DarkStyle = 'True Black (OLED)'; LightFile = 'WarmLight'; DarkFile = 'OledDark' },
-            @{ Light = 'Colorful Light'; Style = 'Colorful'; DarkStyle = 'Colorful'; LightFile = 'ColorfulLight'; DarkFile = 'ColorfulDark' })) {
+            @{ Light = 'Standard Light'; Style = 'Default'; DarkStyle = 'Default'; Preset = 'default' },
+            @{ Light = 'Warm Light'; Style = 'Yellow gold'; DarkStyle = 'Yellow gold'; Preset = 'gold' },
+            @{ Light = 'Colorful Light'; Style = 'Iris'; DarkStyle = 'Iris'; Preset = 'iris' })) {
             Set-SidebarAppearance ThemePicker $pair.Light
             if ((Get-AppearanceShortcut).Current.Name -ne 'Appearance mode: Light') {
                 throw "A Settings change to $($pair.Light) must update the shortcut."
             }
             foreach ($step in @(
-                @{ Mode = 'Dark'; Style = $pair.DarkStyle; File = $pair.DarkFile },
-                @{ Mode = 'Light'; Style = $pair.Style; File = $pair.LightFile })) {
+                @{ Mode = 'Dark'; Style = $pair.DarkStyle },
+                @{ Mode = 'Light'; Style = $pair.Style })) {
                 Select-SidebarPage "People & rooms" "Search people and rooms"
                 Set-AppearanceShortcutMode $step.Mode
                 $choices = Get-SidebarAppearanceChoices
                 $saved = Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json
                 if ($choices.ModePicker -ne $step.Mode -or $choices.ThemePicker -ne $step.Style -or
-                    $choices.BackdropPicker -ne 'Acrylic' -or $saved.theme -ne $step.File -or $saved.backdrop -ne 'Acrylic') {
+                    $choices.BackdropPicker -ne 'Acrylic' -or $saved.colorPreset -ne $pair.Preset -or $saved.backdrop -ne 'Acrylic') {
                     throw "Shortcut $($step.Mode) from $($pair.Light) must keep the paired theme and backdrop in Settings and storage."
                 }
             }
@@ -504,7 +513,7 @@ function Test-AppearanceShortcutPersistence {
         Set-SidebarWindowWidth $expandedWidth
         if ((Get-AppearanceShortcut).Current.Name -ne 'Appearance mode: Dark') { throw 'The shortcut mode must persist across restart.' }
         $choices = Get-SidebarAppearanceChoices
-        if ($choices.ModePicker -ne 'Dark' -or $choices.ThemePicker -ne 'Colorful' -or $choices.BackdropPicker -ne 'Acrylic') {
+        if ($choices.ModePicker -ne 'Dark' -or $choices.ThemePicker -ne 'Iris' -or $choices.BackdropPicker -ne 'Acrylic') {
             throw 'Settings must restore the shortcut-saved appearance after restart.'
         }
 
@@ -522,6 +531,7 @@ function Test-AppearanceShortcutPersistence {
             throw 'An unsaved mode must still apply without being written.'
         }
         Select-SidebarPage Settings "Window backdrop"
+        Show-SettingsSection AppearanceSaveStatus
         if ((Find-SidebarElement AutomationId AppearanceSaveStatus).Current.Name -notlike "*$failure*") {
             throw 'Settings must keep its existing appearance save-error feedback.'
         }
@@ -529,7 +539,7 @@ function Test-AppearanceShortcutPersistence {
         Select-SidebarPage "People & rooms" "Search people and rooms"
         Set-AppearanceShortcutMode Dark
         if ((Get-AppearanceShortcut).Current.HelpText -like "*$failure*" -or
-            (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).theme -ne 'ColorfulDark') {
+            (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).colorPreset -ne 'iris') {
             throw 'A later successful save must clear the shortcut save error.'
         }
         Write-Host 'Appearance shortcut synchronization, all theme pairs, backdrop, restart persistence and save failure passed.'

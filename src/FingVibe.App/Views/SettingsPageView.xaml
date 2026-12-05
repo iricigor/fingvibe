@@ -4,6 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App">
     <UserControl.Resources>
+        <Flyout x:Key="CustomColorFlyout" x:Name="CustomColorFlyout">
+            <StackPanel Spacing="12" MaxWidth="300">
+                <ColorPicker x:Name="CustomColorPicker" IsAlphaEnabled="False"
+                             IsColorSliderVisible="True" IsColorChannelTextInputVisible="True"
+                             IsHexInputVisible="True" />
+                <Button Content="Use color" Click="UseCustomColor_Click" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </Flyout>
         <Style x:Key="SettingsSectionStyle" TargetType="Expander">
             <Setter Property="MinHeight" Value="68" />
             <Setter Property="MinWidth" Value="0" />
@@ -74,45 +82,85 @@
                     </Border>
                 </Expander.Header>
                 <StackPanel Spacing="12">
-                    <Grid x:Name="AppearanceOptions" ColumnSpacing="16" RowSpacing="12"
-                          SizeChanged="AppearanceOptions_SizeChanged">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <ComboBox x:Name="ModePicker"
-                                  Header="Mode"
-                                  HorizontalAlignment="Stretch"
-                                  SelectionChanged="ModePicker_SelectionChanged">
-                            <ComboBoxItem Content="Light" />
-                            <ComboBoxItem Content="Dark" />
-                        </ComboBox>
-                        <ComboBox x:Name="ThemePicker"
-                                  Grid.Row="1" Grid.ColumnSpan="3"
-                                  Header="Theme"
-                                  HorizontalAlignment="Stretch"
-                                  SelectionChanged="AppearancePicker_SelectionChanged">
-                            <ComboBoxItem Content="Standard" />
-                            <ComboBoxItem Content="Warm" />
-                            <ComboBoxItem Content="Colorful" />
-                        </ComboBox>
-                        <ComboBox x:Name="BackdropPicker"
-                                  Grid.Row="2" Grid.ColumnSpan="3"
-                                  Header="Window backdrop"
-                                  HorizontalAlignment="Stretch"
-                                  SelectionChanged="AppearancePicker_SelectionChanged">
-                            <ComboBoxItem Content="Solid" />
-                            <ComboBoxItem Content="Mica" />
-                            <ComboBoxItem Content="Mica Alt" />
-                            <ComboBoxItem Content="Acrylic" />
-                        </ComboBox>
-                    </Grid>
+                    <StackPanel x:Name="AppearanceOptions" Spacing="8">
+                        <Grid ColumnSpacing="12" RowSpacing="8" Padding="12" SizeChanged="AppearanceRow_SizeChanged"
+                              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <FontIcon Glyph="&#xE790;" FontSize="20" FontFamily="Segoe Fluent Icons" />
+                            <TextBlock Text="Theme" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox x:Name="ModePicker" Grid.Column="2" MinWidth="120" AutomationProperties.Name="Theme"
+                                      SelectionChanged="ModePicker_SelectionChanged">
+                                <ComboBoxItem Content="Light" /><ComboBoxItem Content="Dark" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid ColumnSpacing="12" RowSpacing="8" Padding="12" SizeChanged="AppearanceRow_SizeChanged"
+                              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <FontIcon Glyph="&#xE7F4;" FontSize="20" FontFamily="Segoe Fluent Icons" />
+                            <TextBlock Text="Backdrop" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox x:Name="BackdropPicker" Grid.Column="2" MinWidth="120" AutomationProperties.Name="Window backdrop"
+                                      SelectionChanged="AppearancePicker_SelectionChanged" />
+                        </Grid>
+                        <Expander x:Name="ColorSection" IsExpanded="True" HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Stretch" AutomationProperties.Name="Background color previews">
+                            <Expander.Header>
+                                <Grid ColumnSpacing="12" RowSpacing="8" SizeChanged="AppearanceRow_SizeChanged">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <FontIcon Glyph="&#xE2B1;" FontSize="20" FontFamily="Segoe Fluent Icons" />
+                                    <TextBlock Text="Background color" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    <ComboBox x:Name="ThemePicker" Grid.Column="2" MinWidth="120" MaxWidth="200"
+                                              AutomationProperties.Name="Background color" SelectionChanged="ColorPicker_SelectionChanged" />
+                                </Grid>
+                            </Expander.Header>
+                            <StackPanel Spacing="12">
+                                <GridView x:Name="ColorGallery" SelectionMode="Single" IsItemClickEnabled="False"
+                                          IsMultiSelectCheckBoxEnabled="False" SelectionChanged="ColorGallery_SelectionChanged"
+                                          AutomationProperties.Name="Background colors" ScrollViewer.HorizontalScrollMode="Disabled"
+                                          ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate></GridView.ItemsPanel>
+                                </GridView>
+                                <TextBlock Text="Plain uses near-white in Light and near-black in Dark. Windows contrast themes always take precedence."
+                                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Expander>
+                        <Expander x:Name="HeaderImageSection" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  AutomationProperties.Name="Header image options">
+                            <Expander.Header>
+                                <Grid ColumnSpacing="12" RowSpacing="8" SizeChanged="AppearanceRow_SizeChanged">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <FontIcon Glyph="&#xEB9F;" FontSize="20" FontFamily="Segoe Fluent Icons" />
+                                    <TextBlock Text="Header image" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    <ComboBox x:Name="HeaderImagePicker" Grid.Column="2" MinWidth="120" MaxWidth="220"
+                                              AutomationProperties.Name="Header image" SelectionChanged="HeaderImagePicker_SelectionChanged" />
+                                </Grid>
+                            </Expander.Header>
+                            <StackPanel Spacing="12">
+                                <GridView x:Name="HeaderImageGallery" SelectionMode="Single" IsMultiSelectCheckBoxEnabled="False"
+                                          SelectionChanged="HeaderImageGallery_SelectionChanged" AutomationProperties.Name="Header images"
+                                          ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                          ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate></GridView.ItemsPanel>
+                                </GridView>
+                                <TextBlock Text="PNG or JPEG, up to 10 MB and 16 megapixels. Shown only in the top-right header; hidden in narrow windows and Windows high contrast."
+                                           TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Expander>
+                        <Grid ColumnSpacing="12" RowSpacing="8" Padding="12" SizeChanged="AppearanceRow_SizeChanged"
+                              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <FontIcon Glyph="&#xE8D2;" FontSize="20" FontFamily="Segoe Fluent Icons" />
+                            <TextBlock Text="Font" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ComboBox x:Name="FontPicker" Grid.Column="2" MinWidth="120" AutomationProperties.Name="Font"
+                                      SelectionChanged="AppearancePicker_SelectionChanged" />
+                        </Grid>
+                        <InfoBar x:Name="AppearanceAssetStatus" IsOpen="False" IsClosable="False" Severity="Warning"
+                                 AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
                     <TextBlock x:Name="AppearanceSaveStatus"
                                Text="Appearance changes apply immediately and save automatically, with material effects depending on Windows transparency settings."
                                TextWrapping="Wrap"

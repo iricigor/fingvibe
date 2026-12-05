@@ -7,6 +7,8 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.Windows.Storage.Pickers;
+using Windows.Graphics.Imaging;
 using Windows.UI;
 using Windows.UI.ViewManagement;
 
@@ -31,6 +33,11 @@ public sealed partial class MainWindow
     private bool _appearanceReady;
     private bool _appearanceClosed;
     private string? _appearanceSaveError;
+    private string? _headerImageError;
+    private string? _fontError;
+    private bool _browsingHeaderImage;
+    private readonly FontFamily _defaultTextFont = (FontFamily)Application.Current.Resources["ContentControlThemeFontFamily"];
+    private string? _appliedTextFont;
 
     private void InitializeAppearance()
     {
@@ -40,6 +47,7 @@ public sealed partial class MainWindow
                 ? ThemeVariant.StandardDark
                 : ThemeVariant.StandardLight);
         SettingsPage.SetAppearance(_appearance);
+        SettingsPage.HeaderImageBrowseRequested += BrowseHeaderImage;
         ApplyAppearance();
         MainNavigation.PaneOpening += (_, _) => UpdateNavigationPaneBackground(isPaneOpen: true);
         MainNavigation.PaneClosing += (_, _) => UpdateNavigationPaneBackground(isPaneOpen: false);
@@ -85,7 +93,8 @@ public sealed partial class MainWindow
             return;
         }
 
-        _appearance = AppearanceModes.WithMode(_appearance, dark: !AppearanceModes.IsDark(_appearance.Theme));
+        _appearance = AppearanceModes.WithMode(_appearance, dark: !AppearanceModes.IsDark(_appearance.Theme))
+            with { ColorPreset = AppearanceChoices.ColorId(_appearance) };
         SettingsPage.SetAppearance(_appearance);
         ApplyAppearance();
         SaveAppearance(fromShortcut: true);
@@ -136,7 +145,7 @@ public sealed partial class MainWindow
 
     private void ApplyAppearance()
     {
-        var palette = AppearancePalette.For(_appearance.Theme);
+        var palette = AppearancePalette.For(_appearance);
         var resources = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[
             palette.IsDark ? "Dark" : "Light"];
         SetAppearanceBrush(resources, "ScannerHeaderBackgroundBrush", palette.Header);
@@ -145,7 +154,23 @@ public sealed partial class MainWindow
         SetAppearanceBrush(resources, "ControlFillColorDefaultBrush", palette.Control);
         SetAppearanceBrush(resources, "ControlFillColorSecondaryBrush", palette.Hover);
         SetAppearanceBrush(resources, "ControlFillColorTertiaryBrush", palette.Pressed);
-        RootGrid.RequestedTheme = palette.IsDark ? ElementTheme.Dark : ElementTheme.Light;
+        var availableFont = AppearanceAssets.IsFontAvailable(_appearance.Font);
+        var font = availableFont && _appearance.Font != "Default" ? _appearance.Font : "Default";
+        var requestedTheme = palette.IsDark ? ElementTheme.Dark : ElementTheme.Light;
+        if (_appliedTextFont != font)
+        {
+            var family = font == "Default" ? _defaultTextFont : new FontFamily(font);
+            Application.Current.Resources["ContentControlThemeFontFamily"] = family;
+            AppearanceRoot.FontFamily = family;
+            // FontFamily resources are immutable. Re-evaluate existing ThemeResource references when the font changes.
+            if (_appliedTextFont is not null && AppearanceRoot.RequestedTheme == requestedTheme)
+                AppearanceRoot.RequestedTheme = RootGrid.RequestedTheme =
+                    requestedTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+            _appliedTextFont = font;
+        }
+        // System backdrops take light/dark from the window's root content, so the theme belongs on AppearanceRoot.
+        AppearanceRoot.RequestedTheme = RootGrid.RequestedTheme = requestedTheme;
+        _fontError = availableFont ? null : $"The font {_appearance.Font} is unavailable. Default Windows text is used.";
         var rowBackground = (ResultRowBackgroundConverter)Application.Current.Resources["ResultRowBackgroundConverter"];
         rowBackground.AlternateBackground.Color = _accessibilitySettings.HighContrast
             ? Color.FromArgb(0, 0, 0, 0)
@@ -164,6 +189,7 @@ public sealed partial class MainWindow
         UpdateAppearanceShortcut();
         UpdateTitleBarColors();
         UpdateHeaderArtwork();
+        UpdateAppearanceAssetStatus();
     }
 
     private void UpdateTitleBarColors()
@@ -174,9 +200,9 @@ public sealed partial class MainWindow
         }
 
         var highContrast = _accessibilitySettings.HighContrast;
-        var palette = AppearancePalette.For(_appearance.Theme);
+        var palette = AppearancePalette.For(_appearance);
         var background = highContrast ? _uiSettings.GetColorValue(UIColorType.Background)
-            : Color.FromArgb(255, (byte)(palette.Header >> 16), (byte)(palette.Header >> 8), (byte)palette.Header);
+            : Color.FromArgb(255, (byte)(palette.Page >> 16), (byte)(palette.Page >> 8), (byte)palette.Page);
         var foreground = highContrast ? _uiSettings.GetColorValue(UIColorType.Foreground)
             : CompositeTitleBarColor(((SolidColorBrush)AppTitleBar.Resources["TitleBarForegroundBrush"]).Color, background);
         var inactive = highContrast ? foreground
@@ -185,7 +211,8 @@ public sealed partial class MainWindow
             : Color.FromArgb(255, (byte)(palette.Hover >> 16), (byte)(palette.Hover >> 8), (byte)palette.Hover);
         var pressed = highContrast ? foreground
             : Color.FromArgb(255, (byte)(palette.Pressed >> 16), (byte)(palette.Pressed >> 8), (byte)palette.Pressed);
-        AppTitleBar.Background = new SolidColorBrush(background);
+        // Share the window's tinted material instead of painting a second, opaque header palette over it.
+        AppTitleBar.Background = new SolidColorBrush(highContrast ? background : Color.FromArgb(0, 0, 0, 0));
         TitleBarAppName.Foreground = new SolidColorBrush(_titleBarActive ? foreground : inactive);
         TitleBarBuildText.Foreground = new SolidColorBrush(inactive);
         foreach (var button in new[] { TitleBarAppearanceButton, TitleBarMinimizeButton, TitleBarMaximizeButton, TitleBarCloseButton })
@@ -227,11 +254,13 @@ public sealed partial class MainWindow
         }
         else
         {
-            var palette = AppearancePalette.For(_appearance.Theme);
+            var palette = AppearancePalette.For(_appearance);
             var resources = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[
                 palette.IsDark ? "Dark" : "Light"];
+            // Keep the selected color over materials as well as solid backgrounds. Opening an overlay pane
+            // must not change the rest of the window's tint.
             SetAppearanceBrush(resources, "ScannerPageBackgroundBrush", palette.Page,
-                isOverlay || SystemBackdrop is null ? (byte)255 : (byte)0);
+                SystemBackdrop is null ? (byte)255 : (byte)0xB3);
             SetAppearanceBrush(MainNavigation.Resources, "NavigationViewDefaultPaneBackground",
                 palette.Page, isOverlay ? (byte)255 : (byte)0);
             // The rounded content surface is 70% opaque, so the header artwork shows faintly through it.
@@ -259,6 +288,8 @@ public sealed partial class MainWindow
                     new MicaBackdrop { Kind = MicaKind.BaseAlt },
                 WindowBackdrop.Acrylic when DesktopAcrylicController.IsSupported() =>
                     new DesktopAcrylicBackdrop(),
+                WindowBackdrop.ThinAcrylic when DesktopAcrylicController.IsSupported() =>
+                    new ThinAcrylicBackdrop(),
                 _ => null
             };
             return SystemBackdrop is not null;
@@ -275,5 +306,78 @@ public sealed partial class MainWindow
     {
         ((SolidColorBrush)resources[key]).Color = Color.FromArgb(
             alpha, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+    }
+
+    private void UpdateAppearanceAssetStatus() =>
+        SettingsPage.SetAppearanceAssetStatus(string.Join(" ", new[] { _headerImageError, _fontError }
+            .Where(message => message is not null)) is { Length: > 0 } status ? status : null);
+
+    private async void BrowseHeaderImage(object? sender, EventArgs e)
+    {
+        if (_browsingHeaderImage) return;
+        _browsingHeaderImage = true;
+        string? temporary = null;
+        var operation = "select the image";
+        try
+        {
+            var picker = new FileOpenPicker(AppWindow.Id) { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
+            picker.FileTypeFilter.Add(".png");
+            picker.FileTypeFilter.Add(".jpg");
+            picker.FileTypeFilter.Add(".jpeg");
+            var file = await picker.PickSingleFileAsync();
+            if (file is null || _appearanceClosed) return;
+            operation = "open the selected image";
+            using var input = File.OpenRead(file.Path);
+            using var source = input.AsRandomAccessStream();
+            if (source.Size > 10 * 1024 * 1024)
+                throw new InvalidDataException("Choose a PNG or JPEG smaller than 10 MB.");
+            operation = "decode the selected image";
+            var decoder = await BitmapDecoder.CreateAsync(source);
+            if (decoder.DecoderInformation.CodecId != BitmapDecoder.PngDecoderId
+                && decoder.DecoderInformation.CodecId != BitmapDecoder.JpegDecoderId)
+                throw new InvalidDataException("Choose a PNG or JPEG image.");
+            if (decoder.PixelWidth == 0 || decoder.PixelHeight == 0
+                || (ulong)decoder.PixelWidth * decoder.PixelHeight > 16_000_000)
+                throw new InvalidDataException("Choose an image with at most 16 megapixels.");
+            // Force decoding before replacing a previously valid custom image.
+            await decoder.GetPixelDataAsync();
+            input.Position = 0;
+            operation = "save the validated image";
+            var destination = AppearanceAssets.CustomHeaderPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            using (var output = File.Create(temporary))
+                await input.CopyToAsync(output);
+            if (_appearanceClosed) return;
+            File.Move(temporary, destination, overwrite: true);
+            _appearance = _appearance with { HeaderImage = "custom" };
+            _loadedHeaderImage = null;
+            SettingsPage.RefreshCustomHeaderPreview();
+            SettingsPage.SetAppearance(_appearance);
+            ApplyAppearance();
+            SaveAppearance(fromShortcut: false);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+                                        or InvalidDataException or ArgumentException or COMException)
+        {
+            if (_appearanceClosed) return;
+            var detail = string.IsNullOrWhiteSpace(exception.Message)
+                ? $"Windows could not {operation} ({exception.GetType().Name}, 0x{exception.HResult:X8})."
+                : exception.Message;
+            _headerImageError = $"The header image was not changed. {detail}";
+            UpdateAppearanceAssetStatus();
+        }
+        finally
+        {
+            try
+            {
+                if (temporary is not null && File.Exists(temporary)) File.Delete(temporary);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // A leftover temporary copy is harmless; the next import uses a new name.
+            }
+            _browsingHeaderImage = false;
+        }
     }
 }

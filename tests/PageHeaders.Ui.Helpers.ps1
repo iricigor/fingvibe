@@ -185,7 +185,7 @@ function Save-PageBackHeader {
     param($Root, [IntPtr] $WindowHandle, [string] $Directory, [string] $Name,
         [string] $BackName, [string] $Caption, [double] $Scale, [double] $ContentLeft,
         [string] $NextId, [string] $NextName, [switch] $Scaled)
-    $back = Find-PageHeaderElement $Root $BackName -ByName -Type ([Windows.Automation.ControlType]::Button) -AllowOffscreen
+    $back = Find-PageHeaderElement $Root $BackName -ByName -Type ([Windows.Automation.ControlType]::Button)
     $back.SetFocus()
     $back = Wait-UiRegressionState -Description "$BackName keyboard focus" -Condition {
         $candidate = Find-PageHeaderElement $Root $BackName -ByName -Type ([Windows.Automation.ControlType]::Button)

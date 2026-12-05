@@ -1076,6 +1076,25 @@
           "fixtureAssignments": []
         },
         {
+          "file": "Sidebar.Appearance.Helpers.ps1",
+          "kind": "helpers",
+          "refactored": true,
+          "introducedBy": "#782: cover coordinated solid/material surface tint, gallery keyboard interaction, real image Browse, safe import failures and restart persistence in an isolated appearance store.",
+          "functions": [
+            { "name": "Get-AppearanceSurfaceSamples", "refactored": true },
+            { "name": "Test-AppearanceSurfaceTint", "refactored": true },
+            { "name": "Select-AppearanceTile", "refactored": true },
+            { "name": "Invoke-AppearanceImageBrowse", "refactored": true },
+            { "name": "Test-AppearanceAssets", "refactored": true }
+          ],
+          "captures": [
+            "2eb134db9bbcb6ca25154179580717ccfde05c5ffdb3d1401662e8abecd1a529",
+            "b729292c6f85664b27f27ab88a4d5e30e27e5dc08f3bade13d697ec4cba39a79",
+            "2eb134db9bbcb6ca25154179580717ccfde05c5ffdb3d1401662e8abecd1a529"
+          ],
+          "fixtureAssignments": []
+        },
+        {
           "file": "Sidebar.Scans.Helpers.ps1",
           "kind": "helpers",
           "originalRanges": [
