@@ -1,6 +1,11 @@
 namespace FingVibe.Core.Models;
 
-public sealed record AppearanceColorChoice(string Id, string Name, uint Color);
+public sealed record AppearanceColorChoice(string Id, string Name, uint Color)
+{
+    public string DisplayName(ThemeVariant theme) => Id == "plain"
+        ? AppearanceModes.IsDark(theme) ? "Plain black" : "Plain white"
+        : Name;
+}
 
 public static class AppearanceChoices
 {

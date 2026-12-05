@@ -20,7 +20,7 @@ public static class SettingsPresentation
             _ => throw new ArgumentOutOfRangeException(nameof(settings))
         };
         if (settings.ColorPreset is { } id)
-            theme = AppearanceChoices.Colors.Single(choice => choice.Id == id).Name;
+            theme = AppearanceChoices.Colors.Single(choice => choice.Id == id).DisplayName(settings.Theme);
         var backdrop = BackdropName(settings.Backdrop);
         var summary = $"{mode} mode \u00b7 {theme} theme \u00b7 {(settings.Backdrop == WindowBackdrop.Solid ? "No" : backdrop)} backdrop";
         return materialStatus is null ? summary : $"{summary}. {materialStatus}";

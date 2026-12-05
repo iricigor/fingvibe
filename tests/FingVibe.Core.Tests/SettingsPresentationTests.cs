@@ -22,6 +22,23 @@ public sealed class SettingsPresentationTests
     }
 
     [Fact]
+    public void PlainColorNameFollowsTheModeWithoutChangingTheSavedPreset()
+    {
+        var settings = new AppearanceSettings(ColorPreset: "plain", Theme: ThemeVariant.StandardLight);
+        var plain = AppearanceChoices.Colors.Single(choice => choice.Id == "plain");
+        Assert.Equal("Plain white", plain.DisplayName(settings.Theme));
+        Assert.Contains("Plain white theme", SettingsPresentation.AppearanceSummary(settings, null));
+        var dark = AppearanceModes.WithMode(settings, dark: true);
+        Assert.Equal("plain", dark.ColorPreset);
+        Assert.Equal("Plain black", plain.DisplayName(dark.Theme));
+        Assert.Contains("Plain black theme", SettingsPresentation.AppearanceSummary(dark, null));
+        var light = AppearanceModes.WithMode(dark, dark: false);
+        Assert.Equal("Plain white", plain.DisplayName(light.Theme));
+        Assert.Equal(settings, light);
+        Assert.Equal("Rose", AppearanceChoices.Colors.Single(choice => choice.Id == "rose").DisplayName(dark.Theme));
+    }
+
+    [Fact]
     public void DevicesSummary_ReflectsBothSwitchesAndVisibleChoices()
     {
         Assert.Equal("Compact rows on \u00b7 Cell hover previews off \u00b7 13 visible columns",

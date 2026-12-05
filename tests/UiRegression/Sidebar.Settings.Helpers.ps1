@@ -202,11 +202,11 @@ function Test-SettingsLayout {
         Start-Sleep -Milliseconds 250
     }
     Set-UiReviewAppearanceChoice -Root $root -Picker BackdropPicker -Choice None
-    foreach ($style in @("Default", "Yellow gold", "Iris", "Plain white / black", "Slate")) {
+    foreach ($style in @("Default", "Yellow gold", "Iris", "Plain white", "Slate")) {
         Set-UiReviewAppearanceChoice -Root $root -Picker ModePicker -Choice Light
         Set-UiReviewAppearanceChoice -Root $root -Picker ThemePicker -Choice $style
         Set-UiReviewAppearanceChoice -Root $root -Picker ModePicker -Choice Dark
-        $expected = $style
+        $expected = if ($style -eq "Plain white") { "Plain black" } else { $style }
         $picker = Find-SidebarElement AutomationId ThemePicker
         $selection = $picker.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern)
         $actual = $selection.Current.GetSelection()[0].Current.Name
@@ -214,7 +214,21 @@ function Test-SettingsLayout {
         if ($actual -ne $expected) {
             throw "Mode switching did not preserve/map theme '$style' to '$expected'; got '$actual'."
         }
+        if ($style -eq "Plain white") {
+            $gallery = Find-SidebarElement AutomationId ColorGallery
+            $tile = $gallery.FindFirst([System.Windows.Automation.TreeScope]::Children,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::NameProperty, 'Plain black'))
+            if (-not $tile -or
+                (Find-SidebarElement AutomationId AppearanceSummary).Current.Name -notlike '*Plain black theme*') {
+                throw 'The Plain tile and Settings summary must use the active Dark-mode name.'
+            }
+        }
         Set-UiReviewAppearanceChoice -Root $root -Picker ModePicker -Choice Light
+        if ($style -eq "Plain white" -and
+            $selection.Current.GetSelection()[0].Current.Name -ne 'Plain white') {
+            throw 'Returning to Light mode must restore the Plain white display name.'
+        }
         if ($selection.Current.GetSelection()[0].Current.Name -ne $style) {
             throw "Mode switching did not restore theme '$style'."
         }

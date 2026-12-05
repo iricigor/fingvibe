@@ -11,7 +11,7 @@
         @("ModePicker=Light", "ThemePicker=Yellow gold"),
         @("ModePicker=Light", "ThemePicker=Iris"),
         @("ModePicker=Dark", "ThemePicker=Default"),
-        @("ModePicker=Dark", "ThemePicker=Plain white / black"),
+        @("ModePicker=Dark", "ThemePicker=Plain black"),
         @("ModePicker=Dark", "ThemePicker=Iris")
     )
     Assert-Equal $UiReviewAppearanceThemes.Count 6 "Every appearance variant has UI coverage"

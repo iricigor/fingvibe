@@ -79,7 +79,7 @@ function Set-UiReviewTheme {
         "Warm Light" { "Light"; "Yellow gold" }
         "Colorful Light" { "Light"; "Iris" }
         "Standard Dark" { "Dark"; "Default" }
-        "True Black (OLED)" { "Dark"; "Plain white / black" }
+        "True Black (OLED)" { "Dark"; "Plain black" }
         "Colorful Dark" { "Dark"; "Iris" }
     }
     Set-UiReviewAppearanceChoice -Root $Root -Picker ModePicker -Choice $mode

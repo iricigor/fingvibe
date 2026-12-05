@@ -53,6 +53,24 @@ public sealed class AppearancePaletteTests
     }
 
     [Fact]
+    public void LightColoredPresetsRemainRecognizableOnThePageAndContentCards()
+    {
+        foreach (var (id, pageMinimum, cardMinimum) in new[]
+                 { ("blue", 18, 8), ("rose", 15, 7), ("gold", 25, 15), ("iris", 20, 10) })
+        {
+            var palette = AppearancePalette.For(new AppearanceSettings(
+                Theme: ThemeVariant.StandardLight, ColorPreset: id));
+            int Chroma(uint rgb)
+            {
+                var channels = new[] { (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255 };
+                return (int)(channels.Max() - channels.Min());
+            }
+            Assert.True(Chroma(palette.Page) >= pageMinimum, $"{id} page tint is too faint.");
+            Assert.True(Chroma(palette.Card) >= cardMinimum, $"{id} content tint is too faint.");
+        }
+    }
+
+    [Fact]
     public void Plain_IsNearWhiteOrBlackWithoutChangingTheMaterialOrSelection()
     {
         var light = new AppearanceSettings(ColorPreset: "plain");

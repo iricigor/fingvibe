@@ -117,6 +117,9 @@ public sealed partial class SettingsPageView
         for (var index = 0; index < AppearanceChoices.Colors.Count; index++)
         {
             var choice = AppearanceChoices.Colors[index];
+            var name = choice.DisplayName(_selectedAppearance.Theme);
+            ((ComboBoxItem)ThemePicker.Items[index]).Content = name;
+            AutomationProperties.SetName((GridViewItem)ColorGallery.Items[index], name);
             var palette = AppearancePalette.For(_selectedAppearance with { ColorPreset = choice.Id });
             var panel = new StackPanel { Width = 112, Spacing = 6 };
             var preview = new Grid
@@ -142,7 +145,7 @@ public sealed partial class SettingsPageView
                 preview.Children.Add(edit);
             }
             panel.Children.Add(preview);
-            panel.Children.Add(new TextBlock { Text = choice.Name, TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap });
             ((GridViewItem)ColorGallery.Items[index]).Content = panel;
         }
     }

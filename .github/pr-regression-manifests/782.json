@@ -20,6 +20,7 @@
     "Existing appearance.json files with only backdrop and theme load unchanged and render their previous palettes.",
     "Color, custom RGB, header image and font round-trip independently; invalid optional fields default without discarding valid ones.",
     "Every preset and extreme custom color keeps primary text at 7:1 contrast or better in Light and Dark.",
+    "Light-mode colored page and card surfaces have recognizable tint; Default, Plain and legacy palettes are unchanged, and Plain labels follow Light/Dark without changing the saved preset.",
     "Switching Light/Dark from Settings or the title bar keeps the selected color, backdrop, image and font.",
     "Appearance rows stack vertically in Settings, and the color gallery and dropdown stay synchronized.",
     "Custom color/image corner buttons open their editor or Browse without selecting the tile; cancelling preserves the choice, and the tile body reuses the saved custom value.",

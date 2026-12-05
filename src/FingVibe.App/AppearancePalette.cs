@@ -15,16 +15,28 @@ internal sealed record AppearancePalette(
         if (settings.ColorPreset == "plain")
             return dark ? For(ThemeVariant.OledDark)
                 : new(false, 0xFFFFFF, 0xF5F5F5, 0x8A8A8A, 0xFFFFFF, 0xFFFFFF, 0xEEEEEE, 0xDDDDDD, 0xF3F3F3);
-        if (settings.ColorPreset == "gold" && !dark)
-            return For(ThemeVariant.WarmLight);
-        if (settings.ColorPreset == "iris")
-            return For(dark ? ThemeVariant.ColorfulDark : ThemeVariant.ColorfulLight);
         var tint = settings.ColorPreset == "custom" ? settings.CustomColor
             : AppearanceChoices.Colors.Single(choice => choice.Id == settings.ColorPreset).Color;
         uint Surface(double amount) => Mix(dark ? 0x101216u : 0xFFFFFFu, tint, amount);
-        return new(dark, Surface(dark ? .10 : .13), Surface(dark ? .16 : .23),
-            Surface(dark ? .38 : .42), Surface(dark ? .13 : .04), Surface(dark ? .18 : .08),
-            Surface(dark ? .23 : .20), Surface(dark ? .15 : .30), Surface(dark ? .20 : .12));
+        var palette = settings.ColorPreset switch
+        {
+            "gold" when !dark => For(ThemeVariant.WarmLight),
+            "iris" => For(dark ? ThemeVariant.ColorfulDark : ThemeVariant.ColorfulLight),
+            _ => new(dark, Surface(dark ? .10 : .13), Surface(dark ? .16 : .23),
+                Surface(dark ? .38 : .42), Surface(dark ? .13 : .04), Surface(dark ? .18 : .08),
+                Surface(dark ? .23 : .20), Surface(dark ? .15 : .30), Surface(dark ? .20 : .12))
+        };
+        var boost = dark ? .02 : .12;
+        return palette with
+        {
+            Page = Mix(palette.Page, tint, boost),
+            Header = Mix(palette.Header, tint, boost * .7),
+            Card = Mix(palette.Card, tint, boost * .7),
+            Control = Mix(palette.Control, tint, boost * .7),
+            Hover = Mix(palette.Hover, tint, boost * .5),
+            Pressed = Mix(palette.Pressed, tint, boost * .5),
+            AlternateRow = Mix(palette.AlternateRow, tint, boost * .7)
+        };
     }
 
     private static uint Mix(uint background, uint tint, double amount)

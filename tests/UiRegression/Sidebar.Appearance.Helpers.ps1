@@ -168,7 +168,7 @@ function Test-AppearanceAssets {
         $tile = Select-AppearanceTile ColorGallery Default
         [SidebarReviewKeyboard]::Tap(0x27)
         $null = Wait-UiRegressionState -Description 'keyboard focus on next color tile' -Condition {
-            [System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Plain white / black'
+            [System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Plain white'
         }
         [SidebarReviewKeyboard]::Tap(0x20)
         $null = Wait-UiRegressionState -Description 'keyboard color gallery selection saved' -Condition {
