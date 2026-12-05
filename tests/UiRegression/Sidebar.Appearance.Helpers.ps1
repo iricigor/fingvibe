@@ -357,6 +357,8 @@ function Test-AppearanceAssets {
     catch {
         Write-Host "Appearance asset failure: $_"
         Write-Host "Saved appearance: $(Get-Content -LiteralPath $appearancePath -Raw)"
+        $assetStatus = Find-SidebarElement AutomationId AppearanceAssetStatus -Optional
+        if ($assetStatus) { Write-Host "Appearance asset status: '$($assetStatus.Current.Name)'." }
         $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
         Write-Host "Keyboard focus: '$($focused.Current.Name)' [$($focused.Current.AutomationId)]."
         $foreground = [UiReviewNativeWindow]::GetForegroundWindow()

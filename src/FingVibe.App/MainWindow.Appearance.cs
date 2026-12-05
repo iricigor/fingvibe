@@ -317,6 +317,7 @@ public sealed partial class MainWindow
         if (_browsingHeaderImage) return;
         _browsingHeaderImage = true;
         string? temporary = null;
+        var operation = "select the image";
         try
         {
             var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
@@ -326,9 +327,11 @@ public sealed partial class MainWindow
             WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
             var file = await picker.PickSingleFileAsync();
             if (file is null || _appearanceClosed) return;
+            operation = "open the selected image";
             using var source = await file.OpenReadAsync();
             if (source.Size > 10 * 1024 * 1024)
                 throw new InvalidDataException("Choose a PNG or JPEG smaller than 10 MB.");
+            operation = "decode the selected image";
             var decoder = await BitmapDecoder.CreateAsync(source);
             if (decoder.DecoderInformation.CodecId != BitmapDecoder.PngDecoderId
                 && decoder.DecoderInformation.CodecId != BitmapDecoder.JpegDecoderId)
@@ -339,6 +342,7 @@ public sealed partial class MainWindow
             // Force decoding before replacing a previously valid custom image.
             await decoder.GetPixelDataAsync();
             source.Seek(0);
+            operation = "save the validated image";
             var destination = AppearanceAssets.CustomHeaderPath;
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -357,7 +361,10 @@ public sealed partial class MainWindow
                                         or InvalidDataException or ArgumentException or COMException)
         {
             if (_appearanceClosed) return;
-            _headerImageError = $"The header image was not changed. {exception.Message}";
+            var detail = string.IsNullOrWhiteSpace(exception.Message)
+                ? $"Windows could not {operation} ({exception.GetType().Name}, 0x{exception.HResult:X8})."
+                : exception.Message;
+            _headerImageError = $"The header image was not changed. {detail}";
             UpdateAppearanceAssetStatus();
         }
         finally
