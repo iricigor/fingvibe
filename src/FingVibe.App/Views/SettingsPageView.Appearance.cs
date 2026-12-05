@@ -22,7 +22,7 @@ public sealed partial class SettingsPageView
     {
         foreach (var choice in AppearanceChoices.Colors)
         {
-            ThemePicker.Items.Add(new ComboBoxItem { Content = choice.Name, Tag = choice.Id });
+            ThemePicker.Items.Add(new ComboBoxItem { Content = new TextBlock { Text = choice.Name }, Tag = choice.Id });
             var item = new GridViewItem { Tag = choice.Id, Padding = new Thickness(4), Margin = new Thickness(2) };
             AutomationProperties.SetName(item, choice.Name);
             ColorGallery.Items.Add(item);
@@ -119,7 +119,9 @@ public sealed partial class SettingsPageView
         {
             var choice = AppearanceChoices.Colors[index];
             var name = choice.DisplayName(_selectedAppearance.Theme);
-            ((ComboBoxItem)ThemePicker.Items[index]).Content = name;
+            var pickerItem = (ComboBoxItem)ThemePicker.Items[index];
+            ((TextBlock)pickerItem.Content).Text = name;
+            AutomationProperties.SetName(pickerItem, name);
             AutomationProperties.SetName((GridViewItem)ColorGallery.Items[index], name);
             var palette = AppearancePalette.For(_selectedAppearance with { ColorPreset = choice.Id });
             var panel = new StackPanel { Width = 112, Spacing = 6 };

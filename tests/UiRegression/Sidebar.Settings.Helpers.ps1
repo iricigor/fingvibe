@@ -215,6 +215,16 @@ function Test-SettingsLayout {
             throw "Mode switching did not preserve/map theme '$style' to '$expected'; got '$actual'."
         }
         if ($style -eq "Plain white") {
+            $displayedLabel = $picker.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.AndCondition]::new(
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::NameProperty, 'Plain black'),
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+                        [System.Windows.Automation.ControlType]::Text)))
+            if (-not $displayedLabel -or $displayedLabel.Current.IsOffscreen) {
+                throw 'The closed Background color dropdown must visibly display Plain black in Dark mode.'
+            }
             $gallery = Find-SidebarElement AutomationId ColorGallery
             $tile = $gallery.FindFirst([System.Windows.Automation.TreeScope]::Children,
                 [System.Windows.Automation.PropertyCondition]::new(
