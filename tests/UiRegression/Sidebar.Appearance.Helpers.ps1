@@ -61,32 +61,17 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
         $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
         if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
     }
-    $buttonName = if ($Path) { 'Open' } else { 'Cancel' }
+    # The hosted desktop exposes classic picker controls as panes without UIA patterns; use native keyboard input.
     if ($Path) {
-        $edit = Wait-UiRegressionState -Description 'header image picker file-name edit' -Condition {
-            $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.AndCondition]::new(
-                    [System.Windows.Automation.PropertyCondition]::new(
-                        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-                        [System.Windows.Automation.ControlType]::Edit),
-                    [System.Windows.Automation.PropertyCondition]::new(
-                        [System.Windows.Automation.AutomationElement]::NameProperty, 'File name:')))
-        }
-        $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Path)
+        [System.Windows.Forms.SendKeys]::SendWait('%n')
+        [System.Windows.Forms.SendKeys]::SendWait('^a')
+        $keys = [regex]::Replace($Path, '[+^%~(){}\[\]]', { param($match) "{$($match.Value)}" })
+        [System.Windows.Forms.SendKeys]::SendWait($keys)
+        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
     }
-    $button = Wait-UiRegressionState -Description "header image picker $buttonName action" -Condition {
-        $candidates = $dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new(
-                [System.Windows.Automation.AutomationElement]::NameProperty, $buttonName))
-        foreach ($candidate in $candidates) {
-            $invoke = $null
-            if ($candidate.Current.IsEnabled -and
-                $candidate.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$invoke)) {
-                return $candidate
-            }
-        }
+    else {
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
     }
-    $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Wait-UiRegressionState -Description 'header image picker closed' -Condition {
         [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
     }
@@ -110,6 +95,9 @@ function Test-AppearanceAssets {
         Select-SidebarPage Settings 'Window backdrop'
         $tile = Select-AppearanceTile ColorGallery Default
         [SidebarReviewKeyboard]::Tap(0x27)
+        $null = Wait-UiRegressionState -Description 'keyboard focus on next color tile' -Condition {
+            [System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Plain white / black'
+        }
         [SidebarReviewKeyboard]::Tap(0x20)
         $null = Wait-UiRegressionState -Description 'keyboard color gallery selection saved' -Condition {
             (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).colorPreset -eq 'plain'
@@ -118,6 +106,9 @@ function Test-AppearanceAssets {
             [System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
         $tile = Select-AppearanceTile HeaderImageGallery 'Network architecture'
         [SidebarReviewKeyboard]::Tap(0x27)
+        $null = Wait-UiRegressionState -Description 'keyboard focus on next header tile' -Condition {
+            [System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name -eq 'Network nodes'
+        }
         [SidebarReviewKeyboard]::Tap(0x20)
         $null = Wait-UiRegressionState -Description 'keyboard header gallery selection saved' -Condition {
             (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).headerImage -eq 'nodes'
