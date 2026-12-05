@@ -13,17 +13,17 @@ public static class AppearanceChoices
     [
         new("default", "Default", 0xC6CDD5),
         new("plain", "Plain white / black", 0xFFFFFF),
-        new("gold", "Yellow gold", 0xEACB76),
-        new("orange", "Soft orange", 0xECA77D),
-        new("rose", "Rose", 0xD78BA7),
-        new("blue", "Blue", 0x7FAAD4),
-        new("iris", "Iris", 0xACB5DD),
-        new("violet", "Violet", 0xB595CF),
-        new("seafoam", "Seafoam", 0x85BBC8),
-        new("mint", "Mint", 0x89C6B3),
-        new("green", "Green", 0x97B990),
-        new("slate", "Slate", 0x8B9DAE),
-        new("gray", "Gray", 0xABADB3),
+        new("gold", "Yellow gold", 0xEAC45C),
+        new("orange", "Soft orange", 0xF0A46F),
+        new("rose", "Rose", 0xDF82A8),
+        new("blue", "Blue", 0x619DDF),
+        new("iris", "Iris", 0x8E9BDF),
+        new("violet", "Violet", 0xBA83D5),
+        new("seafoam", "Seafoam", 0x62B6CF),
+        new("mint", "Mint", 0x70C5A3),
+        new("green", "Green", 0xA4C36C),
+        new("slate", "Slate", 0x7895B2),
+        new("gray", "Gray", 0xAAAAAA),
         new("custom", "Custom", 0x7FAAD4)
     ];
 

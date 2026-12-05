@@ -56,7 +56,7 @@ public sealed class AppearancePaletteTests
     public void LightColoredPresetsRemainRecognizableOnThePageAndContentCards()
     {
         foreach (var (id, pageMinimum, cardMinimum) in new[]
-                 { ("blue", 18, 8), ("rose", 15, 7), ("gold", 25, 15), ("iris", 20, 10) })
+                 { ("blue", 30, 16), ("rose", 22, 12), ("gold", 35, 20), ("iris", 25, 14) })
         {
             var palette = AppearancePalette.For(new AppearanceSettings(
                 Theme: ThemeVariant.StandardLight, ColorPreset: id));
@@ -67,6 +67,25 @@ public sealed class AppearancePaletteTests
             }
             Assert.True(Chroma(palette.Page) >= pageMinimum, $"{id} page tint is too faint.");
             Assert.True(Chroma(palette.Card) >= cardMinimum, $"{id} content tint is too faint.");
+        }
+    }
+
+    [Fact]
+    public void SimilarPresetFamiliesHaveDistinctLightPageAndCardColors()
+    {
+        int DistanceSquared(uint first, uint second) => new[] { 0, 8, 16 }.Sum(shift =>
+        {
+            var difference = (int)((first >> shift) & 255) - (int)((second >> shift) & 255);
+            return difference * difference;
+        });
+        foreach (var (first, second) in new[]
+                 { ("blue", "iris"), ("iris", "violet"), ("seafoam", "mint"),
+                     ("mint", "green"), ("slate", "gray"), ("gold", "orange") })
+        {
+            var a = AppearancePalette.For(new AppearanceSettings(ColorPreset: first));
+            var b = AppearancePalette.For(new AppearanceSettings(ColorPreset: second));
+            Assert.True(DistanceSquared(a.Page, b.Page) >= 100, $"{first}/{second} page hues are too similar.");
+            Assert.True(DistanceSquared(a.Card, b.Card) >= 20, $"{first}/{second} content hues are too similar.");
         }
     }
 

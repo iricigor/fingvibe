@@ -132,6 +132,16 @@ public sealed partial class SettingsPageView
                 Height = 12, VerticalAlignment = VerticalAlignment.Top,
                 Background = new SolidColorBrush(ToColor(palette.Header))
             });
+            if (choice.Id is not ("default" or "plain"))
+            {
+                preview.Children.Add(new Border
+                {
+                    Width = 4, Margin = new Thickness(3, 4, 0, 4), CornerRadius = new CornerRadius(2),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Background = new SolidColorBrush(ToColor(
+                        choice.Id == "custom" ? _selectedAppearance.CustomColor : choice.Color))
+                });
+            }
             preview.Children.Add(new TextBlock
             {
                 Text = "Aa", FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center,

@@ -26,7 +26,7 @@ internal sealed record AppearancePalette(
                 Surface(dark ? .38 : .42), Surface(dark ? .13 : .04), Surface(dark ? .18 : .08),
                 Surface(dark ? .23 : .20), Surface(dark ? .15 : .30), Surface(dark ? .20 : .12))
         };
-        var boost = dark ? .02 : .12;
+        var boost = dark ? .04 : .18;
         return palette with
         {
             Page = Mix(palette.Page, tint, boost),
