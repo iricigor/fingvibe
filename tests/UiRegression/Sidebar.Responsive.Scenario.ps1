@@ -28,6 +28,8 @@ Start-Sleep -Milliseconds 350
 Save-SidebarAppearance "sidebar-compact"
 Switch-SidebarPane
 
+# Exact palette comparisons require solid backgrounds; the preceding captures leave Mica enabled.
+Set-SidebarAppearance BackdropPicker None
 foreach ($width in @(800, 640)) {
     Set-SidebarWindowWidth $width
     Test-TitleBarLayout
