@@ -157,7 +157,7 @@ function Find-SidebarElement([string] $Property, [string] $Value, [switch] $Opti
 
 function Show-SettingsSection([string] $Id) {
     $section = if ($Id -match '^(Scheduled|ScanInterval|NetworkMonitor)') { "ScheduledScansSection" }
-        elseif ($Id -match '^(Appearance|ModePicker|ThemePicker|BackdropPicker|FontPicker|Color|HeaderImage|BrowseHeaderImage)') { "AppearanceSection" }
+        elseif ($Id -match '^(Appearance|ModePicker|ThemePicker|BackdropPicker|FontPicker|Color|HeaderImage|BrowseHeaderImage|EditCustomColor)') { "AppearanceSection" }
         else { "DevicesSection" }
     Expand-UiReviewSettingsSection -Root $root -Section $section
     $page = Find-SidebarElement AutomationId SettingsPage

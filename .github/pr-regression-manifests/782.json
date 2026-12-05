@@ -22,6 +22,7 @@
     "Every preset and extreme custom color keeps primary text at 7:1 contrast or better in Light and Dark.",
     "Switching Light/Dark from Settings or the title bar keeps the selected color, backdrop, image and font.",
     "Appearance rows stack vertically in Settings, and the color gallery and dropdown stay synchronized.",
+    "Custom color/image corner buttons open their editor or Browse without selecting the tile; cancelling preserves the choice, and the tile body reuses the saved custom value.",
     "Sidebar and identity-row backgrounds still match for each reviewed appearance, and device rows remain readable.",
     "The title bar, sidebar and identity row share the solid window color; switching Blue/Rose tints the title, sidebar and content for every backdrop.",
     "Image Browse cancellation and invalid imports preserve the previous image; PNG/JPEG imports and the chosen font survive restart in an isolated store.",

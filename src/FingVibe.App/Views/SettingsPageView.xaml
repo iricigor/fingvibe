@@ -4,6 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App">
     <UserControl.Resources>
+        <Flyout x:Key="CustomColorFlyout" x:Name="CustomColorFlyout">
+            <StackPanel Spacing="12" MaxWidth="300">
+                <ColorPicker x:Name="CustomColorPicker" IsAlphaEnabled="False"
+                             IsColorSliderVisible="True" IsColorChannelTextInputVisible="True"
+                             IsHexInputVisible="True" />
+                <Button Content="Use color" Click="UseCustomColor_Click" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </Flyout>
         <Style x:Key="SettingsSectionStyle" TargetType="Expander">
             <Setter Property="MinHeight" Value="68" />
             <Setter Property="MinWidth" Value="0" />
@@ -114,18 +122,6 @@
                                           ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
                                     <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate></GridView.ItemsPanel>
                                 </GridView>
-                                <Button Content="Choose custom color" HorizontalAlignment="Left">
-                                    <Button.Flyout>
-                                        <Flyout x:Name="CustomColorFlyout">
-                                            <StackPanel Spacing="12" MaxWidth="300">
-                                                <ColorPicker x:Name="CustomColorPicker" IsAlphaEnabled="False"
-                                                             IsColorSliderVisible="True" IsColorChannelTextInputVisible="True"
-                                                             IsHexInputVisible="True" />
-                                                <Button Content="Use color" Click="UseCustomColor_Click" HorizontalAlignment="Stretch" />
-                                            </StackPanel>
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
                                 <TextBlock Text="Plain uses near-white in Light and near-black in Dark. Windows contrast themes always take precedence."
                                            TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
@@ -148,7 +144,6 @@
                                           ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
                                     <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate></GridView.ItemsPanel>
                                 </GridView>
-                                <Button x:Name="BrowseHeaderImageButton" Content="Browse for image" Click="BrowseHeaderImage_Click" />
                                 <TextBlock Text="PNG or JPEG, up to 10 MB and 16 megapixels. Shown only in the top-right header; hidden in narrow windows and Windows high contrast."
                                            TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>

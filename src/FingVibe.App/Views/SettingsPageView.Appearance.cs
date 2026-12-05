@@ -47,7 +47,20 @@ public sealed partial class SettingsPageView
                     Text = "No artwork", HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
-            panel.Children.Add(preview);
+            var previewContainer = new Grid();
+            previewContainer.Children.Add(preview);
+            if (id == "custom")
+            {
+                preview.Child = new TextBlock
+                {
+                    Text = "No image", HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                var browse = CreateAppearanceTileAction("\uE8B7", "Browse for image", "BrowseHeaderImageButton");
+                browse.Click += BrowseHeaderImage_Click;
+                previewContainer.Children.Add(browse);
+            }
+            panel.Children.Add(previewContainer);
             panel.Children.Add(new TextBlock { Text = HeaderImageName(id), TextWrapping = TextWrapping.Wrap });
             var item = new GridViewItem { Content = panel, Tag = id, Padding = new Thickness(6), Margin = new Thickness(2) };
             AutomationProperties.SetName(item, HeaderImageName(id));
@@ -72,11 +85,11 @@ public sealed partial class SettingsPageView
     private void UpdateCustomHeaderTile()
     {
         if (_customHeaderItem is { } item)
-            item.Visibility = File.Exists(AppearanceAssets.CustomHeaderPath) || _selectedAppearance.HeaderImage == "custom"
-                ? Visibility.Visible : Visibility.Collapsed;
+            AutomationProperties.SetHelpText(item, File.Exists(AppearanceAssets.CustomHeaderPath)
+                ? "Select the imported image, or use Browse for image to replace it."
+                : "Use Browse for image to import an image before selecting this tile.");
     }
 
-    // Browse is the only way to add an image; the Custom tile appears once one has been imported.
     // Reads bytes rather than a URI so the thumbnail is never stale from image caching and never locks the file.
     internal async void RefreshCustomHeaderPreview()
     {
@@ -122,6 +135,12 @@ public sealed partial class SettingsPageView
                 VerticalAlignment = VerticalAlignment.Center,
                 Foreground = new SolidColorBrush(ToColor(palette.IsDark ? 0xFFFFFFu : 0x000000u))
             });
+            if (choice.Id == "custom")
+            {
+                var edit = CreateAppearanceTileAction("\uE70F", "Choose custom color", "EditCustomColorButton");
+                edit.Flyout = CustomColorFlyout;
+                preview.Children.Add(edit);
+            }
             panel.Children.Add(preview);
             panel.Children.Add(new TextBlock { Text = choice.Name, TextWrapping = TextWrapping.Wrap });
             ((GridViewItem)ColorGallery.Items[index]).Content = panel;
@@ -159,6 +178,17 @@ public sealed partial class SettingsPageView
     private void HeaderImageGallery_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_updatingAppearance || HeaderImageGallery.SelectedItem is not GridViewItem { Tag: string id }) return;
+        if (id == "custom" && !File.Exists(AppearanceAssets.CustomHeaderPath))
+        {
+            _updatingAppearance = true;
+            try
+            {
+                HeaderImageGallery.SelectedIndex = AppearanceChoices.HeaderImages.ToList().IndexOf(_selectedAppearance.HeaderImage);
+            }
+            finally { _updatingAppearance = false; }
+            SetAppearanceAssetStatus("Use Browse for image on the Custom image tile to import an image first.");
+            return;
+        }
         _selectedAppearance = _selectedAppearance with { HeaderImage = id };
         HeaderImageSummary.Text = HeaderImageName(id);
         AppearancePicker_SelectionChanged(sender, e);
@@ -166,6 +196,21 @@ public sealed partial class SettingsPageView
 
     private void BrowseHeaderImage_Click(object sender, RoutedEventArgs e) =>
         HeaderImageBrowseRequested?.Invoke(this, EventArgs.Empty);
+
+    private static Button CreateAppearanceTileAction(string glyph, string name, string automationId)
+    {
+        var button = new Button
+        {
+            Content = new FontIcon { Glyph = glyph, FontFamily = new FontFamily("Segoe Fluent Icons"), FontSize = 14 },
+            Width = 32, Height = 32, MinWidth = 32, MinHeight = 32, Padding = new Thickness(4),
+            Margin = new Thickness(2), CornerRadius = new CornerRadius(4),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top
+        };
+        AutomationProperties.SetName(button, name);
+        AutomationProperties.SetAutomationId(button, automationId);
+        ToolTipService.SetToolTip(button, name);
+        return button;
+    }
 
     private static string HeaderImageName(string id) => id switch
     {

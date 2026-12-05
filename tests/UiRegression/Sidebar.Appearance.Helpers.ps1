@@ -174,6 +174,39 @@ function Test-AppearanceAssets {
         $null = Wait-UiRegressionState -Description 'keyboard color gallery selection saved' -Condition {
             (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).colorPreset -eq 'plain'
         }
+        $before = Get-Content -LiteralPath $appearancePath -Raw
+        Show-SettingsSection EditCustomColorButton
+        $edit = Find-SidebarElement AutomationId EditCustomColorButton
+        Focus-SidebarWindow
+        $edit.SetFocus()
+        $null = Wait-UiRegressionState -Description 'custom color edit button keyboard focus' -Condition {
+            $edit.Current.HasKeyboardFocus
+        }
+        [SidebarReviewKeyboard]::Tap(0x20)
+        $null = Wait-UiRegressionState -Description 'corner color button opens the picker' -Condition {
+            Find-SidebarElement AutomationId CustomColorPicker -Optional
+        }
+        [SidebarReviewKeyboard]::Tap(0x1B)
+        $null = Wait-UiRegressionState -Description 'custom color flyout dismissed' -Condition {
+            -not (Find-SidebarElement AutomationId CustomColorPicker -Optional)
+        }
+        if ((Get-Content -LiteralPath $appearancePath -Raw) -cne $before) {
+            throw 'Opening and cancelling the corner color editor must not select or change the Custom color.'
+        }
+        $edit.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $useColor = Wait-UiRegressionState -Description 'custom color apply action' -Condition {
+            Find-SidebarElement Name 'Use color' -Optional
+        }
+        $useColor.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $null = Wait-UiRegressionState -Description 'edited custom color selected and saved' -Condition {
+            (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).colorPreset -eq 'custom'
+        }
+        $null = Select-AppearanceTile ColorGallery Blue
+        $null = Select-AppearanceTile ColorGallery Custom
+        if ((Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).colorPreset -ne 'custom' -or
+            (Find-SidebarElement AutomationId CustomColorPicker -Optional)) {
+            throw 'Selecting the Custom color tile must reuse the color without opening its editor.'
+        }
         (Find-SidebarElement AutomationId HeaderImageSection).GetCurrentPattern(
             [System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
         $tile = Select-AppearanceTile HeaderImageGallery 'Network architecture'
@@ -187,6 +220,10 @@ function Test-AppearanceAssets {
         }
         foreach ($name in @('Circuit lines', 'None')) { $null = Select-AppearanceTile HeaderImageGallery $name }
         $before = Get-Content -LiteralPath $appearancePath -Raw
+        $null = Select-AppearanceTile HeaderImageGallery 'Custom image'
+        if ((Get-Content -LiteralPath $appearancePath -Raw) -cne $before) {
+            throw 'An empty Custom image tile must not replace the selected header image.'
+        }
         Invoke-AppearanceImageBrowse
         if ((Get-Content -LiteralPath $appearancePath -Raw) -cne $before -or (Test-Path -LiteralPath $customPath)) {
             throw 'Cancelling Browse must preserve both the current choice and the custom image.'
@@ -208,6 +245,12 @@ function Test-AppearanceAssets {
                     (Get-FileHash -LiteralPath $imagePath).Hash -eq (Get-FileHash -LiteralPath $customPath).Hash
             }
             Remove-Item -LiteralPath $imagePath
+        }
+        $null = Select-AppearanceTile HeaderImageGallery None
+        $null = Select-AppearanceTile HeaderImageGallery 'Custom image'
+        if ((Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).headerImage -ne 'custom' -or
+            [UiReviewNativeWindow]::GetForegroundWindow() -ne $windowHandle) {
+            throw 'Selecting the Custom image tile must reuse the imported image without opening Browse.'
         }
         $before = Get-Content -LiteralPath $appearancePath -Raw
         $hash = (Get-FileHash -LiteralPath $customPath).Hash
