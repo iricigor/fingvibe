@@ -2,22 +2,42 @@ Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Text;
 
 public static class AppearanceReviewPicker
 {
     [DllImport("user32.dll")]
     private static extern IntPtr GetDlgItem(IntPtr dialog, int id);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr window, StringBuilder name, int capacity);
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
         string text, uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
 
+    private static IntPtr FindEdit(IntPtr parent)
+    {
+        if (parent == IntPtr.Zero) return IntPtr.Zero;
+        var name = new StringBuilder(256);
+        GetClassName(parent, name, name.Capacity);
+        if (name.ToString() == "Edit") return parent;
+        var child = IntPtr.Zero;
+        while ((child = FindWindowEx(parent, child, null, null)) != IntPtr.Zero)
+        {
+            var edit = FindEdit(child);
+            if (edit != IntPtr.Zero) return edit;
+        }
+        return IntPtr.Zero;
+    }
+
     public static void Choose(IntPtr dialog, string path)
     {
         if (!string.IsNullOrEmpty(path))
         {
-            var filename = GetDlgItem(dialog, 1148);
+            var filename = FindEdit(GetDlgItem(dialog, 1148));
             if (filename == IntPtr.Zero)
                 throw new InvalidOperationException("The native picker has no file-name control.");
             UIntPtr result;
@@ -86,6 +106,9 @@ function Select-AppearanceTile([string] $Gallery, [string] $Name) {
 }
 
 function Invoke-AppearanceImageBrowse([string] $Path) {
+    if ($Path -and -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "Header image fixture does not exist: '$Path'."
+    }
     Show-SettingsSection BrowseHeaderImageButton
     (Find-SidebarElement AutomationId BrowseHeaderImageButton).GetCurrentPattern(
         [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
