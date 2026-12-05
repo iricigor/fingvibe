@@ -184,11 +184,11 @@ function Test-AppearanceAssets {
         }
         [SidebarReviewKeyboard]::Tap(0x20)
         $null = Wait-UiRegressionState -Description 'corner color button opens the picker' -Condition {
-            Find-SidebarElement AutomationId CustomColorPicker -Optional
+            Find-SidebarElement AutomationId ColorSpectrum -Optional
         }
         [SidebarReviewKeyboard]::Tap(0x1B)
         $null = Wait-UiRegressionState -Description 'custom color flyout dismissed' -Condition {
-            -not (Find-SidebarElement AutomationId CustomColorPicker -Optional)
+            -not (Find-SidebarElement AutomationId ColorSpectrum -Optional)
         }
         if ((Get-Content -LiteralPath $appearancePath -Raw) -cne $before) {
             throw 'Opening and cancelling the corner color editor must not select or change the Custom color.'
@@ -204,7 +204,7 @@ function Test-AppearanceAssets {
         $null = Select-AppearanceTile ColorGallery Blue
         $null = Select-AppearanceTile ColorGallery Custom
         if ((Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).colorPreset -ne 'custom' -or
-            (Find-SidebarElement AutomationId CustomColorPicker -Optional)) {
+            (Find-SidebarElement AutomationId ColorSpectrum -Optional)) {
             throw 'Selecting the Custom color tile must reuse the color without opening its editor.'
         }
         (Find-SidebarElement AutomationId HeaderImageSection).GetCurrentPattern(
