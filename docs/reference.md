@@ -153,6 +153,8 @@ A title-bar shortcut toggles Light/Dark immediately from any page, without a pop
 
 The Header image row also has a dropdown matching Backdrop and Background color, so images can be selected without expanding the gallery. Dropdown and gallery selections stay synchronized; importing an image selects Custom image in both.
 
+Browse uses the desktop Windows App SDK picker, including when FingVibe runs with administrator privileges. Import failures retain the previous image and expose the warning to assistive technology.
+
 The app-themed title bar shows a small Connected home icon, **FingVibe**, and
 secondary version/build identity. Its appearance button has rounded hover corners
 and switches modes immediately; Settings retains the full appearance selectors.

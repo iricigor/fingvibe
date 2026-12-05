@@ -7,8 +7,8 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.Windows.Storage.Pickers;
 using Windows.Graphics.Imaging;
-using Windows.Storage.Pickers;
 using Windows.UI;
 using Windows.UI.ViewManagement;
 
@@ -320,15 +320,15 @@ public sealed partial class MainWindow
         var operation = "select the image";
         try
         {
-            var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
+            var picker = new FileOpenPicker(AppWindow.Id) { SuggestedStartLocation = PickerLocationId.PicturesLibrary };
             picker.FileTypeFilter.Add(".png");
             picker.FileTypeFilter.Add(".jpg");
             picker.FileTypeFilter.Add(".jpeg");
-            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
             var file = await picker.PickSingleFileAsync();
             if (file is null || _appearanceClosed) return;
             operation = "open the selected image";
-            using var source = await file.OpenReadAsync();
+            using var input = File.OpenRead(file.Path);
+            using var source = input.AsRandomAccessStream();
             if (source.Size > 10 * 1024 * 1024)
                 throw new InvalidDataException("Choose a PNG or JPEG smaller than 10 MB.");
             operation = "decode the selected image";
@@ -341,13 +341,13 @@ public sealed partial class MainWindow
                 throw new InvalidDataException("Choose an image with at most 16 megapixels.");
             // Force decoding before replacing a previously valid custom image.
             await decoder.GetPixelDataAsync();
-            source.Seek(0);
+            input.Position = 0;
             operation = "save the validated image";
             var destination = AppearanceAssets.CustomHeaderPath;
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
             using (var output = File.Create(temporary))
-                await source.AsStreamForRead().CopyToAsync(output);
+                await input.CopyToAsync(output);
             if (_appearanceClosed) return;
             File.Move(temporary, destination, overwrite: true);
             _appearance = _appearance with { HeaderImage = "custom" };

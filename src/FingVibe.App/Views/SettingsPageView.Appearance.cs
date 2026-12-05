@@ -15,6 +15,7 @@ public sealed partial class SettingsPageView
     internal void SetAppearanceAssetStatus(string? message)
     {
         AppearanceAssetStatus.Message = message ?? "";
+        AutomationProperties.SetName(AppearanceAssetStatus, message ?? "");
         AppearanceAssetStatus.IsOpen = message is not null;
     }
 

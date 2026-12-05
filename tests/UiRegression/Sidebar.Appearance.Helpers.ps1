@@ -142,6 +142,12 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
 
 function Test-AppearanceAssets {
     if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Appearance asset checks require a disposable GitHub Actions desktop.' }
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    try {
+        $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+        Write-Host "Appearance review elevated: $($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))."
+    }
+    finally { $identity.Dispose() }
     $savedAppearance = $env:FINGVIBE_UI_REVIEW_APPEARANCE
     $directory = Join-Path $fixtureDirectory 'appearance-assets'
     $null = New-Item -ItemType Directory -Path $directory
