@@ -15,9 +15,6 @@ public static class AppearanceReviewPicker
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
         string text, uint flags, uint timeout, out UIntPtr result);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
-        StringBuilder text, uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
 
@@ -54,15 +51,6 @@ public static class AppearanceReviewPicker
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Activating the picker action failed.");
     }
 
-    public static string Folder(IntPtr dialog)
-    {
-        var text = new StringBuilder(32768);
-        UIntPtr result;
-        if (SendMessageTimeout(dialog, 0x0466, new UIntPtr((uint)text.Capacity),
-            text, 2, 5000, out result) == IntPtr.Zero)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Reading the picker folder failed.");
-        return text.ToString();
-    }
 }
 '@
 
@@ -139,7 +127,10 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
         $folder = [IO.Path]::GetDirectoryName($Path)
         [AppearanceReviewPicker]::Choose($handle, "$folder\")
         $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {
-            [AppearanceReviewPicker]::Folder($handle).TrimEnd('\') -eq $folder.TrimEnd('\')
+            $address = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '1001'))
+            $address -and $address.Current.Name -eq "Address: $folder"
         }
         [AppearanceReviewPicker]::Choose($handle, [IO.Path]::GetFileName($Path))
     }
@@ -386,6 +377,12 @@ function Test-AppearanceAssets {
         if ($foreground -ne [IntPtr]::Zero -and $foreground -ne $windowHandle -and
             [System.Windows.Automation.AutomationElement]::FromHandle($foreground).Current.ClassName -eq '#32770') {
             [SidebarReviewKeyboard]::Tap(0x1B)
+            Start-Sleep -Milliseconds 200
+            $foreground = [UiReviewNativeWindow]::GetForegroundWindow()
+            if ($foreground -ne [IntPtr]::Zero -and $foreground -ne $windowHandle -and
+                [System.Windows.Automation.AutomationElement]::FromHandle($foreground).Current.ClassName -eq '#32770') {
+                [SidebarReviewKeyboard]::Tap(0x1B)
+            }
             $null = Wait-UiRegressionState -Description 'dismiss file picker before appearance cleanup' -Condition {
                 [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
             }
