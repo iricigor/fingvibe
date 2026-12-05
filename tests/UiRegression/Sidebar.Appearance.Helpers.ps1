@@ -15,6 +15,9 @@ public static class AppearanceReviewPicker
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
         string text, uint flags, uint timeout, out UIntPtr result);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
+        StringBuilder text, uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
 
@@ -49,6 +52,16 @@ public static class AppearanceReviewPicker
             throw new InvalidOperationException("The native picker has no Open/Cancel control.");
         if (!PostMessage(button, 0x00f5, IntPtr.Zero, IntPtr.Zero))
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Activating the picker action failed.");
+    }
+
+    public static string Folder(IntPtr dialog)
+    {
+        var text = new StringBuilder(32768);
+        UIntPtr result;
+        if (SendMessageTimeout(dialog, 0x0466, new UIntPtr((uint)text.Capacity),
+            text, 2, 5000, out result) == IntPtr.Zero)
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Reading the picker folder failed.");
+        return text.ToString();
     }
 }
 '@
@@ -121,7 +134,16 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
     }
     # Classic picker controls have no UIA patterns on the runner; bound text input and post the real button click.
     Write-Host "Native header picker action: '$Path'."
-    [AppearanceReviewPicker]::Choose([IntPtr]$dialog.Current.NativeWindowHandle, $Path)
+    $handle = [IntPtr]$dialog.Current.NativeWindowHandle
+    if ($Path) {
+        $folder = [IO.Path]::GetDirectoryName($Path)
+        [AppearanceReviewPicker]::Choose($handle, "$folder\")
+        $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {
+            [AppearanceReviewPicker]::Folder($handle).TrimEnd('\') -eq $folder.TrimEnd('\')
+        }
+        [AppearanceReviewPicker]::Choose($handle, [IO.Path]::GetFileName($Path))
+    }
+    else { [AppearanceReviewPicker]::Choose($handle, $null) }
     $null = Wait-UiRegressionState -Description 'header image picker closed' -Condition {
         [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
     }
