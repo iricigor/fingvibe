@@ -1,3 +1,38 @@
+Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+
+public static class AppearanceReviewPicker
+{
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetDlgItem(IntPtr dialog, int id);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
+        string text, uint flags, uint timeout, out UIntPtr result);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
+
+    public static void Choose(IntPtr dialog, string path)
+    {
+        if (!string.IsNullOrEmpty(path))
+        {
+            var filename = GetDlgItem(dialog, 1148);
+            if (filename == IntPtr.Zero)
+                throw new InvalidOperationException("The native picker has no file-name control.");
+            UIntPtr result;
+            if (SendMessageTimeout(filename, 0x000c, UIntPtr.Zero, path, 2, 5000, out result) == IntPtr.Zero)
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Setting the picker file name failed.");
+        }
+        var button = GetDlgItem(dialog, string.IsNullOrEmpty(path) ? 2 : 1);
+        if (button == IntPtr.Zero)
+            throw new InvalidOperationException("The native picker has no Open/Cancel control.");
+        if (!PostMessage(button, 0x00f5, IntPtr.Zero, IntPtr.Zero))
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Activating the picker action failed.");
+    }
+}
+'@
+
 function Get-AppearanceSurfaceSamples([string] $Name) {
     Save-SidebarAppearance $Name
     $window = Get-UiReviewWindowBounds $windowHandle
@@ -61,17 +96,9 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
         $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
         if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
     }
-    # The hosted desktop exposes classic picker controls as panes without UIA patterns; use native keyboard input.
-    if ($Path) {
-        [System.Windows.Forms.SendKeys]::SendWait('%n')
-        [System.Windows.Forms.SendKeys]::SendWait('^a')
-        $keys = [regex]::Replace($Path, '[+^%~(){}\[\]]', { param($match) "{$($match.Value)}" })
-        [System.Windows.Forms.SendKeys]::SendWait($keys)
-        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-    }
-    else {
-        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-    }
+    # Classic picker controls have no UIA patterns on the runner; bound text input and post the real button click.
+    Write-Host "Native header picker action: '$Path'."
+    [AppearanceReviewPicker]::Choose([IntPtr]$dialog.Current.NativeWindowHandle, $Path)
     $null = Wait-UiRegressionState -Description 'header image picker closed' -Condition {
         [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
     }
