@@ -218,6 +218,23 @@ function Test-AppearanceAssets {
         $null = Wait-UiRegressionState -Description 'keyboard header gallery selection saved' -Condition {
             (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).headerImage -eq 'nodes'
         }
+        $picker = Find-SidebarElement AutomationId HeaderImagePicker
+        if ($picker.GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()[0].Current.Name -ne 'Network nodes') {
+            throw 'The Header image dropdown must reflect gallery selection.'
+        }
+        foreach ($case in @(
+            @{ Name = 'Network architecture'; Id = 'architecture' },
+            @{ Name = 'Circuit lines'; Id = 'circuits' },
+            @{ Name = 'None'; Id = 'none' }
+        )) {
+            Set-UiReviewAppearanceChoice -Root $root -Picker HeaderImagePicker -Choice $case.Name
+            $gallerySelection = (Find-SidebarElement AutomationId HeaderImageGallery).GetCurrentPattern(
+                [System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+            if ($gallerySelection.Count -ne 1 -or $gallerySelection[0].Current.Name -ne $case.Name -or
+                (Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json).headerImage -ne $case.Id) {
+                throw "Header image dropdown '$($case.Name)' must synchronize the gallery and saved choice."
+            }
+        }
         foreach ($name in @('Circuit lines', 'None')) { $null = Select-AppearanceTile HeaderImageGallery $name }
         $before = Get-Content -LiteralPath $appearancePath -Raw
         $null = Select-AppearanceTile HeaderImageGallery 'Custom image'
@@ -291,7 +308,9 @@ function Test-AppearanceAssets {
         Set-SidebarWindowWidth $expandedWidth
         Select-SidebarPage Settings 'Window backdrop'
         Show-SettingsSection HeaderImageSection
-        if ((Find-SidebarElement AutomationId HeaderImageSummary).Current.Name -ne 'Custom image') {
+        $headerChoice = (Find-SidebarElement AutomationId HeaderImagePicker).GetCurrentPattern(
+            [System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()
+        if ($headerChoice.Count -ne 1 -or $headerChoice[0].Current.Name -ne 'Custom image') {
             throw 'Custom header image must remain selected after restart, even after moving the original.'
         }
         $identity = Find-SidebarElement AutomationId AppIdentityName

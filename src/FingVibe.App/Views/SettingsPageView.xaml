@@ -129,13 +129,14 @@
                         <Expander x:Name="HeaderImageSection" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                   AutomationProperties.Name="Header image options">
                             <Expander.Header>
-                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Grid ColumnSpacing="12" RowSpacing="8" SizeChanged="AppearanceRow_SizeChanged">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                                     <FontIcon Glyph="&#xEB9F;" FontSize="20" FontFamily="Segoe Fluent Icons" />
-                                    <StackPanel>
-                                        <TextBlock Text="Header image" />
-                                        <TextBlock x:Name="HeaderImageSummary" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-                                </StackPanel>
+                                    <TextBlock Text="Header image" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    <ComboBox x:Name="HeaderImagePicker" Grid.Column="2" MinWidth="120" MaxWidth="220"
+                                              AutomationProperties.Name="Header image" SelectionChanged="HeaderImagePicker_SelectionChanged" />
+                                </Grid>
                             </Expander.Header>
                             <StackPanel Spacing="12">
                                 <GridView x:Name="HeaderImageGallery" SelectionMode="Single" IsMultiSelectCheckBoxEnabled="False"

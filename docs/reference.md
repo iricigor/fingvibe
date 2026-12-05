@@ -151,6 +151,8 @@ Header image changes only the existing subdued artwork beside the title-bar iden
 
 A title-bar shortcut toggles Light/Dark immediately from any page, without a popup. It keeps the selected color, backdrop, image and font, and saves through the same store. Save failures show an InfoBadge and a message in its tooltip and accessible help text, alongside the existing Settings error, and are announced to assistive technology. In high contrast it still saves the mode and notes that Windows colors currently apply. Native UI review can set `FINGVIBE_UI_REVIEW_APPEARANCE` to an isolated appearance file, whose folder also holds any custom header image; without it UI review keeps appearance in memory and stores imported images in a temporary folder, never the user's.
 
+The Header image row also has a dropdown matching Backdrop and Background color, so images can be selected without expanding the gallery. Dropdown and gallery selections stay synchronized; importing an image selects Custom image in both.
+
 The app-themed title bar shows a small Connected home icon, **FingVibe**, and
 secondary version/build identity. Its appearance button has rounded hover corners
 and switches modes immediately; Settings retains the full appearance selectors.

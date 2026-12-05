@@ -29,6 +29,7 @@ public sealed partial class SettingsPageView
         }
         foreach (var id in AppearanceChoices.HeaderImages)
         {
+            HeaderImagePicker.Items.Add(new ComboBoxItem { Content = HeaderImageName(id), Tag = id });
             var panel = new StackPanel { Width = 128, Spacing = 6 };
             var preview = new Border
             {
@@ -190,20 +191,29 @@ public sealed partial class SettingsPageView
 
     private void HeaderImageGallery_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_updatingAppearance || HeaderImageGallery.SelectedItem is not GridViewItem { Tag: string id }) return;
+        if (_updatingAppearance || HeaderImageGallery.SelectedIndex < 0) return;
+        HeaderImagePicker.SelectedIndex = HeaderImageGallery.SelectedIndex;
+    }
+
+    private void HeaderImagePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_updatingAppearance || HeaderImagePicker.SelectedItem is not ComboBoxItem { Tag: string id }) return;
         if (id == "custom" && !File.Exists(AppearanceAssets.CustomHeaderPath))
         {
             _updatingAppearance = true;
             try
             {
-                HeaderImageGallery.SelectedIndex = AppearanceChoices.HeaderImages.ToList().IndexOf(_selectedAppearance.HeaderImage);
+                HeaderImagePicker.SelectedIndex = AppearanceChoices.HeaderImages.ToList().IndexOf(_selectedAppearance.HeaderImage);
+                HeaderImageGallery.SelectedIndex = HeaderImagePicker.SelectedIndex;
             }
             finally { _updatingAppearance = false; }
             SetAppearanceAssetStatus("Use Browse for image on the Custom image tile to import an image first.");
             return;
         }
         _selectedAppearance = _selectedAppearance with { HeaderImage = id };
-        HeaderImageSummary.Text = HeaderImageName(id);
+        _updatingAppearance = true;
+        try { HeaderImageGallery.SelectedIndex = HeaderImagePicker.SelectedIndex; }
+        finally { _updatingAppearance = false; }
         AppearancePicker_SelectionChanged(sender, e);
     }
 

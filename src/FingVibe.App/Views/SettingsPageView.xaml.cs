@@ -264,8 +264,8 @@ public sealed partial class SettingsPageView : UserControl
                 .First(item => (WindowBackdrop)item.Tag == appearance.Backdrop);
             FontPicker.SelectedItem = FontPicker.Items.OfType<ComboBoxItem>()
                 .First(item => (string)item.Tag == (AppearanceAssets.IsFontAvailable(appearance.Font) ? appearance.Font : "Default"));
-            HeaderImageGallery.SelectedIndex = AppearanceChoices.HeaderImages.ToList().IndexOf(appearance.HeaderImage);
-            HeaderImageSummary.Text = HeaderImageName(appearance.HeaderImage);
+            HeaderImagePicker.SelectedIndex = AppearanceChoices.HeaderImages.ToList().IndexOf(appearance.HeaderImage);
+            HeaderImageGallery.SelectedIndex = HeaderImagePicker.SelectedIndex;
             UpdateCustomHeaderTile();
             CustomColorPicker.Color = ToColor(appearance.CustomColor);
             RefreshColorPreviews();

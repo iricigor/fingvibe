@@ -23,6 +23,7 @@
     "Light-mode colored page and card surfaces have recognizable tint and distinguish similar hue families; previews include a color stripe. Default, Plain and legacy palettes are unchanged, and Plain labels follow Light/Dark without changing the saved preset.",
     "Switching Light/Dark from Settings or the title bar keeps the selected color, backdrop, image and font.",
     "Appearance rows stack vertically in Settings, and the color gallery and dropdown stay synchronized.",
+    "The Header image dropdown mirrors gallery selection and imports, and selecting it updates the gallery and saved image choice.",
     "Custom color/image corner buttons open their editor or Browse without selecting the tile; cancelling preserves the choice, and the tile body reuses the saved custom value.",
     "Sidebar and identity-row backgrounds still match for each reviewed appearance, and device rows remain readable.",
     "The title bar, sidebar and identity row share the solid window color; switching Blue/Rose tints the title, sidebar and content for every backdrop.",
