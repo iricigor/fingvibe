@@ -22,7 +22,7 @@ public sealed partial class SettingsPageView
     {
         foreach (var choice in AppearanceChoices.Colors)
         {
-            ThemePicker.Items.Add(new ComboBoxItem { Content = new TextBlock { Text = choice.Name }, Tag = choice.Id });
+            ThemePicker.Items.Add(new ComboBoxItem { Content = choice.Name, Tag = choice.Id });
             var item = new GridViewItem { Tag = choice.Id, Padding = new Thickness(4), Margin = new Thickness(2) };
             AutomationProperties.SetName(item, choice.Name);
             ColorGallery.Items.Add(item);
@@ -115,12 +115,14 @@ public sealed partial class SettingsPageView
 
     private void RefreshColorPreviews()
     {
+        var refreshSelection = false;
         for (var index = 0; index < AppearanceChoices.Colors.Count; index++)
         {
             var choice = AppearanceChoices.Colors[index];
             var name = choice.DisplayName(_selectedAppearance.Theme);
             var pickerItem = (ComboBoxItem)ThemePicker.Items[index];
-            ((TextBlock)pickerItem.Content).Text = name;
+            refreshSelection |= index == ThemePicker.SelectedIndex && !Equals(pickerItem.Content, name);
+            pickerItem.Content = name;
             AutomationProperties.SetName(pickerItem, name);
             AutomationProperties.SetName((GridViewItem)ColorGallery.Items[index], name);
             var palette = AppearancePalette.For(_selectedAppearance with { ColorPreset = choice.Id });
@@ -160,6 +162,19 @@ public sealed partial class SettingsPageView
             panel.Children.Add(preview);
             panel.Children.Add(new TextBlock { Text = name, TextWrapping = TextWrapping.Wrap });
             ((GridViewItem)ColorGallery.Items[index]).Content = panel;
+        }
+        if (refreshSelection)
+        {
+            // WinUI caches the closed selector's string content until selection changes.
+            var selectedIndex = ThemePicker.SelectedIndex;
+            var updating = _updatingAppearance;
+            _updatingAppearance = true;
+            try
+            {
+                ThemePicker.SelectedIndex = -1;
+                ThemePicker.SelectedIndex = selectedIndex;
+            }
+            finally { _updatingAppearance = updating; }
         }
     }
 
