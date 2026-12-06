@@ -139,6 +139,8 @@ public sealed partial class MainWindow
         var count = _visibleResults.Count == total
             ? $"Showing {total:N0} {(total == 1 ? "device" : "devices")}"
             : $"Showing {_visibleResults.Count:N0} of {total:N0} devices";
+        if (DevicesPage.OverviewIdentities is not null)
+            count += " · Overview counted set; Clear filters for all devices";
         DevicesPage.ShowInventorySummary(
             _allResults.Count(row => row.IsOnline), _allResults.Count(row => row.IsOffline),
             _allResults.Count(row => row.Status == InventoryDeviceStatus.Unknown), _allResults.Count(row => row.IsFingOnly));

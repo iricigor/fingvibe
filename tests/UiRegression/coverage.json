@@ -376,7 +376,7 @@
           ],
           "baselineSha256": "6ffef120b18436d6955ca1a0f6020b87e205ca2cbd6eb30a179eae623a4a73b8",
           "refactored": true,
-          "changeReason": "#302 intentionally makes UsageOnly one line; all density cases, clipping/selection assertions and captures remain.",
+          "changeReason": "#302 makes UsageOnly one line. Person/Room now shares one line and assignment changes refresh usage; density cases, clipping/selection assertions and captures remain.",
           "functions": [
             {
               "assertions": [
@@ -443,7 +443,7 @@
               ],
               "name": "Test-MergedAssignments",
               "refactored": false,
-              "baselineSha256": "dd2ddf5696316a47658483e40fc99d5676e4a9c96091282fad634128dca19fbe"
+              "baselineSha256": "a3e5296f114ffa9d7c395cc8bb1479f4ec266745ca22b38084878ad354e878b3"
             }
           ],
           "captures": [

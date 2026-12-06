@@ -51,6 +51,8 @@
     <Compile Include="..\..\src\FingVibe.App\AppearancePalette.cs" Link="AppearancePalette.cs" />
     <Compile Include="..\..\src\FingVibe.App\IspLogoSession.cs" Link="IspLogoSession.cs" />
     <Compile Include="..\..\src\FingVibe.App\OverviewScanContext.cs" Link="OverviewScanContext.cs" />
+    <Compile Include="..\..\src\FingVibe.App\OverviewLanPresentation.cs" Link="OverviewLanPresentation.cs" />
+    <Compile Include="..\..\src\FingVibe.App\OverviewVisualPresentation.cs" Link="OverviewVisualPresentation.cs" />
     <Compile Include="..\..\src\FingVibe.App\NavigationPaneSizing.cs" Link="NavigationPaneSizing.cs" />
     <Compile Include="..\..\src\FingVibe.App\DeviceResultFilter.cs" Link="DeviceResultFilter.cs" />
     <Compile Include="..\..\src\FingVibe.App\DeviceFilterSelection.cs" Link="DeviceFilterSelection.cs" />

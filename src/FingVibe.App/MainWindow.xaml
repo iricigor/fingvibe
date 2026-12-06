@@ -460,8 +460,13 @@
                 <views:OverviewPageView x:Name="OverviewPage"
                         NetworkRequested="ViewNetworkButton_Click"
                         OnlineDevicesRequested="OnlineDevicesCard_Click"
-                        OpenPortDevicesRequested="OpenPortDevicesCard_Click"
-                        AboutRequested="AboutFingVibe_Click" />
+                        RetainedDevicesRequested="OverviewRetainedRequested"
+                        UnlabeledRequested="OverviewUnlabeledRequested"
+                        DevicesRequested="OverviewDevicesRequested"
+                        PeopleRequested="OverviewPeopleRequested"
+                        RoomMapRequested="ViewRoomMapButton_Click"
+                        SpeedTestRequested="OverviewSpeedRequested"
+                        PersonRequested="PersonRequested" />
 
                 <!-- Network -->
                 <views:NetworkPageView x:Name="NetworkPage" Visibility="Collapsed"

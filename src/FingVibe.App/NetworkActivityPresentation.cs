@@ -76,24 +76,29 @@ public static class NetworkActivityPresentation
             var id = evidence.Devices[index].Identity;
             ScanResultRow row;
             Guid? room;
+            Guid? person;
             if (id.Kind == "linked")
             {
                 var device = linked[id];
                 row = ScanResultRow.ForLinkedDevice(device, data);
                 room = device.Assignment?.RoomId;
+                person = device.Assignment?.PersonId;
             }
             else if (id.Kind == "virtual")
             {
                 var slot = slots[id];
                 row = new(slot, data, 0);
                 room = slot.Assignment?.RoomId;
+                person = slot.Assignment?.PersonId;
             }
             else
             {
                 row = ScanResultRow.ForDevice(data.Devices[id.Id], data);
                 room = data.GetAssignment(id.Id)?.RoomId;
+                person = data.GetAssignment(id.Id)?.PersonId;
             }
-            result[index] = new(id, room, row.Type, data.GetUsageCategoryOverride(id) ?? categories[id].Category);
+            result[index] = new(id, room, row.Type,
+                DeviceUsageClassifier.Resolve(data.GetUsageCategoryOverride(id), person, categories[id].Category));
         }
         return Array.AsReadOnly(result);
     }

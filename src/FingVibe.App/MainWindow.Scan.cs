@@ -203,6 +203,7 @@ public sealed partial class MainWindow : IScanExecutionSteps
     {
         var focusScanAction = ScanButton.FocusState != FocusState.Unfocused;
         _isScanning = true;
+        _overviewRunAllowsPositiveState = false;
         _scanTrigger = request.Trigger;
         _scanCancelledByUser = false;
         _initialResultsPublished = false;
@@ -332,6 +333,7 @@ public sealed partial class MainWindow : IScanExecutionSteps
 
     void IScanExecutionSteps.EndScan(ScanRequest request, ScanRunOutcome outcome)
     {
+        _overviewRunAllowsPositiveState = outcome.Status == ScanRunStatus.Completed;
         if (outcome.Status == ScanRunStatus.Completed) _backupScheduler?.Schedule();
         if (_initialResultsPublished && _currentScanSnapshot is { State: ScanCheckpointState.Pending } pending)
         {

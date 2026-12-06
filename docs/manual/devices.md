@@ -122,6 +122,9 @@ means emojis are ignored for sorting; the heading tooltip describes the current
 order. Device names always keep their emojis on screen.
 Combined columns keep separate heading actions for their fields.
 Person and Room sort by full name, not by the short label.
+When combined, their values share one line: Person on the left and Room on
+the right. Missing assignments are omitted; a single dash means both are
+unassigned. Hover or keyboard preview retains the full assignment names.
 
 Drag a column boundary to resize it. Use
 [Settings](settings.md#choose-device-columns) to show, hide, or combine columns.

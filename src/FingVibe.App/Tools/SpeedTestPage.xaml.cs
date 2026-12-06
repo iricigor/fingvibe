@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
+using FingVibe.Core.Storage;
 
 namespace FingVibe.App;
 
@@ -28,6 +29,13 @@ public sealed partial class SpeedTestPage : UserControl
     private string? _cancellationRunId;
     private bool _enginePageLoaded;
     private string? _gaugePhase;
+    private string _measuredRoute = "Windows-selected internet route; LAN selector does not bind this test.";
+    private readonly SpeedTestPreferencesStore? _preferences =
+        Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW") == "1"
+            ? Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW_SPEED_PREFERENCES") is { Length: > 0 } path
+                ? new(path) : null
+            : new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "FingVibe", "speed-test-preferences.json"));
 
     public SpeedTestPage()
     {
@@ -37,6 +45,7 @@ public sealed partial class SpeedTestPage : UserControl
     }
 
     public event EventHandler? BackRequested;
+    internal event EventHandler<CompletedSpeedTest>? Completed;
 
     internal NetworkActivityCoordinator? ActivityCoordinator { get; set; }
 
@@ -100,6 +109,9 @@ public sealed partial class SpeedTestPage : UserControl
 
         ResetResults();
         SetRunning(true);
+        _measuredRoute = CaptureInternetRouteContext(out var routeUnavailable);
+        RouteContextNotice.Text = _measuredRoute;
+        RouteContextNotice.Visibility = routeUnavailable ? Visibility.Visible : Visibility.Collapsed;
         StatusText.Text = "Preparing the Cloudflare measurement...";
 
         if (UiReviewFixtures is { } fixtures)
@@ -153,14 +165,27 @@ public sealed partial class SpeedTestPage : UserControl
 
     private async Task<bool> ConfirmDataUseAsync()
     {
+        string? preferenceError = null;
+        try
+        {
+            if (_preferences?.LoadSkipDisclosure() == true) return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            preferenceError = $"Speed-test preference could not be loaded: {exception.Message} The disclosure will still be shown.";
+            StatusText.Text = preferenceError;
+        }
         var content = new StackPanel { Spacing = 8 };
+        if (preferenceError is not null) content.Children.Add(new TextBlock { Text = preferenceError, TextWrapping = TextWrapping.Wrap });
         content.Children.Add(new TextBlock
         {
-            Text = "The test transfers data over the internet and measures this PC's connection to Cloudflare. Depending on your connection, a run may use over 1 GB; FingVibe does not set a data cap. Windows chooses the internet route, not the LAN scanner's selected adapter."
+            Text = "The test transfers data over the internet and measures this PC's connection to Cloudflare. Depending on your connection, a run may use over 1 GB; FingVibe does not set a data cap. Windows chooses the internet route, not the LAN scanner's selected adapter.",
+            TextWrapping = TextWrapping.Wrap
         });
         content.Children.Add(new TextBlock
         {
-            Text = "Cloudflare's official engine sends measurement results to Cloudflare. This is not a local-only test."
+            Text = "Cloudflare's official engine sends measurement results to Cloudflare. This is not a local-only test.",
+            TextWrapping = TextWrapping.Wrap
         });
 
         var privacyLink = new HyperlinkButton
@@ -177,14 +202,42 @@ public sealed partial class SpeedTestPage : UserControl
             Title = "Before you start",
             Content = content,
             PrimaryButtonText = "Start test",
+            SecondaryButtonText = _preferences is null ? string.Empty : "Start test · Don't show again",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = XamlRoot
         };
 
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        var result = await dialog.ShowAsync();
+        if (result == ContentDialogResult.Secondary)
+            return SaveDisclosurePreference(true);
+        return result == ContentDialogResult.Primary;
     }
 
+    private bool SaveDisclosurePreference(bool skip)
+    {
+        if (_preferences is null)
+        {
+            StatusText.Text = "Disclosure preferences are not persisted in this UI-review session.";
+            return false;
+        }
+        try
+        {
+            _preferences.SaveSkipDisclosure(skip);
+            StatusText.Text = skip ? "Startup disclosure disabled. Tests still start only when you click Start test."
+                : "Startup disclosure restored for future tests.";
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = $"Speed-test preference could not be saved: {exception.Message} "
+                + (skip ? "No test was started. " : "The saved preference was not changed. ")
+                + "Check folder permissions and try again.";
+            return false;
+        }
+    }
+
+    private void RestoreDisclosure_Click(object sender, RoutedEventArgs e) => SaveDisclosurePreference(false);
     private async Task<CoreWebView2> EnsureEnginePageAsync()
     {
         await EngineWebView.EnsureCoreWebView2Async();
@@ -338,6 +391,8 @@ public sealed partial class SpeedTestPage : UserControl
                 break;
             case "result":
                 ShowResults(message);
+                Completed?.Invoke(this, new(DateTimeOffset.UtcNow, message.DownloadBps!.Value,
+                    Environment.MachineName, _measuredRoute));
                 StatusText.Text = "Test complete.";
                 SetRunning(false);
                 ReleaseActivity();
@@ -351,6 +406,25 @@ public sealed partial class SpeedTestPage : UserControl
             case "cancelled":
                 CompleteCancellation("Test cancelled. No completed results were recorded.");
                 break;
+        }
+    }
+    private static string CaptureInternetRouteContext(out bool unavailable)
+    {
+        try
+        {
+            var profile = Windows.Networking.Connectivity.NetworkInformation.GetInternetConnectionProfile();
+            unavailable = profile is null || string.IsNullOrWhiteSpace(profile.ProfileName);
+            return unavailable ? "Route context unavailable: Windows did not supply an internet-profile name. "
+                + "Windows still chooses the route; the LAN selector does not bind this test."
+                : $"Windows internet profile at start: {profile!.ProfileName}. LAN selector does not bind the test.";
+        }
+        catch (Exception exception) when (exception is COMException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            unavailable = true;
+            var detail = string.IsNullOrWhiteSpace(exception.Message)
+                ? $"{exception.GetType().Name} (0x{exception.HResult:X8})." : exception.Message;
+            return $"Route context could not be captured: {detail} Check Windows network settings before another test. "
+                + "The measurement can continue, but its route profile is unknown; the LAN selector does not bind it.";
         }
     }
 
@@ -589,6 +663,8 @@ public sealed partial class SpeedTestPage : UserControl
 
     private void ResetResults()
     {
+        RouteContextNotice.Text = string.Empty;
+        RouteContextNotice.Visibility = Visibility.Collapsed;
         ResetGauges();
         LatencyResultText.Text = "—";
         AutomationProperties.SetName(LatencyResultText, "HTTP latency: no result");

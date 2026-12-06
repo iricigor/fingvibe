@@ -207,7 +207,7 @@ public sealed partial class MainWindow
             matching.UpdateVirtualDevice(updated);
             ApplyPeopleRoomAssignments(matching);
         }
-        RefreshVisibleResults();
+        ApplyUsageCategories();
         UpdatePeopleRoomsPages();
     }
 

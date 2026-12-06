@@ -203,7 +203,7 @@ function Show-UiReviewCaptureScenario {
     }
 
     $sentinel = switch ($Scenario) {
-        "Overview" { "Online devices" }
+        "Overview" { "Public IP" }
         "Network" { "Public IP address" }
         "Tools" { "Speed test" }
         "SpeedTest" { "Speed test" }

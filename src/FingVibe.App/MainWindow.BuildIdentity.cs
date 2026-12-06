@@ -14,7 +14,6 @@ public sealed partial class MainWindow
         Title = build.WindowTitle;
         TitleBarBuildText.Text = build.Summary;
         ToolTipService.SetToolTip(TitleBarBuildText, $"{build.Summary}\n{build.TimestampText}\n{build.CommitText}");
-        OverviewPage.ShowBuild(build.Summary);
         BuildRibbonText.Text = build.RibbonText;
         BuildRibbonTimestampText.Text = build.RibbonTimestampText;
         ToolTipService.SetToolTip(BuildRibbon, build.RibbonToolTip);

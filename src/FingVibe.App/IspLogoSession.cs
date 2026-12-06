@@ -10,6 +10,9 @@ internal sealed class IspLogoSession : IDisposable
 
     public Request? Current { get; private set; }
 
+    public static Uri? CreateBundledUri(string? ispName) => ispName == "T-Mobile Czech Republic a.s."
+        ? new Uri("ms-appx:///Assets/IspLogos/TMobile.png") : null;
+
     public static Uri? CreateUri(string? ispName, string? publishableKey)
     {
         if (string.IsNullOrWhiteSpace(ispName) || string.IsNullOrWhiteSpace(publishableKey))

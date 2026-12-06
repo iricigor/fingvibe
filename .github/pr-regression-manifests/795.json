@@ -1,0 +1,29 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 795,
+  "category": "ui",
+  "changedBehavior": "Person-assigned logical devices automatically resolve to Personal unless a manual usage override exists; merged Person/Room values share one horizontal line while retaining independent headers, saved widths and full-name previews.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "usage-category",
+    "equipment-activity",
+    "documentation-tests",
+    "documentation-publish",
+    "native-pr-matrix",
+    "native-devices-columns-sorting",
+    "native-details-usage",
+    "native-network-activity"
+  ],
+  "expectedAssertions": [
+    "Manual overrides, including Unclassified, take precedence over Person assignment and scan evidence.",
+    "Current Person assignment implies Personal without fabricating scan evidence or hiding evidence errors.",
+    "Removing Person assignment restores inference and Room-only assignment does not imply Personal.",
+    "Normal, linked and virtual identities use the same precedence in rows and activity category filters.",
+    "Assignment changes refresh usage cell properties, descriptions and effective filter membership immediately.",
+    "Merged Person/Room values occupy one line without overlap in Standard and Compact densities.",
+    "Missing assignments consume no value slot; one dash appears only when both are absent.",
+    "Independent sort headers, saved widths, full-name accessibility and preview data remain intact.",
+    "Horizontal Person/Room merging does not require stacked body-row minimum heights."
+  ]
+}

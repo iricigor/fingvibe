@@ -69,13 +69,17 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     public DeviceUsageInference? UsageInference { get; private set; }
     public string UsageStatus { get; private set; } = "Usage evidence has not been loaded.";
     public bool UsageLoading { get; private set; }
-    public DeviceUsageCategory? EffectiveUsageCategory => UsageCategoryOverride ?? UsageInference?.Category;
+    public DeviceUsageCategory? EffectiveUsageCategory =>
+        DeviceUsageClassifier.Resolve(UsageCategoryOverride, PersonId, UsageInference?.Category);
+    public bool IsAssignmentBasedUsageCategory => UsageCategoryOverride is null && PersonId.HasValue;
     public string UsageCategoryText => EffectiveUsageCategory?.ToString() ?? "Unavailable";
     public string UsageCategorySource => UsageCategoryOverride is not null ? "Manual override"
+        : IsAssignmentBasedUsageCategory ? UsageCategoryPresentation.AssignmentSource
         : UsageInference is null ? UsageStatus
         : UsageInference.Total.Eligible == 0 ? "Auto - no eligible scans"
         : UsageInference.LimitedEvidence ? "Auto - limited evidence" : "Automatic";
-    public string UsageCategoryDescription => UsageCategoryPresentation.Description(UsageCategoryOverride, UsageInference, UsageStatus);
+    public string UsageCategoryDescription =>
+        UsageCategoryPresentation.Description(UsageCategoryOverride, UsageInference, UsageStatus, PersonId);
     public string UsageCategoryCellText => EffectiveUsageCategory is null && UsageLoading ? "Loading" : UsageCategoryText;
     public double UsageCategoryOpacity => EffectiveUsageCategory == DeviceUsageCategory.Unclassified ? 0.65 : 1;
     public string UsageCategoryCellName => $"Usage category: {UsageCategoryCellText}. {UsageCategorySource}";
@@ -85,7 +89,7 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     public bool IsPersonalUsageCategory => EffectiveUsageCategory == DeviceUsageCategory.Personal;
     public bool IsGuestUsageCategory => EffectiveUsageCategory == DeviceUsageCategory.Guest;
     public bool HasUsageCategoryIndicator => UsageCategoryOverride is not null
-        || (HasClassifiedUsageCategory && UsageInference?.LimitedEvidence == true);
+        || (!IsAssignmentBasedUsageCategory && HasClassifiedUsageCategory && UsageInference?.LimitedEvidence == true);
     public string UsageCategoryIndicatorGlyph => UsageCategoryOverride is not null ? "\uE718" : "\uE946";
 
     public void SetUsageCategory(DeviceUsageCategory? manual, DeviceUsageInference? inference, string status, bool loading = false)
@@ -94,7 +98,13 @@ public sealed class ScanResultRow : INotifyPropertyChanged
         UsageInference = inference;
         UsageStatus = status;
         UsageLoading = loading;
+        NotifyUsageCategoryChanged();
+    }
+
+    private void NotifyUsageCategoryChanged()
+    {
         foreach (var property in new[] { nameof(UsageCategoryOverride), nameof(UsageInference), nameof(UsageStatus),
+                     nameof(IsAssignmentBasedUsageCategory),
                      nameof(EffectiveUsageCategory), nameof(UsageCategoryText), nameof(UsageCategorySource), nameof(UsageCategoryDescription),
                      nameof(UsageLoading), nameof(UsageCategoryCellText), nameof(UsageCategoryOpacity), nameof(UsageCategoryCellName),
                      nameof(HasClassifiedUsageCategory), nameof(IsPermanentUsageCategory), nameof(IsPersonalUsageCategory),
@@ -923,6 +933,7 @@ public sealed class ScanResultRow : INotifyPropertyChanged
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
         }
+        NotifyUsageCategoryChanged();
     }
 
     public void UpdateOpenPorts(IReadOnlyList<OpenPort> openPorts)

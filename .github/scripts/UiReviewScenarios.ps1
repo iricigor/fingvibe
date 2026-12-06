@@ -1,6 +1,6 @@
 $UiReviewScenarios = [ordered]@{
     Devices = @{ Label = "Devices - online results"; FileName = "fingvibe-ui-review.png"; Page = "DevicesPage" }
-    Overview = @{ Label = "Overview - scan summary"; FileName = "fingvibe-overview.png"; Page = "OverviewPage" }
+    Overview = @{ Label = "Overview - connection and LAN"; FileName = "fingvibe-overview.png"; Page = "OverviewPage" }
     Network = @{ Label = "Network - network details"; FileName = "fingvibe-network.png"; Page = "NetworkPage" }
     NetworkActivity = @{ Label = "Activity - network device history"; FileName = "fingvibe-network-activity.png"; Page = "NetworkActivityPage" }
     DeviceDetails = @{ Label = "Device details - selected online device"; FileName = "fingvibe-device-details.png"; Page = "DevicePage" }
@@ -256,7 +256,8 @@ function Get-UiReviewCapturePlan {
                 $path -eq 'tests/UiRegression/Devices.ServiceDiscovery.Scenario.ps1') {
                 Add-Scenarios @("Devices", "DeviceDetails") "$path changed service-discovery evidence or its presentation."
             }
-            elseif ($path -match '^src/FingVibe.App/(MainWindow.Overview.cs|OverviewScanContext.cs)$') {
+            elseif ($path -match '^src/FingVibe.App/(MainWindow.Overview.cs|OverviewScanContext.cs|OverviewLanPresentation.cs)$' -or
+                $path -eq 'src/FingVibe.Core/Storage/SpeedTestHistoryStore.cs') {
                 Add-Scenarios @("Overview") "$path changed the scan summary."
             }
             elseif ($path -eq "src/FingVibe.App/MainWindow.DeviceClassification.cs") {

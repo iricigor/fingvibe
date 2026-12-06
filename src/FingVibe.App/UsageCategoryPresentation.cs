@@ -4,6 +4,8 @@ namespace FingVibe.App;
 
 internal static class UsageCategoryPresentation
 {
+    internal const string AssignmentSource = "Automatic - assigned to a person";
+    internal const string AssignmentReason = "Personal because this device is assigned to a person.";
     internal const string SamplingNotice =
         "Usage estimates depend on when scans run; they are not confirmed ownership or visitor facts.";
 
@@ -47,8 +49,11 @@ internal static class UsageCategoryPresentation
             + (reasons.Count > 0 ? $" {string.Join("; ", reasons)}." : string.Empty);
     }
 
-    internal static string Description(DeviceUsageCategory? manual, DeviceUsageInference? inference, string status) =>
-        (manual is { } category ? $"{category} - Manual override. " : inference is { } result ? $"{result.Category} - Automatic. " : string.Empty)
+    internal static string Description(DeviceUsageCategory? manual, DeviceUsageInference? inference, string status,
+        Guid? personId = null) =>
+        (manual is { } category ? $"{category} - Manual override. "
+            : personId.HasValue ? $"{AssignmentReason} "
+            : inference is { } result ? $"{result.Category} - Automatic. " : string.Empty)
         + (inference is null ? status : $"{Evidence(inference)}\n{Window(inference)}"
             + Limitations(inference))
         + $"\n{SamplingNotice}";

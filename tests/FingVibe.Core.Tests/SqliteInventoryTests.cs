@@ -167,6 +167,36 @@ public sealed class SqliteInventoryTests : IDisposable
         Assert.Equal("broken authoritative database", await File.ReadAllTextAsync(DatabasePath));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OverviewReportsUnreadableHistoryForRetainedAndRespondingDevices(bool responded)
+    {
+        var store = new DeviceInventoryStore(JsonPath);
+        await store.SaveAsync(Scan(DeviceInventoryData.Empty, 0), Guid.Empty);
+        var loaded = (await store.LoadMetadataAsync())!;
+        var rows = FingVibe.App.ScanResultRow.CreateInventoryRows(loaded);
+        await File.WriteAllTextAsync(DatabasePath, "broken authoritative database");
+        var time = Start.AddMinutes(1);
+        var snapshot = new ScanSnapshot("192.0.2.0/24", time, responded
+            ? [new(IPAddress.Parse("192.0.2.1"), HostStatus.Alive, 1, TimeSpan.Zero,
+                null, PhysicalAddress.Parse(Mac), "Example")]
+            : []) { NetworkId = "network", State = ScanCheckpointState.Complete };
+
+        var summary = FingVibe.App.OverviewLanSummary.Create(rows, snapshot,
+            new(snapshot.Subnet, time, FingVibe.App.ScanDisplayStatus.Completed),
+            "network", snapshot.Subnet, time, false);
+
+        Assert.Contains("Overview evidence could not be loaded", summary.Unavailable);
+        Assert.Contains("SQLite", summary.Unavailable);
+        Assert.Empty(summary.Retained);
+        Assert.Empty(summary.Responders);
+        Assert.Empty(summary.UnlabeledPreview);
+        Assert.False(summary.CanCelebrate);
+        Assert.False(summary.CanIdentifyNonresponders);
+        Assert.Equal("broken authoritative database", await File.ReadAllTextAsync(DatabasePath));
+    }
+
     [Fact]
     public async Task MetadataUpdatesNeverTouchHistoryAndScansOnlyAppend()
     {
