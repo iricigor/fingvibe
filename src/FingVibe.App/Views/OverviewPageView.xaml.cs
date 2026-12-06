@@ -18,6 +18,7 @@ public sealed partial class OverviewPageView : UserControl
     private IReadOnlyList<CompletedSpeedTest> _speedResults = [];
     private IReadOnlyList<ManagedPersonListRow> _peopleRows = [];
     private IReadOnlyList<OverviewUnlabeledPreview> _unlabeledRows = [];
+    private IReadOnlyList<OverviewUnlabeledPreview> _visibleUnlabeledRows = [];
     private readonly HashSet<Grid> _unlabeledRowGrids = [];
     private readonly HashSet<Border> _peopleShades = [];
     private Windows.UI.Color? _providerColor;
@@ -105,8 +106,9 @@ public sealed partial class OverviewPageView : UserControl
         ReviewUnlabeledButton.Content = summary.CanCelebrate ? "View assignments" : $"Review {summary.Unlabeled.Count:N0} devices";
         ReviewUnlabeledButton.IsEnabled = summary.Unavailable is null && (summary.Unlabeled.Count > 0 || summary.CanCelebrate);
         _unlabeledRows = summary.UnlabeledPreview;
-        UnlabeledPreview.ItemsSource = _unlabeledRows;
         UnlabeledTableHeader.Visibility = summary.UnlabeledPreview.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowMoreUnlabeledButton.IsEnabled = ReviewUnlabeledButton.IsEnabled;
+        UpdateUnlabeledPreview();
         UpdateUnlabeledTableLayout();
         PeopleNotice.Text = !assignmentsAvailable ? "Saved people and assignments unavailable."
             : people.Count == 0 ? "No saved people. Add people in People & rooms."
@@ -267,6 +269,7 @@ public sealed partial class OverviewPageView : UserControl
         ProviderLogoFallback.Height = ProviderLogo.Width;
         PeopleEvidenceNote.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         Grid.SetColumnSpan(PeopleHeading, compact ? 2 : 1);
+        UpdateUnlabeledPreview();
     }
     private void PeopleStrip_SizeChanged(object sender, SizeChangedEventArgs e) => UpdatePeopleLayout();
 
@@ -287,6 +290,48 @@ public sealed partial class OverviewPageView : UserControl
     private void PeopleShade_Unloaded(object sender, RoutedEventArgs e) => _peopleShades.Remove((Border)sender);
     private static void UpdatePeopleShade(Border shade) =>
         shade.Opacity = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast ? 0 : 0.18;
+    private void UnlabeledCard_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateUnlabeledPreview();
+    private void UpdateUnlabeledPreview()
+    {
+        if (UnlabeledCardLayout is null || LanColumn.ActualHeight <= 0) return;
+        var width = UnlabeledCard.ActualWidth - UnlabeledCard.Padding.Left - UnlabeledCard.Padding.Right
+            - UnlabeledCard.BorderThickness.Left - UnlabeledCard.BorderThickness.Right;
+        if (width <= 0) return;
+
+        UnlabeledCard.MaxHeight = LanColumn.ActualHeight;
+        var count = 0;
+        if (_unlabeledRows.Count > 0)
+        {
+            var availableSize = new Size(width, double.PositiveInfinity);
+            UnlabeledHeading.Measure(availableSize);
+            UnlabeledTableHeader.Measure(availableSize);
+            // Measure the actual row template so text scaling, padding and borders stay in sync.
+            var sample = new ContentPresenter
+            {
+                Content = _unlabeledRows[0], ContentTemplate = UnlabeledPreview.ItemTemplate,
+                FontFamily = FontFamily, FontSize = FontSize, FlowDirection = FlowDirection, XamlRoot = XamlRoot
+            };
+            sample.Measure(availableSize);
+            ShowMoreUnlabeledButton.Visibility = Visibility.Visible;
+            ShowMoreUnlabeledButton.Measure(availableSize);
+            var availableHeight = LanColumn.ActualHeight - UnlabeledCard.Padding.Top - UnlabeledCard.Padding.Bottom
+                - UnlabeledCard.BorderThickness.Top - UnlabeledCard.BorderThickness.Bottom
+                - UnlabeledHeading.DesiredSize.Height - UnlabeledTableHeader.DesiredSize.Height
+                - UnlabeledTable.Spacing - 2 * UnlabeledCardLayout.RowSpacing;
+            if (sample.DesiredSize.Height > 0)
+                count = OverviewVisualPresentation.PreviewRowCount(_unlabeledRows.Count, availableHeight,
+                    sample.DesiredSize.Height, ShowMoreUnlabeledButton.DesiredSize.Height);
+        }
+        var overflow = count < _unlabeledRows.Count;
+        ShowMoreUnlabeledButton.Visibility = overflow ? Visibility.Visible : Visibility.Collapsed;
+        UnlabeledCard.Height = overflow ? LanColumn.ActualHeight : double.NaN;
+        var visibleRows = _unlabeledRows.Take(count).ToArray();
+        if (!_visibleUnlabeledRows.SequenceEqual(visibleRows))
+        {
+            _visibleUnlabeledRows = visibleRows;
+            UnlabeledPreview.ItemsSource = _visibleUnlabeledRows;
+        }
+    }
     private void UnlabeledTable_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateUnlabeledTableLayout();
     private void UnlabeledRow_Loaded(object sender, RoutedEventArgs e)
     {

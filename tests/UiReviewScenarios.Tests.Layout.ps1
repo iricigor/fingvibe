@@ -35,6 +35,24 @@
     if ($rows.Count -ne 2 -or $overviewCode -notmatch 'rowCount = compact \? 4 : 2') {
         throw 'Overview must not reserve empty stacked-layout rows in its two-column layout.'
     }
+    $lanColumn = $overview.SelectSingleNode("//*[@*[local-name()='Name']='LanColumn']")
+    $unlabeledCard = $overview.SelectSingleNode("//*[@*[local-name()='Name']='UnlabeledCard']")
+    $showMore = $overview.SelectSingleNode("//*[@*[local-name()='Name']='ShowMoreUnlabeledButton']")
+    $review = $overview.SelectSingleNode("//*[@*[local-name()='Name']='ReviewUnlabeledButton']")
+    if ($lanColumn.GetAttribute('VerticalAlignment') -ne 'Top' -or
+        $lanColumn.GetAttribute('SizeChanged') -ne 'UnlabeledCard_SizeChanged' -or
+        $unlabeledCard.GetAttribute('SizeChanged') -ne 'UnlabeledCard_SizeChanged' -or
+        $showMore.GetAttribute('Content') -ne 'Show more...' -or
+        $showMore.GetAttribute('Grid.Row') -ne '2' -or
+        $showMore.GetAttribute('Click') -ne $review.GetAttribute('Click') -or
+        $showMore.GetAttribute('Visibility') -ne 'Collapsed' -or
+        $overviewCode -notmatch 'UnlabeledCard.MaxHeight = LanColumn.ActualHeight' -or
+        $overviewCode -notmatch 'UnlabeledCard.Height = overflow \? LanColumn.ActualHeight : double.NaN' -or
+        $overviewCode -notmatch 'OverviewVisualPresentation.PreviewRowCount' -or
+        $overviewCode -notmatch 'ContentTemplate = UnlabeledPreview.ItemTemplate' -or
+        $overviewCode -notmatch 'ShowMoreUnlabeledButton.Visibility = overflow \? Visibility.Visible : Visibility.Collapsed') {
+        throw 'Overview must cap the preview to intrinsic LAN height, fit complete rows, and route a conditional bottom Show more link through the existing review action.'
+    }
     foreach ($removed in @('OverviewVersionText', 'AboutVersionText', 'OverviewSetupText', 'OpenPortDevicesCard')) {
         if ($overview.SelectSingleNode("//*[@*[local-name()='Name']='$removed']")) { throw "Overview must not repeat $removed." }
     }
@@ -98,7 +116,7 @@
         $speedCode -notmatch 'SaveDisclosurePreference\(true\)' -or
         $speedCode -notmatch 'RestoreDisclosure_Click' -or
         $overviewCode -notmatch '_unlabeledRows = summary.UnlabeledPreview' -or
-        $overviewCode -notmatch 'UnlabeledPreview.ItemsSource = _unlabeledRows' -or
+        $overviewCode -notmatch 'UnlabeledPreview.ItemsSource = _visibleUnlabeledRows' -or
         -not $overview.SelectSingleNode("//*[local-name()='FontIcon' and @Visibility='{x:Bind HasOverviewResponse}']")) {
         throw 'Overview must preview unlabeled evidence and mark responding people; disclosure suppression must be explicit, persisted and reversible.'
     }
