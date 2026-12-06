@@ -51,15 +51,16 @@ function Assert-NetworkCell([string] $Id, [string] $Pattern) {
     $null = Wait-UiRegressionState -Description "Current network cell details" -Condition {
         (Find-NetworkActivity NetworkActivityDetail).Current.Name -eq $cell.Current.Name
     }
-    function Assert-NetworkGap([string] $Id) {
+}
+function Assert-NetworkGap([string] $Id) {
         Assert-NetworkCell $Id "*No scan evidence*"
         $cell = Show-NetworkActivity $Id
         $condition = [Windows.Automation.PropertyCondition]::new(
             [Windows.Automation.AutomationElement]::AutomationIdProperty, "$Id-Glyph")
         $glyph = [Windows.Automation.TreeWalker]::new($condition).GetFirstChild($cell)
         if (-not $glyph -or $glyph.Current.Name -ne "") { throw "Historical gaps must have no visible count or question mark." }
-    }
-    function Assert-NetworkGreenRange {
+}
+function Assert-NetworkGreenRange {
         $sample = [Drawing.Bitmap]::new(1, 1)
         $graphics = [Drawing.Graphics]::FromImage($sample)
         try {
@@ -80,7 +81,6 @@ function Assert-NetworkCell([string] $Id, [string] $Pattern) {
             }
         } finally { $graphics.Dispose(); $sample.Dispose() }
     }
-}
 function Assert-NetworkPeers {
     Assert-UiRegressionPeers -Root $script:root -Description "Network activity state" -AutomationIds @(
         "NetworkActivityPeriod", "NetworkActivityRoom", "NetworkActivityType", "NetworkActivityCategory",
