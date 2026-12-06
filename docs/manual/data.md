@@ -22,6 +22,8 @@ It is different from the installer folder under
 | `periodic-scan.json` | Scheduled-scan choice and interval. |
 | `network-monitor.json` | Opt-in background network-monitoring choice. |
 | `router-wan.json` | Optional WAN values by Windows network profile. |
+| `speed-tests.json` | Up to three completed download measurements, timestamps, computer names and Windows internet-profile context. Cancelled/failed/provisional runs are not saved. |
+| `speed-test-preferences.json` | Your explicit choice to skip startup data-use disclosure. Restore the dialog from Speed test > About this test & privacy. Tests remain manual. |
 
 The folder can also contain cached vendor registries and older migration inputs.
 Do not edit the SQLite database or remove individual records with another tool
@@ -36,6 +38,8 @@ survive inactivity; seven newer backup days replace them, not seven calendar
 days. It includes
 saved devices, corrections, People/Rooms, assignments, history and the latest
 committed scan checkpoint, but not preferences or caches.
+Speed-test history is separate from the database and is not in database backups;
+include it in a whole-folder copy if needed.
 
 Automatic backups start no earlier than 15 seconds after successful startup
 loading/migration or a successfully saved complete scan (manual or scheduled).

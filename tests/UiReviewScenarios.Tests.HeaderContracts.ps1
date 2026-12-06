@@ -299,7 +299,7 @@
                     $id = if ($Query -is [Windows.Automation.AndCondition]) { $Query.GetConditions()[0].Value } else { $Query.Value }
                     if ($id -in @('Back to devices', 'DeviceOverviewTab')) { return }
                     if ($id -eq 'TogglePaneButton') { return $togglePeer }
-                    if ($id -notin @('ToolsNavItem', 'NetworkNavItem', 'OverviewNavItem', 'DevicesNavItem')) {
+                    if ($id -notin @('ToolsNavItem', 'NetworkNavItem', 'Settings', 'DevicesNavItem')) {
                         throw "Unexpected header navigation lookup '$id'."
                     }
                     if ($navigationState.Opening) {
@@ -330,7 +330,7 @@
                 }
                 $script:root = $Root
                 foreach ($step in $navigationSteps) { & $step }
-                $expected = foreach ($id in @('ToolsNavItem', 'NetworkNavItem', 'OverviewNavItem', 'DevicesNavItem')) {
+                $expected = foreach ($id in @('ToolsNavItem', 'NetworkNavItem', 'Settings', 'DevicesNavItem')) {
                     if ($mode -ne 'visible') { 'open-pane' }
                     "select:$id"
                 }
@@ -355,7 +355,7 @@
         $aboutCapture = @($headerStatements | Where-Object { $_.Extent.Text.StartsWith('Save-PageBackHeader ') })
         if ($toolsLoop.Count -ne 1 -or $aboutCapture.Count -ne 1) { throw 'Expected one Tools-to-About entry boundary.' }
         $overviewEntry = @($headerStatements | Where-Object {
-            $_.Extent.Text.StartsWith('(Show-PageHeaderNavigationItem $Root OverviewNavItem)')
+            $_.Extent.Text.StartsWith('(Show-PageHeaderNavigationItem $Root Settings -ByName)')
         })[0]
         $entryStart = [array]::IndexOf($headerStatements, $overviewEntry)
         $entryEnd = [array]::IndexOf($headerStatements, $aboutCapture[0]) - 1
@@ -364,8 +364,8 @@
         $entryState = @{ Page = 'ToolsLanding'; Events = [Collections.Generic.List[string]]::new() }
         $overviewAction = [pscustomobject]@{}
         $overviewAction | Add-Member ScriptMethod Select {
-            $entryState.Events.Add('select:Overview')
-            $entryState.Page = 'Overview'
+            $entryState.Events.Add('select:Settings')
+            $entryState.Page = 'Settings'
         }
         $aboutAction = [pscustomobject]@{}
         $aboutAction | Add-Member ScriptMethod Invoke {
@@ -393,17 +393,17 @@
             param([Windows.Automation.TreeScope] $Scope, [Windows.Automation.Condition] $HeaderQuery)
             Assert-Equal $Scope ([Windows.Automation.TreeScope]::Descendants) 'About entry lookup scope'
             if ($HeaderQuery -is [Windows.Automation.PropertyCondition]) {
-                Assert-Equal $HeaderQuery.Property ([Windows.Automation.AutomationElement]::AutomationIdProperty) 'Overview navigation identity property'
-                Assert-Equal $HeaderQuery.Value OverviewNavItem 'Overview navigation identity'
+                Assert-Equal $HeaderQuery.Property ([Windows.Automation.AutomationElement]::NameProperty) 'Settings navigation name property'
+                Assert-Equal $HeaderQuery.Value Settings 'Settings navigation name'
                 return $overviewPeer
             }
             $conditions = $HeaderQuery.GetConditions()
             Assert-Equal $conditions.Count 2 'About entry retains exact Name and Button selectors'
             Assert-Equal $conditions[0].Property ([Windows.Automation.AutomationElement]::NameProperty) 'About entry name property'
-            Assert-Equal $conditions[0].Value 'About FingVibe' 'About entry name'
+            Assert-Equal $conditions[0].Value 'About FingVibe & updates' 'About entry name'
             Assert-Equal $conditions[1].Property ([Windows.Automation.AutomationElement]::ControlTypeProperty) 'About entry control type property'
             Assert-Equal $conditions[1].Value ([Windows.Automation.ControlType]::Button.Id) 'About entry control type'
-            if ($entryState.Page -ne 'Overview') { throw "About entry requires Overview, not $($entryState.Page)." }
+            if ($entryState.Page -ne 'Settings') { throw "About entry requires Settings, not $($entryState.Page)." }
             $entryState.Events.Add('lookup:About')
             return $aboutPeer
         }
@@ -411,13 +411,13 @@
             param([Windows.Automation.TreeScope] $Scope, [Windows.Automation.Condition] $Query)
             $this.FindAll($Scope, $Query) | Select-Object -First 1
         }
-        # Narrow or enlarged-text Overview keeps the About card below the fold.
+        # Narrow or enlarged-text Settings keeps the About row below the fold.
         foreach ($aboutOffscreen in @($false, $true)) {
             $entryState.Page = 'ToolsLanding'
             $entryState.Events.Clear()
             $aboutPeer.Current.IsOffscreen = $aboutOffscreen
             & $aboutEntry
-            Assert-Equal $entryState.Events @('select:Overview', 'lookup:About', 'invoke:About') 'Real About entry must navigate from Tools before looking up its Button'
+            Assert-Equal $entryState.Events @('select:Settings', 'lookup:About', 'invoke:About') 'Real About entry must navigate from Tools before looking up its Button'
             Assert-Equal $entryState.Page About 'About is opened before header measurement'
             Assert-Equal $script:UiRegressionCallStack.Count 0 'About entry completes real lookup/wait accounting'
         }

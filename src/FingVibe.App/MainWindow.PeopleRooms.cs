@@ -95,6 +95,7 @@ public sealed partial class MainWindow
         RoomDetailPage.Refresh(_peopleRooms, devices, hasCurrentScan, canEdit);
         UpdateRoomMapPage();
         UpdateEquipmentActivity();
+        UpdateOverview();
     }
 
     private IReadOnlyList<AssignedDeviceListRow> GetAssignedDeviceRows()

@@ -1,6 +1,7 @@
 using FingVibe.Core.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using FingVibe.Core.Storage;
 
 namespace FingVibe.App;
 
@@ -8,26 +9,45 @@ public sealed partial class MainWindow
 {
     private OverviewScanContext? _displayedScan;
     private readonly DispatcherTimer _overviewClock = new() { Interval = TimeSpan.FromSeconds(30) };
+    private OverviewLanSummary _overviewLan = new([], [], [], false, "Not scanned");
+    private SpeedTestHistoryStore? _speedHistory;
+    private IReadOnlyList<CompletedSpeedTest> _completedSpeedTests = [];
+    private string? _speedHistoryError;
+    private readonly SemaphoreSlim _speedHistoryWrites = new(1, 1);
+    private bool _overviewRunAllowsPositiveState = true;
+    private Task _pendingSpeedHistory = Task.CompletedTask;
 
     private void InitializeOverview()
     {
         _overviewClock.Tick += (_, _) => UpdateOverview();
         Closed += (_, _) => _overviewClock.Stop();
         _overviewClock.Start();
+        var historyPath = IsUiReview ? Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW_SPEED_HISTORY")
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FingVibe", "speed-tests.json");
+        if (!string.IsNullOrWhiteSpace(historyPath)) _speedHistory = new(historyPath);
+        ToolsPage.CompletedSpeedTest += SpeedTestCompleted;
+        _pendingSpeedHistory = LoadSpeedHistoryAsync();
         UpdateOverview();
     }
 
     private void OnlineDevicesCard_Click(object sender, RoutedEventArgs e) =>
-        ShowOverviewDevices(openPortsOnly: false);
+        ShowOverviewDevices(_overviewLan.Responders);
 
-    private void OpenPortDevicesCard_Click(object sender, RoutedEventArgs e) =>
-        ShowOverviewDevices(openPortsOnly: true);
-
-    private void ShowOverviewDevices(bool openPortsOnly)
+    private void OverviewUnlabeledRequested(object sender, RoutedEventArgs e) =>
+        ShowOverviewDevices(_overviewLan.CanCelebrate ? _overviewLan.Responders : _overviewLan.Unlabeled);
+    private void OverviewRetainedRequested(object sender, RoutedEventArgs e) => ShowOverviewDevices(_overviewLan.Retained);
+    private void OverviewDevicesRequested(object sender, RoutedEventArgs e)
     {
         DevicesPage.ClearFilters();
-        DevicesPage.OpenPortsOnly = openPortsOnly;
-        DevicesPage.StatusFilter = InventoryDeviceStatus.Online;
+        MainNavigation.SelectedItem = DevicesNavItem;
+    }
+    private void OverviewPeopleRequested(object sender, RoutedEventArgs e) => MainNavigation.SelectedItem = PeopleRoomsNavItem;
+    private void OverviewSpeedRequested(object sender, RoutedEventArgs e) => MainNavigation.SelectedItem = SpeedTestToolNavItem;
+
+    private void ShowOverviewDevices(IReadOnlyList<ScanResultRow> rows)
+    {
+        DevicesPage.ClearFilters();
+        DevicesPage.OverviewIdentities = rows.Select(row => row.IdentityKey).ToHashSet(StringComparer.Ordinal);
         RefreshVisibleResults();
         MainNavigation.SelectedItem = DevicesNavItem;
         ShowPage(DevicesPage);
@@ -44,11 +64,6 @@ public sealed partial class MainWindow
         var network = NetworkPicker.SelectedItem as LanNetwork;
         var hasScan = _displayedScan is not null;
         var scanResponses = _currentScanSnapshot?.Results.Where(result => result.Status == HostStatus.Alive).ToArray() ?? [];
-        var hasEvidence = hasScan || _allResults.Any(row => !row.IsFingOnly);
-        var online = hasEvidence ? _allResults.Count(row => row.IsOnline).ToString("N0") : "Not scanned";
-        var openPorts = hasEvidence
-            ? _allResults.Count(row => row.IsOnline && row.OpenPortItems.Count > 0).ToString("N0")
-            : "Not scanned";
         var freshness = _displayedScan?.Freshness(DateTimeOffset.UtcNow) ?? "Not scanned yet";
         if (hasScan && _liveCompletedAt is null) freshness += " · historical snapshot";
         freshness = _displayedScan is { } context && context.Subnet != network?.Cidr
@@ -60,11 +75,60 @@ public sealed partial class MainWindow
                 ? "Connect to an IPv4 network to scan for devices."
                 : "Run your first scan to discover devices.";
 
-        var setup = network is null
-            ? "No active IPv4 network."
-            : $"Interface: {network.InterfaceName}\nThis computer: {network.LocalAddress}\nSubnet: {network.Cidr}";
-
-        OverviewPage.ShowScan(online, openPorts, hasEvidence, freshness, resultsContext, setup);
+        var networkId = network is null ? null : ResolveNetworkIdentity(network, out _);
+        _overviewLan = OverviewLanSummary.Create(_allResults, _currentScanSnapshot, _displayedScan,
+            networkId, network?.Cidr, DateTimeOffset.UtcNow,
+            !_inventoryReady || _inventoryUnavailable || !_peopleRoomsReady || _peopleRoomsUnavailable);
+        if (_isScanning || !_overviewRunAllowsPositiveState || _snapshotError is not null)
+            _overviewLan = _overviewLan with { CanCelebrate = false };
+        OverviewPage.ShowLan(_overviewLan, freshness, resultsContext, _peopleRooms, GetAssignedDeviceRows(),
+            _peopleRoomsReady && !_peopleRoomsUnavailable);
+        OverviewPage.ShowSpeedHistory(_completedSpeedTests, _speedHistoryError);
         UpdateScanStatus();
+    }
+
+    private async Task LoadSpeedHistoryAsync()
+    {
+        if (_speedHistory is null) return;
+        await _speedHistoryWrites.WaitAsync();
+        try { _completedSpeedTests = await _speedHistory.LoadAsync(); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            _speedHistoryError = $"Saved speed history could not be loaded: {SpeedHistoryFailureDetail(exception)} "
+                + "Check permissions in %LOCALAPPDATA%\\FingVibe. For unreadable speed-tests.json, close all FingVibe instances, "
+                + "back up that file, then restore a valid copy or rename it to start fresh. Invalid history is not overwritten.";
+        }
+        finally { _speedHistoryWrites.Release(); }
+        UpdateOverview();
+    }
+
+    private void SpeedTestCompleted(object? sender, CompletedSpeedTest result) =>
+        _pendingSpeedHistory = SaveSpeedHistoryAsync(result);
+
+    private async Task SaveSpeedHistoryAsync(CompletedSpeedTest result)
+    {
+        await _speedHistoryWrites.WaitAsync();
+        try
+        {
+            if (_speedHistory is null) return;
+            _completedSpeedTests = await _speedHistory.AppendAsync(result);
+            _speedHistoryError = null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
+        {
+            _speedHistoryError = $"Completed speed test could not be saved: {SpeedHistoryFailureDetail(exception)} "
+                + "Overview shows only previously saved results. Check free space and folder permissions; "
+                + "wait for other FingVibe instances to finish saving. For unreadable speed-tests.json, close all instances "
+                + "and back up/restore or rename that file before a new test. This measurement was not saved.";
+        }
+        finally { _speedHistoryWrites.Release(); }
+        UpdateOverview();
+    }
+
+    private static string SpeedHistoryFailureDetail(Exception exception)
+    {
+        var detail = string.IsNullOrWhiteSpace(exception.Message)
+            ? $"{exception.GetType().Name} (0x{exception.HResult:X8})." : exception.Message;
+        return exception.InnerException is { } inner ? $"{detail} {inner.Message}" : detail;
     }
 }

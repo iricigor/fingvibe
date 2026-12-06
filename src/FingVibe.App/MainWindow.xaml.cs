@@ -71,7 +71,7 @@ public sealed partial class MainWindow : Window
         if (_allowWindowClose
             || (!ToolsPage.HasActiveTest && _devicePortScanCancellation is null
                 && !_periodicScanController.IsActive && !_networkMonitorController.IsActive && !_isScanning
-                && _updateCloseScheduler?.IsScheduled != true))
+                && _updateCloseScheduler?.IsScheduled != true && _pendingSpeedHistory.IsCompleted))
         {
             _updateCloseScheduler?.Dispose();
             StopUpdates();
@@ -96,6 +96,7 @@ public sealed partial class MainWindow : Window
             await _scanExecution.StopAsync();
             await StopDevicePortScanAsync();
             await ToolsPage.StopForWindowCloseAsync();
+            await _pendingSpeedHistory;
             await TryInstallScheduledUpdateOnCloseAsync();
         }
         catch (Exception exception)

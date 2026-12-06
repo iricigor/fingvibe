@@ -45,7 +45,7 @@ selected loopback target, so the notice at the bottom is intentional.
 | **Review evidence** | Inspect Last seen, device and equipment Activity, scan observations, usage categories and read-only SQL reports. Saved evidence is not continuous presence. |
 | **Watch and protect** | Opt in to scheduled scans and network health monitoring while the app is open; review new-device discoveries and local database backups. |
 | 🎨 **Personalize** | Choose Light or Dark mode with three themes per mode, and Solid, Mica, Mica Alt, or Acrylic backdrops. |
-| ⚡ **Measure** | Run a [manual Cloudflare speed test](docs/speed-test.md) with native results and a per-run data-use disclosure. |
+| ⚡ **Measure** | Run a [manual Cloudflare speed test](docs/speed-test.md) with native results and startup data-use disclosure that you can explicitly dismiss for future tests. |
 
 ### Your first scan
 

@@ -178,6 +178,7 @@ public sealed partial class MainWindow
                 (byte)(palette.AlternateRow >> 8), (byte)palette.AlternateRow);
         UpdateBuildRibbonColors();
         RoomMapPage.RefreshAppearance();
+        OverviewPage.RefreshAppearance();
 
         var hasBackdrop = ApplyWindowBackdrop();
         UpdateNavigationPaneBackground(MainNavigation.IsPaneOpen);

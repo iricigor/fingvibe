@@ -53,9 +53,33 @@ function Wait-HistoryState([scriptblock] $Predicate, [string] $Description) {
     try {
         $deadline = [DateTime]::UtcNow.AddSeconds(30)
         do {
+            if ($script:process) {
+                $script:process.Refresh()
+                if ($script:process.HasExited) {
+                    $failureLog = Join-Path ([IO.Path]::GetTempPath()) 'fingvibe-ui-review-startup.log'
+                    if (Test-Path -LiteralPath $failureLog) {
+                        Get-Content -LiteralPath $failureLog -Tail 80 | ForEach-Object { Write-Host $_ }
+                        if ($ScreenshotDirectory) {
+                            Copy-Item -LiteralPath $failureLog -Destination (Join-Path $ScreenshotDirectory 'history-app-failure.log')
+                        }
+                    }
+                    throw "Scan-history app exited while waiting for ${Description}: $($script:process.ExitCode)."
+                }
+            }
             if (& $Predicate) { return }
             Start-Sleep -Milliseconds 100
         } while ([DateTime]::UtcNow -lt $deadline)
+        if ($script:root) {
+            foreach ($id in @('ScanButton', 'CancelButton', 'ScanStatusText', 'ScanProgressBar')) {
+                $control = Find-HistoryControl $id -Optional -NoTabSwitch
+                if ($control) {
+                    Write-Host "Timeout control ${id}: name='$($control.Current.Name)', enabled=$($control.Current.IsEnabled), offscreen=$($control.Current.IsOffscreen)."
+                }
+            }
+            if ($ScreenshotDirectory -and $script:process.Responding) {
+                Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory 'history-timeout.png')
+            }
+        }
         throw "Timed out waiting for $Description."
     }
     finally { Complete-UiRegressionCall $call }

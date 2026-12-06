@@ -66,9 +66,10 @@ function Find-PageHeaderElement {
 }
 
 function Show-PageHeaderNavigationItem {
-    param($Root, [string] $Id)
+    param($Root, [string] $Id, [switch] $ByName)
     $condition = [Windows.Automation.PropertyCondition]::new(
-        [Windows.Automation.AutomationElement]::AutomationIdProperty, $Id)
+        $(if ($ByName) { [Windows.Automation.AutomationElement]::NameProperty }
+          else { [Windows.Automation.AutomationElement]::AutomationIdProperty }), $Id)
     $call = Start-UiRegressionCall lookup
     try { $item = $Root.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition) }
     finally { Complete-UiRegressionCall $call }
@@ -76,7 +77,7 @@ function Show-PageHeaderNavigationItem {
         (Find-PageHeaderElement $Root TogglePaneButton -Type ([Windows.Automation.ControlType]::Button)).
             GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     }
-    return Find-PageHeaderElement $Root $Id
+    return Find-PageHeaderElement $Root $Id -ByName:$ByName
 }
 
 function Test-PageBackHeaders {
@@ -161,9 +162,9 @@ function Test-PageBackHeaders {
                 GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             $null = Find-PageHeaderElement $Root NetworkPage
         }
-        (Show-PageHeaderNavigationItem $Root OverviewNavItem).GetCurrentPattern(
+        (Show-PageHeaderNavigationItem $Root Settings -ByName).GetCurrentPattern(
             [Windows.Automation.SelectionItemPattern]::Pattern).Select()
-        (Find-PageHeaderElement $Root 'About FingVibe' -ByName -Type ([Windows.Automation.ControlType]::Button) -AllowOffscreen).
+        (Find-PageHeaderElement $Root 'About FingVibe & updates' -ByName -Type ([Windows.Automation.ControlType]::Button) -AllowOffscreen).
             GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
         Save-PageBackHeader $Root $WindowHandle $Directory "$Variant-About" `
             'Back to Settings' 'Settings' $scale $contentLeft -NextId PageHeading -Scaled:$Scaled

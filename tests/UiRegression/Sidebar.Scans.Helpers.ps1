@@ -51,18 +51,18 @@ function Test-DeviceRefresh {
     $snapshot = if (Test-Path -LiteralPath $snapshotPath) { [IO.File]::ReadAllBytes($snapshotPath) } else { $null }
     try {
         Set-SidebarWindowWidth $expandedWidth
-        Select-SidebarPage Overview "Online devices"
+        Select-SidebarPage Overview "Public IP"
         $scan = Find-SidebarElement AutomationId ScanButton
         $scan.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Wait-DeviceScan
-        $null = Find-SidebarElement Name "Online devices"
+        $null = Find-SidebarElement Name "Public IP"
         Select-SidebarPage Devices "Search devices"
         if ((Find-SidebarElement AutomationId ResultCountText).Current.Name -ne "Showing 1 device") {
             throw "The loopback scan must display exactly one device."
         }
         foreach ($page in @(
             @("Devices", "Search devices"),
-            @("Overview", "Online devices"),
+            @("Overview", "Public IP"),
             @("Network", "Public IP address"),
             @("People & rooms", "Search people and rooms"),
             @("Tools", "Speed test"),
@@ -126,13 +126,13 @@ function Test-DeviceRefresh {
             (Find-SidebarElement AutomationId CancelButton).Current.HelpText -notlike "*Displaying retained results*") {
             throw "Refresh must retain the displayed devices and explain their status."
         }
-        Select-SidebarPage Overview "Online devices"
+        Select-SidebarPage Overview "Public IP"
         if ((Find-SidebarElement AutomationId ScanProgressText).Current.Name -notlike "Finding devices:*elapsed*") {
             throw "Live scan progress must remain visible after navigation."
         }
         (Find-SidebarElement Name "Cancel scan").GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         Wait-DeviceScan
-        $null = Find-SidebarElement Name "Online devices"
+        $null = Find-SidebarElement Name "Public IP"
         Select-SidebarPage Devices "Search devices"
         if ((Find-SidebarElement AutomationId ResultCountText).Current.Name -ne "Showing 1 device" -or
             (Find-SidebarElement AutomationId ScanStatusText).Current.Name -notlike "*cancelled*") {
@@ -155,7 +155,7 @@ function Test-DeviceRefresh {
         try {
             (Find-SidebarElement AutomationId ScanButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
             Wait-DeviceScan
-            Select-SidebarPage Overview "Online devices"
+            Select-SidebarPage Overview "Public IP"
             if ((Find-SidebarElement AutomationId ScanStatusText).Current.Name -notlike "*latest-scan cache could not be updated*") {
                 throw "A successful scan must preserve persistence errors across navigation."
             }
@@ -217,7 +217,7 @@ function Test-UnavailableScanTarget {
         Set-SidebarWindowWidth $expandedWidth
         Select-SidebarPage Network "No active IPv4 network"
         foreach ($page in @(
-            @("Devices", "Search devices"), @("Overview", "Online devices"),
+            @("Devices", "Search devices"), @("Overview", "Public IP"),
             @("Network", "No active IPv4 network"), @("People & rooms", "Search people and rooms"),
             @("Tools", "Speed test"), @("Settings", "Window backdrop")
         )) {
@@ -464,7 +464,7 @@ function Test-ScanTextScaling {
         return
     }
     Set-SidebarWindowWidth $expandedWidth
-    Select-SidebarPage Overview "Online devices"
+    Select-SidebarPage Overview "Public IP"
     $normalScan = Find-SidebarElement AutomationId ScanButton
     $textCondition = [System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)

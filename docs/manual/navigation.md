@@ -12,7 +12,7 @@ Page icons, titles and Back actions stay fixed while the page body scrolls.
 
 | Page | What it is for |
 | --- | --- |
-| <span aria-hidden="true">:material-view-dashboard-outline:</span> Overview | Read the displayed scan summary and open its device results. |
+| <span aria-hidden="true">:material-view-dashboard-outline:</span> Overview | See your internet connection, selected-LAN evidence, unlabeled responders and completed download tests. |
 | <span aria-hidden="true">:material-lan:</span> Network | See local addressing, network size, and available public-IP/provider details. |
 | <span aria-hidden="true">:material-devices:</span> Devices | Browse the persistent device inventory and start a LAN scan. |
 | <span aria-hidden="true">:material-account-group:</span> People & rooms | Create rooms and people, manage equipment assignments, and open the Room map. |
@@ -50,14 +50,67 @@ sub-items.
 
 ## Overview
 
-Overview describes the **displayed scan**, not a live network monitor.
-Choose an online-device or open-port summary to open the corresponding
-Devices results. These shortcuts clear older search and filter restrictions.
-The **About FingVibe** card opens the same About page as Settings.
+Overview remains the default start page. Its equal-width columns stack in narrow
+windows and follow your saved appearance and Windows high contrast.
 
-A card's subnet size describes address capacity, not how many devices are
-connected. Before your first scan, follow the scan guidance rather than treating
-unknown counts as measurements.
+The Internet card shows the available public IP (with **Copy public IP**),
+provider logo/name and **approximate IP location**, not your precise location.
+**View Network** opens full connection details; Overview sends no new probes.
+
+LAN statistics describe the selected **identified network and subnet**, using
+the latest applicable scan, not a live monitor or all-network inventory.
+Linked devices and supported private-address groups count once; imported-only
+devices are excluded. Scan age, partial/error and different-target notices matter.
+Retained Online/Offline/Unknown statuses are last-known evidence, not fresh
+responses. No response does not prove equipment is powered off.
+If saved scan history cannot be read, Overview reports the error and marks its
+LAN evidence unavailable rather than displaying partial counts or an all-done state.
+
+**Devices without labels** counts responders with **neither Person nor Room**
+assigned. Either assignment suffices. Review opens exactly that logical set in
+Devices, clearing older filters; select **Clear filters** to return to all
+inventory. MAC-unavailable responders are included explicitly but cannot receive
+saved assignments. **All responding devices labeled** appears only after a
+complete applicable scan with responders, no older than two hours—not after
+empty, partial, failed or mismatched evidence. It is not a safety verdict.
+Unlabeled devices appear in a compact table with **Device**, **First seen**
+and **Vendor** columns. **Online in last scan** is shown once above the table.
+Device shows a meaningful name followed by its IP from the selected network's
+last scan, or only that IP for placeholders, default names and generated private
+identities. It never substitutes an address from another network's newer scan.
+Rows sort by first-seen timestamp, newest first, with unknown ages last.
+Column widths automatically follow the displayed text and available card width;
+there are no user-controlled resize handles.
+First-seen ages are network-scoped; vendor may be Randomized MAC or Unknown.
+Long cells use an ellipsis; hover over a row to read its full details.
+This is last-scan evidence, not continuous live presence.
+
+**Who is online** uses saved person icons, short-name badges and names. Counts
+describe their assigned equipment responding in this scan, **not human
+presence**. Soft green shading marks people with responding equipment; soft red
+shading marks known nonresponders after a complete applicable scan. Missing
+evidence or no assigned equipment stays neutral. Shading is disabled in high
+contrast; checks, crosses, question marks and accessible descriptions retain
+the distinction without color alone.
+Assigned devices appear as their existing device icons: full color for last-scan
+responders, pale for nonresponders or unavailable evidence. Hover for the device
+name, type and evidence state. Icons wrap without dropping assigned devices.
+Open a person for existing Person details. Entries fit available width and wrap
+when needed.
+
+Download shows the latest saved completed test and up to three real results,
+oldest to newest, with evenly spaced dots regardless of elapsed time. The wavy
+curve is decorative, not continuously measured bandwidth. Fewer tests show only
+available values, rounded to integer Mbps, with a shaded curve extending before
+and after the actual dots. Missing results and storage errors stay explicit.
+**Test speed again** (or **Test internet speed** before the first result) opens
+the manual speed test, with startup disclosure unless you explicitly chose
+**Don't show again**. Older versions did not save completed test results.
+
+The public-IP copy button appears on hover or keyboard focus.
+The footer's equal-width icon buttons open Network, Devices, People & rooms
+and Room map; they stack on narrow windows. About/version details remain in
+**Settings > About FingVibe & updates**, the title and build ribbon.
 
 ## Network
 

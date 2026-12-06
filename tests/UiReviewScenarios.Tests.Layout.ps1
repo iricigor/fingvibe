@@ -12,6 +12,118 @@
         SettingsPage = "SettingsPageView"
     }
     $appDirectory = Join-Path $PSScriptRoot "..\src\FingVibe.App"
+    $overview = [xml](Get-Content (Join-Path $appDirectory 'Views\OverviewPageView.xaml') -Raw)
+    $overviewCode = Get-Content (Join-Path $appDirectory 'Views\OverviewPageView.xaml.cs') -Raw
+    $peopleStrip = $overview.SelectSingleNode("//*[@*[local-name()='Name']='PeopleStrip']")
+    $graph = $overview.SelectSingleNode("//*[@*[local-name()='Name']='SpeedGraph']")
+    $internetDecoration = $overview.SelectSingleNode("//*[@*[local-name()='Name']='InternetCard']//*[local-name()='Path']")
+    if ($peopleStrip.SelectSingleNode("ancestor::*[local-name()='ScrollViewer' and @HorizontalScrollMode='Enabled']") -or
+        -not $peopleStrip.SelectSingleNode(".//*[local-name()='WrapGrid']") -or
+        $overviewCode -notmatch 'panel.ItemWidth = Math.Floor\(PeopleStrip.ActualWidth / columns\)' -or
+        $graph.GetAttribute('Visibility') -ne 'Collapsed' -or
+        $overviewCode -notmatch 'SpeedGraph.Visibility = latest is null \? Visibility.Collapsed : Visibility.Visible' -or
+        -not $internetDecoration.HasAttribute('Height') -or
+        -not $overview.SelectSingleNode("//*[@*[local-name()='Name']='ProviderLogoFallback']") -or
+        @($overview.SelectNodes("//*[local-name()='FontIcon' and @AutomationProperties.AccessibilityView='Raw']")).Count -lt 6) {
+        throw 'Overview must fit people to available width, collapse empty graph space, bound decoration height and show decorative heading/fallback icons.'
+    }
+    $columns = $overview.SelectNodes("//*[@*[local-name()='Name']='OverviewMetricsGrid']/*[local-name()='Grid.ColumnDefinitions']/*")
+    if ($columns.Count -ne 2 -or @($columns | Where-Object { $_.GetAttribute('Width') -ne '*' }).Count) {
+        throw 'Overview must have two equal-width columns.'
+    }
+    $rows = $overview.SelectNodes("//*[@*[local-name()='Name']='OverviewMetricsGrid']/*[local-name()='Grid.RowDefinitions']/*")
+    if ($rows.Count -ne 2 -or $overviewCode -notmatch 'rowCount = compact \? 4 : 2') {
+        throw 'Overview must not reserve empty stacked-layout rows in its two-column layout.'
+    }
+    foreach ($removed in @('OverviewVersionText', 'AboutVersionText', 'OverviewSetupText', 'OpenPortDevicesCard')) {
+        if ($overview.SelectSingleNode("//*[@*[local-name()='Name']='$removed']")) { throw "Overview must not repeat $removed." }
+    }
+    if ($overview.OuterXml -match 'RequestedTheme=' -or
+        -not $overview.SelectSingleNode("//*[local-name()='Border' and @*[local-name()='Name']='ProviderLogo' and @Grid.Column='1' and @CornerRadius='12']") -or
+        -not $overview.SelectSingleNode("//*[local-name()='PersonIcon']") -or
+        $overviewCode -notmatch 'Grid.SetColumnSpan\(card, compact \? 2 : 1\)' -or
+        $overviewCode -notmatch 'OverviewVisualPresentation.SpeedPoints' -or
+        $overviewCode -notmatch 'BezierSegment' -or
+        $overviewCode -notmatch 'Append\(new Point\(width, points\[\^1\].Y - 5\)\)' -or
+        $overviewCode -notmatch 'area.IsClosed = true' -or
+        $overviewCode -notmatch 'LinearGradientBrush') {
+        throw 'Overview must respect appearance, put the provider logo right, reuse person icons, stack columns and render actual evenly spaced speed points.'
+    }
+    $clipboardCode = [regex]::Match($overviewCode, '(?s)private void CopyPublicIp_Click.*?(?=private void ViewNetworkButton_Click)').Value
+    $copyButton = $overview.SelectSingleNode("//*[@*[local-name()='Name']='CopyPublicIpButton']")
+    $previewRow = $overview.SelectSingleNode("//*[@*[local-name()='Name']='UnlabeledPreview']//*[local-name()='DataTemplate']")
+    $footer = $overview.SelectSingleNode("//*[@*[local-name()='Name']='FooterLinks']")
+    if ($copyButton.GetAttribute('Opacity') -ne '0' -or
+        -not $copyButton.HasAttribute('GotFocus') -or -not $copyButton.HasAttribute('LostFocus') -or
+        $overviewCode -notmatch '_publicIpHovered \|\| CopyPublicIpButton.FocusState is FocusState.Keyboard or FocusState.Programmatic' -or
+        $overviewCode -notmatch 'latest is null \? "Test internet speed" : "Test speed again"' -or
+        $previewRow.SelectNodes(".//*[local-name()='TextBlock']").Count -ne 3 -or
+        $previewRow.SelectSingleNode(".//*[local-name()='Ellipse']") -or
+        $footer.SelectNodes("./*[local-name()='Button']").Count -ne 4 -or
+        $footer.SelectNodes(".//*[local-name()='FontIcon']").Count -ne 4 -or
+        $overviewCode -notmatch 'footerRows = compact \? 4 : 1') {
+        throw 'Overview must reveal Copy on hover/focus, label the speed action clearly, use three device table cells, and retain responsive icon footer actions.'
+    }
+    $tableHeader = $overview.SelectSingleNode("//*[@*[local-name()='Name']='UnlabeledTableHeader']")
+    Assert-Equal @($tableHeader.SelectNodes("./*[local-name()='TextBlock']") | ForEach-Object { $_.GetAttribute('Text') }) @('Device', 'First seen', 'Vendor') 'Unlabeled table headings'
+    Assert-Equal @($previewRow.SelectNodes(".//*[local-name()='ColumnDefinition']") | ForEach-Object { $_.GetAttribute('Width') }) `
+        @($tableHeader.SelectNodes(".//*[local-name()='ColumnDefinition']") | ForEach-Object { $_.GetAttribute('Width') }) 'Unlabeled table column alignment'
+    if ($overviewCode -notmatch 'UnlabeledTableHeader.Visibility = summary.UnlabeledPreview.Count > 0 \? Visibility.Visible : Visibility.Collapsed' -or
+        @($previewRow.SelectNodes(".//*[local-name()='TextBlock' and @AutomationProperties.Name]")).Count -ne 3 -or
+        -not $previewRow.SelectSingleNode(".//*[local-name()='Border' and @ToolTipService.ToolTip='{x:Bind AccessibleDescription}']")) {
+        throw 'Unlabeled table must hide empty headings and retain column-aware accessibility and complete row tooltips.'
+    }
+    if ($tableHeader.GetAttribute('SizeChanged') -ne 'UnlabeledTable_SizeChanged' -or
+        $previewRow.SelectSingleNode(".//*[local-name()='Grid' and @Loaded='UnlabeledRow_Loaded' and @Unloaded='UnlabeledRow_Unloaded']") -eq $null -or
+        $overviewCode -notmatch 'label.Measure\(new Size\(double.PositiveInfinity, double.PositiveInfinity\)\)' -or
+        $overviewCode -notmatch '_unlabeledRowGrids.Prepend\(UnlabeledTableHeader\)' -or
+        $overviewCode -notmatch 'OverviewVisualPresentation.TableColumnWidths' -or
+        $previewRow.SelectSingleNode(".//*[local-name()='Thumb' or local-name()='GridSplitter']")) {
+        throw 'Unlabeled table must measure content and automatically share widths across header and loaded rows without resize handles.'
+    }
+    if ($clipboardCode -notmatch 'Clipboard.Flush\(\)' -or
+        $clipboardCode -notmatch 'AutomationLiveSetting.Polite' -or
+        $clipboardCode -notmatch 'COMException' -or $clipboardCode -match 'LocationText.Text\s*=' -or
+        $overviewCode -notmatch 'label.Measure\(new Size\(labelWidth, double.PositiveInfinity\)\)' -or
+        $overviewCode -notmatch 'SpeedGraph.Height = Math.Max' -or
+        $overviewCode -notmatch 'TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center') {
+        throw 'Overview copy feedback must preserve location and announce success/error separately; enlarged graph labels must wrap and expand the canvas rather than clip.'
+    }
+    $overviewShell = Get-Content (Join-Path $appDirectory 'MainWindow.Overview.cs') -Raw
+    $closingShell = Get-Content (Join-Path $appDirectory 'MainWindow.xaml.cs') -Raw
+    $speedCode = Get-Content (Join-Path $appDirectory 'Tools\SpeedTestPage.xaml.cs') -Raw
+    if ($speedCode -notmatch 'SecondaryButtonText = .*Don.t show again' -or
+        $speedCode -notmatch '_preferences\?\.LoadSkipDisclosure\(\) == true' -or
+        $speedCode -notmatch 'ContentDialogResult.Secondary' -or
+        $speedCode -notmatch 'SaveDisclosurePreference\(true\)' -or
+        $speedCode -notmatch 'RestoreDisclosure_Click' -or
+        $overviewCode -notmatch '_unlabeledRows = summary.UnlabeledPreview' -or
+        $overviewCode -notmatch 'UnlabeledPreview.ItemsSource = _unlabeledRows' -or
+        -not $overview.SelectSingleNode("//*[local-name()='FontIcon' and @Visibility='{x:Bind HasOverviewResponse}']")) {
+        throw 'Overview must preview unlabeled evidence and mark responding people; disclosure suppression must be explicit, persisted and reversible.'
+    }
+    $personTemplate = $peopleStrip.SelectSingleNode("./*[local-name()='ItemsControl.ItemTemplate']/*[local-name()='DataTemplate']")
+    if ($personTemplate.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='{x:Bind RespondedCountText}']") -or
+        -not $personTemplate.SelectSingleNode(".//*[local-name()='ItemsControl' and @ItemsSource='{x:Bind OverviewDevices}']") -or
+        -not $personTemplate.SelectSingleNode(".//*[local-name()='FontIcon' and @Opacity='{x:Bind Opacity}' and @AutomationProperties.Name='{x:Bind Description}']") -or
+        -not $personTemplate.SelectSingleNode(".//*[local-name()='Border' and @Visibility='{x:Bind HasKnownNoOverviewResponse}' and @Background='{ThemeResource SystemFillColorCriticalBrush}']") -or
+        $overviewCode -notmatch 'HighContrast \? 0 : 0.18' -or
+        $overviewCode -notmatch 'summary.PeopleRows\(peopleRooms, assignedDevices\)') {
+        throw 'Overview people must show assigned-device artwork with response opacity, evidence-based red/green shading, accessible tooltips, and no decorative shading in high contrast.'
+    }
+    $routeCapture = [regex]::Match($speedCode, '(?s)private static string CaptureInternetRouteContext.*?(?=private async Task RunUiReviewFixtureAsync)').Value
+    if ($routeCapture -match 'catch \(Exception\)' -or $routeCapture -notmatch 'COMException' -or
+        $routeCapture -notmatch 'Route context could not be captured:' -or
+        $speedCode -notmatch 'RouteContextNotice.Visibility = routeUnavailable \? Visibility.Visible : Visibility.Collapsed') {
+        throw 'Missing or failed Windows route context must remain explicit and visible, with only expected Windows failures caught.'
+    }
+    $bridgeHandling = [regex]::Match($speedCode, '(?s)private void HandleBridgePayload.*?(?=private static string CaptureInternetRouteContext)').Value
+    if ($overviewShell -notmatch '_isScanning \|\| !_overviewRunAllowsPositiveState \|\| _snapshotError is not null' -or
+        $overviewShell -notmatch '_pendingSpeedHistory = SaveSpeedHistoryAsync' -or
+        $closingShell -notmatch '_pendingSpeedHistory.IsCompleted' -or $closingShell -notmatch 'await _pendingSpeedHistory' -or
+        $bridgeHandling -notmatch '(?s)_session.Apply\(message\).*?SpeedTestSessionStatus.Cancelled.*?case "result":.*?Completed\?\.Invoke') {
+        throw 'Overview must suppress positive-zero during scan/error states, save only accepted successful final callbacks and drain pending persistence on normal close.'
+    }
     foreach ($roomView in @("RoomIconPicker", "PersonDevicePreview", "RoomsPageView",
         "PeopleRoomsPageView", "RoomDetailsPageView", "DevicesPageView")) {
         $roomDocument = [xml](Get-Content (Join-Path $appDirectory "Views\$roomView.xaml") -Raw)
@@ -260,7 +372,7 @@
         throw "Background activity must group an accessible monitoring toggle, disclosure and polite status with scheduled scans."
     }
     $closeSource = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
-    if ($closeSource -notmatch '(?s)await ToolsPage\.StopForWindowCloseAsync\(\);\s*await TryInstallScheduledUpdateOnCloseAsync\(\);' -or
+    if ($closeSource -notmatch '(?s)await ToolsPage\.StopForWindowCloseAsync\(\);\s*await _pendingSpeedHistory;\s*await TryInstallScheduledUpdateOnCloseAsync\(\);' -or
         $closeSource -notmatch '(?s)finally\s*\{\s*_updateCloseScheduler\?\.Dispose\(\);\s*StopUpdates\(\);') {
         throw "Postponed update handoff must run after existing activity shutdown and before the final close cleanup."
     }
@@ -500,24 +612,19 @@
     if ($overviewScroll.Loaded -ne 'OverviewPage_Loaded' -or
         $overviewCode -notmatch 'Name: "VerticalPanningThumb"' -or
         $overviewCode -notmatch 'indicator.Width = 4;' -or
-        $overviewCode -notmatch 'e.NewSize.Width - OverviewPage.Padding.Left - OverviewPage.Padding.Right - 48 < 600') {
+        $overviewCode -notmatch 'e.NewSize.Width - OverviewPage.Padding.Left - OverviewPage.Padding.Right < 720') {
         throw "Overview must widen its resting native indicator and calculate compact cards from the padded viewport."
     }
-    $overviewCards = @($overviewDocument.SelectNodes(
-        "//*[local-name()='Button' and @Style='{StaticResource ScannerSummaryButtonStyle}']"))
-    if ($overviewCards.Count -ne 3) { throw "Overview must preserve its three whole-card navigation actions." }
-    foreach ($card in $overviewCards) {
-        $cardChevrons = @($card.SelectNodes(
-            ".//*[local-name()='FontIcon' and @Style='{StaticResource NavigationChevronIconStyle}']"))
-        $embeddedArrows = @($card.SelectNodes(".//*[local-name()='TextBlock']") |
-            Where-Object { $_.GetAttribute("Text").Contains([char]0x2192) })
-        if ($cardChevrons.Count -ne 1 -or $embeddedArrows.Count -ne 0) {
-            throw "Overview navigation cards must use one separate trailing chevron and no embedded arrow."
+    foreach ($click in @('ViewNetworkButton_Click', 'RetainedDevices_Click', 'ReviewUnlabeled_Click',
+        'SpeedTest_Click', 'Devices_Click', 'People_Click', 'RoomMap_Click')) {
+        $link = $overviewDocument.SelectSingleNode("//*[(local-name()='HyperlinkButton' or local-name()='Button') and @Click='$click']")
+        if (-not $link -or $link.GetAttribute('Content').Contains([char]0x2192) -or
+            @($link.SelectNodes(".//*[local-name()='TextBlock']") | Where-Object { $_.GetAttribute('Text').Contains([char]0x2192) }).Count) {
+            throw "Overview must retain the $click secondary destination without an embedded arrow."
         }
     }
     # #688: content cards on the main pages start with the shared H4 card heading used by Device Details (#578).
     foreach ($page in @(
-        @{ Path = "Views\OverviewPageView.xaml"; Headings = @("Network", "Network setup") },
         @{ Path = "Views\NetworkPageView.xaml"; Headings = @("Connection details") },
         @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity", "Interval evidence") },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("Rooms", "People") },

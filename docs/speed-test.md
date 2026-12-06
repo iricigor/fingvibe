@@ -17,15 +17,33 @@ FingVibe bundles Cloudflare's official `@cloudflare/speedtest` browser engine at
 
 The engine runs in a WebView2 page served from FingVibe's local virtual host. That page permits scripts only from its bundled assets and connections only to `https://speed.cloudflare.com`; it exposes no native host objects. The bridge accepts only validated messages from the exact local page and current test run. Cloudflare's default engine configuration is used with manual start, no packet-loss/TURN test, and the default `__results` reporting endpoint; bandwidth measurements use Cloudflare's `__down` and `__up` endpoints.
 
-Before every run, the native UI discloses internet data use and result reporting to Cloudflare, links the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/), and waits for the user's confirmation. The official default plan can transfer over 1 GB on fast connections; FingVibe does not set a data cap, and actual use depends on the connection and engine measurements. The test measures the PC's internet route, not LAN throughput; the scanner's selected adapter is not used. The pinned engine's result summary has no serving-location field, so the UI says the location is unavailable rather than guessing.
+By default, the native UI discloses internet data use and result reporting to Cloudflare before every run, links the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/), and waits for confirmation. **Start test · Don't show again** also saves a local preference to skip future startup dialogs; **About this test & privacy > Show startup disclosure again** restores them. Every run still requires clicking **Start test**; no automatic test is enabled. Preference load failures show the disclosure and an error rather than silently opting in. The official default plan can transfer over 1 GB on fast connections; FingVibe does not set a data cap, and actual use depends on the connection and engine measurements. The test measures the PC's internet route, not LAN throughput; the scanner's selected adapter is not used. The pinned engine's result summary has no serving-location field, so the UI says the location is unavailable rather than guessing.
 
 The pinned engine's `pause()` aborts the active latency or bandwidth fetch through its `AbortController`, and clears the bandwidth retry timer. FingVibe uses only the engine's pausable latency/download/upload measurements, detaches callbacks on cancellation, and keeps the scan-coordination lease until the cancellation call has completed. Navigation away and window close use the same stop path. A cancelled run is never rendered as a completed result.
 
 ## Live gauge
 
+Overview displays only the latest three persisted completed download results.
+`SpeedTestHistoryStore` bounds both count (three) and input size (64 KiB), validates
+finite measurements and context, and atomically replaces the JSON file after a
+flushed write. A stable exclusive per-path lock serializes read/append/publication
+across app instances, re-reading the current file under that lock; unique staging
+files cannot delete another writer's work. The `.lock` sidecar is retained to
+preserve one lock identity. The shell serializes load/save operations, drains them on normal
+close and reports failures
+without treating unsaved results as durable. Only an accepted successful final
+bridge result emits a completed record; cancellation racing a final callback is
+classified Cancelled by the existing session before persistence. UI-review mode
+does not access the user's speed history unless an isolated
+`FINGVIBE_UI_REVIEW_SPEED_HISTORY` file is supplied.
+
+Failure feedback includes the storage error and recovery instructions. A missing
+Windows internet profile or expected Windows API failure is shown separately
+from test status and saved as uncertain route context, not an identified route.
+
 Separate native download and upload gauges show provisional estimates from the official engine's `onResultsChange` callback and bandwidth getters. Updates arrive after intermediate measurements, not as a continuous stream. Both gauges use a fixed logarithmic scale from 1 Mbps to 10 Gbps (zero and sub-1 Mbps readings sit at the left end; larger readings pin the needle at the right end but retain their exact numeric value). Major marks represent 1 Mbps, 10, 100, 1 Gbps and 10 Gbps, with minor marks at 2 and 5 within each step. The scale never changes during a run. The page shows the provider line with Start/Cancel, a larger Download gauge in a card with its value, rating and run status beside the dial, and a compact Upload gauge with its value below and HTTP latency beneath; Upload stacks below Download on narrow windows. Route, data-use, provisional-estimate and scale notes sit in a collapsed About this test & privacy expander.
 
-Each arc shows a red-yellow-green speed-quality gradient for its direction, and gauge and result values show a Slow / Fair / Good word with the same colors. `SpeedRating` holds the fixed thresholds (download 25/100 Mbps, upload 5/20 Mbps, after the FCC 100/20 benchmark and its earlier 25 Mbps download floor) and rates the displayed two-decimal value; `SpeedGaugeMotion` maps values to the arc. Theme dictionaries supply light/dark colors; high contrast uses system colors without a gradient, and accessible names include the rating. HTTP latency is not rated.
+Each arc shows a red-yellow-green speed-quality gradient for its direction, and gauge and result values show a Slow / Fair / Good word with the same colors. `SpeedRating` holds the fixed thresholds (download 25/100 Mbps, upload 5/20 Mbps, after the FCC 100/20 benchmark and its earlier 25 Mbps download floor) and rates the displayed integer value; `SpeedGaugeMotion` maps values to the arc. Theme dictionaries supply light/dark colors; high contrast uses system colors without a gradient, and accessible names include the rating. HTTP latency is not rated.
 
 For native UI review, `FINGVIBE_UI_REVIEW_SPEED_TEST` (only with `FINGVIBE_UI_REVIEW=1`) lists comma-separated `provisional`, `failed` or `results` fixtures consumed one per run after the normal data-use confirmation. They feed scripted bridge messages through the same parser and session state instead of WebView2, including the engine's cancellation confirmation, so no internet traffic is sent.
 

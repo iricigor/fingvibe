@@ -13,7 +13,7 @@ Some features contact external services as explained below.
 | MAC vendor lookup | Official IEEE registries | Registry downloads, cached locally for 30 days. No inventory upload is needed. |
 | Public IP/provider details | `ipwho.is` | Your public source IP; the service returns provider and approximate location information. |
 | Configured provider logos | Logo.dev | Provider name and your public source IP, not LAN inventory or scan results. |
-| Speed test | `speed.cloudflare.com` | Measurement traffic, public source IP, and default engine result reporting after per-run confirmation. |
+| Speed test | `speed.cloudflare.com` | Measurement traffic, public source IP, and default engine result reporting after manually starting a test. Startup disclosure is shown unless you explicitly save Don't show again. |
 | Network health diagnostics | Local checkpoints, public IP targets, and DNS resolvers | Ping/traceroute traffic and DNS queries for `example.com`. |
 | Route map traces | Windows DNS, the destination you enter and each router on the path | One DNS lookup of the hostname, then up to 30 hops of three ICMP probes each toward that exact IPv4 address. Locations and network operators are looked up only in local databases; traced addresses are never sent to an online lookup service. |
 | Route map location databases | `download.db-ip.com` | Downloads of DB-IP's IP to City Lite and IP to ASN Lite databases (about 65 MB) after you confirm on first use, then every 30 days. Automatic refreshes use only unmetered connections. Public source IP and ordinary HTTP headers; no traced addresses, LAN inventory or saved scans. |
@@ -24,7 +24,9 @@ Some features contact external services as explained below.
 
 Public lookup and provider logos are optional displays. Missing configuration
 or service failure does not prevent local scanning.
-The speed test is manual and asks for confirmation before each run.
+The speed test is manual and asks for confirmation before each run by default.
+You can save **Don't show again**, and restore startup disclosure from
+**About this test & privacy**. This does not authorize automatic tests.
 Manual Network health probes start only when you choose **Run diagnostics**.
 Route map probes start only when you choose **Trace**. Its location databases
 download only after you confirm, and you can trace without them. See

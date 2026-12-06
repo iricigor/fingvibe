@@ -1,6 +1,7 @@
 # Navigation: WebDriver double, page sentinels and scrolling.
     # A stateful WebDriver double checks navigation and page sentinels without launching WinUI.
     $sessionId = "test"
+    $overviewNavigationDocument = [xml](Get-Content (Join-Path $PSScriptRoot '..\src\FingVibe.App\Views\OverviewPageView.xaml') -Raw)
     $script:currentPage = "Overview"
     $script:empty = $false
     $script:hiddenControl = ""
@@ -120,7 +121,10 @@
                     "control-Network overview" { $script:currentPage -eq "DeviceDetails" }
                     "control-Scan additional ports" { $script:currentPage -eq "DeviceDetails" }
                     "control-Room assignment saved." { $script:currentPage -eq "DeviceDetails" }
-                    "control-Online devices" { $script:currentPage -eq "Overview" }
+                    "control-Public IP" {
+                        $script:currentPage -eq "Overview" -and
+                            $null -ne $overviewNavigationDocument.SelectSingleNode("//*[local-name()='TextBlock' and @Text='Public IP']")
+                    }
                     "control-Public IP address" { $script:currentPage -eq "Network" }
                     "control-Speed test" { $script:currentPage -eq "Tools" }
                     "control-Start Cloudflare speed test" { $script:currentPage -eq "SpeedTest" }

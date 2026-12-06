@@ -38,7 +38,7 @@ internal static class SpeedRating
         return mbps >= good ? SpeedRatingLevel.Good : mbps >= fair ? SpeedRatingLevel.Fair : SpeedRatingLevel.Slow;
     }
 
-    // Ratings use the same two-decimal value that is displayed, so a shown "25" is never rated Slow.
+    // Ratings use the displayed integer, so a shown "25" is never rated Slow.
     public static double DisplayMbps(double bps)
     {
         if (!double.IsFinite(bps) || bps < 0)
@@ -46,10 +46,10 @@ internal static class SpeedRating
             throw new ArgumentOutOfRangeException(nameof(bps));
         }
 
-        return Math.Round(bps / 1_000_000, 2, MidpointRounding.AwayFromZero);
+        return Math.Round(bps / 1_000_000, 0, MidpointRounding.AwayFromZero);
     }
 
-    public static string FormatMbps(double mbps) => mbps.ToString("0.##", CultureInfo.CurrentCulture);
+    public static string FormatMbps(double mbps) => mbps.ToString("0", CultureInfo.CurrentCulture);
 
     public static string Label(SpeedRatingLevel level) => level switch
     {
