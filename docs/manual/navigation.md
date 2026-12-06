@@ -63,6 +63,8 @@ Linked devices and supported private-address groups count once; imported-only
 devices are excluded. Scan age, partial/error and different-target notices matter.
 Retained Online/Offline/Unknown statuses are last-known evidence, not fresh
 responses. No response does not prove equipment is powered off.
+If saved scan history cannot be read, Overview reports the error and marks its
+LAN evidence unavailable rather than displaying partial counts or an all-done state.
 
 **Devices without labels** counts responders with **neither Person nor Room**
 assigned. Either assignment suffices. Review opens exactly that logical set in

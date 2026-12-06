@@ -17,6 +17,19 @@ internal sealed record OverviewLanSummary(
     {
         if (storageUnavailable || string.IsNullOrWhiteSpace(networkId) || subnet is null)
             return new([], [], [], false, storageUnavailable ? "Saved inventory or assignments unavailable." : "Select an identified network.");
+        try
+        {
+            return CreateAvailable(rows, snapshot, context, networkId, subnet, now);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return new([], [], [], false, $"Overview evidence could not be loaded: {exception.Message}");
+        }
+    }
+
+    private static OverviewLanSummary CreateAvailable(IEnumerable<ScanResultRow> rows, ScanSnapshot? snapshot,
+        OverviewScanContext? context, string networkId, string subnet, DateTimeOffset now)
+    {
         var applicable = snapshot is not null && snapshot.NetworkId == networkId && snapshot.Subnet == subnet
             && context?.Subnet == subnet;
         var alive = applicable ? snapshot!.Results.Where(result => result.Status == HostStatus.Alive).ToArray() : [];

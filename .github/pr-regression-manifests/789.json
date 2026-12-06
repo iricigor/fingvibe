@@ -24,6 +24,7 @@
     "Empty speed history collapses its graph space; people fit available width and wrap instead of requiring horizontal scrolling.",
     "The exact bundled T-Mobile provider logo works without a CDN key, while unknown or changed providers never inherit that branding.",
     "Selected-network counts deduplicate linked and private-address identities and do not substitute another network's evidence.",
+    "Unreadable SQLite-backed history reports unavailable Overview evidence, preserves the corrupt database, and does not crash scan completion or fabricate partial counts.",
     "Unlabeled responders have neither a person nor a room; count-specific review matches that set.",
     "The positive zero state requires a suitable completed scan with responders, not partial, missing or failed evidence.",
     "People entries use saved icons and names and describe assigned equipment responses rather than human presence.",
