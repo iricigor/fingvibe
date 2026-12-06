@@ -71,9 +71,10 @@ inventory. MAC-unavailable responders are included explicitly but cannot receive
 saved assignments. **All responding devices labeled** appears only after a
 complete applicable scan with responders, no older than two hours—not after
 empty, partial, failed or mismatched evidence. It is not a safety verdict.
-Up to three unlabeled responders are previewed with their name/address,
+Each unlabeled device has one bullet row with name/address, **Online in last scan**,
 network-scoped first-seen age and MAC vendor (or Randomized MAC/Unknown).
-Responded is last-scan evidence, not continuous live presence.
+Long rows use an ellipsis; hover to read the full details. This is last-scan
+evidence, not continuous live presence.
 
 **Who is online** uses saved person icons, short-name badges and names. Counts
 describe their assigned equipment responding in this scan, **not human
@@ -86,11 +87,14 @@ oldest to newest, with evenly spaced dots regardless of elapsed time. The wavy
 curve is decorative, not continuously measured bandwidth. Fewer tests show only
 available values, rounded to integer Mbps, with a shaded curve extending before
 and after the actual dots. Missing results and storage errors stay explicit.
-**Test** opens the manual speed test, with startup disclosure unless you explicitly
-chose **Don't show again**. Older versions did not save completed test results.
+**Test speed again** (or **Test internet speed** before the first result) opens
+the manual speed test, with startup disclosure unless you explicitly chose
+**Don't show again**. Older versions did not save completed test results.
 
-Footer links open Network, Devices, People & rooms and Room map. About/version
-details remain in **Settings > About FingVibe & updates**, the title and build ribbon.
+The public-IP copy button appears on hover or keyboard focus.
+The footer's equal-width icon buttons open Network, Devices, People & rooms
+and Room map; they stack on narrow windows. About/version details remain in
+**Settings > About FingVibe & updates**, the title and build ribbon.
 
 ## Network
 

@@ -50,6 +50,20 @@
         throw 'Overview must respect appearance, put the provider logo right, reuse person icons, stack columns and render actual evenly spaced speed points.'
     }
     $clipboardCode = [regex]::Match($overviewCode, '(?s)private void CopyPublicIp_Click.*?(?=private void ViewNetworkButton_Click)').Value
+    $copyButton = $overview.SelectSingleNode("//*[@*[local-name()='Name']='CopyPublicIpButton']")
+    $previewRow = $overview.SelectSingleNode("//*[@*[local-name()='Name']='UnlabeledPreview']//*[local-name()='DataTemplate']")
+    $footer = $overview.SelectSingleNode("//*[@*[local-name()='Name']='FooterLinks']")
+    if ($copyButton.GetAttribute('Opacity') -ne '0' -or
+        -not $copyButton.HasAttribute('GotFocus') -or -not $copyButton.HasAttribute('LostFocus') -or
+        $overviewCode -notmatch '_publicIpHovered \|\| CopyPublicIpButton.FocusState is FocusState.Keyboard or FocusState.Programmatic' -or
+        $overviewCode -notmatch 'latest is null \? "Test internet speed" : "Test speed again"' -or
+        -not $previewRow.SelectSingleNode(".//*[local-name()='Ellipse']") -or
+        $previewRow.SelectNodes(".//*[local-name()='TextBlock']").Count -ne 1 -or
+        $footer.SelectNodes("./*[local-name()='Button']").Count -ne 4 -or
+        $footer.SelectNodes(".//*[local-name()='FontIcon']").Count -ne 4 -or
+        $overviewCode -notmatch 'footerRows = compact \? 4 : 1') {
+        throw 'Overview must reveal Copy on hover/focus, label the speed action clearly, use one bullet row per device, and retain responsive icon footer actions.'
+    }
     if ($clipboardCode -notmatch 'Clipboard.Flush\(\)' -or
         $clipboardCode -notmatch 'AutomationLiveSetting.Polite' -or
         $clipboardCode -notmatch 'COMException' -or $clipboardCode -match 'LocationText.Text\s*=' -or
@@ -555,8 +569,9 @@
     $overviewDocument.Load((Join-Path $appDirectory "Views\OverviewPageView.xaml"))
     foreach ($click in @('ViewNetworkButton_Click', 'RetainedDevices_Click', 'ReviewUnlabeled_Click',
         'SpeedTest_Click', 'Devices_Click', 'People_Click', 'RoomMap_Click')) {
-        $link = $overviewDocument.SelectSingleNode("//*[local-name()='HyperlinkButton' and @Click='$click']")
-        if (-not $link -or $link.GetAttribute('Content').Contains([char]0x2192)) {
+        $link = $overviewDocument.SelectSingleNode("//*[(local-name()='HyperlinkButton' or local-name()='Button') and @Click='$click']")
+        if (-not $link -or $link.GetAttribute('Content').Contains([char]0x2192) -or
+            @($link.SelectNodes(".//*[local-name()='TextBlock']") | Where-Object { $_.GetAttribute('Text').Contains([char]0x2192) }).Count) {
             throw "Overview must retain the $click secondary destination without an embedded arrow."
         }
     }

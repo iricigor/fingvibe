@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Microsoft.UI.Xaml.Input;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 
@@ -17,6 +18,7 @@ public sealed partial class OverviewPageView : UserControl
     private IReadOnlyList<CompletedSpeedTest> _speedResults = [];
     private IReadOnlyList<ManagedPersonListRow> _peopleRows = [];
     private Windows.UI.Color? _providerColor;
+    private bool _publicIpHovered;
     public OverviewPageView() => InitializeComponent();
     public event RoutedEventHandler? NetworkRequested;
     public event RoutedEventHandler? OnlineDevicesRequested;
@@ -45,6 +47,7 @@ public sealed partial class OverviewPageView : UserControl
         ProviderText.Text = identity?.IspName ?? "Internet identity unavailable";
         PublicIpText.Text = identity?.PublicAddress.ToString() ?? "Unavailable";
         CopyPublicIpButton.IsEnabled = identity is not null;
+        UpdateCopyVisibility();
         LocationText.Text = $"Approximate IP location: {identity?.LocationText ?? "unavailable"}";
     }
     internal void ShowLogo(ImageSource? source, Windows.UI.Color? dominantColor = null)
@@ -90,7 +93,7 @@ public sealed partial class OverviewPageView : UserControl
         var unidentified = summary.Responders.Count(row => row.MacAddress is null);
         UnlabeledExplanation.Text = summary.Unavailable ?? (summary.CanCelebrate
             ? $"All {summary.Responders.Count:N0} responding devices have a person or room assigned."
-            : $"Of {summary.Responders.Count:N0} responders, {summary.Unlabeled.Count:N0} have neither a person nor a room."
+            : $"{summary.Unlabeled.Count:N0} devices online in the last scan have no person or room assigned."
                 + (summary.Unlabeled.Count == 0 ? " No current complete scan confirms an all-done state." : string.Empty));
         if (unidentified > 0)
             UnlabeledExplanation.Text += $" {unidentified:N0} responders have MAC unavailable; they cannot receive saved assignments.";
@@ -135,6 +138,7 @@ public sealed partial class OverviewPageView : UserControl
         SpeedHistoryNotice.Visibility = error is null ? Visibility.Collapsed : Visibility.Visible;
         SpeedGraph.Visibility = latest is null ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(OpenSpeedTestButton, latest is null ? "Run first speed test" : "Open speed test");
+        OpenSpeedTestButton.Content = latest is null ? "Test internet speed" : "Test speed again";
         DrawSpeedGraph();
     }
     private void DrawSpeedGraph()
@@ -221,7 +225,18 @@ public sealed partial class OverviewPageView : UserControl
         Grid.SetRow(UnlabeledCard, compact ? 3 : 1);
         foreach (var card in new FrameworkElement[] { InternetCard, DownloadCard, LanColumn, UnlabeledCard })
             Grid.SetColumnSpan(card, compact ? 2 : 1);
-        FooterLinks.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
+        var footerRows = compact ? 4 : 1;
+        while (FooterLinks.RowDefinitions.Count < footerRows)
+            FooterLinks.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        while (FooterLinks.RowDefinitions.Count > footerRows)
+            FooterLinks.RowDefinitions.RemoveAt(FooterLinks.RowDefinitions.Count - 1);
+        var footerButtons = new[] { FooterNetwork, FooterDevices, FooterPeople, FooterRoomMap };
+        for (var index = 0; index < footerButtons.Length; index++)
+        {
+            Grid.SetColumn(footerButtons[index], compact ? 0 : index);
+            Grid.SetRow(footerButtons[index], compact ? index : 0);
+            Grid.SetColumnSpan(footerButtons[index], compact ? 4 : 1);
+        }
         ProviderLogo.Width = compact ? 64 : 80;
         ProviderLogo.Height = ProviderLogo.Width;
         ProviderLogoFallback.Width = ProviderLogo.Width;
@@ -239,6 +254,24 @@ public sealed partial class OverviewPageView : UserControl
         panel.ItemWidth = Math.Floor(PeopleStrip.ActualWidth / columns);
     }
     private void SpeedGraph_SizeChanged(object sender, SizeChangedEventArgs e) => DrawSpeedGraph();
+    private void PublicIpRow_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _publicIpHovered = true;
+        UpdateCopyVisibility();
+    }
+    private void PublicIpRow_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _publicIpHovered = false;
+        UpdateCopyVisibility();
+    }
+    private void CopyPublicIp_FocusChanged(object sender, RoutedEventArgs e) => UpdateCopyVisibility();
+    private void UpdateCopyVisibility()
+    {
+        var visible = CopyPublicIpButton.IsEnabled &&
+            (_publicIpHovered || CopyPublicIpButton.FocusState is FocusState.Keyboard or FocusState.Programmatic);
+        CopyPublicIpButton.Opacity = visible ? 1 : 0;
+        CopyPublicIpButton.IsHitTestVisible = visible;
+    }
     private void CopyPublicIp_Click(object sender, RoutedEventArgs e)
     {
         var feedback = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 320 };
