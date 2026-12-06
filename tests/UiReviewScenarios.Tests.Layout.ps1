@@ -594,6 +594,27 @@
     }
     $overviewDocument = [System.Xml.XmlDocument]::new()
     $overviewDocument.Load((Join-Path $appDirectory "Views\OverviewPageView.xaml"))
+    $overviewScroll = $overviewDocument.SelectSingleNode(
+        "//*[local-name()='ScrollViewer' and @*[local-name()='Name']='OverviewPage']")
+    $scrollMargin = @($overviewScroll.Margin.Split(',') | ForEach-Object { [double] $_ })
+    $scrollPadding = @($overviewScroll.Padding.Split(',') | ForEach-Object { [double] $_ })
+    if ($scrollMargin[2] -ge 0 -or $scrollMargin[2] -lt -8 -or
+        $scrollPadding[2] + $scrollMargin[2] -lt 16) {
+        throw "Overview must move its scrollbar outward by at most 8px and reserve at least 16px beside the original card edge."
+    }
+    Assert-Equal $overviewScroll.HorizontalScrollBarVisibility "Disabled" "Overview retains vertical-only scrolling"
+    $overviewThumbWidth = $overviewScroll.SelectSingleNode(
+        "*[local-name()='ScrollViewer.Resources']/*[@*[local-name()='Key']='ScrollBarVerticalThumbMinWidth']")
+    if ([double] $overviewThumbWidth.InnerText -le 8 -or [double] $overviewThumbWidth.InnerText -gt 12) {
+        throw "Overview must subtly widen the native interactive thumb without changing other pages."
+    }
+    $overviewCode = Get-Content (Join-Path $appDirectory "Views\OverviewPageView.xaml.cs") -Raw
+    if ($overviewScroll.Loaded -ne 'OverviewPage_Loaded' -or
+        $overviewCode -notmatch 'Name: "VerticalPanningThumb"' -or
+        $overviewCode -notmatch 'indicator.Width = 4;' -or
+        $overviewCode -notmatch 'e.NewSize.Width - OverviewPage.Padding.Left - OverviewPage.Padding.Right < 720') {
+        throw "Overview must widen its resting native indicator and calculate compact cards from the padded viewport."
+    }
     foreach ($click in @('ViewNetworkButton_Click', 'RetainedDevices_Click', 'ReviewUnlabeled_Click',
         'SpeedTest_Click', 'Devices_Click', 'People_Click', 'RoomMap_Click')) {
         $link = $overviewDocument.SelectSingleNode("//*[(local-name()='HyperlinkButton' or local-name()='Button') and @Click='$click']")

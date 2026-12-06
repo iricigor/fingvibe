@@ -27,7 +27,11 @@
             <TextBlock Grid.Column="1" Text="Overview" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer x:Name="OverviewPage" Grid.Row="1" SizeChanged="OverviewPage_SizeChanged"
+                      Loaded="OverviewPage_Loaded" Margin="0,0,-8,0" Padding="0,0,24,0"
                       HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Resources>
+                <x:Double x:Key="ScrollBarVerticalThumbMinWidth">10</x:Double>
+            </ScrollViewer.Resources>
             <StackPanel Spacing="8">
                 <TextBlock x:Name="ScanProgressText" Visibility="Collapsed" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite" />

@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 787,
+  "category": "ui",
+  "changedBehavior": "Move the Overview vertical scrollbar 8px outward into a reserved gutter and subtly widen its native resting and interactive thumbs.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "native-sidebar-presentation"
+  ],
+  "expectedAssertions": [
+    "Overview reserves 24px for the scrollbar while extending its viewport 8px into the existing right margin; cards never overlap the native scrollbar.",
+    "The Overview resting indicator is 4px wide and the interactive thumb is 10px wide without replacing native scroll behavior or theme brushes.",
+    "Compact Overview cards use the padded content width; page headings, navigation actions and horizontal scrolling policy remain unchanged."
+  ]
+}

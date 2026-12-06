@@ -211,9 +211,32 @@ public sealed partial class OverviewPageView : UserControl
         AutomationProperties.SetName(SpeedGraph, "Completed download tests, oldest to newest: "
             + string.Join(", ", _speedResults.Select(result => OverviewVisualPresentation.DownloadText(result.DownloadBps))));
     }
+    private void OverviewPage_Loaded(object sender, RoutedEventArgs e)
+    {
+        OverviewPage.ApplyTemplate();
+        WidenVerticalScrollIndicator(OverviewPage);
+    }
+
+    private static void WidenVerticalScrollIndicator(DependencyObject root)
+    {
+        if (root is FrameworkElement { Name: "VerticalPanningThumb" } indicator)
+        {
+            // WinUI hardcodes its resting indicator to 2px rather than using a resource.
+            indicator.Width = 4;
+            return;
+        }
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is Microsoft.UI.Xaml.Controls.Primitives.ScrollBar scrollBar)
+                scrollBar.ApplyTemplate();
+            WidenVerticalScrollIndicator(child);
+        }
+    }
+
     private void OverviewPage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var compact = e.NewSize.Width < 720;
+        var compact = e.NewSize.Width - OverviewPage.Padding.Left - OverviewPage.Padding.Right < 720;
         var rowCount = compact ? 4 : 2;
         while (OverviewMetricsGrid.RowDefinitions.Count < rowCount)
             OverviewMetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
