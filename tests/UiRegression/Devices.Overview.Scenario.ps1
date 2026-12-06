@@ -5,6 +5,9 @@ if (-not $scanButton.Current.IsEnabled -or $scanButton.Current.Name -ne "Scan LA
 }
 Set-DeviceWidth 1280
 Focus-DeviceWindow
+$null = Wait-UiRegressionState -Description 'Overview evidence for the selected fixture network' -Condition {
+    (Find-DeviceElement UnlabeledCount).Current.Name -eq '80'
+}
 foreach ($width in @(1280, 640, 1280)) {
     Set-DeviceWidth $width
     $moreCondition = [System.Windows.Automation.PropertyCondition]::new(
