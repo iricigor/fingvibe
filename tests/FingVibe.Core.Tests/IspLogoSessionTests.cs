@@ -8,6 +8,17 @@ public sealed class IspLogoSessionTests
     private const string TestKey = "pk_test_not_a_real_key";
     private const string CurrentIsp = "T-Mobile Czech Republic a.s.";
 
+    [Fact]
+    public void BundledLogo_UsesExactProviderIdentityWithoutNetworkConfiguration()
+    {
+        Assert.Equal("ms-appx:///Assets/IspLogos/TMobile.png", IspLogoSession.CreateBundledUri(CurrentIsp)?.AbsoluteUri);
+        Assert.Null(IspLogoSession.CreateBundledUri(null));
+        Assert.Null(IspLogoSession.CreateBundledUri("Another provider"));
+        Assert.Null(IspLogoSession.CreateBundledUri("T-Mobile"));
+        Assert.Null(IspLogoSession.CreateBundledUri(CurrentIsp + " "));
+        Assert.Null(IspLogoSession.CreateUri(CurrentIsp, null));
+    }
+
     [Theory]
     [InlineData(null, TestKey)]
     [InlineData("", TestKey)]

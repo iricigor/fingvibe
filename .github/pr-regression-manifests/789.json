@@ -21,6 +21,8 @@
   ],
   "expectedAssertions": [
     "Overview remains the initial page and its equal-width columns stack without losing keyboard-accessible content.",
+    "Empty speed history collapses its graph space; people fit available width and wrap instead of requiring horizontal scrolling.",
+    "The exact bundled T-Mobile provider logo works without a CDN key, while unknown or changed providers never inherit that branding.",
     "Selected-network counts deduplicate linked and private-address identities and do not substitute another network's evidence.",
     "Unlabeled responders have neither a person nor a room; count-specific review matches that set.",
     "The positive zero state requires a suitable completed scan with responders, not partial, missing or failed evidence.",

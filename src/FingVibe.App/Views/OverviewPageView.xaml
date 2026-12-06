@@ -18,10 +18,10 @@
         </Grid>
         <ScrollViewer x:Name="OverviewPage" Grid.Row="1" SizeChanged="OverviewPage_SizeChanged"
                       HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Spacing="16">
+            <StackPanel Spacing="12">
                 <TextBlock x:Name="ScanProgressText" Visibility="Collapsed" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite" />
-                <Grid x:Name="OverviewMetricsGrid" ColumnSpacing="16" RowSpacing="16">
+                <Grid x:Name="OverviewMetricsGrid" ColumnSpacing="12" RowSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
@@ -29,116 +29,191 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Border x:Name="InternetCard" Style="{StaticResource ScannerSummaryCardStyle}">
-                        <Grid MinHeight="210" ColumnSpacing="16">
+                        <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Path Grid.ColumnSpan="2" Data="M 150,0 L 230,0 80,240 0,240 Z M 260,0 L 300,0 150,240 110,240 Z"
                                   Fill="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.06"
-                                  Stretch="Fill" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                            <StackPanel Spacing="10">
-                                <TextBlock x:Name="ProviderText" Text="Internet connection" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="Public IP" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                  Height="150" VerticalAlignment="Top" Stretch="Fill" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Name="ProviderText" Text="Internet connection" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE774;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock Text="Public IP" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="PublicIpText" Text="Unavailable" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="PublicIpText" Text="Unavailable" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <Button x:Name="CopyPublicIpButton" Grid.Column="1" Click="CopyPublicIp_Click" IsEnabled="False" AutomationProperties.Name="Copy public IP">
                                         <FontIcon Glyph="&#xE8C8;" />
                                     </Button>
                                 </Grid>
-                                <TextBlock x:Name="LocationText" Text="Approximate IP location: unavailable" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE707;" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock x:Name="LocationText" Grid.Column="1" Text="Approximate IP location: unavailable" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
                                 <HyperlinkButton Content="View Network" Click="ViewNetworkButton_Click" Padding="0,4" />
                             </StackPanel>
                             <Image x:Name="ProviderLogo" Grid.Column="1" Width="96" Height="96" VerticalAlignment="Top"
                                    Stretch="Uniform" Visibility="Collapsed" AutomationProperties.Name="Internet provider logo" />
+                            <Border x:Name="ProviderLogoFallback" Grid.Column="1" Width="96" Height="96" VerticalAlignment="Top"
+                                    CornerRadius="12" Background="{ThemeResource ControlFillColorDefaultBrush}">
+                                <FontIcon Glyph="&#xE774;" FontSize="40" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                            </Border>
                         </Grid>
                     </Border>
                     <Border x:Name="DownloadCard" Grid.Column="1" Style="{StaticResource ScannerSummaryCardStyle}">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Download · Last completed speed test" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE896;" FontSize="24" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                <TextBlock Grid.Column="1" Text="Download · Last speed test" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </Grid>
                             <TextBlock x:Name="DownloadText" Text="No completed test" FontSize="36" FontWeight="SemiBold" TextWrapping="Wrap" />
                             <TextBlock x:Name="SpeedContextText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock Text="Last 3 completed tests" />
-                            <Canvas x:Name="SpeedGraph" Height="100" SizeChanged="SpeedGraph_SizeChanged"
-                                    AutomationProperties.Name="Completed download speed results" />
+                            <TextBlock x:Name="SpeedHistoryHeading" Text="Last 3 completed tests" Visibility="Collapsed" />
+                            <Canvas x:Name="SpeedGraph" Height="80" Visibility="Collapsed" SizeChanged="SpeedGraph_SizeChanged"
+                                    AutomationProperties.Name="Completed download speed results"
+                                    AutomationProperties.HelpText="Points are completed measurements. The connecting curve is decorative, not continuous bandwidth."
+                                    ToolTipService.ToolTip="Points are completed measurements. The connecting curve is decorative, not continuous bandwidth." />
                             <TextBlock x:Name="SpeedHistoryNotice" Text="No completed measurements saved." TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock Text="Evenly spaced tests; curve is decorative, not continuous bandwidth." FontSize="12"
+                            <TextBlock x:Name="SpeedGraphExplanation" Visibility="Collapsed" Text="Last 3 tests · evenly spaced, not a time scale." FontSize="12"
                                        TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <HyperlinkButton Content="Open speed test" Click="SpeedTest_Click" Padding="0,4" />
+                            <HyperlinkButton x:Name="OpenSpeedTestButton" Content="Open speed test" Click="SpeedTest_Click" Padding="0,4" />
                         </StackPanel>
                     </Border>
                     <StackPanel x:Name="LanColumn" Grid.Row="1" Spacing="12">
-                        <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Name="NetworkNameText" Text="Detecting network..." FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock x:Name="OverviewNetworkDetailText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock x:Name="OverviewFreshnessText" Text="Not scanned yet" TextWrapping="Wrap" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                            </StackPanel>
+                        <Border Style="{StaticResource ScannerSummaryCardStyle}" Padding="12">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE968;" FontSize="24" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                          AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock x:Name="NetworkNameText" Text="Detecting network..." FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="OverviewNetworkDetailText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock x:Name="OverviewFreshnessText" Text="Not scanned yet" TextWrapping="Wrap" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                </StackPanel>
+                            </Grid>
                         </Border>
                         <Border Style="{StaticResource ScannerSummaryCardStyle}">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="LAN statistics" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="Online devices" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <Button x:Name="OnlineDevicesCard" Click="OnlineDevicesCard_Click" HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Left" AutomationProperties.Name="See responding devices">
-                                    <StackPanel>
-                                        <TextBlock x:Name="OnlineDevicesText" Text="Not scanned" FontSize="36" FontWeight="SemiBold" />
-                                        <TextBlock Text="responded in latest applicable scan" TextWrapping="Wrap" />
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE950;" FontSize="20" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock Text="LAN statistics" FontSize="20" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <Grid ColumnSpacing="16">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Button x:Name="OnlineDevicesCard" Click="OnlineDevicesCard_Click" Padding="4,0"
+                                            Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left"
+                                            AutomationProperties.Name="See responding devices">
+                                        <StackPanel Spacing="2" Width="100">
+                                            <TextBlock x:Name="OnlineDevicesText" Text="Not scanned" FontSize="36" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="responded" FontSize="12" />
+                                        </StackPanel>
+                                    </Button>
+                                    <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <Grid ColumnSpacing="6">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <Ellipse Width="7" Height="7" Fill="{ThemeResource SystemFillColorSuccessBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                                <TextBlock x:Name="RetainedOnlineText" Grid.Column="1" Text="Online —" TextWrapping="Wrap" FontSize="12" />
+                                            </Grid>
+                                            <Grid Grid.Column="1" ColumnSpacing="6">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <Ellipse Width="7" Height="7" Fill="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                                <TextBlock x:Name="RetainedOfflineText" Grid.Column="1" Text="Offline —" TextWrapping="Wrap" FontSize="12" />
+                                            </Grid>
+                                            <Grid Grid.Column="2" ColumnSpacing="6">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                <Ellipse Width="7" Height="7" Fill="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                                <TextBlock x:Name="RetainedUnknownText" Grid.Column="1" Text="Unknown —" TextWrapping="Wrap" FontSize="12" />
+                                            </Grid>
+                                        </Grid>
+                                        <Grid x:Name="LanStatusBar" Height="8" ColumnSpacing="2" AutomationProperties.AccessibilityView="Raw">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition x:Name="LanOnlineShare" Width="*" />
+                                                <ColumnDefinition x:Name="LanOfflineShare" Width="*" />
+                                                <ColumnDefinition x:Name="LanUnknownShare" Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border CornerRadius="3" Background="{ThemeResource SystemFillColorSuccessBrush}" />
+                                            <Border Grid.Column="1" CornerRadius="3" Background="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <Border Grid.Column="2" CornerRadius="3" Background="{ThemeResource SystemFillColorCautionBrush}" />
+                                        </Grid>
+                                        <TextBlock x:Name="RetainedStatusText" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                </Button>
-                                <TextBlock x:Name="RetainedStatusText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock x:Name="OverviewResultsContextText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                                <TextBlock x:Name="OverviewResultsContextText" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <HyperlinkButton Content="View network devices" Click="RetainedDevices_Click" Padding="0,4" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
                     <Border x:Name="UnlabeledCard" Grid.Column="1" Grid.Row="1" Style="{StaticResource ScannerSummaryCardStyle}">
-                        <StackPanel Spacing="16" VerticalAlignment="Center">
-                            <TextBlock x:Name="UnlabeledTitle" Text="Devices without labels" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock x:Name="UnlabeledCount" Text="Not scanned" FontSize="44" FontWeight="SemiBold" />
+                        <StackPanel Spacing="12" VerticalAlignment="Center">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Border Width="52" Height="52" CornerRadius="26" Background="{ThemeResource ControlFillColorDefaultBrush}" VerticalAlignment="Center">
+                                    <FontIcon x:Name="UnlabeledIcon" Glyph="&#xE8EC;" FontSize="28" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                              AutomationProperties.AccessibilityView="Raw" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock x:Name="UnlabeledCount" Text="Not scanned" FontSize="36" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="UnlabeledTitle" Text="Devices without labels" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
                             <TextBlock x:Name="UnlabeledExplanation" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <HyperlinkButton x:Name="ReviewUnlabeledButton" Content="Review devices" Click="ReviewUnlabeled_Click" Padding="0,4" />
                         </StackPanel>
                     </Border>
                 </Grid>
-                <Border Style="{StaticResource ScannerSummaryCardStyle}">
+                <Border x:Name="PeopleCard" Style="{StaticResource ScannerSummaryCardStyle}">
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Who is online · Last scan" FontSize="20" FontWeight="SemiBold" />
-                        <TextBlock Text="Assigned equipment responses, not human presence." TextWrapping="Wrap"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE716;" FontSize="20" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="PeopleHeading" Grid.Column="1" Text="Who is online · Last scan" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="PeopleEvidenceNote" Grid.Column="2" Text="Assigned equipment responses, not human presence."
+                                       FontSize="12" MaxWidth="300" HorizontalAlignment="Right" VerticalAlignment="Center" TextAlignment="Right"
+                                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
                         <TextBlock x:Name="PeopleNotice" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                      HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled">
-                        <ItemsControl x:Name="PeopleStrip">
+                        <ItemsControl x:Name="PeopleStrip" SizeChanged="PeopleStrip_SizeChanged">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="16" /></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><WrapGrid Orientation="Horizontal" ItemWidth="180" /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="local:ManagedPersonListRow">
-                                    <HyperlinkButton Tag="{x:Bind Person}" Click="Person_Click" HorizontalAlignment="Stretch">
-                                        <StackPanel Orientation="Horizontal" Spacing="12">
-                                            <TextBlock Text="{x:Bind Person.ShortName}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                            <local:PersonIcon IconId="{x:Bind Person.IconId}" FontSize="24" VerticalAlignment="Center"
+                                    <HyperlinkButton Tag="{x:Bind Person}" Click="Person_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,8">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <Border Width="26" Height="26" CornerRadius="13" Background="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center">
+                                                <TextBlock Text="{x:Bind Person.ShortName}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                            </Border>
+                                            <local:PersonIcon Grid.Column="1" IconId="{x:Bind Person.IconId}" FontSize="20" VerticalAlignment="Center"
                                                               Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                                            <StackPanel>
-                                                <TextBlock Text="{x:Bind Person.Name}" TextWrapping="Wrap" MaxWidth="180" />
-                                                <TextBlock Text="{x:Bind RespondedCountText}" TextWrapping="Wrap" MaxWidth="180" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{x:Bind Person.Name}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{x:Bind RespondedCountText}" FontSize="12" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </StackPanel>
-                                        </StackPanel>
+                                        </Grid>
                                     </HyperlinkButton>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        </ScrollViewer>
                     </StackPanel>
                 </Border>
                 <StackPanel x:Name="FooterLinks" Orientation="Horizontal" Spacing="4">

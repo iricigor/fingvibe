@@ -9,6 +9,7 @@ public sealed partial class MainWindow
 {
     private readonly IspLogoSession _ispLogoSession = new();
     private bool _networkIdentityClosed;
+    private string? _ispLogoIdentity;
 
     private static string ReadLogoPublishableKey()
     {
@@ -30,13 +31,17 @@ public sealed partial class MainWindow
 
     private void UpdateIspLogo(string? ispName)
     {
-        if (!_ispLogoSession.Update(ispName, IsUiReview ? null : ReadLogoPublishableKey()))
+        var changed = _ispLogoSession.Update(ispName, IsUiReview ? null : ReadLogoPublishableKey());
+        if (!changed && string.Equals(_ispLogoIdentity, ispName, StringComparison.Ordinal))
         {
             return;
         }
 
-        NetworkPage.ShowLogo(null);
-        OverviewPage.ShowLogo(null);
+        _ispLogoIdentity = ispName;
+        var bundledUri = IspLogoSession.CreateBundledUri(ispName);
+        var fallback = bundledUri is null ? null : new BitmapImage(bundledUri) { DecodePixelWidth = 256 };
+        NetworkPage.ShowLogo(fallback);
+        OverviewPage.ShowLogo(fallback);
         if (_ispLogoSession.Current is { } request)
         {
             _ = LoadIspLogoAsync(request);

@@ -50,25 +50,37 @@ public sealed partial class OverviewPageView : UserControl
     {
         ProviderLogo.Source = source;
         ProviderLogo.Visibility = source is null ? Visibility.Collapsed : Visibility.Visible;
+        ProviderLogoFallback.Visibility = source is null ? Visibility.Visible : Visibility.Collapsed;
     }
     internal void ShowLan(OverviewLanSummary summary, string freshness, string context,
         IReadOnlyList<ManagedPerson> people, bool assignmentsAvailable)
     {
         OverviewFreshnessText.Text = freshness;
         OverviewResultsContextText.Text = summary.Unavailable ?? context;
+        OverviewResultsContextText.Visibility = summary.Unavailable is null ? Visibility.Collapsed : Visibility.Visible;
+        ToolTipService.SetToolTip(OverviewFreshnessText, context);
+        AutomationProperties.SetHelpText(OverviewFreshnessText, context);
         OnlineDevicesText.Text = summary.Unavailable is null ? summary.Responders.Count.ToString("N0") : "Unavailable";
+        OnlineDevicesText.FontSize = summary.Unavailable is null ? 36 : 20;
         OnlineDevicesCard.IsEnabled = summary.Unavailable is null && summary.Responders.Count > 0;
         RetainedStatusText.Text = summary.Retained.Count == 0 ? "No retained local evidence for this network."
-            : $"{summary.Retained.Count:N0} locally observed logical devices · retained latest status: "
-                + $"{summary.RetainedOnline:N0} Online · {summary.RetainedOffline:N0} Offline · "
-                + $"{summary.RetainedUnknown:N0} Unknown. Retained status is not fresh response evidence.";
+            : $"{summary.Retained.Count:N0} locally observed devices";
+        RetainedOnlineText.Text = $"Online {summary.RetainedOnline:N0}";
+        RetainedOfflineText.Text = $"Offline {summary.RetainedOffline:N0}";
+        RetainedUnknownText.Text = $"Unknown {summary.RetainedUnknown:N0}";
+        LanStatusBar.Visibility = summary.Retained.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        LanOnlineShare.Width = new GridLength(summary.RetainedOnline, GridUnitType.Star);
+        LanOfflineShare.Width = new GridLength(summary.RetainedOffline, GridUnitType.Star);
+        LanUnknownShare.Width = new GridLength(summary.RetainedUnknown, GridUnitType.Star);
+        ToolTipService.SetToolTip(RetainedStatusText, "Retained status describes each device's latest recorded scan, not continuous live presence.");
         UnlabeledTitle.Text = summary.CanCelebrate ? "All responding devices labeled" : "Devices without labels";
+        UnlabeledIcon.Glyph = summary.CanCelebrate ? "\uE73E" : "\uE8EC";
         UnlabeledCount.Text = summary.Unavailable is null ? summary.Unlabeled.Count.ToString("N0") : "Unavailable";
         var unidentified = summary.Responders.Count(row => row.MacAddress is null);
         UnlabeledExplanation.Text = summary.Unavailable ?? (summary.CanCelebrate
             ? $"All {summary.Responders.Count:N0} responding devices have a person or room assigned."
-            : $"Of {summary.Responders.Count:N0} responders, {summary.Unlabeled.Count:N0} have neither a person nor a room. "
-                + "Partial, old or empty evidence does not establish an all-done state.");
+            : $"Of {summary.Responders.Count:N0} responders, {summary.Unlabeled.Count:N0} have neither a person nor a room."
+                + (summary.Unlabeled.Count == 0 ? " No current complete scan confirms an all-done state." : string.Empty));
         if (unidentified > 0)
             UnlabeledExplanation.Text += $" {unidentified:N0} responders have MAC unavailable; they cannot receive saved assignments.";
         ReviewUnlabeledButton.Content = summary.CanCelebrate ? "View assignments" : $"Review {summary.Unlabeled.Count:N0} devices";
@@ -76,17 +88,23 @@ public sealed partial class OverviewPageView : UserControl
         PeopleNotice.Text = !assignmentsAvailable ? "Saved people and assignments unavailable."
             : people.Count == 0 ? "No saved people. Add people in People & rooms."
             : summary.Unavailable ?? $"{freshness}. Equipment response evidence for the selected network only.";
+        PeopleNotice.Visibility = !assignmentsAvailable || people.Count == 0 || summary.Unavailable is not null
+            ? Visibility.Visible : Visibility.Collapsed;
+        var peopleEvidence = $"Assigned equipment responses, not human presence. {PeopleNotice.Text}";
+        ToolTipService.SetToolTip(PeopleCard, peopleEvidence);
+        AutomationProperties.SetHelpText(PeopleStrip, peopleEvidence);
         var peopleRows = assignmentsAvailable ? people.Select(person =>
         {
             var responses = summary.Responders.Count(row => row.PersonId == person.Id);
             return new ManagedPersonListRow(person, string.Empty,
                 summary.Unavailable is not null ? "Unknown evidence"
-                : responses > 0 ? $"{responses:N0} device responses" : "No response observed");
+                : responses > 0 ? $"{responses:N0} {(responses == 1 ? "device responded" : "devices responded")}" : "No response");
         }).ToArray() : [];
         if (!_peopleRows.SequenceEqual(peopleRows))
         {
             _peopleRows = peopleRows;
             PeopleStrip.ItemsSource = peopleRows;
+            UpdatePeopleLayout();
         }
     }
     internal void ShowSpeedHistory(IReadOnlyList<CompletedSpeedTest> results, string? error)
@@ -94,9 +112,18 @@ public sealed partial class OverviewPageView : UserControl
         _speedResults = results;
         var latest = results.LastOrDefault();
         DownloadText.Text = latest is null ? "No completed test" : $"{latest.DownloadBps / 1_000_000:N1} Mbps";
-        SpeedContextText.Text = latest is null ? "This PC · Windows chooses the internet route, not the LAN selector."
-            : $"{ScanAgeFormatter.FormatAge(DateTimeOffset.UtcNow - latest.CompletedAt)} ago · {latest.CompletedAt.ToLocalTime():g} · {latest.Computer} · {latest.RouteContext}";
-        SpeedHistoryNotice.Text = error ?? (results.Count == 0 ? "No completed measurements saved." : "Completed measurements saved locally.");
+        SpeedContextText.Text = latest is null ? "Run a speed test to save your first download result."
+            : $"{ScanAgeFormatter.FormatAge(DateTimeOffset.UtcNow - latest.CompletedAt)} ago · {latest.Computer}";
+        var detail = latest is null ? "Older app versions did not save speed-test history. Windows chooses the internet route, not the LAN selector."
+            : $"{latest.CompletedAt.ToLocalTime():g} · {latest.Computer} · {latest.RouteContext}";
+        ToolTipService.SetToolTip(SpeedContextText, detail);
+        AutomationProperties.SetHelpText(SpeedContextText, detail);
+        SpeedHistoryNotice.Text = error ?? string.Empty;
+        SpeedHistoryNotice.Visibility = error is null ? Visibility.Collapsed : Visibility.Visible;
+        SpeedGraph.Visibility = latest is null ? Visibility.Collapsed : Visibility.Visible;
+        SpeedHistoryHeading.Visibility = latest is null ? Visibility.Collapsed : Visibility.Visible;
+        SpeedGraphExplanation.Visibility = results.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        OpenSpeedTestButton.Content = latest is null ? "Run first speed test" : "Open speed test";
         DrawSpeedGraph();
     }
     private void DrawSpeedGraph()
@@ -120,7 +147,7 @@ public sealed partial class OverviewPageView : UserControl
         var points = _speedResults.Select((result, index) => new Point(
             _speedResults.Count == 1 ? width / 2 : labelWidth / 2 + (width - labelWidth) * index / (_speedResults.Count - 1),
             60 - 30 * result.DownloadBps / max)).ToArray();
-        SpeedGraph.Height = Math.Max(100, points.Max(point => point.Y) + 16 + labels.Max(label => label.DesiredSize.Height));
+        SpeedGraph.Height = Math.Max(80, points.Max(point => point.Y) + 16 + labels.Max(label => label.DesiredSize.Height));
         var accent = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
         if (points.Length > 1)
         {
@@ -158,6 +185,11 @@ public sealed partial class OverviewPageView : UserControl
     private void OverviewPage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         var compact = e.NewSize.Width < 720;
+        var rowCount = compact ? 4 : 2;
+        while (OverviewMetricsGrid.RowDefinitions.Count < rowCount)
+            OverviewMetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        while (OverviewMetricsGrid.RowDefinitions.Count > rowCount)
+            OverviewMetricsGrid.RowDefinitions.RemoveAt(OverviewMetricsGrid.RowDefinitions.Count - 1);
         Grid.SetColumn(DownloadCard, compact ? 0 : 1);
         Grid.SetRow(DownloadCard, compact ? 1 : 0);
         Grid.SetRow(LanColumn, compact ? 2 : 1);
@@ -167,6 +199,20 @@ public sealed partial class OverviewPageView : UserControl
             Grid.SetColumnSpan(card, compact ? 2 : 1);
         FooterLinks.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
         ProviderLogo.Width = compact ? 64 : 96;
+        ProviderLogo.Height = ProviderLogo.Width;
+        ProviderLogoFallback.Width = ProviderLogo.Width;
+        ProviderLogoFallback.Height = ProviderLogo.Width;
+        PeopleEvidenceNote.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        Grid.SetColumnSpan(PeopleHeading, compact ? 2 : 1);
+    }
+    private void PeopleStrip_SizeChanged(object sender, SizeChangedEventArgs e) => UpdatePeopleLayout();
+
+    private void UpdatePeopleLayout()
+    {
+        if (PeopleStrip.ItemsPanelRoot is not WrapGrid panel || PeopleStrip.ActualWidth <= 0 || _peopleRows.Count == 0)
+            return;
+        var columns = Math.Min(_peopleRows.Count, Math.Max(1, (int)(PeopleStrip.ActualWidth / 180)));
+        panel.ItemWidth = Math.Floor(PeopleStrip.ActualWidth / columns);
     }
     private void SpeedGraph_SizeChanged(object sender, SizeChangedEventArgs e) => DrawSpeedGraph();
     private void CopyPublicIp_Click(object sender, RoutedEventArgs e)

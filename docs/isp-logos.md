@@ -1,8 +1,10 @@
 # ISP logos
 
-The Network page loads Logo.dev PNG images by the exact ISP name returned by ipwho.is. It does not strip legal suffixes or country names, maintain aliases, or call the secret-key search API. The square image is requested at 128 pixels for a 32-DIP slot. Name lookup returns the top matching brand; a successful image response is not proof of correct branding.
+Network and Overview load Logo.dev PNG images by the exact ISP name returned by ipwho.is. They do not strip legal suffixes or country names, maintain aliases, or call the secret-key search API. The square image is requested at 128 pixels (Network uses a 32-DIP slot; Overview uses up to 96 DIP). Name lookup returns the top matching brand; a successful image response is not proof of correct branding.
 
-Logo loading is independent of network identity and scanning, has a five-second cancellation deadline, and accepts at most 1 MiB before decoding. Missing configuration, HTTP errors (including 401, 404, and 429), network failures, and invalid images leave the generic network icon. Diagnostics omit request URLs and exception messages because they may contain the key. No automatic retries occur; the current request/image is reused across UI refreshes and scans. Changing the ISP cancels obsolete work, and closing the window prevents late UI updates.
+The exact identity `T-Mobile Czech Republic a.s.` also has an offline fallback: the official 512-pixel PNG from [T-Mobile Czech Republic](https://www.t-mobile.cz/o/tmcz/images/Logo_512.png), bundled as `Assets\IspLogos\TMobile.png`. It is not a Logo.dev CDN copy. This fallback adds no runtime request, works in keyless builds and remains visible if a configured CDN request fails. Other identities use a generic network/globe icon until their configured logo loads. Changing the provider clears obsolete branding. The asset remains its owner's trademark and does not imply endorsement.
+
+Logo loading is independent of network identity and scanning, has a five-second cancellation deadline, and accepts at most 1 MiB before decoding. Missing configuration, HTTP errors (including 401, 404, and 429), network failures, and invalid images leave the bundled fallback or generic network icon. Diagnostics omit request URLs and exception messages because they may contain the key. No automatic retries occur; the current request/image is reused across UI refreshes and scans. Changing the ISP cancels obsolete work, and closing the window prevents late UI updates.
 
 ## Release configuration
 
@@ -10,7 +12,7 @@ Create the GitHub Actions repository secret `LOGO_DEV_PUBLISHABLE_KEY` with a Lo
 
 The publishable key is intentionally extractable from the released application. It cannot authorize Logo.dev's secret-key API, but other people can reuse it against the shared CDN allowance. Domain restrictions depend on browser `Referer` headers and do not naturally protect this native app. No Key Vault, backend, or sign-in is involved.
 
-Local builds and PR/fork workflows omit the key by default and still build and run with a generic icon. PR workflows do not receive the repository secret. A keyless rebuild overwrites any previous generated key configuration.
+Local builds and PR/fork workflows omit the key by default and still build and run with the offline fallback where available, otherwise a generic icon. PR workflows do not receive the repository secret. A keyless rebuild overwrites any previous generated key configuration.
 
 For a local verification build, read the publishable key interactively into the current PowerShell process, rather than putting it in a tracked file or command-line build property:
 

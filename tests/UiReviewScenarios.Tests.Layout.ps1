@@ -14,9 +14,26 @@
     $appDirectory = Join-Path $PSScriptRoot "..\src\FingVibe.App"
     $overview = [xml](Get-Content (Join-Path $appDirectory 'Views\OverviewPageView.xaml') -Raw)
     $overviewCode = Get-Content (Join-Path $appDirectory 'Views\OverviewPageView.xaml.cs') -Raw
+    $peopleStrip = $overview.SelectSingleNode("//*[@*[local-name()='Name']='PeopleStrip']")
+    $graph = $overview.SelectSingleNode("//*[@*[local-name()='Name']='SpeedGraph']")
+    $internetDecoration = $overview.SelectSingleNode("//*[@*[local-name()='Name']='InternetCard']//*[local-name()='Path']")
+    if ($peopleStrip.SelectSingleNode("ancestor::*[local-name()='ScrollViewer' and @HorizontalScrollMode='Enabled']") -or
+        -not $peopleStrip.SelectSingleNode(".//*[local-name()='WrapGrid']") -or
+        $overviewCode -notmatch 'panel.ItemWidth = Math.Floor\(PeopleStrip.ActualWidth / columns\)' -or
+        $graph.GetAttribute('Visibility') -ne 'Collapsed' -or
+        $overviewCode -notmatch 'SpeedGraph.Visibility = latest is null \? Visibility.Collapsed : Visibility.Visible' -or
+        -not $internetDecoration.HasAttribute('Height') -or
+        -not $overview.SelectSingleNode("//*[@*[local-name()='Name']='ProviderLogoFallback']") -or
+        @($overview.SelectNodes("//*[local-name()='FontIcon' and @AutomationProperties.AccessibilityView='Raw']")).Count -lt 6) {
+        throw 'Overview must fit people to available width, collapse empty graph space, bound decoration height and show decorative heading/fallback icons.'
+    }
     $columns = $overview.SelectNodes("//*[@*[local-name()='Name']='OverviewMetricsGrid']/*[local-name()='Grid.ColumnDefinitions']/*")
     if ($columns.Count -ne 2 -or @($columns | Where-Object { $_.GetAttribute('Width') -ne '*' }).Count) {
         throw 'Overview must have two equal-width columns.'
+    }
+    $rows = $overview.SelectNodes("//*[@*[local-name()='Name']='OverviewMetricsGrid']/*[local-name()='Grid.RowDefinitions']/*")
+    if ($rows.Count -ne 2 -or $overviewCode -notmatch 'rowCount = compact \? 4 : 2') {
+        throw 'Overview must not reserve empty stacked-layout rows in its two-column layout.'
     }
     foreach ($removed in @('OverviewVersionText', 'AboutVersionText', 'OverviewSetupText', 'OpenPortDevicesCard')) {
         if ($overview.SelectSingleNode("//*[@*[local-name()='Name']='$removed']")) { throw "Overview must not repeat $removed." }
