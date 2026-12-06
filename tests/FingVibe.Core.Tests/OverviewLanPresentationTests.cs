@@ -29,16 +29,17 @@ public sealed class OverviewLanPresentationTests
         var summary = Summarize(ScanResultRow.CreateInventoryRows(data), snapshot);
         Assert.Equal(summary.Unlabeled.Count, summary.UnlabeledPreview.Count);
         Assert.Equal(4, summary.UnlabeledPreview.Count);
-        Assert.Contains(summary.UnlabeledPreview, row => row.Detail.Contains("First seen 8 days ago") && row.Detail.Contains("Example"));
-        Assert.Contains(summary.UnlabeledPreview, row => row.Detail.Contains("Randomized MAC"));
-        Assert.Contains(summary.UnlabeledPreview, row => row.Detail.Contains("Unknown"));
-        Assert.All(summary.UnlabeledPreview, row => Assert.Contains("Online in last scan", row.Detail));
+        Assert.Contains(summary.UnlabeledPreview, row => row.FirstSeen == "8 days ago" && row.Vendor.Contains("Example"));
+        Assert.Contains(summary.UnlabeledPreview, row => row.Vendor == "Randomized MAC");
+        Assert.Contains(summary.UnlabeledPreview, row => row.Vendor == "Unknown");
         Assert.All(summary.UnlabeledPreview, row =>
         {
-            Assert.Contains(row.Name, row.Summary);
+            Assert.Contains(row.Name, row.AccessibleDescription);
+            Assert.Contains("Online in last scan", row.AccessibleDescription);
             Assert.Contains(row.Address, row.AccessibleDescription);
             Assert.Contains(row.VendorDescription, row.AccessibleDescription);
-            Assert.DoesNotContain("online now", row.Summary, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(row.FirstSeen, row.FirstSeenDescription);
+            Assert.DoesNotContain("online now", row.AccessibleDescription, StringComparison.OrdinalIgnoreCase);
         });
         Assert.Equal("2 months", OverviewLanSummary.FormatFirstSeenAge(TimeSpan.FromDays(65)));
     }

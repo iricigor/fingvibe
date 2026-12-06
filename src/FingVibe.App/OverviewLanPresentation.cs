@@ -51,12 +51,12 @@ internal sealed record OverviewLanSummary(
             UnlabeledPreview = unlabeled.Select(row =>
             {
                 var first = row.GetHistorySummary(networkId, subnet).FirstSeen;
-                var age = first is null || first > now ? "First seen unknown"
-                    : $"First seen {FormatFirstSeenAge(now - first.Value)} ago";
+                var age = first is null || first > now ? "Unknown"
+                    : $"{FormatFirstSeenAge(now - first.Value)} ago";
                 var mac = row.MacAddress?.GetAddressBytes();
                 var vendor = mac is { Length: > 0 } && (mac[0] & 2) != 0
                     ? "Randomized MAC" : DeviceVendorPresentation.DisplayText(row.Result?.VendorName ?? "Unknown");
-                return new OverviewUnlabeledPreview(row.NameText == "-" ? row.AddressText : row.NameText, $"Online in last scan · {age} · {vendor}",
+                return new OverviewUnlabeledPreview(row.NameText == "-" ? row.AddressText : row.NameText, age, vendor,
                     row.AddressText, mac is { Length: > 0 } && (mac[0] & 2) != 0
                         ? "Locally administered MAC; this does not prove random generation or rotation."
                         : DeviceVendorPresentation.Description(row.Result?.VendorName ?? "Unknown"));
@@ -75,8 +75,10 @@ internal sealed record OverviewLanSummary(
         : age.TotalMinutes >= 2 ? $"{(int)age.TotalMinutes:N0} minutes" : age.TotalMinutes >= 1 ? "1 minute" : "a few seconds";
 }
 
-internal sealed record OverviewUnlabeledPreview(string Name, string Detail, string Address, string VendorDescription)
+internal sealed record OverviewUnlabeledPreview(string Name, string FirstSeen, string Vendor, string Address, string VendorDescription)
 {
-    public string Summary => $"{Name} · {Detail}";
-    public string AccessibleDescription => $"{Summary}. Address: {Address}. {VendorDescription}";
+    public string AccessibleDescription => $"Device: {Name}. Online in last scan. First seen: {FirstSeen}. Vendor: {Vendor}. Address: {Address}. {VendorDescription}";
+    public string FirstSeenDescription => $"First seen: {FirstSeen}";
+    public string DeviceDescription => $"Device: {Name}. Address: {Address}. Online in last scan.";
+    public string VendorAccessibleDescription => $"Vendor: {Vendor}. {VendorDescription}";
 }

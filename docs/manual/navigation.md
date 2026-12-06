@@ -71,10 +71,11 @@ inventory. MAC-unavailable responders are included explicitly but cannot receive
 saved assignments. **All responding devices labeled** appears only after a
 complete applicable scan with responders, no older than two hours—not after
 empty, partial, failed or mismatched evidence. It is not a safety verdict.
-Each unlabeled device has one bullet row with name/address, **Online in last scan**,
-network-scoped first-seen age and MAC vendor (or Randomized MAC/Unknown).
-Long rows use an ellipsis; hover to read the full details. This is last-scan
-evidence, not continuous live presence.
+Unlabeled devices appear in a compact table with **Device**, **First seen**
+and **Vendor** columns. **Online in last scan** is shown once above the table.
+First-seen ages are network-scoped; vendor may be Randomized MAC or Unknown.
+Long cells use an ellipsis; hover over a row to read its full details.
+This is last-scan evidence, not continuous live presence.
 
 **Who is online** uses saved person icons, short-name badges and names. Counts
 describe their assigned equipment responding in this scan, **not human

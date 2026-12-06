@@ -93,13 +93,14 @@ public sealed partial class OverviewPageView : UserControl
         var unidentified = summary.Responders.Count(row => row.MacAddress is null);
         UnlabeledExplanation.Text = summary.Unavailable ?? (summary.CanCelebrate
             ? $"All {summary.Responders.Count:N0} responding devices have a person or room assigned."
-            : $"{summary.Unlabeled.Count:N0} devices online in the last scan have no person or room assigned."
+            : "Online in last scan · No person or room assigned."
                 + (summary.Unlabeled.Count == 0 ? " No current complete scan confirms an all-done state." : string.Empty));
         if (unidentified > 0)
             UnlabeledExplanation.Text += $" {unidentified:N0} responders have MAC unavailable; they cannot receive saved assignments.";
         ReviewUnlabeledButton.Content = summary.CanCelebrate ? "View assignments" : $"Review {summary.Unlabeled.Count:N0} devices";
         ReviewUnlabeledButton.IsEnabled = summary.Unavailable is null && (summary.Unlabeled.Count > 0 || summary.CanCelebrate);
         UnlabeledPreview.ItemsSource = summary.UnlabeledPreview;
+        UnlabeledTableHeader.Visibility = summary.UnlabeledPreview.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         PeopleNotice.Text = !assignmentsAvailable ? "Saved people and assignments unavailable."
             : people.Count == 0 ? "No saved people. Add people in People & rooms."
             : summary.Unavailable ?? $"{freshness}. Equipment response evidence for the selected network only.";

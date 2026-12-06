@@ -190,21 +190,42 @@
                                 <TextBlock x:Name="UnlabeledTitle" Grid.Column="2" Text="Devices without labels" FontSize="20" FontWeight="SemiBold"
                                            VerticalAlignment="Center" TextWrapping="Wrap" />
                             </Grid>
-                            <TextBlock x:Name="UnlabeledExplanation" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock x:Name="UnlabeledExplanation" TextWrapping="Wrap" VerticalAlignment="Center"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <HyperlinkButton x:Name="ReviewUnlabeledButton" Grid.Column="1" Content="Review devices"
+                                                 Click="ReviewUnlabeled_Click" Padding="0,4" />
+                            </Grid>
+                            <Grid x:Name="UnlabeledTableHeader" ColumnSpacing="8" Visibility="Collapsed" Padding="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Device" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Grid.Column="1" Text="First seen" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <TextBlock Grid.Column="2" Text="Vendor" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </Grid>
                             <ItemsControl x:Name="UnlabeledPreview">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="local:OverviewUnlabeledPreview">
-                                        <Grid Margin="0,2" ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                            <Ellipse Width="4" Height="4" Fill="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                     AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind Summary}" FontSize="12" TextTrimming="CharacterEllipsis"
-                                                       ToolTipService.ToolTip="{x:Bind AccessibleDescription}" AutomationProperties.Name="{x:Bind AccessibleDescription}" />
-                                        </Grid>
+                                        <Border BorderThickness="0,1,0,0" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Padding="0,1"
+                                                ToolTipService.ToolTip="{x:Bind AccessibleDescription}">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="1.25*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                           AutomationProperties.Name="{x:Bind DeviceDescription}" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind FirstSeen}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                                           AutomationProperties.Name="{x:Bind FirstSeenDescription}" />
+                                                <TextBlock Grid.Column="2" Text="{x:Bind Vendor}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                           AutomationProperties.Name="{x:Bind VendorAccessibleDescription}" />
+                                            </Grid>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <HyperlinkButton x:Name="ReviewUnlabeledButton" Content="Review devices" Click="ReviewUnlabeled_Click" Padding="0,4" />
                         </StackPanel>
                     </Border>
                 </Grid>

@@ -57,12 +57,21 @@
         -not $copyButton.HasAttribute('GotFocus') -or -not $copyButton.HasAttribute('LostFocus') -or
         $overviewCode -notmatch '_publicIpHovered \|\| CopyPublicIpButton.FocusState is FocusState.Keyboard or FocusState.Programmatic' -or
         $overviewCode -notmatch 'latest is null \? "Test internet speed" : "Test speed again"' -or
-        -not $previewRow.SelectSingleNode(".//*[local-name()='Ellipse']") -or
-        $previewRow.SelectNodes(".//*[local-name()='TextBlock']").Count -ne 1 -or
+        $previewRow.SelectNodes(".//*[local-name()='TextBlock']").Count -ne 3 -or
+        $previewRow.SelectSingleNode(".//*[local-name()='Ellipse']") -or
         $footer.SelectNodes("./*[local-name()='Button']").Count -ne 4 -or
         $footer.SelectNodes(".//*[local-name()='FontIcon']").Count -ne 4 -or
         $overviewCode -notmatch 'footerRows = compact \? 4 : 1') {
-        throw 'Overview must reveal Copy on hover/focus, label the speed action clearly, use one bullet row per device, and retain responsive icon footer actions.'
+        throw 'Overview must reveal Copy on hover/focus, label the speed action clearly, use three device table cells, and retain responsive icon footer actions.'
+    }
+    $tableHeader = $overview.SelectSingleNode("//*[@*[local-name()='Name']='UnlabeledTableHeader']")
+    Assert-Equal @($tableHeader.SelectNodes("./*[local-name()='TextBlock']") | ForEach-Object { $_.GetAttribute('Text') }) @('Device', 'First seen', 'Vendor') 'Unlabeled table headings'
+    Assert-Equal @($previewRow.SelectNodes(".//*[local-name()='ColumnDefinition']") | ForEach-Object { $_.GetAttribute('Width') }) `
+        @($tableHeader.SelectNodes(".//*[local-name()='ColumnDefinition']") | ForEach-Object { $_.GetAttribute('Width') }) 'Unlabeled table column alignment'
+    if ($overviewCode -notmatch 'UnlabeledTableHeader.Visibility = summary.UnlabeledPreview.Count > 0 \? Visibility.Visible : Visibility.Collapsed' -or
+        @($previewRow.SelectNodes(".//*[local-name()='TextBlock' and @AutomationProperties.Name]")).Count -ne 3 -or
+        -not $previewRow.SelectSingleNode(".//*[local-name()='Border' and @ToolTipService.ToolTip='{x:Bind AccessibleDescription}']")) {
+        throw 'Unlabeled table must hide empty headings and retain column-aware accessibility and complete row tooltips.'
     }
     if ($clipboardCode -notmatch 'Clipboard.Flush\(\)' -or
         $clipboardCode -notmatch 'AutomationLiveSetting.Polite' -or
