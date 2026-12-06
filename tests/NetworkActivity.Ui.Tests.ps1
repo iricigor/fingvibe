@@ -52,6 +52,35 @@ function Assert-NetworkCell([string] $Id, [string] $Pattern) {
         (Find-NetworkActivity NetworkActivityDetail).Current.Name -eq $cell.Current.Name
     }
 }
+function Assert-NetworkGap([string] $Id) {
+        Assert-NetworkCell $Id "*No scan evidence*"
+        $cell = Show-NetworkActivity $Id
+        $condition = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::AutomationIdProperty, "$Id-Glyph")
+        $glyph = [Windows.Automation.TreeWalker]::new($condition).GetFirstChild($cell)
+        if (-not $glyph -or $glyph.Current.Name -ne "") { throw "Historical gaps must have no visible count or question mark." }
+}
+function Assert-NetworkGreenRange {
+        $sample = [Drawing.Bitmap]::new(1, 1)
+        $graphics = [Drawing.Graphics]::FromImage($sample)
+        try {
+            foreach ($count in 24..30) {
+                $cell = Show-NetworkActivity "NetworkActivityCell-5-$($count - 16)"
+                $null = Assert-ActivityGridGlyph $cell "$count"
+                $bounds = $cell.Current.BoundingRectangle
+                $graphics.CopyFromScreen([int]$bounds.Left + 6, [int]$bounds.Top + 6, 0, 0, [Drawing.Size]::new(1, 1))
+                $color = $sample.GetPixel(0, 0)
+                $fraction = ($count - 24) / 6
+                $expected = @((206 + (21 - 206) * $fraction), (232 + (114 - 232) * $fraction), (216 + (60 - 216) * $fraction))
+                $actual = @($color.R, $color.G, $color.B)
+                for ($channel = 0; $channel -lt 3; $channel++) {
+                    if ([Math]::Abs($actual[$channel] - $expected[$channel]) -gt 2) {
+                        throw "Rendered count $count does not use its observed-range green: $color."
+                    }
+                }
+            }
+        } finally { $graphics.Dispose(); $sample.Dispose() }
+    }
 function Assert-NetworkPeers {
     Assert-UiRegressionPeers -Root $script:root -Description "Network activity state" -AutomationIds @(
         "NetworkActivityPeriod", "NetworkActivityRoom", "NetworkActivityType", "NetworkActivityCategory",
@@ -116,11 +145,13 @@ try {
     Start-NetworkApp
     $null = Wait-NetworkActivity
     Assert-NetworkPeers
+    Assert-NetworkCell NetworkActivityCell-Average-12 "*Available average*observed dates*"
+    $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-Average-12) "2"
     Assert-NetworkCell NetworkActivityCell-5-12 "*2 distinct devices; exact daily count*"
     Assert-NetworkCell NetworkActivityCell-5-13 "*0 distinct devices; exact daily count*"
     Assert-NetworkCell NetworkActivityCell-5-14 "*At least 1 devices*"
-    Assert-NetworkCell NetworkActivityCell-5-15 "*Unknown - no eligible scan evidence*"
-    foreach ($state in @(@(12, "2"), @(13, "0"), @(14, "1+"), @(15, "?"))) {
+    Assert-NetworkGap NetworkActivityCell-5-15
+    foreach ($state in @(@(12, "2"), @(13, "0"), @(14, "1"))) {
         $null = Assert-ActivityGridGlyph (Show-NetworkActivity "NetworkActivityCell-5-$($state[0])") $state[1]
     }
     Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-daily-evidence.png")
@@ -128,7 +159,7 @@ try {
     Choose-NetworkActivity NetworkActivityType Computer
     Choose-NetworkActivity NetworkActivityCategory Permanent
     Assert-NetworkCell NetworkActivityCell-5-12 "*1 distinct devices*"
-    if ((Find-NetworkActivity NetworkActivityLegend).Current.Name -notlike "*to 1 *") { throw "Filtered scale was not recalculated." }
+    if ((Find-NetworkActivity NetworkActivityLegend).Current.Name -notmatch "to 1;|1 only") { throw "Filtered scale was not recalculated." }
     Choose-NetworkActivity NetworkActivityRoom Unassigned
     Assert-NetworkCell NetworkActivityCell-5-12 "*0 distinct devices*"
     if ((Find-NetworkActivity NetworkActivityLegend).Current.Name -notlike "*0 only*") { throw "Zero-only legend is misleading." }
@@ -138,8 +169,8 @@ try {
     Choose-NetworkActivity NetworkActivityPeriod "Last 30 days"
     Assert-NetworkCell NetworkActivityCell-29-23 "*-24:00*"
     Choose-NetworkActivity NetworkActivityPeriod "30 days by weekday"
-    Assert-NetworkCell NetworkActivityCell-2-9 "*Average 11 devices; exact sum 33 / 3 exact dates*"
-    $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-2-9) "11?"
+    Assert-NetworkCell NetworkActivityCell-2-9 "*Average 11 observed devices. Sum 33 / 3 observed dates*"
+    $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-2-9) "11"
     [Windows.Forms.SendKeys]::SendWait("{RIGHT}{LEFT}{ENTER}")
     Assert-NetworkCell NetworkActivityCell-2-9 "*3 / * applicable dates observed*"
     Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-weekdays.png")
@@ -201,7 +232,7 @@ try {
         (Show-NetworkActivity NetworkActivityHours).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue($hours)
         $null = Wait-NetworkActivity $before
         Assert-NetworkCell "NetworkActivityCell-5-$((24 / $hours) - 1)" "*-24:00*"
-        $null = Assert-ActivityGridGlyph (Show-NetworkActivity "NetworkActivityCell-5-$((24 / $hours) - 1)") "?"
+        Assert-NetworkGap "NetworkActivityCell-5-$((24 / $hours) - 1)"
         if ($hours -eq 4) {
             Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-four-hours.png")
         }
@@ -225,7 +256,7 @@ try {
         $null = Wait-NetworkActivity $before
         Assert-NetworkCell NetworkActivityCell-5-12 "*1 distinct devices*"
         $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-5-12) "1"
-        $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-5-15) "?"
+        Assert-NetworkGap NetworkActivityCell-5-15
         Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-$($theme.Replace(' ', '-')).png")
     }
     $bounds = Get-UiReviewWindowBounds $script:process.MainWindowHandle
@@ -244,10 +275,10 @@ try {
     Invoke-ActivityGridHighContrast -Check {
         $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-5-12) "1"
         $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-5-13) "0"
-        $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-5-15) "?"
+        Assert-NetworkGap NetworkActivityCell-5-15
         Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-high-contrast.png")
         Choose-NetworkActivity NetworkActivityPeriod "30 days by weekday"
-        $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-2-9) "1?"
+        $null = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-2-9) "1"
         Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-high-contrast-weekdays.png")
         Choose-NetworkActivity NetworkActivityPeriod "Last 7 days"
     }
@@ -260,12 +291,37 @@ try {
         $null = Wait-NetworkActivity
     } -Stop { Stop-UiRegressionApp -Process $script:process } -Check {
         Choose-NetworkActivity NetworkActivityPeriod "30 days by weekday"
-        $largeGlyph = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-2-9) "11?"
+        $largeGlyph = Assert-ActivityGridGlyph (Show-NetworkActivity NetworkActivityCell-2-9) "11"
         if ($largeGlyph.Current.BoundingRectangle.Height -le $normalGlyphHeight * 1.5) {
             throw "Network activity text did not actually enlarge with Windows text scale."
         }
         Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-large-text-weekdays.png")
     }
+    $range = Join-Path $fixture "range"
+    $null = New-Item -ItemType Directory -Path $range
+    New-NetworkActivityFixture $range -CountRange
+    $env:FINGVIBE_UI_REVIEW_INVENTORY = Join-Path $range "inventory.json"
+    $env:FINGVIBE_UI_REVIEW_SNAPSHOT = Join-Path $range "snapshot.json"
+    Start-NetworkApp
+    $null = Wait-NetworkActivity
+    Assert-NetworkGreenRange
+    $legend = (Show-NetworkActivity NetworkActivityLegend).Current.Name
+    if ($legend -notlike "*24 to 30*" -or $legend -like "*7.5*") { throw "Observed-range legend is incorrect: $legend" }
+    Assert-NetworkCell NetworkActivityCell-5-14 "*At least 30 devices*"
+    Assert-NetworkCell NetworkActivityCell-Average-14 "*Average at least 30 observed devices*sum 30 / 1 observed dates*"
+    Assert-NetworkGap NetworkActivityCell-5-15
+    $futureHour = [DateTime]::Now.Hour + 1
+    if ($futureHour -lt 24) {
+        Assert-NetworkCell "NetworkActivityCell-6-$futureHour" "*Future interval - has not occurred yet*"
+        $null = Assert-ActivityGridGlyph (Show-NetworkActivity "NetworkActivityCell-6-$futureHour") ([string][char]0x00b7)
+    }
+    Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-observed-24-30.png")
+    Choose-NetworkActivity NetworkActivityPeriod "30 days by weekday"
+    $weekdayIndex = (([int][DateTime]::Today.AddDays(-1).DayOfWeek + 6) % 7)
+    Assert-NetworkCell "NetworkActivityCell-$weekdayIndex-14" "*Average at least 30 observed devices*Sum 30 / 1 observed dates*1 partial dates included*"
+    $null = Assert-ActivityGridGlyph (Show-NetworkActivity "NetworkActivityCell-$weekdayIndex-14") "30"
+    Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-partial-weekday.png")
+    Stop-UiRegressionApp -Process $script:process
     $empty = Join-Path $fixture "empty"
     $null = New-Item -ItemType Directory -Path $empty
     New-NetworkActivityFixture $empty -Empty
@@ -275,7 +331,7 @@ try {
     $null = Wait-NetworkActivity -State Empty
     Assert-NetworkPeers
     if ((Find-NetworkActivity NetworkActivityStatus).Current.Name -notlike "*No completed scan history*") { throw "Empty history was not disclosed." }
-    Assert-NetworkCell NetworkActivityCell-5-12 "*Unknown - no eligible scan evidence*"
+    Assert-NetworkGap NetworkActivityCell-5-12
     Stop-UiRegressionApp -Process $script:process
     $succeeded = $true
 }

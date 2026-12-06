@@ -1,4 +1,4 @@
-function New-NetworkActivityFixture([string] $Directory, [switch] $Empty, [switch] $Equipment) {
+function New-NetworkActivityFixture([string] $Directory, [switch] $Empty, [switch] $Equipment, [switch] $CountRange) {
     $today = [DateTime]::Today
     $yesterday = $today.AddDays(-1)
     $first = $today.AddDays(-40).AddHours(9)
@@ -10,6 +10,13 @@ function New-NetworkActivityFixture([string] $Directory, [switch] $Empty, [switc
     $wednesdays = @(-29..-1 | ForEach-Object { $today.AddDays($_) } | Where-Object DayOfWeek -eq Wednesday | Select-Object -First 3)
     for ($index = 0; $index -lt $wednesdays.Count; $index++) {
         $scans.Add(@{ Time = $wednesdays[$index].AddHours(9); Id = [Guid]::NewGuid().ToString(); Count = 10 + 2 * $index })
+    }
+    if ($CountRange) {
+        $scans.Clear()
+        foreach ($count in 24..30) {
+            # The linked pair contributes once, so one extra MAC response gives the requested logical count.
+            $scans.Add(@{ Time = $yesterday.AddHours($count - 16); Id = [Guid]::NewGuid().ToString(); Count = $count + 1; Hour = $count - 16 })
+        }
     }
     if ($Equipment) {
         $scans.Add(@{ Time = $yesterday.AddHours(16); Id = [Guid]::NewGuid().ToString(); Hour = 16 })

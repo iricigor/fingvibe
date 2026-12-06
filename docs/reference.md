@@ -780,33 +780,54 @@ preserves its origin.
 The dedicated **Activity** page owns the **Device activity** grid. Period, room,
 type, category and hours-per-cell controls share one toolbar row that wraps as
 width requires, with Refresh in the card heading. Selecting or focusing a cell
-fills the **Interval evidence** inspector, which sits beside the grid in wide
-windows and below it otherwise. The 7-day,
+fills the **Interval evidence** inspector below the full-width grid (Heatmap
+First layout). A faint neutral lattice preserves missing intervals without
+question marks or fake zeros. The **Available avg.** row below the days averages
+all numeric daily samples for each interval, excluding missing/not-applicable
+dates, and retains lower-bound qualifications and sample counts in its details.
+In weekday mode this summary still weights individual daily samples, not
+weekday means. The average row sits below the last day, separated by a thin line, and an **Avg**
+column after the last hour (also separated by a thin line) shows each row's mean. The **Compare** button with an arrow in the
+filter toolbar switches comparison direction: ↓ compares each cell with the
+same-clock average, → with its own row's average; gaps are never compared. The
+slider position and comparison direction persist in
+`%LOCALAPPDATA%\FingVibe\network-activity.json`. The 7-day,
 30-day and weekday modes use the same local
 calendar, 1-4 hour grouping, keyboard navigation and scrollable grid as Device
 Activity. Daily values count the union of distinct logical devices across scans,
-not summed responses or the maximum simultaneous count. Weekday values average
-only exact daily counts, including known zero, and display up to one decimal;
-cell details retain the exact sum, denominator and contributing daily counts.
+not summed responses or the maximum simultaneous count. Network weekday values
+average all available numeric daily counts for that weekday and interval,
+including exact zero and partial lower bounds, and display up to one decimal.
+One observed date is sufficient; missing/future dates and skipped DST intervals
+are excluded, never treated as zero. Cell details retain the sum, observed-date
+denominator, contributing counts, partial dates included and missing dates excluded.
+An average that includes partial evidence is qualified as **Average at least N**,
+not an exact count. Person equipment activity retains its exact-only weekday means.
 
 Room, device type and usage category filters apply together using **current**
 metadata. All rooms/types/categories, Unassigned, Unknown type and Unclassified
 remain explicit choices. Current automatic categories reuse the seven-date
 classifier; manual overrides take precedence. Saved metadata changes, completed
 scans, network/period/filter changes, returning to the page and local date/timezone
-rollover refresh the evidence. No historical assignment reconstruction is used.
+rollover refresh the evidence; Network Activity also refreshes on local hour
+rollover so future intervals become current. No historical assignment reconstruction is used.
 
-Green intensity and its numeric legend rescale to the current filtered grid.
-Known zero, common at night or during off hours, uses a quiet near-background
-grey with a muted but legible `0` so positive counts stand out; Equipment
-activity's count grid shares this treatment. A muted `?` on a darker grey means
-the count is unavailable. A small
-trailing `?` beside a weekday average marks excluded unknown or partial dates. `N+` means
-**at least N**, including `0+`, and incomplete daily counts never enter an exact
-weekday mean. Imported-only or ambiguous contributors are disclosed rather than
-treated as offline. A zero-only grid has no invented positive range; an entirely
-unknown grid reports unavailable. Today is explicitly partial and skipped DST
-hours are excluded from applicable dates.
+Network Activity's green intensity and numeric legend span the actual observed
+minimum and maximum in the current period, filters and grouping, without an
+invented zero baseline. Partial numeric lower bounds participate in the scale;
+color does not imply exactness. Equal values use one green shade; zero-only and
+no-data selections have no invented range. A visible neutral `0` is an observed
+count (exact evidence confirms zero; incomplete evidence only establishes a
+lower bound). Blank cells mean **No scan evidence**, not zero. A dot marks
+entirely future hours, while a current grouped interval retains its collected-so-far
+evidence. Gaps retain their grid positions and keyboard-accessible details.
+Daily numbers have no repeated plus suffixes; the inspector and accessible cell
+name retain **At least N** and the incomplete-coverage explanation. Weekday
+details retain included/excluded-date counts, numerator and denominator without trailing
+question marks in the grid. Equipment activity retains its existing markers and
+zero treatment. Imported-only or ambiguous contributors are disclosed rather than
+treated as offline. Today is explicitly partial; skipped DST hours remain
+not applicable (`-`) and are excluded from applicable dates.
 
 The page uses `AsyncSurfaceSession`, publishing its state and selection on
 `NetworkActivityScroll`. Loading and errors clear old cells; Retry starts a new

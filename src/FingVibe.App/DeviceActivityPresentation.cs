@@ -8,14 +8,17 @@ public sealed record DeviceActivityCell(
     AnalyticsResponse Response, decimal? Fraction, bool Hatched, string Value, string Details)
 {
     public bool IsFuture { get; init; }
+    public bool IsNetworkCount { get; init; }
+    public decimal? Measure { get; init; }
 
-    public bool NeedsEvidenceMarker => IsApplicable && !IsFuture && Hatched
+    public bool NeedsEvidenceMarker => !IsNetworkCount && IsApplicable && !IsFuture && Hatched
         && Response != AnalyticsResponse.Unknown && !Value.EndsWith('+');
 
     public string Glyph(bool deviceStyle)
     {
         if (!IsApplicable) return deviceStyle ? "N/A" : Value;
         if (IsFuture) return "\u00B7";
+        if (IsNetworkCount && Response == AnalyticsResponse.Unknown) return "";
         if (!string.IsNullOrEmpty(Value))
             return Value + (deviceStyle && Response == AnalyticsResponse.DidNotRespond ? "\u2212" : "");
         return Response switch
