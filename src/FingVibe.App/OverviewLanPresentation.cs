@@ -19,26 +19,26 @@ internal sealed record OverviewLanSummary(
         var applicable = snapshot is not null && snapshot.NetworkId == networkId && snapshot.Subnet == subnet
             && context?.Subnet == subnet;
         var alive = applicable ? snapshot!.Results.Where(result => result.Status == HostStatus.Alive).ToArray() : [];
-        bool Responded(ScanResultRow row)
+        IEnumerable<ScanResult> Responses(ScanResultRow row)
         {
-            if (!applicable || row.IsFingOnly) return false;
+            if (!applicable || row.IsFingOnly) return [];
             if (row.LinkedDevice is { } linked)
-                return alive.Any(response => response.MacAddress is { } mac
+                return alive.Where(response => response.MacAddress is { } mac
                     && linked.Members.Any(member => member.Mac == mac.ToString()));
             if (row.VirtualDevice is { } slot)
-                return slot.NetworkId == networkId && slot.Subnet == subnet
-                    && alive.Any(response => response.MacAddress is { } mac
+                return slot.NetworkId != networkId || slot.Subnet != subnet ? []
+                    : alive.Where(response => response.MacAddress is { } mac
                         && slot.History.Any(connection => connection.Mac == mac.ToString()
                             && connection.Observation.Address == response.AddressText
                             && connection.Observation.LastChecked == snapshot!.CompletedAt));
             // The scoped snapshot, not another network's representative address, is authoritative.
             if (row.MacAddress is { } identified)
-                return alive.Any(response => response.MacAddress?.ToString() == identified.ToString());
+                return alive.Where(response => response.MacAddress?.ToString() == identified.ToString());
             // MAC-less rows remain current-scan evidence, never equipment matched to saved data by IP.
-            return alive.Any(response => response.MacAddress is null && response.AddressText == row.AddressText);
+            return alive.Where(response => response.MacAddress is null && response.AddressText == row.AddressText);
         }
         var logical = rows.DistinctBy(row => row.IdentityKey).Where(row => !row.IsFingOnly).ToArray();
-        var responders = logical.Where(Responded).ToArray();
+        var responders = logical.Where(row => Responses(row).Any()).ToArray();
         var retained = logical.Where(row => responders.Contains(row)
             || row.GetHistorySummary(networkId, subnet).LastSeen is not null).ToArray();
         var unlabeled = responders.Where(row => row.PersonId is null && row.RoomId is null).ToArray();
@@ -50,14 +50,17 @@ internal sealed record OverviewLanSummary(
         {
             UnlabeledPreview = unlabeled.Select(row =>
             {
+                var response = Responses(row).OrderBy(result => result.AddressText != row.AddressText)
+                    .ThenBy(result => result.AddressText, StringComparer.Ordinal).First();
                 var first = row.GetHistorySummary(networkId, subnet).FirstSeen;
                 var age = first is null || first > now ? "Unknown"
                     : $"{FormatFirstSeenAge(now - first.Value)} ago";
                 var mac = row.MacAddress?.GetAddressBytes();
                 var vendor = mac is { Length: > 0 } && (mac[0] & 2) != 0
                     ? "Randomized MAC" : DeviceVendorPresentation.DisplayText(row.Result?.VendorName ?? "Unknown");
-                return new OverviewUnlabeledPreview(row.NameText == "-" ? row.AddressText : row.NameText, age, vendor,
-                    row.AddressText, mac is { Length: > 0 } && (mac[0] & 2) != 0
+                return new OverviewUnlabeledPreview(DeviceLabel(row.NameText, response.AddressText,
+                    row.VirtualDevice?.AutomaticName), age, vendor,
+                    response.AddressText, mac is { Length: > 0 } && (mac[0] & 2) != 0
                         ? "Locally administered MAC; this does not prove random generation or rotation."
                         : DeviceVendorPresentation.Description(row.Result?.VendorName ?? "Unknown"));
             }).ToArray(),
@@ -66,6 +69,18 @@ internal sealed record OverviewLanSummary(
             RetainedOffline = retained.Count(row => !responders.Contains(row)
                 && row.GetHistorySummary(networkId, subnet).Latest?.Present == false)
         };
+    }
+
+    internal static string DeviceLabel(string? name, string address, string? automaticPrivateName = null)
+    {
+        var trimmed = name?.Trim();
+        if (string.IsNullOrEmpty(trimmed) || trimmed == "-" || trimmed == automaticPrivateName
+            || System.Net.IPAddress.TryParse(trimmed, out _)
+            || DeviceMatchSuggestions.CommonDefaultNames.Contains(trimmed.Split('.')[0], StringComparer.OrdinalIgnoreCase)
+            || (new string(trimmed.Where(char.IsAsciiHexDigit).ToArray()).Length == 12
+                && trimmed.All(character => char.IsAsciiHexDigit(character) || character is ':' or '-' or '.' or ' ')))
+            return address;
+        return $"{trimmed} · {address}";
     }
 
     internal static string FormatFirstSeenAge(TimeSpan age) => age.TotalDays >= 60

@@ -20,6 +20,29 @@ public sealed class OverviewLanPresentationTests
         { NetworkId = "home", State = ScanCheckpointState.Complete };
 
     [Fact]
+    public void DeviceLabelsAppendScopedIpAndOmitGeneratedPrivateNames()
+    {
+        Assert.Equal("Living room TV · 192.0.2.9", OverviewLanSummary.DeviceLabel("Living room TV", "192.0.2.9"));
+        Assert.Equal("linux · 192.0.2.9", OverviewLanSummary.DeviceLabel("linux", "192.0.2.9"));
+        Assert.Equal("192.0.2.9", OverviewLanSummary.DeviceLabel("Private D0-C9-07 -2", "192.0.2.9", "Private D0-C9-07 -2"));
+        foreach (var name in new[] { "-", "Unknown", "raspberrypi.local", "192.0.2.1", "00-11-22-AA-00-01", "" })
+            Assert.Equal("192.0.2.9", OverviewLanSummary.DeviceLabel(name, "192.0.2.9"));
+    }
+
+    [Fact]
+    public void PreviewUsesResponseIpInsteadOfAnotherNetworksRepresentative()
+    {
+        var home = Snapshot(Response("001122AA0001", 1));
+        var data = DeviceInventoryData.Empty.ObserveCompletedScan("home", home)
+            .ObserveCompletedScan("office", Snapshot(Response("001122AA0001", 8)) with { CompletedAt = Now.AddMinutes(1) });
+        var rows = ScanResultRow.CreateInventoryRows(data).ToArray();
+        rows[0].SetCustomName("Study computer");
+        var preview = Assert.Single(Summarize(rows, home).UnlabeledPreview);
+        Assert.Equal("192.0.2.1", preview.Address);
+        Assert.Equal("Study computer · 192.0.2.1", preview.Name);
+    }
+
+    [Fact]
     public void PreviewUsesNetworkScopedFirstSeenRawMacVendorAndListsEveryUnlabeledResponder()
     {
         var first = Snapshot(Response("001122AA0001", 1)) with { CompletedAt = Now.AddDays(-8) };
@@ -99,6 +122,7 @@ public sealed class OverviewLanPresentationTests
         var summary = Summarize(rows, rotated, now: Now.AddMinutes(3));
         Assert.Single(summary.Responders);
         Assert.NotNull(summary.Responders[0].VirtualDevice);
+        Assert.Equal("192.0.2.2", Assert.Single(summary.UnlabeledPreview).Name);
         Assert.Equal(2, summary.Retained.Count);
         Assert.Equal(1, summary.RetainedOnline);
         Assert.Equal(1, summary.RetainedOffline);

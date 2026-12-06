@@ -73,6 +73,9 @@ complete applicable scan with responders, no older than two hours—not after
 empty, partial, failed or mismatched evidence. It is not a safety verdict.
 Unlabeled devices appear in a compact table with **Device**, **First seen**
 and **Vendor** columns. **Online in last scan** is shown once above the table.
+Device shows a meaningful name followed by its IP from the selected network's
+last scan, or only that IP for placeholders, default names and generated private
+identities. It never substitutes an address from another network's newer scan.
 First-seen ages are network-scoped; vendor may be Randomized MAC or Unknown.
 Long cells use an ellipsis; hover over a row to read its full details.
 This is last-scan evidence, not continuous live presence.

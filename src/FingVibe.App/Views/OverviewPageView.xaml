@@ -199,7 +199,7 @@
                             </Grid>
                             <Grid x:Name="UnlabeledTableHeader" ColumnSpacing="8" Visibility="Collapsed" Padding="0,2">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="1.25*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
+                                    <ColumnDefinition Width="1.75*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.25*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Device" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock Grid.Column="1" Text="First seen" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -212,7 +212,7 @@
                                                 ToolTipService.ToolTip="{x:Bind AccessibleDescription}">
                                             <Grid ColumnSpacing="8">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="1.25*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.5*" />
+                                                    <ColumnDefinition Width="1.75*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.25*" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{x:Bind Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                            AutomationProperties.Name="{x:Bind DeviceDescription}" />
