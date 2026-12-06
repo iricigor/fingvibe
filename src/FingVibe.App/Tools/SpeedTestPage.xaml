@@ -110,8 +110,9 @@
                     <StackPanel Spacing="8">
                         <TextBlock Text="Cloudflare's official speed-test engine measures this PC's download, upload and HTTP latency. Windows chooses the internet route; the LAN scanner's selected adapter is not used."
                                    TextWrapping="Wrap" />
-                        <TextBlock Text="Before each run, FingVibe explains data use and asks for your confirmation. The engine reports measurement results to Cloudflare."
+                        <TextBlock Text="A run may use over 1 GB; FingVibe does not set a data cap. The engine reports measurement results to Cloudflare. Startup disclosure appears unless you choose Don't show again; every test still requires clicking Start test."
                                    TextWrapping="Wrap" />
+                        <Button Content="Show startup disclosure again" Click="RestoreDisclosure_Click" />
                         <TextBlock Text="Gauges show provisional estimates as measurements arrive, not continuously. When the test completes, the final results replace them and the needles stay at the final values."
                                    TextWrapping="Wrap" />
                         <TextBlock Text="Both gauges use a logarithmic scale from 1 Mbps to 10 Gbps: each labeled mark is 10 times the previous one."

@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
 
 namespace FingVibe.App;
 
@@ -10,6 +12,7 @@ public sealed partial class MainWindow
     private readonly IspLogoSession _ispLogoSession = new();
     private bool _networkIdentityClosed;
     private string? _ispLogoIdentity;
+    private BitmapImage? _ispLogoBitmap;
 
     private static string ReadLogoPublishableKey()
     {
@@ -40,12 +43,41 @@ public sealed partial class MainWindow
         _ispLogoIdentity = ispName;
         var bundledUri = IspLogoSession.CreateBundledUri(ispName);
         var fallback = bundledUri is null ? null : new BitmapImage(bundledUri) { DecodePixelWidth = 256 };
+        _ispLogoBitmap = fallback;
         NetworkPage.ShowLogo(fallback);
         OverviewPage.ShowLogo(fallback);
+        if (fallback is not null) _ = TintBundledLogoAsync(fallback);
         if (_ispLogoSession.Current is { } request)
         {
             _ = LoadIspLogoAsync(request);
         }
+    }
+
+    private async Task TintBundledLogoAsync(BitmapImage bitmap)
+    {
+        try
+        {
+            using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Assets", "IspLogos", "TMobile.png"));
+            using var stream = file.AsRandomAccessStream();
+            var color = await ReadLogoColorAsync(stream);
+            if (!_networkIdentityClosed && ReferenceEquals(_ispLogoBitmap, bitmap))
+                OverviewPage.ShowLogo(bitmap, color);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or COMException)
+        {
+            Trace.TraceWarning($"Bundled ISP logo shading failed ({exception.GetType().Name}, 0x{exception.HResult:X8}).");
+        }
+    }
+
+    private static async Task<Windows.UI.Color?> ReadLogoColorAsync(IRandomAccessStream stream)
+    {
+        stream.Seek(0);
+        var decoder = await BitmapDecoder.CreateAsync(stream);
+        var pixels = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Straight,
+            new BitmapTransform { ScaledWidth = 32, ScaledHeight = 32 },
+            ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.ColorManageToSRgb);
+        var color = OverviewVisualPresentation.DominantColor(pixels.DetachPixelData());
+        return color is { } rgb ? Windows.UI.Color.FromArgb(255, rgb.R, rgb.G, rgb.B) : null;
     }
 
     private async Task LoadIspLogoAsync(IspLogoSession.Request request)
@@ -81,13 +113,15 @@ public sealed partial class MainWindow
             using var imageStream = content.AsRandomAccessStream();
             var bitmap = new BitmapImage { DecodePixelWidth = 128 };
             await bitmap.SetSourceAsync(imageStream).AsTask(request.CancellationToken);
+            var color = await ReadLogoColorAsync(imageStream).WaitAsync(request.CancellationToken);
             if (!_ispLogoSession.IsCurrent(request) || request.CancellationToken.IsCancellationRequested)
             {
                 return;
             }
 
             NetworkPage.ShowLogo(bitmap);
-            OverviewPage.ShowLogo(bitmap);
+            _ispLogoBitmap = bitmap;
+            OverviewPage.ShowLogo(bitmap, color);
         }
         catch (OperationCanceledException)
         {

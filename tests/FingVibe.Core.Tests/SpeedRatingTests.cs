@@ -23,12 +23,14 @@ public sealed class SpeedRatingTests
 
     [Theory]
     [InlineData(24_996_000, 25, SpeedRatingLevel.Fair)]
-    [InlineData(24_994_000, 24.99, SpeedRatingLevel.Slow)]
+    [InlineData(24_499_000, 24, SpeedRatingLevel.Slow)]
+    [InlineData(24_500_000, 25, SpeedRatingLevel.Fair)]
     [InlineData(99_996_000, 100, SpeedRatingLevel.Good)]
-    public void RatingMatchesTheDisplayedTwoDecimalValue(double bps, double displayed, SpeedRatingLevel expected)
+    public void RatingMatchesTheDisplayedIntegerValue(double bps, double displayed, SpeedRatingLevel expected)
     {
         var mbps = SpeedRating.DisplayMbps(bps);
         Assert.Equal(displayed, mbps);
+        Assert.DoesNotContain(".", SpeedRating.FormatMbps(mbps));
         Assert.Equal(expected, SpeedRating.Rate(SpeedDirection.Download, mbps));
     }
 

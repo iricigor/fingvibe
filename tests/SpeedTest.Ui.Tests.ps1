@@ -132,18 +132,23 @@ function Open-SpeedTestPage {
     }
 }
 
-function Start-SpeedFixtureRun {
+function Start-SpeedFixtureRun([switch] $RememberDisclosure, [switch] $SkipDisclosure) {
     Show-SpeedTargets @('Start Cloudflare speed test') 'Start test'
     $start = Find-SpeedElement AutomationId StartTestButton
     $start.SetFocus()
     $null = Wait-UiRegressionState { (Find-SpeedElement AutomationId StartTestButton).Current.HasKeyboardFocus } 'keyboard focus on Start test'
     Invoke-SpeedElement $start
-    # Per-run consent is unchanged: the fixture only replaces the engine after confirmation.
+    if ($SkipDisclosure) {
+        if (Find-SpeedElement Name 'Before you start') { throw 'Saved disclosure preference must suppress only the startup dialog.' }
+        return
+    }
+    # Default consent remains per-run; fixtures replace only the engine, never the consent decision.
     $null = Wait-SpeedElement Name "Cloudflare's official engine sends measurement results to Cloudflare. This is not a local-only test." 'data-use confirmation'
     $confirm = Wait-UiRegressionState {
         $button = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
             [System.Windows.Automation.AndCondition]::new(
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, 'Start test'),
+                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,
+                    $(if ($RememberDisclosure) { "Start test · Don't show again" } else { 'Start test' })),
                 [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
                     [System.Windows.Automation.ControlType]::Button)))
         if (Test-UiRegressionElementVisible $button) { $button }
@@ -152,7 +157,7 @@ function Start-SpeedFixtureRun {
 }
 
 function Wait-SpeedResults([string] $Theme, [switch] $Wide) {
-    $final = @('Download speed: 312.4 Mbps, Good', 'Upload speed: 18.6 Mbps, Fair', 'HTTP latency: 14.2 ms')
+    $final = @('Download speed: 312 Mbps, Good', 'Upload speed: 19 Mbps, Fair', 'HTTP latency: 14.2 ms')
     foreach ($name in $final) {
         $null = Wait-SpeedElement Name $name "final result '$name'"
     }
@@ -179,7 +184,7 @@ function Wait-SpeedResults([string] $Theme, [switch] $Wide) {
     Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "speed-test-results-$Theme.png")
 }
 
-$environment = Save-UiRegressionEnvironment @('FINGVIBE_UI_REVIEW', 'FINGVIBE_UI_REVIEW_INVENTORY', 'FINGVIBE_UI_REVIEW_SNAPSHOT', 'FINGVIBE_UI_REVIEW_SPEED_TEST', 'FINGVIBE_UI_REVIEW_SPEED_HISTORY')
+$environment = Save-UiRegressionEnvironment @('FINGVIBE_UI_REVIEW', 'FINGVIBE_UI_REVIEW_INVENTORY', 'FINGVIBE_UI_REVIEW_SNAPSHOT', 'FINGVIBE_UI_REVIEW_SPEED_TEST', 'FINGVIBE_UI_REVIEW_SPEED_HISTORY', 'FINGVIBE_UI_REVIEW_SPEED_PREFERENCES')
 $fixture = Join-Path (Get-Location) "fingvibe-speed-test-ui-$([Guid]::NewGuid().ToString('N'))"
 $contrast = [SidebarReviewKeyboard]::GetHighContrastFlags()
 $script:process = $null
@@ -194,20 +199,21 @@ try {
     $env:FINGVIBE_UI_REVIEW_SNAPSHOT = Join-Path $fixture 'unused-snapshot.json'
     $env:FINGVIBE_UI_REVIEW_SPEED_TEST = 'provisional,failed,results'
     $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY = Join-Path $fixture 'speed-tests.json'
+    $env:FINGVIBE_UI_REVIEW_SPEED_PREFERENCES = Join-Path $fixture 'speed-test-preferences.json'
     [SidebarReviewKeyboard]::SetHighContrastFlags($contrast -band (-bnot [uint32]1))
 
     $phase = Step-UiRegressionPhase $phase 'SpeedTest/provisional-cancel' -Directory $ScreenshotDirectory
     Start-SpeedApp
     Open-SpeedTestPage
     Start-SpeedFixtureRun
-    foreach ($name in @('Download provisional speed: 62.5 Mbps, Fair', 'Upload provisional speed: 3.2 Mbps, Slow')) {
+    foreach ($name in @('Download provisional speed: 63 Mbps, Fair', 'Upload provisional speed: 3 Mbps, Slow')) {
         $null = Wait-SpeedElement Name $name "provisional gauge '$name'"
     }
     $cancel = Find-SpeedElement AutomationId CancelTestButton
     if (-not $cancel -or -not $cancel.Current.IsEnabled -or -not $cancel.Current.IsKeyboardFocusable) {
         throw 'Cancel must be shown, enabled and keyboard reachable while a speed test runs.'
     }
-    Show-SpeedTargets @('Download provisional speed: 62.5 Mbps, Fair', 'Upload provisional speed: 3.2 Mbps, Slow') 'provisional gauges'
+    Show-SpeedTargets @('Download provisional speed: 63 Mbps, Fair', 'Upload provisional speed: 3 Mbps, Slow') 'provisional gauges'
     Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory 'speed-test-provisional.png')
     Invoke-SpeedElement $cancel
     Wait-SpeedStatus 'Test cancelled. No completed results were recorded.'
@@ -234,7 +240,7 @@ try {
     } 'completed speed measurement persisted'
     Select-SpeedNavigation OverviewNavItem
     $null = Wait-UiRegressionState {
-        (Find-SpeedElement AutomationId DownloadText).Current.Name -eq '312.4 Mbps'
+        (Find-SpeedElement AutomationId DownloadText).Current.Name -eq '312 Mbps'
     } 'Overview shows actual completed download after navigation'
     $null = Wait-SpeedElement AutomationId SpeedGraph 'actual completed result graph'
 
@@ -253,7 +259,7 @@ try {
     Start-SpeedFixtureRun
     Wait-SpeedResults 'dark'
     $null = [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero, 0, 0, 640, 760, 0x0044)
-    $final = @('Download speed: 312.4 Mbps, Good', 'Upload speed: 18.6 Mbps, Fair')
+    $final = @('Download speed: 312 Mbps, Good', 'Upload speed: 19 Mbps, Fair')
     $null = Wait-UiRegressionState {
         $download = (Find-SpeedElement AutomationId DownloadGaugeValue).Current.BoundingRectangle
         $upload = (Find-SpeedElement AutomationId UploadGaugeTitle).Current.BoundingRectangle
@@ -273,7 +279,7 @@ try {
     $env:FINGVIBE_UI_REVIEW_SPEED_TEST = 'results'
     Start-SpeedApp
     $null = Wait-UiRegressionState {
-        (Find-SpeedElement AutomationId DownloadText).Current.Name -eq '312.4 Mbps'
+        (Find-SpeedElement AutomationId DownloadText).Current.Name -eq '312 Mbps'
     } 'Overview restores completed measurement after restart'
     Open-SpeedTestPage
     Start-SpeedFixtureRun
@@ -285,8 +291,32 @@ try {
     Select-SpeedNavigation OverviewNavItem
     $null = Wait-UiRegressionState {
         (Find-SpeedElement AutomationId SpeedGraph).Current.Name -eq
-            'Completed download tests, oldest to newest: 312.4 Mbps, 312.4 Mbps, 312.4 Mbps'
+            'Completed download tests, oldest to newest: 312 Mbps, 312 Mbps, 312 Mbps'
     } 'Overview graph contains exactly three actual completed fixture measurements'
+
+    $phase = Step-UiRegressionPhase $phase 'SpeedTest/disclosure-preference' -Directory $ScreenshotDirectory
+    Open-SpeedTestPage
+    Start-SpeedFixtureRun -RememberDisclosure
+    Wait-SpeedResults 'disclosure-saved'
+    if (-not (Get-Content $env:FINGVIBE_UI_REVIEW_SPEED_PREFERENCES -Raw | ConvertFrom-Json).skipDisclosure) {
+        throw "Don't show again must persist explicit consent."
+    }
+    Stop-SpeedApp
+    Start-SpeedApp
+    Open-SpeedTestPage
+    Start-SpeedFixtureRun -SkipDisclosure
+    Wait-SpeedResults 'disclosure-restored-after-restart'
+    $about = Find-SpeedElement Name 'About this test and privacy'
+    $about.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Show-SpeedTargets @('Show startup disclosure again') 'restore startup disclosure'
+    Invoke-SpeedElement (Find-SpeedElement Name 'Show startup disclosure again')
+    if ((Get-Content $env:FINGVIBE_UI_REVIEW_SPEED_PREFERENCES -Raw | ConvertFrom-Json).skipDisclosure) {
+        throw 'Restoring startup disclosure must clear persisted suppression.'
+    }
+    Show-SpeedTargets @('Start Cloudflare speed test') 'restored startup disclosure'
+    Invoke-SpeedElement (Find-SpeedElement AutomationId StartTestButton)
+    $null = Wait-SpeedElement Name "Cloudflare's official engine sends measurement results to Cloudflare. This is not a local-only test." 'restored disclosure dialog'
+    Invoke-SpeedElement (Wait-SpeedElement Name 'Cancel' 'cancel restored disclosure')
 }
 catch {
     $failure = $_

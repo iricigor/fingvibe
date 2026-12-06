@@ -8,6 +8,11 @@ Logo loading is independent of network identity and scanning, has a five-second 
 
 ## Release configuration
 
+Overview renders the logo with rounded corners. Its restrained geometric shading
+uses the dominant saturated color decoded from the logo, ignoring transparent,
+white and gray background pixels. Logos without a usable brand color fall back
+to the appearance accent. High contrast hides this decorative shading.
+
 Create the GitHub Actions repository secret `LOGO_DEV_PUBLISHABLE_KEY` with a Logo.dev **publishable** (`pk_`) key. The release workflow supplies it only to the app publish step. The build generates an embedded text resource under `obj`; neither the value nor generated configuration belongs in Git. Secret (`sk_`) keys and malformed values fail configuration generation without echoing their contents.
 
 The publishable key is intentionally extractable from the released application. It cannot authorize Logo.dev's secret-key API, but other people can reuse it against the shared CDN allowance. Domain restrictions depend on browser `Referer` headers and do not naturally protect this native app. No Key Vault, backend, or sign-in is involved.

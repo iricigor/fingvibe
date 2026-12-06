@@ -9,6 +9,7 @@ internal sealed record OverviewLanSummary(
     internal int RetainedOnline { get; init; }
     internal int RetainedOffline { get; init; }
     internal int RetainedUnknown => Retained.Count - RetainedOnline - RetainedOffline;
+    internal IReadOnlyList<OverviewUnlabeledPreview> UnlabeledPreview { get; init; } = [];
     internal static OverviewLanSummary Create(IEnumerable<ScanResultRow> rows, ScanSnapshot? snapshot,
         OverviewScanContext? context, string? networkId, string? subnet, DateTimeOffset now,
         bool storageUnavailable)
@@ -47,10 +48,31 @@ internal sealed record OverviewLanSummary(
         return new(retained, responders, unlabeled, suitable && responders.Length > 0 && unlabeled.Length == 0,
             applicable ? null : "No applicable scan for the selected network and subnet.")
         {
+            UnlabeledPreview = unlabeled.Take(3).Select(row =>
+            {
+                var first = row.GetHistorySummary(networkId, subnet).FirstSeen;
+                var age = first is null || first > now ? "First seen unknown"
+                    : $"First seen {FormatFirstSeenAge(now - first.Value)} ago";
+                var mac = row.MacAddress?.GetAddressBytes();
+                var vendor = mac is { Length: > 0 } && (mac[0] & 2) != 0
+                    ? "Randomized MAC" : DeviceVendorPresentation.DisplayText(row.Result?.VendorName ?? "Unknown");
+                return new OverviewUnlabeledPreview(row.NameText == "-" ? row.AddressText : row.NameText, $"{age} · {vendor} · Responded",
+                    row.AddressText, mac is { Length: > 0 } && (mac[0] & 2) != 0
+                        ? "Locally administered MAC; this does not prove random generation or rotation."
+                        : DeviceVendorPresentation.Description(row.Result?.VendorName ?? "Unknown"));
+            }).ToArray(),
             RetainedOnline = retained.Count(row => responders.Contains(row)
                 || row.GetHistorySummary(networkId, subnet).Latest?.Present == true),
             RetainedOffline = retained.Count(row => !responders.Contains(row)
                 && row.GetHistorySummary(networkId, subnet).Latest?.Present == false)
         };
     }
+
+    internal static string FormatFirstSeenAge(TimeSpan age) => age.TotalDays >= 60
+        ? $"{(int)(age.TotalDays / 30):N0} months" : age.TotalDays >= 30 ? "1 month"
+        : age.TotalDays >= 2 ? $"{(int)age.TotalDays:N0} days" : age.TotalDays >= 1 ? "1 day"
+        : age.TotalHours >= 2 ? $"{(int)age.TotalHours:N0} hours" : age.TotalHours >= 1 ? "1 hour"
+        : age.TotalMinutes >= 2 ? $"{(int)age.TotalMinutes:N0} minutes" : age.TotalMinutes >= 1 ? "1 minute" : "a few seconds";
 }
+
+internal sealed record OverviewUnlabeledPreview(string Name, string Detail, string Address, string VendorDescription);

@@ -16,6 +16,7 @@ public sealed partial class OverviewPageView : UserControl
 {
     private IReadOnlyList<CompletedSpeedTest> _speedResults = [];
     private IReadOnlyList<ManagedPersonListRow> _peopleRows = [];
+    private Windows.UI.Color? _providerColor;
     public OverviewPageView() => InitializeComponent();
     public event RoutedEventHandler? NetworkRequested;
     public event RoutedEventHandler? OnlineDevicesRequested;
@@ -46,11 +47,21 @@ public sealed partial class OverviewPageView : UserControl
         CopyPublicIpButton.IsEnabled = identity is not null;
         LocationText.Text = $"Approximate IP location: {identity?.LocationText ?? "unavailable"}";
     }
-    internal void ShowLogo(ImageSource? source)
+    internal void ShowLogo(ImageSource? source, Windows.UI.Color? dominantColor = null)
     {
-        ProviderLogo.Source = source;
+        ProviderLogoBrush.ImageSource = source;
         ProviderLogo.Visibility = source is null ? Visibility.Collapsed : Visibility.Visible;
         ProviderLogoFallback.Visibility = source is null ? Visibility.Visible : Visibility.Collapsed;
+        _providerColor = dominantColor;
+        RefreshAppearance();
+    }
+    internal void RefreshAppearance()
+    {
+        ProviderShading.Fill = _providerColor is { } color
+            ? new SolidColorBrush(color) : (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        ProviderShading.Visibility = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast
+            ? Visibility.Collapsed : Visibility.Visible;
+        DrawSpeedGraph();
     }
     internal void ShowLan(OverviewLanSummary summary, string freshness, string context,
         IReadOnlyList<ManagedPerson> people, bool assignmentsAvailable)
@@ -85,6 +96,7 @@ public sealed partial class OverviewPageView : UserControl
             UnlabeledExplanation.Text += $" {unidentified:N0} responders have MAC unavailable; they cannot receive saved assignments.";
         ReviewUnlabeledButton.Content = summary.CanCelebrate ? "View assignments" : $"Review {summary.Unlabeled.Count:N0} devices";
         ReviewUnlabeledButton.IsEnabled = summary.Unavailable is null && (summary.Unlabeled.Count > 0 || summary.CanCelebrate);
+        UnlabeledPreview.ItemsSource = summary.UnlabeledPreview;
         PeopleNotice.Text = !assignmentsAvailable ? "Saved people and assignments unavailable."
             : people.Count == 0 ? "No saved people. Add people in People & rooms."
             : summary.Unavailable ?? $"{freshness}. Equipment response evidence for the selected network only.";
@@ -98,7 +110,8 @@ public sealed partial class OverviewPageView : UserControl
             var responses = summary.Responders.Count(row => row.PersonId == person.Id);
             return new ManagedPersonListRow(person, string.Empty,
                 summary.Unavailable is not null ? "Unknown evidence"
-                : responses > 0 ? $"{responses:N0} {(responses == 1 ? "device responded" : "devices responded")}" : "No response");
+                : responses > 0 ? $"{responses:N0} {(responses == 1 ? "device" : "devices")}" : "No response")
+                { OverviewResponseCount = summary.Unavailable is null ? responses : null };
         }).ToArray() : [];
         if (!_peopleRows.SequenceEqual(peopleRows))
         {
@@ -111,7 +124,7 @@ public sealed partial class OverviewPageView : UserControl
     {
         _speedResults = results;
         var latest = results.LastOrDefault();
-        DownloadText.Text = latest is null ? "No completed test" : $"{latest.DownloadBps / 1_000_000:N1} Mbps";
+        DownloadText.Text = latest is null ? "No completed test" : OverviewVisualPresentation.DownloadText(latest.DownloadBps);
         SpeedContextText.Text = latest is null ? "Run a speed test to save your first download result."
             : $"{ScanAgeFormatter.FormatAge(DateTimeOffset.UtcNow - latest.CompletedAt)} ago · {latest.Computer}";
         var detail = latest is null ? "Older app versions did not save speed-test history. Windows chooses the internet route, not the LAN selector."
@@ -121,9 +134,7 @@ public sealed partial class OverviewPageView : UserControl
         SpeedHistoryNotice.Text = error ?? string.Empty;
         SpeedHistoryNotice.Visibility = error is null ? Visibility.Collapsed : Visibility.Visible;
         SpeedGraph.Visibility = latest is null ? Visibility.Collapsed : Visibility.Visible;
-        SpeedHistoryHeading.Visibility = latest is null ? Visibility.Collapsed : Visibility.Visible;
-        SpeedGraphExplanation.Visibility = results.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
-        OpenSpeedTestButton.Content = latest is null ? "Run first speed test" : "Open speed test";
+        ToolTipService.SetToolTip(OpenSpeedTestButton, latest is null ? "Run first speed test" : "Open speed test");
         DrawSpeedGraph();
     }
     private void DrawSpeedGraph()
@@ -131,11 +142,10 @@ public sealed partial class OverviewPageView : UserControl
         SpeedGraph.Children.Clear();
         if (_speedResults.Count == 0 || SpeedGraph.ActualWidth < 100) return;
         var width = SpeedGraph.ActualWidth;
-        var max = Math.Max(1, _speedResults.Max(result => result.DownloadBps));
-        var labelWidth = width / _speedResults.Count;
+        var labelWidth = width / (_speedResults.Count + 1);
         var labels = _speedResults.Select(result => new TextBlock
         {
-            Text = $"{result.DownloadBps / 1_000_000:N1} Mbps",
+            Text = OverviewVisualPresentation.DownloadText(result.DownloadBps),
             Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
             FontSize = 12, Width = labelWidth, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center
         }).ToArray();
@@ -144,30 +154,44 @@ public sealed partial class OverviewPageView : UserControl
             SpeedGraph.Children.Add(label);
             label.Measure(new Size(labelWidth, double.PositiveInfinity));
         }
-        var points = _speedResults.Select((result, index) => new Point(
-            _speedResults.Count == 1 ? width / 2 : labelWidth / 2 + (width - labelWidth) * index / (_speedResults.Count - 1),
-            60 - 30 * result.DownloadBps / max)).ToArray();
-        SpeedGraph.Height = Math.Max(80, points.Max(point => point.Y) + 16 + labels.Max(label => label.DesiredSize.Height));
+        var points = OverviewVisualPresentation.SpeedPoints(_speedResults.Select(result => result.DownloadBps).ToArray(),
+            width, labels.Max(label => label.DesiredSize.Height)).Select(point => new Point(point.X, point.Y)).ToArray();
+        SpeedGraph.Height = Math.Max(60, points.Max(point => point.Y) + 12);
         var accent = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
-        if (points.Length > 1)
+        var anchors = new[] { new Point(0, points[0].Y + 5) }.Concat(points)
+            .Append(new Point(width, points[^1].Y - 5)).ToArray();
+        PathFigure Curve()
         {
-            var figure = new PathFigure { StartPoint = points[0] };
-            for (var index = 1; index < points.Length; index++)
+            var figure = new PathFigure { StartPoint = anchors[0] };
+            for (var index = 1; index < anchors.Length; index++)
             {
-                var left = points[index - 1];
-                var right = points[index];
+                var left = anchors[index - 1];
+                var right = anchors[index];
                 var dx = (right.X - left.X) / 3;
                 figure.Segments.Add(new BezierSegment
                 {
-                    Point1 = new(left.X + dx, left.Y + 5),
-                    Point2 = new(right.X - dx, right.Y - 5),
+                    Point1 = new(left.X + dx, left.Y + 7),
+                    Point2 = new(right.X - dx, right.Y - 7),
                     Point3 = right
                 });
             }
-            var geometry = new PathGeometry();
-            geometry.Figures.Add(figure);
-            SpeedGraph.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Data = geometry, Stroke = accent, StrokeThickness = 2 });
+            return figure;
         }
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(Curve());
+        var area = Curve();
+        area.Segments.Add(new LineSegment { Point = new(width, SpeedGraph.Height) });
+        area.Segments.Add(new LineSegment { Point = new(0, SpeedGraph.Height) });
+        area.IsClosed = true;
+        var areaGeometry = new PathGeometry();
+        areaGeometry.Figures.Add(area);
+        var accentColor = ((SolidColorBrush)accent).Color;
+        var shading = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(0, 1) };
+        shading.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(65, accentColor.R, accentColor.G, accentColor.B), Offset = 0 });
+        shading.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B), Offset = 1 });
+        if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
+            SpeedGraph.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Data = areaGeometry, Fill = shading });
+        SpeedGraph.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Data = geometry, Stroke = accent, StrokeThickness = 2 });
         for (var index = 0; index < points.Length; index++)
         {
             var dot = new Ellipse { Width = 10, Height = 10, Fill = accent };
@@ -177,10 +201,10 @@ public sealed partial class OverviewPageView : UserControl
             var label = labels[index];
             ToolTipService.SetToolTip(label, $"{_speedResults[index].CompletedAt.ToLocalTime():g} · {_speedResults[index].Computer}");
             Canvas.SetLeft(label, points[index].X - labelWidth / 2);
-            Canvas.SetTop(label, points[index].Y + 12);
+            Canvas.SetTop(label, points[index].Y - label.DesiredSize.Height - 8);
         }
         AutomationProperties.SetName(SpeedGraph, "Completed download tests, oldest to newest: "
-            + string.Join(", ", _speedResults.Select(result => $"{result.DownloadBps / 1_000_000:N1} Mbps")));
+            + string.Join(", ", _speedResults.Select(result => OverviewVisualPresentation.DownloadText(result.DownloadBps))));
     }
     private void OverviewPage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -198,7 +222,7 @@ public sealed partial class OverviewPageView : UserControl
         foreach (var card in new FrameworkElement[] { InternetCard, DownloadCard, LanColumn, UnlabeledCard })
             Grid.SetColumnSpan(card, compact ? 2 : 1);
         FooterLinks.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
-        ProviderLogo.Width = compact ? 64 : 96;
+        ProviderLogo.Width = compact ? 64 : 80;
         ProviderLogo.Height = ProviderLogo.Width;
         ProviderLogoFallback.Width = ProviderLogo.Width;
         ProviderLogoFallback.Height = ProviderLogo.Width;

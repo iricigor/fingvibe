@@ -30,6 +30,12 @@ public sealed partial class SpeedTestPage : UserControl
     private bool _enginePageLoaded;
     private string? _gaugePhase;
     private string _measuredRoute = "Windows-selected internet route; LAN selector does not bind this test.";
+    private readonly SpeedTestPreferencesStore? _preferences =
+        Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW") == "1"
+            ? Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW_SPEED_PREFERENCES") is { Length: > 0 } path
+                ? new(path) : null
+            : new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "FingVibe", "speed-test-preferences.json"));
 
     public SpeedTestPage()
     {
@@ -159,14 +165,27 @@ public sealed partial class SpeedTestPage : UserControl
 
     private async Task<bool> ConfirmDataUseAsync()
     {
+        string? preferenceError = null;
+        try
+        {
+            if (_preferences?.LoadSkipDisclosure() == true) return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            preferenceError = $"Speed-test preference could not be loaded: {exception.Message} The disclosure will still be shown.";
+            StatusText.Text = preferenceError;
+        }
         var content = new StackPanel { Spacing = 8 };
+        if (preferenceError is not null) content.Children.Add(new TextBlock { Text = preferenceError, TextWrapping = TextWrapping.Wrap });
         content.Children.Add(new TextBlock
         {
-            Text = "The test transfers data over the internet and measures this PC's connection to Cloudflare. Depending on your connection, a run may use over 1 GB; FingVibe does not set a data cap. Windows chooses the internet route, not the LAN scanner's selected adapter."
+            Text = "The test transfers data over the internet and measures this PC's connection to Cloudflare. Depending on your connection, a run may use over 1 GB; FingVibe does not set a data cap. Windows chooses the internet route, not the LAN scanner's selected adapter.",
+            TextWrapping = TextWrapping.Wrap
         });
         content.Children.Add(new TextBlock
         {
-            Text = "Cloudflare's official engine sends measurement results to Cloudflare. This is not a local-only test."
+            Text = "Cloudflare's official engine sends measurement results to Cloudflare. This is not a local-only test.",
+            TextWrapping = TextWrapping.Wrap
         });
 
         var privacyLink = new HyperlinkButton
@@ -183,14 +202,42 @@ public sealed partial class SpeedTestPage : UserControl
             Title = "Before you start",
             Content = content,
             PrimaryButtonText = "Start test",
+            SecondaryButtonText = _preferences is null ? string.Empty : "Start test · Don't show again",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = XamlRoot
         };
 
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        var result = await dialog.ShowAsync();
+        if (result == ContentDialogResult.Secondary)
+            return SaveDisclosurePreference(true);
+        return result == ContentDialogResult.Primary;
     }
 
+    private bool SaveDisclosurePreference(bool skip)
+    {
+        if (_preferences is null)
+        {
+            StatusText.Text = "Disclosure preferences are not persisted in this UI-review session.";
+            return false;
+        }
+        try
+        {
+            _preferences.SaveSkipDisclosure(skip);
+            StatusText.Text = skip ? "Startup disclosure disabled. Tests still start only when you click Start test."
+                : "Startup disclosure restored for future tests.";
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            StatusText.Text = $"Speed-test preference could not be saved: {exception.Message} "
+                + (skip ? "No test was started. " : "The saved preference was not changed. ")
+                + "Check folder permissions and try again.";
+            return false;
+        }
+    }
+
+    private void RestoreDisclosure_Click(object sender, RoutedEventArgs e) => SaveDisclosurePreference(false);
     private async Task<CoreWebView2> EnsureEnginePageAsync()
     {
         await EngineWebView.EnsureCoreWebView2Async();

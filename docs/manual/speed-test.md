@@ -5,7 +5,7 @@ between your LAN devices. It uses Cloudflare.
 
 !!! warning "Internet data use"
     A test can transfer more than 1 GB on a fast connection. FingVibe does not
-    impose a data cap. Review the disclosure before every run, especially on a
+    impose a data cap. Review the data-use information before testing, especially on a
     metered or mobile connection. Results are reported to Cloudflare.
 
 ## Run a test
@@ -16,6 +16,11 @@ between your LAN devices. It uses Cloudflare.
 4. Read the data-use and Cloudflare reporting disclosure.
 5. Confirm only if you want to use that data and send the results.
 6. Wait for the completed result, or choose **Cancel**.
+
+**Start test · Don't show again** starts the confirmed test and saves your choice
+to skip future startup dialogs. The choice survives restart in
+`%LOCALAPPDATA%\FingVibe\speed-test-preferences.json`. Tests remain manual.
+Restore the dialog with **About this test & privacy > Show startup disclosure again**.
 
 [![Speed test ready state with Cloudflare disclosure and download/upload gauges awaiting measurements](../screenshots/manual/speed-test.png)](../screenshots/manual/speed-test.png)
 
@@ -34,7 +39,7 @@ data-use, provisional-estimate and scale notes.
 
 **Download** measures receiving data from the internet.
 **Upload** measures sending data.
-Both are shown in **Mbps**: megabits per second, not megabytes per second.
+Both are shown rounded to integer **Mbps**: megabits per second, not megabytes per second.
 
 **HTTP latency** is the measured delay for the engine's web requests.
 It is different from a LAN device's ping response.
@@ -46,7 +51,7 @@ page. A cancelled or failed run clears the gauges.
 The gauge scale is logarithmic from **1 Mbps** to **10 Gbps**: each labeled
 mark (1 Mbps, 10, 100, 1 Gbps, 10 Gbps) is 10 times the previous one, with
 smaller marks at 2 and 5. Readings outside that range rest at the end of the
-scale, but the number shown is always the exact measurement.
+scale; displayed values are rounded, while saved download history retains the original precision.
 
 Download and Upload values show a word rating, and each gauge arc shades from
 red (slow) through yellow to green (good):
@@ -77,7 +82,9 @@ context, not proof of a fixed adapter path throughout the measurement. Windows
 still chooses the route independently of the LAN selector. Failed, cancelled
 and provisional runs do not enter this history. Opening Overview does not run
 a test. Its dots are evenly spaced oldest to newest; the connecting curve is
-decorative rather than a continuously measured timeline. Load/save failures are
+decorative rather than a continuously measured timeline. It extends before and
+after the dots, even for one result, with shading underneath; these extensions
+are not extra measurements. Load/save failures are
 shown on Overview; unreadable history is not overwritten.
 
 Windows chooses the internet route. The LAN scanner's selected adapter does

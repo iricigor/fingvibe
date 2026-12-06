@@ -39,11 +39,14 @@
         if ($overview.SelectSingleNode("//*[@*[local-name()='Name']='$removed']")) { throw "Overview must not repeat $removed." }
     }
     if ($overview.OuterXml -match 'RequestedTheme=' -or
-        -not $overview.SelectSingleNode("//*[local-name()='Image' and @*[local-name()='Name']='ProviderLogo' and @Grid.Column='1']") -or
+        -not $overview.SelectSingleNode("//*[local-name()='Border' and @*[local-name()='Name']='ProviderLogo' and @Grid.Column='1' and @CornerRadius='12']") -or
         -not $overview.SelectSingleNode("//*[local-name()='PersonIcon']") -or
         $overviewCode -notmatch 'Grid.SetColumnSpan\(card, compact \? 2 : 1\)' -or
-        $overviewCode -notmatch '_speedResults.Count - 1' -or
-        $overviewCode -notmatch 'BezierSegment') {
+        $overviewCode -notmatch 'OverviewVisualPresentation.SpeedPoints' -or
+        $overviewCode -notmatch 'BezierSegment' -or
+        $overviewCode -notmatch 'Append\(new Point\(width, points\[\^1\].Y - 5\)\)' -or
+        $overviewCode -notmatch 'area.IsClosed = true' -or
+        $overviewCode -notmatch 'LinearGradientBrush') {
         throw 'Overview must respect appearance, put the provider logo right, reuse person icons, stack columns and render actual evenly spaced speed points.'
     }
     $clipboardCode = [regex]::Match($overviewCode, '(?s)private void CopyPublicIp_Click.*?(?=private void ViewNetworkButton_Click)').Value
@@ -58,6 +61,15 @@
     $overviewShell = Get-Content (Join-Path $appDirectory 'MainWindow.Overview.cs') -Raw
     $closingShell = Get-Content (Join-Path $appDirectory 'MainWindow.xaml.cs') -Raw
     $speedCode = Get-Content (Join-Path $appDirectory 'Tools\SpeedTestPage.xaml.cs') -Raw
+    if ($speedCode -notmatch 'SecondaryButtonText = .*Don.t show again' -or
+        $speedCode -notmatch '_preferences\?\.LoadSkipDisclosure\(\) == true' -or
+        $speedCode -notmatch 'ContentDialogResult.Secondary' -or
+        $speedCode -notmatch 'SaveDisclosurePreference\(true\)' -or
+        $speedCode -notmatch 'RestoreDisclosure_Click' -or
+        $overviewCode -notmatch 'UnlabeledPreview.ItemsSource = summary.UnlabeledPreview' -or
+        -not $overview.SelectSingleNode("//*[local-name()='FontIcon' and @Visibility='{x:Bind HasOverviewResponse}']")) {
+        throw 'Overview must preview unlabeled evidence and mark responding people; disclosure suppression must be explicit, persisted and reversible.'
+    }
     $routeCapture = [regex]::Match($speedCode, '(?s)private static string CaptureInternetRouteContext.*?(?=private async Task RunUiReviewFixtureAsync)').Value
     if ($routeCapture -match 'catch \(Exception\)' -or $routeCapture -notmatch 'COMException' -or
         $routeCapture -notmatch 'Route context could not be captured:' -or

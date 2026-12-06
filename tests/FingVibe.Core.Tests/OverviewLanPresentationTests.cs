@@ -20,6 +20,22 @@ public sealed class OverviewLanPresentationTests
         { NetworkId = "home", State = ScanCheckpointState.Complete };
 
     [Fact]
+    public void PreviewUsesNetworkScopedFirstSeenRawMacVendorAndOnlyThreeResponders()
+    {
+        var first = Snapshot(Response("001122AA0001", 1)) with { CompletedAt = Now.AddDays(-8) };
+        var snapshot = Snapshot(Response("001122AA0001", 1), Response("021122AA0002", 2),
+            Response("001122AA0003", 3) with { VendorName = "Unknown" }, Response("001122AA0004", 4));
+        var data = DeviceInventoryData.Empty.ObserveCompletedScan("home", first).ObserveCompletedScan("home", snapshot);
+        var summary = Summarize(ScanResultRow.CreateInventoryRows(data), snapshot);
+        Assert.Equal(3, summary.UnlabeledPreview.Count);
+        Assert.Contains(summary.UnlabeledPreview, row => row.Detail.Contains("First seen 8 days ago") && row.Detail.Contains("Example"));
+        Assert.Contains(summary.UnlabeledPreview, row => row.Detail.Contains("Randomized MAC"));
+        Assert.Contains(summary.UnlabeledPreview, row => row.Detail.Contains("Unknown"));
+        Assert.All(summary.UnlabeledPreview, row => Assert.Contains("Responded", row.Detail));
+        Assert.Equal("2 months", OverviewLanSummary.FormatFirstSeenAge(TimeSpan.FromDays(65)));
+    }
+
+    [Fact]
     public void LinkedAndPrivateGroupsCountOnceWhileImportedOnlyAndOtherNetworksDoNot()
     {
         var snapshot = Snapshot(Response("001122AA0001", 1), Response("001122AA0002", 2),

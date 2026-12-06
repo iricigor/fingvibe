@@ -4,6 +4,14 @@ namespace FingVibe.App;
 
 public sealed record ManagedPersonListRow(ManagedPerson Person, string DeviceCountText, string RespondedCountText)
 {
+    public int? OverviewResponseCount { get; init; }
+    public bool HasOverviewResponse => OverviewResponseCount > 0;
+    public bool HasNoOverviewResponse => !HasOverviewResponse;
+    public string OverviewStatusGlyph => OverviewResponseCount is null ? "\uE897" : "\uE711";
+    public double OverviewOpacity => HasOverviewResponse ? 1 : 0.6;
+    public string OverviewAccessibleName => OverviewResponseCount is { } count
+        ? $"{Person.Name}: {count:N0} assigned devices responded in the latest applicable scan. Not human presence."
+        : $"{Person.Name}: response evidence unavailable.";
     public string ActionsLabel => $"Actions for {Person.Name}";
     public string IconGlyph => PeopleRoomsIcons.Resolve(PeopleRoomsIcons.People, Person.IconId).Glyph;
 }
