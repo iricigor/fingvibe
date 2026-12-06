@@ -1243,6 +1243,10 @@ Saved scans are not continuous live status.</p>
 illustrative, not a live device history. <a href="../screenshots/">Screenshot sources</a>.</em></p>
 <h2 id="usage-categories">Usage categories<a class="headerlink" href="#usage-categories" title="Permanent link">&para;</a></h2>
 <p>The <strong>Usage category</strong> column can show:</p>
+<p>An explicit manual category takes precedence. Otherwise, a device assigned
+to a Person is <strong>Personal</strong>, regardless of its scan response rate or available
+history. Removing the Person assignment restores scan-based classification.
+A Room assignment alone does not imply Personal.</p>
 <table>
 <thead>
 <tr>
@@ -1261,7 +1265,7 @@ illustrative, not a live device history. <a href="../screenshots/">Screenshot so
 </tr>
 <tr>
 <td>Personal</td>
-<td>Other devices may qualify when overnight/weekend response is at least 60% and at least 20 percentage points above weekday daytime, with evidence in both groups.</td>
+<td>Assigned to a Person; otherwise, overnight/weekend response is at least 60% and at least 20 percentage points above weekday daytime, with evidence in both groups.</td>
 </tr>
 <tr>
 <td>Unclassified</td>
@@ -1269,7 +1273,8 @@ illustrative, not a live device history. <a href="../screenshots/">Screenshot so
 </tr>
 </tbody>
 </table>
-<p>Rules run in that order. They use today and the previous six local dates on
+<p>For devices without a Person assignment, scan rules run in the order
+Permanent, Guest, Personal, then Unclassified. They use today and the previous six local dates on
 the selected network, bounded by the device's first reliable sighting.
 Overnight is 18:00-06:00; weekends also belong to that comparison group.
 For a linked device, the same rules use the combined member responses above and
@@ -1297,7 +1302,10 @@ become nonresponses. The time of day you scan affects the recommendation.
 <p>Choose <strong>Automatic</strong> and save to remove your override.
 The recommendation, counts, scope and <strong>Refresh usage evidence</strong> remain in
 <strong>Evidence and limitations</strong> for comparison. Read mode hides the picker and
-Save/Cancel controls; failed saves retain the editor and draft.</p>
+Save/Cancel controls; failed saves retain the editor and draft.
+Assignment-based Personal is identified separately from the scan recommendation.
+Limited scan evidence does not make an assignment-based category provisional;
+scan loading and errors remain visible in the evidence explanation.</p>
 <p>This save is independent of Person and Room, which save when changed.
 A save error retains the category draft.
 If another app instance changed the data, <strong>Reload saved category</strong> discards
