@@ -202,7 +202,7 @@ try {
         Initialize-UiReviewWindow -WindowHandle $process.MainWindowHandle
         $script:root = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
         if ($root.Current.Name -ne $title) { throw "Incorrect title: $($root.Current.Name)" }
-        $null = Find-Element "Download · Last completed speed test" ([System.Windows.Automation.ControlType]::Text)
+        $null = Find-Element "Download · Last speed test" ([System.Windows.Automation.ControlType]::Text)
 
         if ($activation -eq "invoke") { Test-ToolsLanding }
 

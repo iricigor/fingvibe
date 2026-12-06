@@ -258,7 +258,7 @@ function Test-ScheduledScans {
         $null = Wait-SidebarText ScheduledScanStatus "Scheduled scan in progress."
         Show-ScheduledScansCard
         Save-SidebarAppearance "scheduled-scans-running"
-        Select-SidebarPage Overview "Online devices"
+        Select-SidebarPage Overview "Public IP"
         $null = Find-SidebarElement AutomationId ScanProgressBar
         $null = Find-SidebarElement AutomationId CancelButton
         Select-SidebarPage Settings "Window backdrop"

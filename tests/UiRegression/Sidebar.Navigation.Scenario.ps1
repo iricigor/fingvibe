@@ -6,7 +6,7 @@ foreach ($page in @(
     @("People & rooms", "Search people and rooms"),
     @("Tools", "Speed test"),
     @("Settings", "Window backdrop"),
-    @("Overview", "Online devices")
+    @("Overview", "Public IP")
 )) {
     Select-SidebarPage $page[0] $page[1]
     Assert-SharedNetworkHeader
@@ -36,7 +36,7 @@ if ((Find-SidebarElement AutomationId SpeedTestToolNavItem -Optional) -or
     throw "Tools subtabs must stay hidden while another page is open."
 }
 Test-SidebarToolSubtabs
-Select-SidebarPage Overview "Online devices"
+Select-SidebarPage Overview "Public IP"
 Save-SidebarAppearance "sidebar-expanded" -AssertMatchingSolid
 Assert-SidebarFamilyIcons "sidebar-expanded"
 Test-SidebarResizing

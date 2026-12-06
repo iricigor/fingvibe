@@ -248,7 +248,7 @@ foreach ($initialWidth in @(480, 640)) {
         function Set-SidebarWindowWidth([int] $LogicalWidth) { $state.Width = $LogicalWidth }
         function Select-SidebarPage([string] $Name, [string] $Sentinel) {
             Assert-Regression ($state.Width -eq $expandedWidth) 'Text-scale setup must make navigation reachable before selecting Overview.'
-            Assert-Regression ($Name -eq 'Overview' -and $Sentinel -eq 'Online devices') 'Text-scale setup must retain its Overview context.'
+            Assert-Regression ($Name -eq 'Overview' -and $Sentinel -eq 'Public IP') 'Text-scale setup must retain its Overview context.'
             $state.OverviewSelected = $true
         }
         function Find-SidebarElement($Property, $Value) {

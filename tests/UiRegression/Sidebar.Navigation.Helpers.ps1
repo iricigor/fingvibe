@@ -443,7 +443,7 @@ function Test-SidebarResizing {
     Assert-SidebarPaneWidth 48
     Test-SidebarIconDragGuide
     foreach ($page in @(
-        @("Overview", "Online devices"), @("Network", "Public IP address"),
+        @("Overview", "Public IP"), @("Network", "Public IP address"),
         @("Devices", "Search devices"), @("People & rooms", "Search people and rooms"),
         @("Tools", "Speed test"), @("Settings", "Window backdrop")
     )) {

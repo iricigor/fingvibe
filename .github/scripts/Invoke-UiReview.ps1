@@ -454,6 +454,8 @@ try {
         $null = Invoke-WebDriverRequest -Method Post `
             -Endpoint "/session/$sessionId/element/$onlineCard/value" `
             -Body @{ value = @([string] [char] 0xE007) }
+        $filters = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='FilterExpander']"
+        Invoke-WebDriverElement -ElementId $filters
         $null = Assert-VisibleUiReviewElement -Value "Ports: All"
         $null = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='ResultCountText']"
 
