@@ -1,0 +1,30 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 789,
+  "category": "validation",
+  "changedBehavior": "Overview remains the default landing page and summarizes public internet identity, selected-network LAN evidence, optional person/room labeling, assigned-equipment responses and the latest three completed download measurements in a responsive two-column layout.",
+  "selectors": [
+    "core-tests",
+    "speed-test",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-sidebar-scan-flows",
+    "native-sidebar-scan-presentation",
+    "native-details-summary",
+    "native-tools-sql-speed"
+  ],
+  "expectedAssertions": [
+    "Overview remains the initial page and its equal-width columns stack without losing keyboard-accessible content.",
+    "Selected-network counts deduplicate linked and private-address identities and do not substitute another network's evidence.",
+    "Unlabeled responders have neither a person nor a room; count-specific review matches that set.",
+    "The positive zero state requires a suitable completed scan with responders, not partial, missing or failed evidence.",
+    "People entries use saved icons and names and describe assigned equipment responses rather than human presence.",
+    "Only completed actual download tests enter bounded history; values and timestamps survive navigation and restart.",
+    "Available speed-history points are ordered and equally spaced; empty and error states never invent results.",
+    "Overview navigation does not initiate probes or bypass speed-test confirmation; public-IP copy and existing error context remain available.",
+    "Existing appearance, high-contrast, scan cancellation and origin-aware navigation contracts remain intact."
+  ]
+}
