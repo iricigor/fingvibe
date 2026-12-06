@@ -1160,7 +1160,7 @@ between your LAN devices. It uses Cloudflare.</p>
 <div class="admonition warning">
 <p class="admonition-title">Internet data use</p>
 <p>A test can transfer more than 1 GB on a fast connection. FingVibe does not
-impose a data cap. Review the disclosure before every run, especially on a
+impose a data cap. Review the data-use information before testing, especially on a
 metered or mobile connection. Results are reported to Cloudflare.</p>
 </div>
 <h2 id="run-a-test">Run a test<a class="headerlink" href="#run-a-test" title="Permanent link">&para;</a></h2>
@@ -1172,6 +1172,10 @@ metered or mobile connection. Results are reported to Cloudflare.</p>
 <li>Confirm only if you want to use that data and send the results.</li>
 <li>Wait for the completed result, or choose <strong>Cancel</strong>.</li>
 </ol>
+<p><strong>Start test · Don't show again</strong> starts the confirmed test and saves your choice
+to skip future startup dialogs. The choice survives restart in
+<code>%LOCALAPPDATA%\FingVibe\speed-test-preferences.json</code>. Tests remain manual.
+Restore the dialog with <strong>About this test &amp; privacy &gt; Show startup disclosure again</strong>.</p>
 <p><a href="../../screenshots/manual/speed-test.png"><img alt="Speed test ready state with Cloudflare disclosure and download/upload gauges awaiting measurements" src="../../screenshots/manual/speed-test.png" /></a></p>
 <p><em>Native test-build ready state. No live test was run for this screenshot,
 and no measured result is implied. <a href="../screenshots/">Screenshot sources</a>.</em></p>
@@ -1185,7 +1189,7 @@ by <strong>HTTP latency</strong>. On narrow windows, Upload moves below Download
 data-use, provisional-estimate and scale notes.</p>
 <p><strong>Download</strong> measures receiving data from the internet.
 <strong>Upload</strong> measures sending data.
-Both are shown in <strong>Mbps</strong>: megabits per second, not megabytes per second.</p>
+Both are shown rounded to integer <strong>Mbps</strong>: megabits per second, not megabytes per second.</p>
 <p><strong>HTTP latency</strong> is the measured delay for the engine's web requests.
 It is different from a LAN device's ping response.</p>
 <p>Gauge values during the run are <strong>provisional</strong> estimates.
@@ -1195,7 +1199,7 @@ page. A cancelled or failed run clears the gauges.
 The gauge scale is logarithmic from <strong>1 Mbps</strong> to <strong>10 Gbps</strong>: each labeled
 mark (1 Mbps, 10, 100, 1 Gbps, 10 Gbps) is 10 times the previous one, with
 smaller marks at 2 and 5. Readings outside that range rest at the end of the
-scale, but the number shown is always the exact measurement.</p>
+scale; displayed values are rounded, while saved download history retains the original precision.</p>
 <p>Download and Upload values show a word rating, and each gauge arc shades from
 red (slow) through yellow to green (good):</p>
 <table>
@@ -1232,6 +1236,17 @@ The app does not guess a serving location.</p>
 <p>Cancel, leaving the page, and closing the app use the same stop path.
 A cancelled run is not a completed result.
 If an error occurs, read the message before retrying.</p>
+<p>Overview keeps the last three <strong>completed download</strong> measurements after navigation
+and restart. Each saves its completion time, this PC's name and the Windows
+internet-profile context captured at the start of the run. The profile is
+context, not proof of a fixed adapter path throughout the measurement. Windows
+still chooses the route independently of the LAN selector. Failed, cancelled
+and provisional runs do not enter this history. Opening Overview does not run
+a test. Its dots are evenly spaced oldest to newest; the connecting curve is
+decorative rather than a continuously measured timeline. It extends before and
+after the dots, even for one result, with shading underneath; these extensions
+are not extra measurements. Load/save failures are
+shown on Overview; unreadable history is not overwritten.</p>
 <p>Windows chooses the internet route. The LAN scanner's selected adapter does
 not bind this test. Wi-Fi signal, VPNs, other downloads, and provider conditions
 can change measurements.</p>

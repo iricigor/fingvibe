@@ -1286,6 +1286,14 @@ It is different from the installer folder under
 <td><code>router-wan.json</code></td>
 <td>Optional WAN values by Windows network profile.</td>
 </tr>
+<tr>
+<td><code>speed-tests.json</code></td>
+<td>Up to three completed download measurements, timestamps, computer names and Windows internet-profile context. Cancelled/failed/provisional runs are not saved.</td>
+</tr>
+<tr>
+<td><code>speed-test-preferences.json</code></td>
+<td>Your explicit choice to skip startup data-use disclosure. Restore the dialog from Speed test &gt; About this test &amp; privacy. Tests remain manual.</td>
+</tr>
 </tbody>
 </table>
 <p>The folder can also contain cached vendor registries and older migration inputs.
@@ -1298,7 +1306,9 @@ newest copy from each of the seven most recent local dates with backups, in
 survive inactivity; seven newer backup days replace them, not seven calendar
 days. It includes
 saved devices, corrections, People/Rooms, assignments, history and the latest
-committed scan checkpoint, but not preferences or caches.</p>
+committed scan checkpoint, but not preferences or caches.
+Speed-test history is separate from the database and is not in database backups;
+include it in a whole-folder copy if needed.</p>
 <p>Automatic backups start no earlier than 15 seconds after successful startup
 loading/migration or a successfully saved complete scan (manual or scheduled).
 Repeated events reset the pending delay; events during a backup request at most
