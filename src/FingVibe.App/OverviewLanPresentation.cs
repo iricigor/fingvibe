@@ -62,8 +62,9 @@ internal sealed record OverviewLanSummary(
                     row.VirtualDevice?.AutomaticName), age, vendor,
                     response.AddressText, mac is { Length: > 0 } && (mac[0] & 2) != 0
                         ? "Locally administered MAC; this does not prove random generation or rotation."
-                        : DeviceVendorPresentation.Description(row.Result?.VendorName ?? "Unknown"));
-            }).ToArray(),
+                        : DeviceVendorPresentation.Description(row.Result?.VendorName ?? "Unknown"))
+                    { FirstSeenAt = first <= now ? first : null };
+            }).OrderByDescending(row => row.FirstSeenAt).ThenBy(row => row.Address, StringComparer.Ordinal).ToArray(),
             RetainedOnline = retained.Count(row => responders.Contains(row)
                 || row.GetHistorySummary(networkId, subnet).Latest?.Present == true),
             RetainedOffline = retained.Count(row => !responders.Contains(row)
@@ -92,6 +93,7 @@ internal sealed record OverviewLanSummary(
 
 internal sealed record OverviewUnlabeledPreview(string Name, string FirstSeen, string Vendor, string Address, string VendorDescription)
 {
+    public DateTimeOffset? FirstSeenAt { get; init; }
     public string AccessibleDescription => $"Device: {Name}. Online in last scan. First seen: {FirstSeen}. Vendor: {Vendor}. Address: {Address}. {VendorDescription}";
     public string FirstSeenDescription => $"First seen: {FirstSeen}";
     public string DeviceDescription => $"Device: {Name}. Address: {Address}. Online in last scan.";

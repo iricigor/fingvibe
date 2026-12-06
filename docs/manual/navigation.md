@@ -76,6 +76,9 @@ and **Vendor** columns. **Online in last scan** is shown once above the table.
 Device shows a meaningful name followed by its IP from the selected network's
 last scan, or only that IP for placeholders, default names and generated private
 identities. It never substitutes an address from another network's newer scan.
+Rows sort by first-seen timestamp, newest first, with unknown ages last.
+Column widths automatically follow the displayed text and available card width;
+there are no user-controlled resize handles.
 First-seen ages are network-scoped; vendor may be Randomized MAC or Unknown.
 Long cells use an ellipsis; hover over a row to read its full details.
 This is last-scan evidence, not continuous live presence.

@@ -4,6 +4,13 @@ internal static class OverviewVisualPresentation
 {
     internal static string DownloadText(double bitsPerSecond) => $"{SpeedRating.FormatMbps(SpeedRating.DisplayMbps(bitsPerSecond))} Mbps";
 
+    internal static double[] TableColumnWidths(double available, double device, double firstSeen)
+    {
+        var ageWidth = Math.Min(firstSeen, available / 3);
+        var deviceWidth = Math.Min(device, (available - ageWidth) * 0.6);
+        return [deviceWidth, ageWidth, available - ageWidth - deviceWidth];
+    }
+
     internal static IReadOnlyList<(double X, double Y)> SpeedPoints(IReadOnlyList<double> values, double width, double labelHeight)
     {
         if (values.Count == 0) return [];

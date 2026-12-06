@@ -197,22 +197,23 @@
                                 <HyperlinkButton x:Name="ReviewUnlabeledButton" Grid.Column="1" Content="Review devices"
                                                  Click="ReviewUnlabeled_Click" Padding="0,4" />
                             </Grid>
-                            <Grid x:Name="UnlabeledTableHeader" ColumnSpacing="8" Visibility="Collapsed" Padding="0,2">
+                            <Grid x:Name="UnlabeledTableHeader" ColumnSpacing="8" Visibility="Collapsed" Padding="0,2"
+                                  SizeChanged="UnlabeledTable_SizeChanged">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="1.75*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.25*" />
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Device" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock Grid.Column="1" Text="First seen" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock Grid.Column="2" Text="Vendor" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </Grid>
-                            <ItemsControl x:Name="UnlabeledPreview">
+                            <ItemsControl x:Name="UnlabeledPreview" SizeChanged="UnlabeledTable_SizeChanged">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="local:OverviewUnlabeledPreview">
                                         <Border BorderThickness="0,1,0,0" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Padding="0,1"
                                                 ToolTipService.ToolTip="{x:Bind AccessibleDescription}">
-                                            <Grid ColumnSpacing="8">
+                                            <Grid ColumnSpacing="8" Loaded="UnlabeledRow_Loaded" Unloaded="UnlabeledRow_Unloaded">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="1.75*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1.25*" />
+                                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{x:Bind Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                            AutomationProperties.Name="{x:Bind DeviceDescription}" />

@@ -20,6 +20,23 @@ public sealed class OverviewLanPresentationTests
         { NetworkId = "home", State = ScanCheckpointState.Complete };
 
     [Fact]
+    public void PreviewOrdersNewestScopedFirstSeenFirstAndUnknownLast()
+    {
+        var data = DeviceInventoryData.Empty
+            .ObserveCompletedScan("home", Snapshot(Response("001122AA0001", 1)) with { CompletedAt = Now.AddDays(-8) })
+            .ObserveCompletedScan("home", Snapshot(Response("001122AA0002", 2)) with { CompletedAt = Now.AddDays(-3) })
+            .ObserveCompletedScan("home", Snapshot(Response("001122AA0003", 3)) with { CompletedAt = Now.AddHours(-22) });
+        var unknown = new ScanResult(IPAddress.Parse("192.0.2.9"), HostStatus.Alive, 1, TimeSpan.Zero);
+        var current = Snapshot(Response("001122AA0001", 1), Response("001122AA0002", 2), Response("001122AA0003", 3), unknown);
+        data = data.ObserveCompletedScan("home", current);
+        var rows = ScanResultRow.CreateInventoryRows(data).Append(new ScanResultRow(unknown, 24));
+        var preview = Summarize(rows, current).UnlabeledPreview;
+        Assert.Equal(new[] { "192.0.2.3", "192.0.2.2", "192.0.2.1", "192.0.2.9" }, preview.Select(row => row.Address));
+        Assert.Equal("22 hours ago", preview[0].FirstSeen);
+        Assert.Null(preview[^1].FirstSeenAt);
+    }
+
+    [Fact]
     public void DeviceLabelsAppendScopedIpAndOmitGeneratedPrivateNames()
     {
         Assert.Equal("Living room TV · 192.0.2.9", OverviewLanSummary.DeviceLabel("Living room TV", "192.0.2.9"));

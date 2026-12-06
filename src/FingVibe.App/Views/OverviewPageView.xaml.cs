@@ -17,6 +17,8 @@ public sealed partial class OverviewPageView : UserControl
 {
     private IReadOnlyList<CompletedSpeedTest> _speedResults = [];
     private IReadOnlyList<ManagedPersonListRow> _peopleRows = [];
+    private IReadOnlyList<OverviewUnlabeledPreview> _unlabeledRows = [];
+    private readonly HashSet<Grid> _unlabeledRowGrids = [];
     private Windows.UI.Color? _providerColor;
     private bool _publicIpHovered;
     public OverviewPageView() => InitializeComponent();
@@ -99,8 +101,10 @@ public sealed partial class OverviewPageView : UserControl
             UnlabeledExplanation.Text += $" {unidentified:N0} responders have MAC unavailable; they cannot receive saved assignments.";
         ReviewUnlabeledButton.Content = summary.CanCelebrate ? "View assignments" : $"Review {summary.Unlabeled.Count:N0} devices";
         ReviewUnlabeledButton.IsEnabled = summary.Unavailable is null && (summary.Unlabeled.Count > 0 || summary.CanCelebrate);
-        UnlabeledPreview.ItemsSource = summary.UnlabeledPreview;
+        _unlabeledRows = summary.UnlabeledPreview;
+        UnlabeledPreview.ItemsSource = _unlabeledRows;
         UnlabeledTableHeader.Visibility = summary.UnlabeledPreview.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        UpdateUnlabeledTableLayout();
         PeopleNotice.Text = !assignmentsAvailable ? "Saved people and assignments unavailable."
             : people.Count == 0 ? "No saved people. Add people in People & rooms."
             : summary.Unavailable ?? $"{freshness}. Equipment response evidence for the selected network only.";
@@ -255,6 +259,40 @@ public sealed partial class OverviewPageView : UserControl
         panel.ItemWidth = Math.Floor(PeopleStrip.ActualWidth / columns);
     }
     private void SpeedGraph_SizeChanged(object sender, SizeChangedEventArgs e) => DrawSpeedGraph();
+    private void UnlabeledTable_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateUnlabeledTableLayout();
+    private void UnlabeledRow_Loaded(object sender, RoutedEventArgs e)
+    {
+        _unlabeledRowGrids.Add((Grid)sender);
+        UpdateUnlabeledTableLayout();
+    }
+    private void UnlabeledRow_Unloaded(object sender, RoutedEventArgs e) => _unlabeledRowGrids.Remove((Grid)sender);
+    private void UpdateUnlabeledTableLayout()
+    {
+        if (UnlabeledTableHeader.ActualWidth <= 2 * UnlabeledTableHeader.ColumnSpacing || _unlabeledRows.Count == 0)
+            return;
+        double Measure(IEnumerable<string> values, TextBlock heading)
+        {
+            var label = new TextBlock { FontSize = heading.FontSize, FontFamily = heading.FontFamily, FontWeight = heading.FontWeight };
+            return values.Append(heading.Text).Max(value =>
+            {
+                label.Text = value;
+                label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                return Math.Ceiling(label.DesiredSize.Width) + 4;
+            });
+        }
+        var headings = UnlabeledTableHeader.Children.OfType<TextBlock>().ToArray();
+        var widths = OverviewVisualPresentation.TableColumnWidths(
+            UnlabeledTableHeader.ActualWidth - 2 * UnlabeledTableHeader.ColumnSpacing,
+            Measure(_unlabeledRows.Select(row => row.Name), headings[0]),
+            Measure(_unlabeledRows.Select(row => row.FirstSeen), headings[1]));
+        foreach (var grid in _unlabeledRowGrids.Prepend(UnlabeledTableHeader))
+            for (var index = 0; index < widths.Length; index++)
+            {
+                var width = new GridLength(widths[index]);
+                if (grid.ColumnDefinitions[index].Width != width)
+                    grid.ColumnDefinitions[index].Width = width;
+            }
+    }
     private void PublicIpRow_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
         _publicIpHovered = true;

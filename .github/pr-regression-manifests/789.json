@@ -34,6 +34,7 @@
     "Unlabeled previews use scoped first-seen ages and MAC vendor evidence; people responders have distinct badges and checkmarks.",
     "Every unlabeled responder has an aligned Device / First seen / Vendor table row with shared last-scan wording and complete tooltip/accessibility details; empty states hide the headings.",
     "Overview device labels append the selected-scan IP to meaningful names, omit default/MAC/private identity names, and never use a newer address from another network.",
+    "Unlabeled rows sort by newest scoped first-seen timestamp with unknown last; measured shared columns adapt to content, window width and text scale without resize handles.",
     "Public-IP copy appears on hover or keyboard focus; clear speed actions and responsive icon footer buttons retain existing navigation.",
     "Startup disclosure is shown by default; explicit suppression persists across restart and can be restored without authorizing automatic tests.",
     "Overview navigation does not initiate probes or bypass speed-test confirmation; public-IP copy and existing error context remain available.",

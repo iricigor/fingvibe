@@ -73,6 +73,14 @@
         -not $previewRow.SelectSingleNode(".//*[local-name()='Border' and @ToolTipService.ToolTip='{x:Bind AccessibleDescription}']")) {
         throw 'Unlabeled table must hide empty headings and retain column-aware accessibility and complete row tooltips.'
     }
+    if ($tableHeader.GetAttribute('SizeChanged') -ne 'UnlabeledTable_SizeChanged' -or
+        $previewRow.SelectSingleNode(".//*[local-name()='Grid' and @Loaded='UnlabeledRow_Loaded' and @Unloaded='UnlabeledRow_Unloaded']") -eq $null -or
+        $overviewCode -notmatch 'label.Measure\(new Size\(double.PositiveInfinity, double.PositiveInfinity\)\)' -or
+        $overviewCode -notmatch '_unlabeledRowGrids.Prepend\(UnlabeledTableHeader\)' -or
+        $overviewCode -notmatch 'OverviewVisualPresentation.TableColumnWidths' -or
+        $previewRow.SelectSingleNode(".//*[local-name()='Thumb' or local-name()='GridSplitter']")) {
+        throw 'Unlabeled table must measure content and automatically share widths across header and loaded rows without resize handles.'
+    }
     if ($clipboardCode -notmatch 'Clipboard.Flush\(\)' -or
         $clipboardCode -notmatch 'AutomationLiveSetting.Polite' -or
         $clipboardCode -notmatch 'COMException' -or $clipboardCode -match 'LocationText.Text\s*=' -or
@@ -89,7 +97,8 @@
         $speedCode -notmatch 'ContentDialogResult.Secondary' -or
         $speedCode -notmatch 'SaveDisclosurePreference\(true\)' -or
         $speedCode -notmatch 'RestoreDisclosure_Click' -or
-        $overviewCode -notmatch 'UnlabeledPreview.ItemsSource = summary.UnlabeledPreview' -or
+        $overviewCode -notmatch '_unlabeledRows = summary.UnlabeledPreview' -or
+        $overviewCode -notmatch 'UnlabeledPreview.ItemsSource = _unlabeledRows' -or
         -not $overview.SelectSingleNode("//*[local-name()='FontIcon' and @Visibility='{x:Bind HasOverviewResponse}']")) {
         throw 'Overview must preview unlabeled evidence and mark responding people; disclosure suppression must be explicit, persisted and reversible.'
     }

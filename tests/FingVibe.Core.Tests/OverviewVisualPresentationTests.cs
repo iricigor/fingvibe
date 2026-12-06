@@ -5,6 +5,22 @@ namespace FingVibe.Core.Tests;
 
 public sealed class OverviewVisualPresentationTests
 {
+    [Fact]
+    public void TableColumnsFitMeasuredContentAndRebalanceForLongNamesOrNarrowWindows()
+    {
+        var shortNames = OverviewVisualPresentation.TableColumnWidths(480, 140, 80);
+        var longNames = OverviewVisualPresentation.TableColumnWidths(480, 220, 80);
+        Assert.Equal(new[] { 140d, 80, 260 }, shortNames);
+        Assert.Equal(new[] { 220d, 80, 180 }, longNames);
+        var narrow = OverviewVisualPresentation.TableColumnWidths(240, 220, 80);
+        Assert.Equal(240, narrow.Sum(), 8);
+        Assert.True(narrow[0] < longNames[0]);
+        Assert.True(narrow[2] > 0);
+        var enlarged = OverviewVisualPresentation.TableColumnWidths(240, 440, 160);
+        Assert.Equal(240, enlarged.Sum(), 8);
+        Assert.All(enlarged, width => Assert.True(width > 0));
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
