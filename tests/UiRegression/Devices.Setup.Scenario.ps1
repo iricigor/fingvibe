@@ -49,7 +49,7 @@ $results += @(6..80 | ForEach-Object {
     if ($_ % 2 -eq 0) { $device.openPorts = @(@{ port = 443; serviceName = "HTTPS" }) }
     $device
 })
-@{ version = 3; subnet = "127.0.0.1/32"; completedAt = [DateTimeOffset]::UtcNow.ToString("O")
+@{ version = 4; networkId = "ui-review-network"; subnet = "127.0.0.1/32"; completedAt = [DateTimeOffset]::UtcNow.ToString("O")
    duration = "00:00:02.500"; results = $results } |
     ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $fixture -Encoding UTF8
 $env:FINGVIBE_UI_REVIEW = "1"
