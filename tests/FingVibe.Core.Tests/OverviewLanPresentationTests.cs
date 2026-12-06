@@ -20,6 +20,47 @@ public sealed class OverviewLanPresentationTests
         { NetworkId = "home", State = ScanCheckpointState.Complete };
 
     [Fact]
+    public void PeopleIconsRetainAssignedDevicesAndDistinguishResponsesAbsenceAndMissingEvidence()
+    {
+        var first = Snapshot(Response("001122AA0001", 1), Response("001122AA0002", 2), Response("001122AA0003", 3))
+            with { CompletedAt = Now.AddDays(-1) };
+        var current = Snapshot(Response("001122AA0001", 1));
+        var inventory = DeviceInventoryData.Empty.ObserveCompletedScan("home", first).ObserveCompletedScan("home", current);
+        var rows = ScanResultRow.CreateInventoryRows(inventory).OrderBy(row => row.IdentityKey).ToArray();
+        rows[0].SetClassificationOverride(new(Type: DeviceType.Laptop));
+        var respondingPerson = new ManagedPerson(Guid.NewGuid(), "Responding", "R");
+        var absentPerson = new ManagedPerson(Guid.NewGuid(), "Absent", "A");
+        var unknownPerson = new ManagedPerson(Guid.NewGuid(), "Unknown", "U");
+        var noDevicesPerson = new ManagedPerson(Guid.NewGuid(), "No devices", "N");
+        var people = new PeopleRoomsData([respondingPerson, absentPerson, unknownPerson, noDevicesPerson], [],
+            new Dictionary<string, DeviceAssignment>
+            {
+                [rows[0].IdentityKey] = new(respondingPerson.Id),
+                [rows[1].IdentityKey] = new(respondingPerson.Id),
+                [rows[2].IdentityKey] = new(absentPerson.Id),
+                ["001122AA0009"] = new(unknownPerson.Id)
+            });
+        var assigned = rows.Select(row => new AssignedDeviceListRow(row.IdentityKey, row))
+            .Append(new("001122AA0009", null)).ToArray();
+        var projected = Summarize(rows, current).PeopleRows(people, assigned);
+        Assert.True(projected[0].HasOverviewResponse);
+        Assert.Equal(new bool?[] { true, false }, projected[0].OverviewDevices.Select(icon => icon.Responded));
+        Assert.Equal(rows[0].IconGlyph, projected[0].OverviewDevices[0].Glyph);
+        Assert.Equal(1, projected[0].OverviewDevices[0].Opacity);
+        Assert.True(projected[0].OverviewDevices[1].Opacity < 1);
+        Assert.Contains("no response in last scan", projected[0].OverviewDevices[1].Description);
+        Assert.True(projected[1].HasKnownNoOverviewResponse);
+        Assert.False(projected[2].HasKnownNoOverviewResponse);
+        Assert.Null(Assert.Single(projected[2].OverviewDevices).Responded);
+        Assert.False(projected[3].HasKnownNoOverviewResponse);
+        Assert.Contains("No assigned devices", projected[3].OverviewAccessibleName);
+        Assert.All(Summarize(rows, current, ScanDisplayStatus.Incomplete).PeopleRows(people, assigned),
+            person => Assert.False(person.HasKnownNoOverviewResponse));
+        Assert.All(Summarize(rows, null).PeopleRows(people, assigned).SelectMany(person => person.OverviewDevices),
+            icon => Assert.Null(icon.Responded));
+    }
+
+    [Fact]
     public void PreviewOrdersNewestScopedFirstSeenFirstAndUnknownLast()
     {
         var data = DeviceInventoryData.Empty

@@ -81,7 +81,7 @@ public sealed partial class MainWindow
             !_inventoryReady || _inventoryUnavailable || !_peopleRoomsReady || _peopleRoomsUnavailable);
         if (_isScanning || !_overviewRunAllowsPositiveState || _snapshotError is not null)
             _overviewLan = _overviewLan with { CanCelebrate = false };
-        OverviewPage.ShowLan(_overviewLan, freshness, resultsContext, _peopleRooms.People,
+        OverviewPage.ShowLan(_overviewLan, freshness, resultsContext, _peopleRooms, GetAssignedDeviceRows(),
             _peopleRoomsReady && !_peopleRoomsUnavailable);
         OverviewPage.ShowSpeedHistory(_completedSpeedTests, _speedHistoryError);
         UpdateScanStatus();

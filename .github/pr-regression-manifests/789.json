@@ -32,6 +32,7 @@
     "Integer speed values keep original stored precision; one to three actual dots have a shaded wavy curve extending on both sides.",
     "Rounded provider artwork supplies restrained dominant-color shading without additional external requests.",
     "Unlabeled previews use scoped first-seen ages and MAC vendor evidence; people responders have distinct badges and checkmarks.",
+    "People show all assigned logical-device icons using existing artwork, full color for last-scan responses and pale otherwise; green/red shading uses scoped evidence, unknown stays neutral, and high contrast hides decorative shading.",
     "Every unlabeled responder has an aligned Device / First seen / Vendor table row with shared last-scan wording and complete tooltip/accessibility details; empty states hide the headings.",
     "Overview device labels append the selected-scan IP to meaningful names, omit default/MAC/private identity names, and never use a newer address from another network.",
     "Unlabeled rows sort by newest scoped first-seen timestamp with unknown last; measured shared columns adapt to content, window width and text scale without resize handles.",

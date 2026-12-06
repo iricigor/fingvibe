@@ -85,9 +85,16 @@ This is last-scan evidence, not continuous live presence.
 
 **Who is online** uses saved person icons, short-name badges and names. Counts
 describe their assigned equipment responding in this scan, **not human
-presence**. Green badges/checks highlight responders; muted badges/crosses mark
-no response, and question marks indicate unavailable evidence. Open an entry
-for existing Person details. Entries fit available width and wrap when needed.
+presence**. Soft green shading marks people with responding equipment; soft red
+shading marks known nonresponders after a complete applicable scan. Missing
+evidence or no assigned equipment stays neutral. Shading is disabled in high
+contrast; checks, crosses, question marks and accessible descriptions retain
+the distinction without color alone.
+Assigned devices appear as their existing device icons: full color for last-scan
+responders, pale for nonresponders or unavailable evidence. Hover for the device
+name, type and evidence state. Icons wrap without dropping assigned devices.
+Open a person for existing Person details. Entries fit available width and wrap
+when needed.
 
 Download shows the latest saved completed test and up to three real results,
 oldest to newest, with evenly spaced dots regardless of elapsed time. The wavy

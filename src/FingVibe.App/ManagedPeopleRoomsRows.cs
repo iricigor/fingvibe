@@ -5,15 +5,27 @@ namespace FingVibe.App;
 public sealed record ManagedPersonListRow(ManagedPerson Person, string DeviceCountText, string RespondedCountText)
 {
     public int? OverviewResponseCount { get; init; }
+    public IReadOnlyList<OverviewPersonDeviceIcon> OverviewDevices { get; init; } = [];
     public bool HasOverviewResponse => OverviewResponseCount > 0;
     public bool HasNoOverviewResponse => !HasOverviewResponse;
-    public string OverviewStatusGlyph => OverviewResponseCount is null ? "\uE897" : "\uE711";
+    public bool HasKnownNoOverviewResponse => OverviewDevices.Count > 0 && OverviewDevices.All(device => device.Responded == false);
+    public string OverviewStatusGlyph => HasKnownNoOverviewResponse ? "\uE711" : "\uE897";
     public double OverviewOpacity => HasOverviewResponse ? 1 : 0.6;
     public string OverviewAccessibleName => OverviewResponseCount is { } count
-        ? $"{Person.Name}: {count:N0} assigned devices responded in the latest applicable scan. Not human presence."
+        ? $"{Person.Name}: {count:N0} assigned devices responded in the latest applicable scan. Not human presence. "
+            + (OverviewDevices.Count == 0 ? "No assigned devices." : string.Join(" ", OverviewDevices.Select(device => device.Description)))
         : $"{Person.Name}: response evidence unavailable.";
     public string ActionsLabel => $"Actions for {Person.Name}";
     public string IconGlyph => PeopleRoomsIcons.Resolve(PeopleRoomsIcons.People, Person.IconId).Glyph;
+}
+
+public sealed record OverviewPersonDeviceIcon(AssignedDeviceListRow AssignedDevice, bool? Responded)
+{
+    public string Glyph => AssignedDevice.ScanResult?.IconGlyph ?? DeviceIconCatalog.ForType(DeviceType.Unknown).Glyph;
+    public string FontFamily => AssignedDevice.ScanResult?.IconFontFamily ?? DeviceIconCatalog.FluentFont;
+    public double Opacity => Responded == true ? 1 : 0.35;
+    public string Description => $"{AssignedDevice.NameText}: {AssignedDevice.ScanResult?.IconText ?? "Unknown device type"}; "
+        + (Responded is null ? "response evidence unavailable." : Responded == true ? "online in last scan." : "no response in last scan.");
 }
 
 public sealed record ManagedRoomListRow(ManagedRoom Room, string DeviceCountText, string RespondedCountText)

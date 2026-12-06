@@ -19,6 +19,7 @@ public sealed partial class OverviewPageView : UserControl
     private IReadOnlyList<ManagedPersonListRow> _peopleRows = [];
     private IReadOnlyList<OverviewUnlabeledPreview> _unlabeledRows = [];
     private readonly HashSet<Grid> _unlabeledRowGrids = [];
+    private readonly HashSet<Border> _peopleShades = [];
     private Windows.UI.Color? _providerColor;
     private bool _publicIpHovered;
     public OverviewPageView() => InitializeComponent();
@@ -66,11 +67,13 @@ public sealed partial class OverviewPageView : UserControl
             ? new SolidColorBrush(color) : (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
         ProviderShading.Visibility = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast
             ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var shade in _peopleShades) UpdatePeopleShade(shade);
         DrawSpeedGraph();
     }
     internal void ShowLan(OverviewLanSummary summary, string freshness, string context,
-        IReadOnlyList<ManagedPerson> people, bool assignmentsAvailable)
+        PeopleRoomsData peopleRooms, IReadOnlyList<AssignedDeviceListRow> assignedDevices, bool assignmentsAvailable)
     {
+        var people = peopleRooms.People;
         OverviewFreshnessText.Text = freshness;
         OverviewResultsContextText.Text = summary.Unavailable ?? context;
         OverviewResultsContextText.Visibility = summary.Unavailable is null ? Visibility.Collapsed : Visibility.Visible;
@@ -113,14 +116,7 @@ public sealed partial class OverviewPageView : UserControl
         var peopleEvidence = $"Assigned equipment responses, not human presence. {PeopleNotice.Text}";
         ToolTipService.SetToolTip(PeopleCard, peopleEvidence);
         AutomationProperties.SetHelpText(PeopleStrip, peopleEvidence);
-        var peopleRows = assignmentsAvailable ? people.Select(person =>
-        {
-            var responses = summary.Responders.Count(row => row.PersonId == person.Id);
-            return new ManagedPersonListRow(person, string.Empty,
-                summary.Unavailable is not null ? "Unknown evidence"
-                : responses > 0 ? $"{responses:N0} {(responses == 1 ? "device" : "devices")}" : "No response")
-                { OverviewResponseCount = summary.Unavailable is null ? responses : null };
-        }).ToArray() : [];
+        var peopleRows = assignmentsAvailable ? summary.PeopleRows(peopleRooms, assignedDevices) : [];
         if (!_peopleRows.SequenceEqual(peopleRows))
         {
             _peopleRows = peopleRows;
@@ -259,6 +255,15 @@ public sealed partial class OverviewPageView : UserControl
         panel.ItemWidth = Math.Floor(PeopleStrip.ActualWidth / columns);
     }
     private void SpeedGraph_SizeChanged(object sender, SizeChangedEventArgs e) => DrawSpeedGraph();
+    private void PeopleShade_Loaded(object sender, RoutedEventArgs e)
+    {
+        var shade = (Border)sender;
+        _peopleShades.Add(shade);
+        UpdatePeopleShade(shade);
+    }
+    private void PeopleShade_Unloaded(object sender, RoutedEventArgs e) => _peopleShades.Remove((Border)sender);
+    private static void UpdatePeopleShade(Border shade) =>
+        shade.Opacity = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast ? 0 : 0.18;
     private void UnlabeledTable_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateUnlabeledTableLayout();
     private void UnlabeledRow_Loaded(object sender, RoutedEventArgs e)
     {

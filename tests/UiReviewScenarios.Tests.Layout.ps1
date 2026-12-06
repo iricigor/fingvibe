@@ -102,6 +102,15 @@
         -not $overview.SelectSingleNode("//*[local-name()='FontIcon' and @Visibility='{x:Bind HasOverviewResponse}']")) {
         throw 'Overview must preview unlabeled evidence and mark responding people; disclosure suppression must be explicit, persisted and reversible.'
     }
+    $personTemplate = $peopleStrip.SelectSingleNode("./*[local-name()='ItemsControl.ItemTemplate']/*[local-name()='DataTemplate']")
+    if ($personTemplate.SelectSingleNode(".//*[local-name()='TextBlock' and @Text='{x:Bind RespondedCountText}']") -or
+        -not $personTemplate.SelectSingleNode(".//*[local-name()='ItemsControl' and @ItemsSource='{x:Bind OverviewDevices}']") -or
+        -not $personTemplate.SelectSingleNode(".//*[local-name()='FontIcon' and @Opacity='{x:Bind Opacity}' and @AutomationProperties.Name='{x:Bind Description}']") -or
+        -not $personTemplate.SelectSingleNode(".//*[local-name()='Border' and @Visibility='{x:Bind HasKnownNoOverviewResponse}' and @Background='{ThemeResource SystemFillColorCriticalBrush}']") -or
+        $overviewCode -notmatch 'HighContrast \? 0 : 0.18' -or
+        $overviewCode -notmatch 'summary.PeopleRows\(peopleRooms, assignedDevices\)') {
+        throw 'Overview people must show assigned-device artwork with response opacity, evidence-based red/green shading, accessible tooltips, and no decorative shading in high contrast.'
+    }
     $routeCapture = [regex]::Match($speedCode, '(?s)private static string CaptureInternetRouteContext.*?(?=private async Task RunUiReviewFixtureAsync)').Value
     if ($routeCapture -match 'catch \(Exception\)' -or $routeCapture -notmatch 'COMException' -or
         $routeCapture -notmatch 'Route context could not be captured:' -or

@@ -7,6 +7,7 @@ internal sealed record OverviewLanSummary(
     IReadOnlyList<ScanResultRow> Unlabeled, bool CanCelebrate, string? Unavailable)
 {
     internal int RetainedOnline { get; init; }
+    internal bool CanIdentifyNonresponders { get; init; }
     internal int RetainedOffline { get; init; }
     internal int RetainedUnknown => Retained.Count - RetainedOnline - RetainedOffline;
     internal IReadOnlyList<OverviewUnlabeledPreview> UnlabeledPreview { get; init; } = [];
@@ -48,6 +49,8 @@ internal sealed record OverviewLanSummary(
         return new(retained, responders, unlabeled, suitable && responders.Length > 0 && unlabeled.Length == 0,
             applicable ? null : "No applicable scan for the selected network and subnet.")
         {
+            CanIdentifyNonresponders = applicable && snapshot!.State == ScanCheckpointState.Complete
+                && context!.Status == ScanDisplayStatus.Completed && snapshot.CompletedAt <= now,
             UnlabeledPreview = unlabeled.Select(row =>
             {
                 var response = Responses(row).OrderBy(result => result.AddressText != row.AddressText)
@@ -70,6 +73,27 @@ internal sealed record OverviewLanSummary(
             RetainedOffline = retained.Count(row => !responders.Contains(row)
                 && row.GetHistorySummary(networkId, subnet).Latest?.Present == false)
         };
+    }
+
+    internal IReadOnlyList<ManagedPersonListRow> PeopleRows(PeopleRoomsData peopleRooms, IReadOnlyList<AssignedDeviceListRow> assignedDevices)
+    {
+        var responders = Responders.Select(row => row.IdentityKey).ToHashSet(StringComparer.Ordinal);
+        var retained = Retained.Select(row => row.IdentityKey).ToHashSet(StringComparer.Ordinal);
+        return peopleRooms.People.Select(person =>
+        {
+            var icons = PeopleRoomsPresentation.AssignedTo(peopleRooms, assignedDevices, person.Id, null)
+                .DistinctBy(row => row.IdentityKey)
+                .Select(device => new OverviewPersonDeviceIcon(device,
+                    Unavailable is not null ? null
+                        : responders.Contains(device.IdentityKey) ? true
+                        : CanIdentifyNonresponders && retained.Contains(device.IdentityKey) ? false : null))
+                .ToArray();
+            return new ManagedPersonListRow(person, string.Empty, string.Empty)
+            {
+                OverviewDevices = icons,
+                OverviewResponseCount = Unavailable is null ? icons.Count(icon => icon.Responded == true) : null
+            };
+        }).ToArray();
     }
 
     internal static string DeviceLabel(string? name, string address, string? automaticPrivateName = null)
