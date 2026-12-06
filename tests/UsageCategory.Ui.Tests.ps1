@@ -415,7 +415,7 @@ try {
         peopleRooms = @{
             people = @(@{ id = $person; name = "Fixture person"; shortName = "FP" })
             rooms = @(@{ id = $room; name = "Fixture room"; shortName = "FR" })
-            assignments = @{ "001122334455" = @{ personId = $person; roomId = $room } }
+            assignments = @{ "001122334455" = @{ roomId = $room } }
         }
         virtualDevices = @(); discoveryBaselines = @()
     }
@@ -478,9 +478,16 @@ try {
     Invoke-Usage UsageCategoryReload
     Wait-Usage { -not (Find-Usage UsageCategoryPicker -Optional) } "completed conflict reload returning to read mode"
     Assert-Usage Personal "Manual override"
+    $null = Show-Usage DevicePersonPicker
+    Set-UiReviewAppearanceChoice -Root $script:root -Picker DevicePersonPicker -Choice "FP · Fixture person"
+    Wait-Usage {
+        (Get-InventorySqliteValue $database "SELECT json_extract(data,'$.personId') FROM assignments WHERE id='001122334455'") -eq $person
+    } "saved Person assignment"
+    Assert-Usage Personal "Manual override"
     Choose-Usage Automatic
     Invoke-Usage UsageCategorySave
-    Assert-Usage Permanent "Auto"
+    Assert-Usage Personal "Automatic - assigned to a person"
+    Assert-UsageCell "Concurrent name" Personal $false -Capture "usage-assigned-person-badge"
     if ((Get-InventorySqliteValue $database "SELECT json_extract(data,'$') FROM names WHERE id='001122334455'") -ne "Concurrent name" -or
         (Get-InventorySqliteValue $database "SELECT json_extract(data,'$.personId') FROM assignments WHERE id='001122334455'") -ne $person -or
         (Get-InventorySqliteValue $database "SELECT json_extract(data,'$.roomId') FROM assignments WHERE id='001122334455'") -ne $room -or
@@ -490,13 +497,27 @@ try {
     $phase = Step-UiRegressionPhase $phase "usage/evidence-unavailable" $ScreenshotDirectory
     Write-UsageSql "UPDATE inventory SET revision='$([Guid]::NewGuid())';"
     Invoke-Usage UsageCategoryRefresh
-    Wait-Usage { (Find-Usage UsageCategoryEffective).Current.Name -like "*Unavailable*could not be loaded*" } "stale-evidence error"
+    Wait-Usage { (Find-Usage UsageCategoryEvidence).Current.Name -like "*could not be loaded*" } "stale-evidence error"
+    Assert-Usage Personal "Automatic - assigned to a person"
     if ((Find-Usage UsageCategoryEvidence).Current.Name -like "*12 of 14*") { throw "Failed refresh must not present old inference as current." }
     Save-UsageCapture "usage-evidence-error" UsageCategoryEffective
     Stop-UsageApp
     Start-UsageApp
     Open-UsageDevice "Concurrent name"
     Choose-Usage Personal
+    Assert-Usage Personal "Automatic - assigned to a person"
+    Invoke-Usage UsageCategoryCancel
+    $null = Show-Usage DevicePersonPicker
+    Set-UiReviewAppearanceChoice -Root $script:root -Picker DevicePersonPicker -Choice "Unassigned"
+    Assert-Usage Permanent "Auto"
+    Write-UsageSql "UPDATE inventory SET revision='$([Guid]::NewGuid())';"
+    Invoke-Usage UsageCategoryRefresh
+    Wait-Usage { (Find-Usage UsageCategoryEffective).Current.Name -like "*Unavailable*could not be loaded*" } "unassigned stale-evidence error"
+    if ((Find-Usage UsageCategoryEvidence).Current.Name -like "*12 of 14*") { throw "Failed refresh must not present old inference as current." }
+    Save-UsageCapture "usage-unassigned-evidence-error"
+    Stop-UsageApp
+    Start-UsageApp
+    Open-UsageDevice "Concurrent name"
     Assert-Usage Permanent "Auto"
     Open-UsageDevice "Usage imported"
     Assert-Usage Unclassified "Auto - no eligible scans"

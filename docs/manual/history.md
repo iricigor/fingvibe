@@ -67,14 +67,20 @@ illustrative, not a live device history. [Screenshot sources](screenshots.md).*
 
 The **Usage category** column can show:
 
+An explicit manual category takes precedence. Otherwise, a device assigned
+to a Person is **Personal**, regardless of its scan response rate or available
+history. Removing the Person assignment restores scan-based classification.
+A Room assignment alone does not imply Personal.
+
 | Category | Automatic rule |
 | --- | --- |
 | Permanent | The device responded in at least 80% of eligible scans. |
 | Guest | The device responded in at most 10% of eligible scans. |
-| Personal | Other devices may qualify when overnight/weekend response is at least 60% and at least 20 percentage points above weekday daytime, with evidence in both groups. |
+| Personal | Assigned to a Person; otherwise, overnight/weekend response is at least 60% and at least 20 percentage points above weekday daytime, with evidence in both groups. |
 | Unclassified | No eligible evidence, or none of the other rules applies. |
 
-Rules run in that order. They use today and the previous six local dates on
+For devices without a Person assignment, scan rules run in the order
+Permanent, Guest, Personal, then Unclassified. They use today and the previous six local dates on
 the selected network, bounded by the device's first reliable sighting.
 Overnight is 18:00-06:00; weekends also belong to that comparison group.
 For a linked device, the same rules use the combined member responses above and
@@ -107,6 +113,9 @@ Choose **Automatic** and save to remove your override.
 The recommendation, counts, scope and **Refresh usage evidence** remain in
 **Evidence and limitations** for comparison. Read mode hides the picker and
 Save/Cancel controls; failed saves retain the editor and draft.
+Assignment-based Personal is identified separately from the scan recommendation.
+Limited scan evidence does not make an assignment-based category provisional;
+scan loading and errors remain visible in the evidence explanation.
 
 This save is independent of Person and Room, which save when changed.
 A save error retains the category draft.

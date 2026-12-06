@@ -131,4 +131,74 @@ public sealed class UsageCategoryCellTests
         Assert.Contains("4 of 10 weekday daytime scans", description);
         Assert.DoesNotContain("10 of 10 overnight/weekend scans", description);
     }
+
+    [Theory]
+    [InlineData(DeviceUsageCategory.Permanent)]
+    [InlineData(DeviceUsageCategory.Guest)]
+    [InlineData(DeviceUsageCategory.Unclassified)]
+    [InlineData(DeviceUsageCategory.Personal)]
+    public void PersonAssignmentTakesPrecedenceWithoutChangingScanEvidence(DeviceUsageCategory inferred)
+    {
+        var row = Row();
+        var inference = Inference(inferred);
+        row.SetUsageCategory(null, inference, "");
+        row.SetPeopleRoomAssignments(Guid.NewGuid(), "A", "Alice", null, null, null);
+        Assert.Equal(DeviceUsageCategory.Personal, row.EffectiveUsageCategory);
+        Assert.True(row.IsAssignmentBasedUsageCategory);
+        Assert.False(row.HasUsageCategoryIndicator);
+        Assert.Contains("assigned to a person", row.UsageCategoryCellName);
+        Assert.Contains("Personal because", row.UsageCategoryDescription);
+        Assert.Contains($"Automatic recommendation: {inferred}", row.UsageCategoryDescription);
+        Assert.Same(inference, row.UsageInference);
+        Assert.True(new DeviceResultFilter(false, false, "")
+        {
+            UsageCategories = new HashSet<DeviceUsageCategory> { DeviceUsageCategory.Personal }
+        }.Matches(row));
+
+        row.SetPeopleRoomAssignments(null, null, null, Guid.NewGuid(), "R", "Room");
+        Assert.Equal(inferred, row.EffectiveUsageCategory);
+        Assert.False(row.IsAssignmentBasedUsageCategory);
+    }
+
+    [Theory]
+    [InlineData(DeviceUsageCategory.Permanent)]
+    [InlineData(DeviceUsageCategory.Personal)]
+    [InlineData(DeviceUsageCategory.Guest)]
+    [InlineData(DeviceUsageCategory.Unclassified)]
+    public void PersonAssignmentPreservesEveryManualOverride(DeviceUsageCategory manual)
+    {
+        var row = Row();
+        row.SetPeopleRoomAssignments(Guid.NewGuid(), "A", "Alice", null, null, null);
+        row.SetUsageCategory(manual, Inference(DeviceUsageCategory.Permanent), "");
+        Assert.Equal(manual, row.EffectiveUsageCategory);
+        Assert.False(row.IsAssignmentBasedUsageCategory);
+        Assert.Equal("\uE718", row.UsageCategoryIndicatorGlyph);
+        Assert.Equal("Manual override", row.UsageCategorySource);
+        row.SetUsageCategory(null, row.UsageInference, "");
+        Assert.Equal(DeviceUsageCategory.Personal, row.EffectiveUsageCategory);
+        Assert.Null(row.UsageCategoryOverride);
+    }
+
+    [Theory]
+    [InlineData(true, "Loading completed usage evidence...")]
+    [InlineData(false, "Usage evidence could not be loaded: unavailable database.")]
+    public void AssignmentClassifiesWithoutEvidenceButPreservesEvidenceStatus(bool loading, string status)
+    {
+        var row = Row();
+        row.SetUsageCategory(null, null, status, loading);
+        var changes = new List<string?>();
+        row.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+        row.SetPeopleRoomAssignments(Guid.NewGuid(), "A", "Alice", null, null, null);
+        Assert.Equal("Personal", row.UsageCategoryCellText);
+        Assert.False(row.HasUsageCategoryIndicator);
+        Assert.Contains(status, row.UsageCategoryDescription);
+        foreach (var property in new[]
+        {
+            nameof(row.EffectiveUsageCategory), nameof(row.UsageCategoryCellText), nameof(row.UsageCategorySource),
+            nameof(row.UsageCategoryDescription), nameof(row.IsPersonalUsageCategory), nameof(row.HasUsageCategoryIndicator)
+        })
+            Assert.Contains(property, changes);
+        row.SetPeopleRoomAssignments(null, null, null, null, null, null);
+        Assert.Equal(loading ? "Loading" : "Unavailable", row.UsageCategoryCellText);
+    }
 }

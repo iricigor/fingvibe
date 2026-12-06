@@ -439,11 +439,21 @@ accessible help text, or keyboard focus and Enter/Space expose the reason,
 responded/eligible counts, observation period and specific missing evidence.
 It can be hidden, resized, searched and sorted with the existing table controls.
 Its filter matches the effective category, including manual overrides. Loading
-and failed evidence remain explicitly Loading/Unavailable, not a fabricated
+and failed evidence remain explicitly Loading/Unavailable when no assignment
+or manual category is available, not a fabricated
 Unclassified result; a saved override stays visible and is not marked provisional
 merely because its underlying automatic recommendation has limited evidence.
 
-Automatic classification uses only the selected network identity and subnet,
+Effective-category precedence is a saved manual override, then **Personal**
+for a current Person assignment, then scan-based inference. Assignment-based
+Personal is identified as such in Devices and details, and the same precedence
+applies to activity category filters for normal, linked and virtual devices.
+Removing the Person assignment restores scan inference; Room alone does not
+imply Personal. Assignment-based Personal is not provisional because of limited
+scan evidence. Underlying scan recommendations, loading and errors remain
+available in evidence explanations.
+
+Scan-based classification uses only the selected network identity and subnet,
 today and the previous six local dates, clipped to the device's first reliable
 local sighting and the current time. Completed eligible scans and reliable
 explicit legacy observations count; pending/incomplete scans, unknown responses,
@@ -578,9 +588,12 @@ Standard or Compact choices are respected. Standard (relaxed) uses 4-DIP
 top/bottom padding and existing line gaps; Compact uses 1-DIP top/bottom padding
 and 1-DIP line gaps. With visible stacked columns, the minimum heights are
 36 DIP in Compact and 40 DIP in Standard; without them, they are 30 and 34 DIP.
-Stacking is determined by enabled Name/Type, IP/MAC, Vendor/OS, and Person/Room
+Stacking is determined by enabled Name/Type, IP/MAC, and Vendor/OS
 combinations with both members visible. Hidden secondary members do not count;
-the side-by-side Status/Response combination and one-line Usage category do not count either.
+the side-by-side Status/Response and Person/Room combinations and one-line
+Usage category do not count either. Merged Person/Room values share one line,
+Person left and Room right, with missing values omitted and a single dash when
+neither is assigned; their independent sort headers and saved widths are retained.
 The policy applies across the table, not separately to devices with missing
 metadata or assignments. Fonts, icons, and horizontal spacing are unchanged.
 Column titles follow the same setting through tighter vertical

@@ -90,7 +90,7 @@ public sealed partial class MainWindow
             row.UpdateLinkedDevice(linked);
             ApplyPeopleRoomAssignments(row);
         }
-        RefreshVisibleResults();
+        ApplyUsageCategories();
         UpdatePeopleRoomsPages();
     }
 }

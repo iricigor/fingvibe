@@ -88,8 +88,7 @@ public sealed class DeviceColumnLayoutTests
 
             var stacked = (layout.CombineNameType && layout.Type.IsVisible)
                 || (layout.CombineAddresses && layout.Mac.IsVisible)
-                || (layout.CombineVendorOs && layout.Vendor.IsVisible && layout.OperatingSystem.IsVisible)
-                || (layout.CombinePersonRoom && layout.Person.IsVisible && layout.Room.IsVisible);
+                || (layout.CombineVendorOs && layout.Vendor.IsVisible && layout.OperatingSystem.IsVisible);
             Assert.Equal(stacked, layout.HasStackedColumns);
             Assert.Equal(compact ? (stacked ? 36 : 30) : (stacked ? 40 : 34), layout.RowMinimumHeight);
             Assert.Equal(compact ? 1 : 4, layout.RowVerticalPadding);
@@ -114,6 +113,23 @@ public sealed class DeviceColumnLayoutTests
         Assert.Equal(height, layout.RowMinimumHeight);
         layout.UsageCategory.IsVisible = true;
         Assert.Equal(widths, layout.Capture().Columns);
+    }
+
+    [Theory]
+    [InlineData(true, 30)]
+    [InlineData(false, 34)]
+    public void MergedAssignmentsDoNotRequireStackedRowHeight(bool compact, double height)
+    {
+        var layout = new DeviceColumnLayout
+        {
+            CompactRows = compact, CombineNameType = false, CombineAddresses = false,
+            CombinePersonRoom = true
+        };
+        Assert.True(layout.ShowMergedRoom);
+        Assert.False(layout.HasStackedColumns);
+        Assert.Equal(height, layout.RowMinimumHeight);
+        layout.Room.IsVisible = false;
+        Assert.Equal(height, layout.RowMinimumHeight);
     }
 
     [Fact]

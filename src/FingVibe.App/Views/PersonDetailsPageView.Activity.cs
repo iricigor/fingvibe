@@ -157,7 +157,7 @@ public sealed partial class PersonDetailsPageView
         {
             var row = device.ScanResult;
             var inference = row?.UsageIdentity is { } id ? _activityDisplay?.Categories.GetValueOrDefault(id) : null;
-            var category = row?.UsageCategoryOverride ?? inference?.Category;
+            var category = DeviceUsageClassifier.Resolve(row?.UsageCategoryOverride, SelectedPerson?.Id, inference?.Category);
             return device with { UsageCategoryLabel = category is null ? "Usage category unavailable"
                 : $"{category} - {(row?.UsageCategoryOverride is not null ? "Manual" : "Auto")}" };
         }).ToArray();

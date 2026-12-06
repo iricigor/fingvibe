@@ -385,6 +385,13 @@ try {
             $imported.Category.ToString() -ne "Unclassified" -or $imported.Total.Eligible -ne 0) {
             throw "Native fixture must migrate/query/classify as 12/14 Permanent (limited) and imported Unclassified."
         }
+        $identity = [FingVibe.Core.Models.LogicalDeviceId]::Mac("001122334455")
+        $assignment = $saved.GetAssignment("001122334455")
+        $effective = [FingVibe.Core.Models.DeviceUsageClassifier]::Resolve(
+            $saved.GetUsageCategoryOverride($identity), $assignment.PersonId, $normal.Category)
+        if ($effective.ToString() -ne "Permanent" -or $assignment.RoomId.ToString() -ne $room) {
+            throw "The initial native fixture must keep its Room-only assignment and effective Permanent badge before testing Person assignment."
+        }
     }
 }
 finally {

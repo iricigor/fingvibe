@@ -53,10 +53,11 @@ public sealed partial class DeviceDetailsPageView
             Text = $" | {row.UsageCategorySource}", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.Normal
         });
         UsageCategoryEffective.Opacity = row.UsageCategoryText == "Unclassified" ? .65 : 1;
-        UsageCategorySummary.Text = row.UsageInference is { } summary
-            ? UsageCategoryPresentation.Counts(summary.Total) : row.UsageStatus;
-        UsageCategoryEvidence.Text = row.UsageInference is { } inference
-            ? UsageCategoryPresentation.Evidence(inference) : row.UsageStatus;
+        UsageCategorySummary.Text = row.IsAssignmentBasedUsageCategory
+            ? UsageCategoryPresentation.AssignmentReason
+            : row.UsageInference is { } summary ? UsageCategoryPresentation.Counts(summary.Total) : row.UsageStatus;
+        UsageCategoryEvidence.Text = (row.PersonId.HasValue ? $"{UsageCategoryPresentation.AssignmentReason}\n" : string.Empty)
+            + (row.UsageInference is { } inference ? UsageCategoryPresentation.Evidence(inference) : row.UsageStatus);
         UsageCategoryWindow.Text = row.UsageInference is { } window ? UsageCategoryPresentation.Window(window) : string.Empty;
         UsageCategoryLimited.Text = row.UsageInference is { } limited ? UsageCategoryPresentation.Limitations(limited).Trim() : string.Empty;
         RenderUsageEdit();

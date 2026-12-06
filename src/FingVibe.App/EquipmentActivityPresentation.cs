@@ -37,7 +37,10 @@ public static class EquipmentActivityPresentation
                 : id.Kind == "virtual" ? new ScanResultRow(slots[id], data, 0)
                 : data.Devices.TryGetValue(id.Id, out var device) ? ScanResultRow.ForDevice(device, data) : null;
             names[index] = row?.NameText ?? id.Id;
-            var category = (row is null ? null : data.GetUsageCategoryOverride(id)) ?? categories[id].Category;
+            var person = row?.LinkedDevice?.Assignment?.PersonId ?? row?.VirtualDevice?.Assignment?.PersonId
+                ?? (id.Kind == "mac" ? data.GetAssignment(id.Id)?.PersonId : null);
+            var category = DeviceUsageClassifier.Resolve(
+                row is null ? null : data.GetUsageCategoryOverride(id), person, categories[id].Category);
             contributors[index] = new(id, null, row?.Type ?? DeviceType.Unknown, category);
         }
         var grid = NetworkActivityPresentation.Create(evidence, contributors, hours, weekdays, new(), cancellationToken);

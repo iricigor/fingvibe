@@ -283,6 +283,57 @@ public sealed class NetworkActivityTests
         Assert.Equal(1, display.Contributors);
     }
 
+    [Theory]
+    [InlineData("mac")]
+    [InlineData("linked")]
+    [InlineData("virtual")]
+    public void CurrentPersonAssignmentAndManualOverrideApplyToEveryLogicalIdentity(string kind)
+    {
+        var evidence = Evidence([]);
+        var person = new ManagedPerson(Guid.NewGuid(), "Owner", "OW");
+        var assignment = new DeviceAssignment(PersonId: person.Id);
+        var observation = new DeviceObservation("network-a", "192.0.2.0/24", "192.0.2.1", null,
+            "Example", DeviceClassification.Unknown, [], null, TimeSpan.Zero,
+            Now.AddDays(-40), Now, Now, true);
+        var data = DeviceInventoryData.Empty with
+        {
+            Revision = evidence.Revision,
+            Devices = Ids.Take(2).ToDictionary(id => id.Id, id => new InventoryDevice(id.Id, new(), [observation])),
+            PeopleRooms = new PeopleRoomsData([person])
+        };
+        LogicalDeviceId identity;
+        if (kind == "linked")
+        {
+            var linked = new LinkedDevice(Guid.NewGuid(),
+                [new(Ids[0].Id, Now.AddDays(-40)), new(Ids[1].Id, Now.AddDays(-40))],
+                "Shared", new(), new("Shared", new()), assignment);
+            data = data with { LinkedDevices = [linked] };
+            identity = LogicalDeviceId.Linked(linked.Id);
+        }
+        else if (kind == "virtual")
+        {
+            var slot = new PrivateVirtualDevice(Guid.NewGuid(), "network-a", "192.0.2.0/24", "001122", 1,
+                Ids[0].Id, Now, true, [new(Ids[0].Id, observation, false)], Assignment: assignment);
+            data = data with { VirtualDevices = [slot] };
+            identity = LogicalDeviceId.Virtual(slot.Id);
+        }
+        else
+        {
+            data = data with { PeopleRooms = data.PeopleRooms.AssignPerson(Ids[0].Id, person.Id) };
+            identity = Ids[0];
+        }
+        evidence = evidence with { Devices = [new(identity, Now.AddDays(-40), false)] };
+        Assert.Equal(DeviceUsageCategory.Personal, Assert.Single(NetworkActivityPresentation.Contributors(data, evidence)).Category);
+        Assert.Equal(1, NetworkActivityPresentation.Create(evidence, data, 1, false,
+            new(Category: DeviceUsageCategory.Personal)).Contributors);
+        var overridden = data.SetUsageCategoryOverride(identity, DeviceUsageCategory.Guest);
+        Assert.Equal(DeviceUsageCategory.Guest, Assert.Single(NetworkActivityPresentation.Contributors(overridden, evidence)).Category);
+        Assert.Equal(0, NetworkActivityPresentation.Create(evidence, overridden, 1, false,
+            new(Category: DeviceUsageCategory.Personal)).Contributors);
+        var cleared = overridden.SetUsageCategoryOverride(identity, null);
+        Assert.Equal(DeviceUsageCategory.Personal, Assert.Single(NetworkActivityPresentation.Contributors(cleared, evidence)).Category);
+    }
+
     [Fact]
     public void CancellationAndContributorMisalignmentFailExplicitly()
     {
