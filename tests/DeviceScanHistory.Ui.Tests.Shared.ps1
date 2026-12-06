@@ -55,7 +55,16 @@ function Wait-HistoryState([scriptblock] $Predicate, [string] $Description) {
         do {
             if ($script:process) {
                 $script:process.Refresh()
-                if ($script:process.HasExited) { throw "Scan-history app exited while waiting for ${Description}: $($script:process.ExitCode)." }
+                if ($script:process.HasExited) {
+                    $failureLog = Join-Path ([IO.Path]::GetTempPath()) 'fingvibe-ui-review-startup.log'
+                    if (Test-Path -LiteralPath $failureLog) {
+                        Get-Content -LiteralPath $failureLog -Tail 80 | ForEach-Object { Write-Host $_ }
+                        if ($ScreenshotDirectory) {
+                            Copy-Item -LiteralPath $failureLog -Destination (Join-Path $ScreenshotDirectory 'history-app-failure.log')
+                        }
+                    }
+                    throw "Scan-history app exited while waiting for ${Description}: $($script:process.ExitCode)."
+                }
             }
             if (& $Predicate) { return }
             Start-Sleep -Milliseconds 100
