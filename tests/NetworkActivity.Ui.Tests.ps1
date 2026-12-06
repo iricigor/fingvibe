@@ -159,7 +159,7 @@ try {
     Choose-NetworkActivity NetworkActivityType Computer
     Choose-NetworkActivity NetworkActivityCategory Permanent
     Assert-NetworkCell NetworkActivityCell-5-12 "*1 distinct devices*"
-    if ((Find-NetworkActivity NetworkActivityLegend).Current.Name -notlike "*to 1 *") { throw "Filtered scale was not recalculated." }
+    if ((Find-NetworkActivity NetworkActivityLegend).Current.Name -notlike "*1 only*") { throw "Filtered scale was not recalculated." }
     Choose-NetworkActivity NetworkActivityRoom Unassigned
     Assert-NetworkCell NetworkActivityCell-5-12 "*0 distinct devices*"
     if ((Find-NetworkActivity NetworkActivityLegend).Current.Name -notlike "*0 only*") { throw "Zero-only legend is misleading." }
