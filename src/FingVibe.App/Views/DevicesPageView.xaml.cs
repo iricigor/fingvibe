@@ -100,7 +100,16 @@ public sealed partial class DevicesPageView : UserControl
         get => ResultsList.SelectedItem as ScanResultRow;
         set => ResultsList.SelectedItem = value;
     }
-    internal IReadOnlySet<string>? OverviewIdentities { get; set; }
+    private IReadOnlySet<string>? _overviewIdentities;
+    internal IReadOnlySet<string>? OverviewIdentities
+    {
+        get => _overviewIdentities;
+        set
+        {
+            _overviewIdentities = value;
+            OnFiltersChanged();
+        }
+    }
     internal DeviceResultFilter CreateFilter() => new(false, OpenPortsOnly, SearchText)
     {
         OverviewIdentities = OverviewIdentities,
@@ -450,10 +459,10 @@ public sealed partial class DevicesPageView : UserControl
 
     internal void ClearFilters()
     {
-        OverviewIdentities = null;
         _updatingFilters = true;
         try
         {
+            OverviewIdentities = null;
             SearchText = string.Empty;
             _statuses.Clear();
             _types.Clear();

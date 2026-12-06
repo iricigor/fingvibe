@@ -83,6 +83,11 @@ Column widths automatically follow the displayed text and available card width;
 there are no user-controlled resize handles.
 First-seen ages are network-scoped; vendor may be Randomized MAC or Unknown.
 Long cells use an ellipsis; hover over a row to read its full details.
+The preview is limited to the combined height of the network summary and LAN
+statistics cards, including when the cards stack in narrow windows. Only complete
+rows that fit are shown. When more devices remain, **Show more...** at the bottom
+opens the same filtered Devices list as **Review N devices**; it does not expand
+the card. The count always includes all unlabeled responders.
 This is last-scan evidence, not continuous live presence.
 
 **Who is online** uses saved person icons, short-name badges and names. Counts

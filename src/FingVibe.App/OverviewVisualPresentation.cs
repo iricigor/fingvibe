@@ -11,6 +11,13 @@ internal static class OverviewVisualPresentation
         return [deviceWidth, ageWidth, available - ageWidth - deviceWidth];
     }
 
+    internal static int PreviewRowCount(int total, double availableHeight, double rowHeight, double footerHeight)
+    {
+        if (total == 0) return 0;
+        if (total * rowHeight <= availableHeight) return total;
+        return Math.Min(total, (int)Math.Max(0, Math.Floor((availableHeight - footerHeight) / rowHeight)));
+    }
+
     internal static IReadOnlyList<(double X, double Y)> SpeedPoints(IReadOnlyList<double> values, double width, double labelHeight)
     {
         if (values.Count == 0) return [];

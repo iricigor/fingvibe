@@ -1,0 +1,21 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 792,
+  "category": "ui",
+  "changedBehavior": "Overview limits its unlabeled preview to the natural combined LAN-card height in wide and stacked layouts. It shows complete rows only, keeps the total count and top Review action, and offers Show more... for omitted rows using the identical filtered Devices navigation.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-devices-presentation"
+  ],
+  "expectedAssertions": [
+    "An overflowing unlabeled card and its bottom action align with LAN statistics in the wide layout.",
+    "Stacked narrow layouts use the same measured LAN-column height cap and retain an accessible Show more action.",
+    "Complete-row fitting reserves footer space only for omitted rows and handles exact fits, insufficient space and enlarged typography.",
+    "Show more keyboard activation and Review navigation open the identical Overview counted device set.",
+    "The preview retains full counts, existing ordering, row tooltips, table column alignment and empty/unavailable/all-labeled states."
+  ]
+}
