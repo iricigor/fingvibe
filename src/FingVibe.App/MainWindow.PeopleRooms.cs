@@ -285,7 +285,7 @@ public sealed partial class MainWindow
             }
 
             UpdatePeopleRoomFilters();
-            RefreshVisibleResults();
+            ApplyUsageCategories();
             UpdatePeopleRoomsPages();
             if (_selectedDeviceRow is not null)
             {

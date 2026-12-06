@@ -15,6 +15,14 @@ public sealed record DeviceUsageInference(
 
 public static class DeviceUsageClassifier
 {
+    public static DeviceUsageCategory? Resolve(
+        DeviceUsageCategory? manual, Guid? personId, DeviceUsageCategory? inferred) =>
+        manual ?? (personId.HasValue ? DeviceUsageCategory.Personal : inferred);
+
+    public static DeviceUsageCategory Resolve(
+        DeviceUsageCategory? manual, Guid? personId, DeviceUsageCategory inferred) =>
+        Resolve(manual, personId, null) ?? inferred;
+
     public static IReadOnlyDictionary<LogicalDeviceId, DeviceUsageInference> Classify(
         AnalyticsEvidence evidence, CancellationToken cancellationToken = default)
     {

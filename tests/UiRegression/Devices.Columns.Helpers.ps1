@@ -212,6 +212,7 @@ function Test-MergedAssignments {
         @{ Person = $true; Room = $true },
         @{ Person = $false; Room = $false }
     )) {
+        Focus-DeviceWindow
         $row = @(Get-DeviceRows)[0]
         $row.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
         $row.SetFocus()
@@ -226,9 +227,14 @@ function Test-MergedAssignments {
         $person = Get-VisibleDeviceChild $row AutomationId MergedPersonValue
         $room = Get-VisibleDeviceChild $row AutomationId MergedRoomValue
         $empty = Get-VisibleDeviceChild $row AutomationId MergedAssignmentsEmpty
+        $usage = Get-VisibleDeviceChild $row AutomationId DeviceUsageCategoryText
+        $expectedUsage = if ($case.Person) { 'Personal' } else { 'Unclassified' }
+        if (-not $usage -or $usage.Current.Name -ne $expectedUsage) {
+            throw "Changing the Person assignment must immediately refresh the effective usage category to $expectedUsage."
+        }
         if ([bool]$person -ne $case.Person -or [bool]$room -ne $case.Room -or
             [bool]$empty -ne (-not $case.Person -and -not $case.Room)) {
-            throw "Merged assignments must omit missing lines and show one dash only when both are absent."
+            throw "Merged assignments must omit missing values and show one dash only when both are absent."
         }
         $bounds = @()
         foreach ($entry in @(@($person, "Person: UI review person"), @($room, "Room: UI review room"))) {
@@ -236,9 +242,10 @@ function Test-MergedAssignments {
             if ($entry[0].Current.Name -ne $entry[1]) { throw "Assignment must announce its category and full name." }
             $b = $entry[0].Current.BoundingRectangle
             $bounds += $b
-            # The centered line includes a 12-DIP icon and a 4-DIP gap before the value.
-            if ([Math]::Abs($b.Left + $b.Width / 2 - 8 * $scale - $centerX) -gt 2 * $scale) {
-                throw "Each icon/value line must be horizontally centered."
+            # The icon has a fixed 16-DIP footprint and a 4-DIP gap before the value.
+            if (-not ($person -and $room) -and
+                [Math]::Abs($b.Left + $b.Width / 2 - 10 * $scale - $centerX) -gt 2 * $scale) {
+                throw "A single icon/value group must be horizontally centered."
             }
         }
         if ($empty) { $bounds += $empty.Current.BoundingRectangle }
@@ -248,12 +255,18 @@ function Test-MergedAssignments {
         if ([Math]::Abs(($top + $bottom) / 2 - ($rb.Top + $rb.Bottom) / 2) -gt 2 * $scale) {
             throw "Merged assignment contents must be vertically centered."
         }
-        if ($person -and $room -and $person.Current.BoundingRectangle.Bottom -gt $room.Current.BoundingRectangle.Top) {
-            throw "Two assignments must occupy separate stacked lines."
+        if ($person -and $room) {
+            $pb = $person.Current.BoundingRectangle
+            $roomBounds = $room.Current.BoundingRectangle
+            if ([Math]::Abs($pb.Top - $roomBounds.Top) -gt 2 * $scale -or
+                $pb.Right -gt $roomBounds.Left -or $pb.Left -ge $roomBounds.Left) {
+                throw "Two assignments must share one line, with Person left of Room and no overlap."
+            }
         }
         if ($rb.Height / $scale -gt 48) { throw "Merged assignments must not increase the row envelope." }
         foreach ($entry in @(@($person, "Person: UI review person"), @($room, "Room: UI review room"))) {
             if ($entry[0]) {
+                Focus-DeviceWindow
                 Move-ToDeviceElement (Find-DeviceElement DevicesHeading)
                 $null = Assert-CellPreview $entry[0] $entry[1] ""
             }

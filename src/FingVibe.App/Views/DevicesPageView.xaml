@@ -916,7 +916,11 @@
                                             </Grid>
                                         </Button>
                                         <Grid Grid.Column="10" Visibility="{x:Bind Columns.ShowMergedRoom, Mode=OneWay}">
-                                            <StackPanel x:Name="MergedAssignments" Spacing="{x:Bind Columns.AssignmentSpacing, Mode=OneWay}" VerticalAlignment="Center">
+                                            <Grid x:Name="MergedAssignments" ColumnSpacing="{x:Bind Columns.AssignmentSpacing, Mode=OneWay}" VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="{x:Bind local:DeviceColumnLayoutHelpers.ToVisibleStarWidth(HasPersonAssignment), Mode=OneWay}" />
+                                                    <ColumnDefinition Width="{x:Bind local:DeviceColumnLayoutHelpers.ToVisibleStarWidth(HasRoomAssignment), Mode=OneWay}" />
+                                                </Grid.ColumnDefinitions>
                                                 <Grid x:Name="MergedPersonLine" ColumnSpacing="4" HorizontalAlignment="Center" Background="Transparent"
                                                       Visibility="{x:Bind HasPersonAssignment, Mode=OneWay}"
                                                       views:DevicesPageView.PreviewText="{x:Bind PersonAssignmentDescription, Mode=OneWay}"
@@ -925,13 +929,13 @@
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
-                                                    <local:PersonIcon IconId="{x:Bind PersonIconId, Mode=OneWay}" FontSize="16"
+                                                    <local:PersonIcon IconId="{x:Bind PersonIconId, Mode=OneWay}" FontSize="16" Width="16"
                                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                     <TextBlock x:Name="MergedPersonValue" Grid.Column="1" Text="{x:Bind PersonShortName, Mode=OneWay}"
                                                                FontSize="12" TextTrimming="CharacterEllipsis"
                                                                AutomationProperties.Name="{x:Bind PersonAssignmentDescription, Mode=OneWay}" />
                                                 </Grid>
-                                                <Grid x:Name="MergedRoomLine" ColumnSpacing="4" HorizontalAlignment="Center" Background="Transparent"
+                                                <Grid x:Name="MergedRoomLine" Grid.Column="1" ColumnSpacing="4" HorizontalAlignment="Center" Background="Transparent"
                                                       Visibility="{x:Bind HasRoomAssignment, Mode=OneWay}"
                                                       views:DevicesPageView.PreviewText="{x:Bind RoomAssignmentDescription, Mode=OneWay}"
                                                       AutomationProperties.Name="{x:Bind RoomAssignmentDescription, Mode=OneWay}">
@@ -939,13 +943,13 @@
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
-                                                    <local:RoomIcon IconId="{x:Bind RoomIconId, Mode=OneWay}" FontSize="16" VerticalAlignment="Center"
+                                                    <local:RoomIcon IconId="{x:Bind RoomIconId, Mode=OneWay}" FontSize="16" Width="16" VerticalAlignment="Center"
                                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                     <TextBlock x:Name="MergedRoomValue" Grid.Column="1" Text="{x:Bind RoomShortName, Mode=OneWay}"
                                                                FontFamily="Segoe UI Emoji" FontSize="12" TextTrimming="CharacterEllipsis"
                                                                AutomationProperties.Name="{x:Bind RoomAssignmentDescription, Mode=OneWay}" />
                                                 </Grid>
-                                            </StackPanel>
+                                            </Grid>
                                             <TextBlock x:Name="MergedAssignmentsEmpty" Text="-" FontSize="12"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
