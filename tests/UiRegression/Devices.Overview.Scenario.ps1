@@ -5,6 +5,45 @@ if (-not $scanButton.Current.IsEnabled -or $scanButton.Current.Name -ne "Scan LA
 }
 Set-DeviceWidth 1280
 Focus-DeviceWindow
+$null = Wait-UiRegressionState -Description 'Overview evidence for the selected fixture network' -Condition {
+    (Find-DeviceElement UnlabeledCount).Current.Name -eq '80'
+}
+foreach ($width in @(1280, 640, 1280)) {
+    Set-DeviceWidth $width
+    $moreCondition = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'ShowMoreUnlabeledButton')
+    $null = Show-UiRegressionScrollTargets -Description 'Overview full-list action' -GetWindow { $root } `
+        -GetViewport { Find-DeviceElement OverviewPage } -GetTargets {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $moreCondition)
+        }
+    $more = Find-DeviceElement ShowMoreUnlabeledButton
+    $review = Find-DeviceElement ReviewUnlabeledButton
+    if (-not $more.Current.IsKeyboardFocusable -or -not $more.Current.IsEnabled -or
+        $more.Current.Name -ne 'Show more devices without labels' -or
+        (Find-DeviceElement UnlabeledCount).Current.Name -ne '80') {
+        throw 'The overflowing Overview preview must retain its total and accessible full-list action.'
+    }
+    if ($width -eq 1280) {
+        $lanBottom = (Find-DeviceElement OverviewRetainedButton).Current.BoundingRectangle.Bottom
+        if ([Math]::Abs($more.Current.BoundingRectangle.Bottom - $lanBottom) -gt 2 * $scale) {
+            throw 'The overflowing unlabeled card must align its bottom action with LAN statistics.'
+        }
+    }
+}
+$more.SetFocus()
+[DevicesReviewInput]::Tap(0x0D)
+$null = Find-DeviceElement ResultsList
+$moreCount = (Find-DeviceElement ResultCountText).Current.Name
+if ($moreCount -notlike '*Overview counted set*') {
+    throw 'Keyboard activation of Show more must open the Overview counted set.'
+}
+(Find-DeviceElement ClearFiltersLink).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+Select-DevicePage OverviewNavItem
+(Find-DeviceElement ReviewUnlabeledButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+if ((Find-DeviceElement ResultCountText).Current.Name -ne $moreCount) {
+    throw 'Review and Show more must open the same counted Devices set.'
+}
+(Find-DeviceElement ClearFiltersLink).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 Select-DevicePage DevicesNavItem
 $null = Find-DeviceElement ScanButton
 $networkMenu = Find-DeviceElement ScanNetworkMenuButton

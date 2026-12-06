@@ -5,6 +5,25 @@ namespace FingVibe.Core.Tests;
 
 public sealed class OverviewVisualPresentationTests
 {
+    [Theory]
+    [InlineData(0, 100, 20, 32, 0)]
+    [InlineData(4, 100, 20, 32, 4)]
+    [InlineData(5, 100, 20, 32, 5)]
+    [InlineData(6, 100, 20, 32, 3)]
+    [InlineData(10, 92, 20, 32, 3)]
+    [InlineData(10, 91, 20, 32, 2)]
+    [InlineData(10, 40, 20, 32, 0)]
+    [InlineData(10, -10, 20, 32, 0)]
+    [InlineData(10, 100, 40, 40, 1)]
+    public void PreviewFitsCompleteRowsAndReservesFooterOnlyForOverflow(
+        int total, double available, double rowHeight, double footerHeight, int expected)
+    {
+        var count = OverviewVisualPresentation.PreviewRowCount(total, available, rowHeight, footerHeight);
+        Assert.Equal(expected, count);
+        if (count > 0)
+            Assert.True(count * rowHeight + (count < total ? footerHeight : 0) <= available);
+    }
+
     [Fact]
     public void TableColumnsFitMeasuredContentAndRebalanceForLongNamesOrNarrowWindows()
     {
