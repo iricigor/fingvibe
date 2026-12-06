@@ -434,31 +434,28 @@ try {
     $elements["Scan LAN"] = Wait-UiReviewScan
 
     if ($runSmoke -and $Mode -in @("Current", "Full")) {
-        # Summary navigation must replace stale filters and expose hidden restrictions through the funnel.
+        # Count-specific Overview review replaces stale filters and retains the counted logical set.
         $null = Invoke-WebDriverRequest -Method Post `
             -Endpoint "/session/$sessionId/element/$search/value" `
             -Body @{ value = @("fingvibe-no-matching-host") }
         $overview = Find-WebDriverElement -Using xpath -Value "//ListItem[@Name='Overview']"
         Invoke-WebDriverElement -ElementId $overview
-        $portsCard = Assert-VisibleUiReviewElement -Value "See devices with open ports"
-        Invoke-WebDriverElement -ElementId $portsCard
-        $count = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='ActiveFilterCount']"
+        $review = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='ReviewUnlabeledButton']"
+        Invoke-WebDriverElement -ElementId $review
+        $count = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='ResultCountText']"
         $countText = Invoke-WebDriverRequest -Method Get -Endpoint "/session/$sessionId/element/$count/text"
-        if ($countText.value -ne "1") { throw "The open-port summary must expose one active secondary category." }
-        $funnel = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='FilterExpander']"
-        Invoke-WebDriverElement -ElementId $funnel
-        $null = Assert-VisibleUiReviewElement -Value "Ports: With open ports"
+        if ($countText.value -notlike "*Overview counted set*") { throw "Overview review must visibly retain the counted set." }
         $null = Assert-VisibleUiReviewElement -Value "Clear all Devices filters"
         $searchValue = Invoke-WebDriverRequest -Method Get -Endpoint "/session/$sessionId/element/$search/text"
         if ($searchValue.value) { throw "Summary navigation did not clear the stale text filter." }
 
         Invoke-WebDriverElement -ElementId $overview
-        $onlineCard = Assert-VisibleUiReviewElement -Value "See online devices"
+        $onlineCard = Assert-VisibleUiReviewElement -Value "See responding devices"
         $null = Invoke-WebDriverRequest -Method Post `
             -Endpoint "/session/$sessionId/element/$onlineCard/value" `
             -Body @{ value = @([string] [char] 0xE007) }
         $null = Assert-VisibleUiReviewElement -Value "Ports: All"
-        $null = Assert-VisibleUiReviewElement -Value "Online"
+        $null = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='ResultCountText']"
 
     }
     if ($runSmoke) { Write-UiReviewPhase "smoke interactions" }

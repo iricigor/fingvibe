@@ -23,6 +23,24 @@ The pinned engine's `pause()` aborts the active latency or bandwidth fetch throu
 
 ## Live gauge
 
+Overview displays only the latest three persisted completed download results.
+`SpeedTestHistoryStore` bounds both count (three) and input size (64 KiB), validates
+finite measurements and context, and atomically replaces the JSON file after a
+flushed write. A stable exclusive per-path lock serializes read/append/publication
+across app instances, re-reading the current file under that lock; unique staging
+files cannot delete another writer's work. The `.lock` sidecar is retained to
+preserve one lock identity. The shell serializes load/save operations, drains them on normal
+close and reports failures
+without treating unsaved results as durable. Only an accepted successful final
+bridge result emits a completed record; cancellation racing a final callback is
+classified Cancelled by the existing session before persistence. UI-review mode
+does not access the user's speed history unless an isolated
+`FINGVIBE_UI_REVIEW_SPEED_HISTORY` file is supplied.
+
+Failure feedback includes the storage error and recovery instructions. A missing
+Windows internet profile or expected Windows API failure is shown separately
+from test status and saved as uncertain route context, not an identified route.
+
 Separate native download and upload gauges show provisional estimates from the official engine's `onResultsChange` callback and bandwidth getters. Updates arrive after intermediate measurements, not as a continuous stream. Both gauges use a fixed logarithmic scale from 1 Mbps to 10 Gbps (zero and sub-1 Mbps readings sit at the left end; larger readings pin the needle at the right end but retain their exact numeric value). Major marks represent 1 Mbps, 10, 100, 1 Gbps and 10 Gbps, with minor marks at 2 and 5 within each step. The scale never changes during a run. The page shows the provider line with Start/Cancel, a larger Download gauge in a card with its value, rating and run status beside the dial, and a compact Upload gauge with its value below and HTTP latency beneath; Upload stacks below Download on narrow windows. Route, data-use, provisional-estimate and scale notes sit in a collapsed About this test & privacy expander.
 
 Each arc shows a red-yellow-green speed-quality gradient for its direction, and gauge and result values show a Slow / Fair / Good word with the same colors. `SpeedRating` holds the fixed thresholds (download 25/100 Mbps, upload 5/20 Mbps, after the FCC 100/20 benchmark and its earlier 25 Mbps download floor) and rates the displayed two-decimal value; `SpeedGaugeMotion` maps values to the arc. Theme dictionaries supply light/dark colors; high contrast uses system colors without a gradient, and accessible names include the rating. HTTP latency is not rated.

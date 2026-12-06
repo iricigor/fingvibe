@@ -25,6 +25,7 @@ public sealed record DeviceResultFilter(
     public bool AnyAssignedPerson { get; init; }
     public bool AnyAssignedRoom { get; init; }
     public bool AnyClassifiedUsage { get; init; }
+    public IReadOnlySet<string>? OverviewIdentities { get; init; }
 
     public int ActiveSecondaryCategoryCount =>
         (AnyKnownType || Types.Count > 0 ? 1 : 0) + (AnyKnownOperatingSystem || OperatingSystems.Count > 0 ? 1 : 0)
@@ -32,13 +33,14 @@ public sealed record DeviceResultFilter(
         + (AnyAssignedRoom || Rooms.Count > 0 ? 1 : 0) + (OpenPortsOnly ? 1 : 0)
         + (AnyClassifiedUsage || UsageCategories.Count > 0 ? 1 : 0);
 
-    public bool HasRestrictions => AliveOnly || OpenPortsOnly || !string.IsNullOrEmpty(SearchText)
+    public bool HasRestrictions => OverviewIdentities is not null || AliveOnly || OpenPortsOnly || !string.IsNullOrEmpty(SearchText)
         || Status is not null || PersonId is not null || RoomId is not null
         || UnassignedPersonOnly || UnassignedRoomOnly || Statuses.Count > 0
         || ActiveSecondaryCategoryCount > 0;
 
     public bool Matches(ScanResultRow row) =>
-        (!AliveOnly || row.IsOnline)
+        (OverviewIdentities is null || OverviewIdentities.Contains(row.IdentityKey))
+        && (!AliveOnly || row.IsOnline)
         && (!OpenPortsOnly || row.OpenPortItems.Count > 0)
         && (Status is null || row.Status == Status)
         && (PersonId is null || row.PersonId == PersonId)

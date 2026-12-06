@@ -66,6 +66,9 @@
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                AutomationProperties.AutomationId="StatusText"
                                                AutomationProperties.LiveSetting="Polite" />
+                                    <TextBlock x:Name="RouteContextNotice" TextWrapping="Wrap" Visibility="Collapsed"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               AutomationProperties.LiveSetting="Polite" />
                                     <ProgressBar x:Name="TestProgress"
                                                  IsIndeterminate="True"
                                                  Visibility="Collapsed"

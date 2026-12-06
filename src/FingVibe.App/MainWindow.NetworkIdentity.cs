@@ -48,6 +48,7 @@ public sealed partial class MainWindow
             NetworkPage.ShowSummary("No active IPv4 network");
             OverviewPage.ShowNetwork("No active IPv4 network", string.Empty);
             NetworkPage.ShowPublicIdentity(null);
+            OverviewPage.ShowPublicIdentity(null);
             NetworkPage.ShowLocalNetwork(null);
             UpdateNetworkActivity();
             UpdateEquipmentActivity();
@@ -85,7 +86,6 @@ public sealed partial class MainWindow
         ToolsPage.SetNetworkContext(selectedNetwork);
         _ = RefreshNetworkMonitoringContextAsync();
         UpdateRoomMapPage();
-        OverviewPage.ShowSubnet(selectedNetwork);
         NetworkPage.ShowLocalNetwork(selectedNetwork);
         if (NetworkPicker.SelectedItem is not LanNetwork network)
         {
@@ -133,6 +133,7 @@ public sealed partial class MainWindow
         }
 
         NetworkPage.ShowPublicIdentity(identity);
+        OverviewPage.ShowPublicIdentity(identity);
         UpdateIspLogo(identity.IspName);
     }
 
@@ -145,6 +146,7 @@ public sealed partial class MainWindow
 
         _publicIdentity = null;
         NetworkPage.ShowPublicIdentity(null);
+        OverviewPage.ShowPublicIdentity(null);
         UpdateIspLogo(null);
     }
 
@@ -159,8 +161,6 @@ public sealed partial class MainWindow
             network,
             _publicIdentity,
             OnlineDeviceCount));
-        OverviewPage.ShowNetwork(network.InterfaceName, _publicIdentity is { } identity
-            ? $"{network.Cidr} - ISP: {identity.IspName}"
-            : network.Cidr);
+        OverviewPage.ShowNetwork(network.InterfaceName, $"{network.Cidr} · This PC: {network.LocalAddress}");
     }
 }

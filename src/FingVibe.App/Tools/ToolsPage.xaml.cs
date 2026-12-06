@@ -18,6 +18,7 @@ public sealed partial class ToolsPage : UserControl
     private bool _resumeImport;
 
     public event EventHandler<RoomMapOrigin>? RoomMapRequested;
+    internal event EventHandler<CompletedSpeedTest>? CompletedSpeedTest;
     internal event EventHandler<ToolDestination>? DestinationChanged;
     internal event EventHandler<NetworkSection>? NetworkOverviewRequested;
     internal event EventHandler<ServiceStatusOverview>? ServiceStatusOverviewChanged;
@@ -26,6 +27,7 @@ public sealed partial class ToolsPage : UserControl
     public ToolsPage()
     {
         InitializeComponent();
+        SpeedTestView.Completed += (_, result) => CompletedSpeedTest?.Invoke(this, result);
         NetworkHealthView.MonitoringChangeRequested += (_, isOn) => NetworkMonitorChangeRequested?.Invoke(this, isOn);
         // Native tools and shortcuts to other sections each fill their own two-column grid in source order.
         foreach (var grid in new[] { ToolsLandingGrid, ToolsShortcutsGrid })

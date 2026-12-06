@@ -8,12 +8,15 @@
     "speed-test",
     "ui-review-scenarios",
     "ui-regression-helpers",
+    "pr-validation",
+    "native-validation",
     "documentation-tests",
     "native-pr-matrix",
     "native-sidebar-presentation",
     "native-sidebar-scan-flows",
     "native-sidebar-scan-presentation",
     "native-details-summary",
+    "native-devices-presentation",
     "native-tools-sql-speed"
   ],
   "expectedAssertions": [

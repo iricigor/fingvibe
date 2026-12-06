@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
+using FingVibe.Core.Storage;
 
 namespace FingVibe.App;
 
@@ -28,6 +29,7 @@ public sealed partial class SpeedTestPage : UserControl
     private string? _cancellationRunId;
     private bool _enginePageLoaded;
     private string? _gaugePhase;
+    private string _measuredRoute = "Windows-selected internet route; LAN selector does not bind this test.";
 
     public SpeedTestPage()
     {
@@ -37,6 +39,7 @@ public sealed partial class SpeedTestPage : UserControl
     }
 
     public event EventHandler? BackRequested;
+    internal event EventHandler<CompletedSpeedTest>? Completed;
 
     internal NetworkActivityCoordinator? ActivityCoordinator { get; set; }
 
@@ -100,6 +103,9 @@ public sealed partial class SpeedTestPage : UserControl
 
         ResetResults();
         SetRunning(true);
+        _measuredRoute = CaptureInternetRouteContext(out var routeUnavailable);
+        RouteContextNotice.Text = _measuredRoute;
+        RouteContextNotice.Visibility = routeUnavailable ? Visibility.Visible : Visibility.Collapsed;
         StatusText.Text = "Preparing the Cloudflare measurement...";
 
         if (UiReviewFixtures is { } fixtures)
@@ -338,6 +344,8 @@ public sealed partial class SpeedTestPage : UserControl
                 break;
             case "result":
                 ShowResults(message);
+                Completed?.Invoke(this, new(DateTimeOffset.UtcNow, message.DownloadBps!.Value,
+                    Environment.MachineName, _measuredRoute));
                 StatusText.Text = "Test complete.";
                 SetRunning(false);
                 ReleaseActivity();
@@ -351,6 +359,25 @@ public sealed partial class SpeedTestPage : UserControl
             case "cancelled":
                 CompleteCancellation("Test cancelled. No completed results were recorded.");
                 break;
+        }
+    }
+    private static string CaptureInternetRouteContext(out bool unavailable)
+    {
+        try
+        {
+            var profile = Windows.Networking.Connectivity.NetworkInformation.GetInternetConnectionProfile();
+            unavailable = profile is null || string.IsNullOrWhiteSpace(profile.ProfileName);
+            return unavailable ? "Route context unavailable: Windows did not supply an internet-profile name. "
+                + "Windows still chooses the route; the LAN selector does not bind this test."
+                : $"Windows internet profile at start: {profile!.ProfileName}. LAN selector does not bind the test.";
+        }
+        catch (Exception exception) when (exception is COMException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            unavailable = true;
+            var detail = string.IsNullOrWhiteSpace(exception.Message)
+                ? $"{exception.GetType().Name} (0x{exception.HResult:X8})." : exception.Message;
+            return $"Route context could not be captured: {detail} Check Windows network settings before another test. "
+                + "The measurement can continue, but its route profile is unknown; the LAN selector does not bind it.";
         }
     }
 
@@ -589,6 +616,8 @@ public sealed partial class SpeedTestPage : UserControl
 
     private void ResetResults()
     {
+        RouteContextNotice.Text = string.Empty;
+        RouteContextNotice.Visibility = Visibility.Collapsed;
         ResetGauges();
         LatencyResultText.Text = "—";
         AutomationProperties.SetName(LatencyResultText, "HTTP latency: no result");

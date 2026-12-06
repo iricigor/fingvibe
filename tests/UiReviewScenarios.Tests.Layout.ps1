@@ -12,6 +12,48 @@
         SettingsPage = "SettingsPageView"
     }
     $appDirectory = Join-Path $PSScriptRoot "..\src\FingVibe.App"
+    $overview = [xml](Get-Content (Join-Path $appDirectory 'Views\OverviewPageView.xaml') -Raw)
+    $overviewCode = Get-Content (Join-Path $appDirectory 'Views\OverviewPageView.xaml.cs') -Raw
+    $columns = $overview.SelectNodes("//*[@*[local-name()='Name']='OverviewMetricsGrid']/*[local-name()='Grid.ColumnDefinitions']/*")
+    if ($columns.Count -ne 2 -or @($columns | Where-Object { $_.GetAttribute('Width') -ne '*' }).Count) {
+        throw 'Overview must have two equal-width columns.'
+    }
+    foreach ($removed in @('OverviewVersionText', 'AboutVersionText', 'OverviewSetupText', 'OpenPortDevicesCard')) {
+        if ($overview.SelectSingleNode("//*[@*[local-name()='Name']='$removed']")) { throw "Overview must not repeat $removed." }
+    }
+    if ($overview.OuterXml -match 'RequestedTheme=' -or
+        -not $overview.SelectSingleNode("//*[local-name()='Image' and @*[local-name()='Name']='ProviderLogo' and @Grid.Column='1']") -or
+        -not $overview.SelectSingleNode("//*[local-name()='PersonIcon']") -or
+        $overviewCode -notmatch 'Grid.SetColumnSpan\(card, compact \? 2 : 1\)' -or
+        $overviewCode -notmatch '_speedResults.Count - 1' -or
+        $overviewCode -notmatch 'BezierSegment') {
+        throw 'Overview must respect appearance, put the provider logo right, reuse person icons, stack columns and render actual evenly spaced speed points.'
+    }
+    $clipboardCode = [regex]::Match($overviewCode, '(?s)private void CopyPublicIp_Click.*?(?=private void ViewNetworkButton_Click)').Value
+    if ($clipboardCode -notmatch 'Clipboard.Flush\(\)' -or
+        $clipboardCode -notmatch 'AutomationLiveSetting.Polite' -or
+        $clipboardCode -notmatch 'COMException' -or $clipboardCode -match 'LocationText.Text\s*=' -or
+        $overviewCode -notmatch 'label.Measure\(new Size\(labelWidth, double.PositiveInfinity\)\)' -or
+        $overviewCode -notmatch 'SpeedGraph.Height = Math.Max' -or
+        $overviewCode -notmatch 'TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center') {
+        throw 'Overview copy feedback must preserve location and announce success/error separately; enlarged graph labels must wrap and expand the canvas rather than clip.'
+    }
+    $overviewShell = Get-Content (Join-Path $appDirectory 'MainWindow.Overview.cs') -Raw
+    $closingShell = Get-Content (Join-Path $appDirectory 'MainWindow.xaml.cs') -Raw
+    $speedCode = Get-Content (Join-Path $appDirectory 'Tools\SpeedTestPage.xaml.cs') -Raw
+    $routeCapture = [regex]::Match($speedCode, '(?s)private static string CaptureInternetRouteContext.*?(?=private async Task RunUiReviewFixtureAsync)').Value
+    if ($routeCapture -match 'catch \(Exception\)' -or $routeCapture -notmatch 'COMException' -or
+        $routeCapture -notmatch 'Route context could not be captured:' -or
+        $speedCode -notmatch 'RouteContextNotice.Visibility = routeUnavailable \? Visibility.Visible : Visibility.Collapsed') {
+        throw 'Missing or failed Windows route context must remain explicit and visible, with only expected Windows failures caught.'
+    }
+    $bridgeHandling = [regex]::Match($speedCode, '(?s)private void HandleBridgePayload.*?(?=private static string CaptureInternetRouteContext)').Value
+    if ($overviewShell -notmatch '_isScanning \|\| !_overviewRunAllowsPositiveState \|\| _snapshotError is not null' -or
+        $overviewShell -notmatch '_pendingSpeedHistory = SaveSpeedHistoryAsync' -or
+        $closingShell -notmatch '_pendingSpeedHistory.IsCompleted' -or $closingShell -notmatch 'await _pendingSpeedHistory' -or
+        $bridgeHandling -notmatch '(?s)_session.Apply\(message\).*?SpeedTestSessionStatus.Cancelled.*?case "result":.*?Completed\?\.Invoke') {
+        throw 'Overview must suppress positive-zero during scan/error states, save only accepted successful final callbacks and drain pending persistence on normal close.'
+    }
     foreach ($roomView in @("RoomIconPicker", "PersonDevicePreview", "RoomsPageView",
         "PeopleRoomsPageView", "RoomDetailsPageView", "DevicesPageView")) {
         $roomDocument = [xml](Get-Content (Join-Path $appDirectory "Views\$roomView.xaml") -Raw)
@@ -260,7 +302,7 @@
         throw "Background activity must group an accessible monitoring toggle, disclosure and polite status with scheduled scans."
     }
     $closeSource = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
-    if ($closeSource -notmatch '(?s)await ToolsPage\.StopForWindowCloseAsync\(\);\s*await TryInstallScheduledUpdateOnCloseAsync\(\);' -or
+    if ($closeSource -notmatch '(?s)await ToolsPage\.StopForWindowCloseAsync\(\);\s*await _pendingSpeedHistory;\s*await TryInstallScheduledUpdateOnCloseAsync\(\);' -or
         $closeSource -notmatch '(?s)finally\s*\{\s*_updateCloseScheduler\?\.Dispose\(\);\s*StopUpdates\(\);') {
         throw "Postponed update handoff must run after existing activity shutdown and before the final close cleanup."
     }
@@ -482,21 +524,15 @@
     }
     $overviewDocument = [System.Xml.XmlDocument]::new()
     $overviewDocument.Load((Join-Path $appDirectory "Views\OverviewPageView.xaml"))
-    $overviewCards = @($overviewDocument.SelectNodes(
-        "//*[local-name()='Button' and @Style='{StaticResource ScannerSummaryButtonStyle}']"))
-    if ($overviewCards.Count -ne 3) { throw "Overview must preserve its three whole-card navigation actions." }
-    foreach ($card in $overviewCards) {
-        $cardChevrons = @($card.SelectNodes(
-            ".//*[local-name()='FontIcon' and @Style='{StaticResource NavigationChevronIconStyle}']"))
-        $embeddedArrows = @($card.SelectNodes(".//*[local-name()='TextBlock']") |
-            Where-Object { $_.GetAttribute("Text").Contains([char]0x2192) })
-        if ($cardChevrons.Count -ne 1 -or $embeddedArrows.Count -ne 0) {
-            throw "Overview navigation cards must use one separate trailing chevron and no embedded arrow."
+    foreach ($click in @('ViewNetworkButton_Click', 'RetainedDevices_Click', 'ReviewUnlabeled_Click',
+        'SpeedTest_Click', 'Devices_Click', 'People_Click', 'RoomMap_Click')) {
+        $link = $overviewDocument.SelectSingleNode("//*[local-name()='HyperlinkButton' and @Click='$click']")
+        if (-not $link -or $link.GetAttribute('Content').Contains([char]0x2192)) {
+            throw "Overview must retain the $click secondary destination without an embedded arrow."
         }
     }
     # #688: content cards on the main pages start with the shared H4 card heading used by Device Details (#578).
     foreach ($page in @(
-        @{ Path = "Views\OverviewPageView.xaml"; Headings = @("Network", "Network setup") },
         @{ Path = "Views\NetworkPageView.xaml"; Headings = @("Connection details") },
         @{ Path = "Views\NetworkActivityPageView.xaml"; Headings = @("Device activity", "Interval evidence") },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Headings = @("Rooms", "People") },

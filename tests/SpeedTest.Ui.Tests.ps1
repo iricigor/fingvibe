@@ -179,8 +179,8 @@ function Wait-SpeedResults([string] $Theme, [switch] $Wide) {
     Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "speed-test-results-$Theme.png")
 }
 
-$environment = Save-UiRegressionEnvironment @('FINGVIBE_UI_REVIEW', 'FINGVIBE_UI_REVIEW_INVENTORY', 'FINGVIBE_UI_REVIEW_SNAPSHOT', 'FINGVIBE_UI_REVIEW_SPEED_TEST')
-$fixture = Join-Path ([IO.Path]::GetTempPath()) "fingvibe-speed-test-ui-$([Guid]::NewGuid().ToString('N'))"
+$environment = Save-UiRegressionEnvironment @('FINGVIBE_UI_REVIEW', 'FINGVIBE_UI_REVIEW_INVENTORY', 'FINGVIBE_UI_REVIEW_SNAPSHOT', 'FINGVIBE_UI_REVIEW_SPEED_TEST', 'FINGVIBE_UI_REVIEW_SPEED_HISTORY')
+$fixture = Join-Path (Get-Location) "fingvibe-speed-test-ui-$([Guid]::NewGuid().ToString('N'))"
 $contrast = [SidebarReviewKeyboard]::GetHighContrastFlags()
 $script:process = $null
 $script:root = $null
@@ -193,6 +193,7 @@ try {
     $env:FINGVIBE_UI_REVIEW_INVENTORY = Join-Path $fixture 'device-inventory.json'
     $env:FINGVIBE_UI_REVIEW_SNAPSHOT = Join-Path $fixture 'unused-snapshot.json'
     $env:FINGVIBE_UI_REVIEW_SPEED_TEST = 'provisional,failed,results'
+    $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY = Join-Path $fixture 'speed-tests.json'
     [SidebarReviewKeyboard]::SetHighContrastFlags($contrast -band (-bnot [uint32]1))
 
     $phase = Step-UiRegressionPhase $phase 'SpeedTest/provisional-cancel' -Directory $ScreenshotDirectory
@@ -221,10 +222,21 @@ try {
     foreach ($name in @('Download provisional speed: no sample', 'Upload provisional speed: no sample', 'HTTP latency: no result')) {
         if (-not (Find-SpeedElement Name $name)) { throw "A failed run must leave no result: missing '$name'." }
     }
+    if (Test-Path $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY) { throw 'Cancelled, provisional and failed runs must not enter completed history.' }
 
     $phase = Step-UiRegressionPhase $phase 'SpeedTest/results-light' -Directory $ScreenshotDirectory
     Start-SpeedFixtureRun
     Wait-SpeedResults 'light' -Wide
+    $null = Wait-UiRegressionState {
+        if (-not (Test-Path $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY)) { return $false }
+        $history = @(Get-Content $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY -Raw | ConvertFrom-Json)
+        $history.Count -eq 1 -and $history[0].DownloadBps -eq 312400000 -and $history[0].Computer -and $history[0].RouteContext
+    } 'completed speed measurement persisted'
+    Select-SpeedNavigation OverviewNavItem
+    $null = Wait-UiRegressionState {
+        (Find-SpeedElement AutomationId DownloadText).Current.Name -eq '312.4 Mbps'
+    } 'Overview shows actual completed download after navigation'
+    $null = Wait-SpeedElement AutomationId SpeedGraph 'actual completed result graph'
 
     $phase = Step-UiRegressionPhase $phase 'SpeedTest/results-dark-narrow' -Directory $ScreenshotDirectory
     Select-SpeedNavigation DevicesNavItem
@@ -260,9 +272,21 @@ try {
     [SidebarReviewKeyboard]::SetHighContrastFlags($contrast -bor 1)
     $env:FINGVIBE_UI_REVIEW_SPEED_TEST = 'results'
     Start-SpeedApp
+    $null = Wait-UiRegressionState {
+        (Find-SpeedElement AutomationId DownloadText).Current.Name -eq '312.4 Mbps'
+    } 'Overview restores completed measurement after restart'
     Open-SpeedTestPage
     Start-SpeedFixtureRun
     Wait-SpeedResults 'high-contrast'
+    $null = Wait-UiRegressionState {
+        $history = @(Get-Content $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY -Raw | ConvertFrom-Json)
+        $history.Count -eq 3 -and @($history | Where-Object { $_.DownloadBps -ne 312400000 }).Count -eq 0
+    } 'last three completed results retained'
+    Select-SpeedNavigation OverviewNavItem
+    $null = Wait-UiRegressionState {
+        (Find-SpeedElement AutomationId SpeedGraph).Current.Name -eq
+            'Completed download tests, oldest to newest: 312.4 Mbps, 312.4 Mbps, 312.4 Mbps'
+    } 'Overview graph contains exactly three actual completed fixture measurements'
 }
 catch {
     $failure = $_

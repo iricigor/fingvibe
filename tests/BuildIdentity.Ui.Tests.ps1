@@ -202,7 +202,7 @@ try {
         Initialize-UiReviewWindow -WindowHandle $process.MainWindowHandle
         $script:root = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
         if ($root.Current.Name -ne $title) { throw "Incorrect title: $($root.Current.Name)" }
-        $null = Find-Element "v$Version - $label" ([System.Windows.Automation.ControlType]::Text)
+        $null = Find-Element "Download · Last completed speed test" ([System.Windows.Automation.ControlType]::Text)
 
         if ($activation -eq "invoke") { Test-ToolsLanding }
 
@@ -245,8 +245,8 @@ try {
                 throw "The narrow shared header overlaps the navigation toggle."
             }
             Select-Page "Overview"
-            $versionElement = Find-Element "v$Version - $label" ([System.Windows.Automation.ControlType]::Text)
-            if ($versionElement.Current.IsOffscreen) { throw "Version is not visible at 640x480." }
+            $overviewElement = Find-Element "Public IP" ([System.Windows.Automation.ControlType]::Text)
+            if ($overviewElement.Current.IsOffscreen) { throw "Overview identity is not visible at 640x480." }
             Assert-RibbonText
             if ($ScreenshotDirectory -and $activation -eq "invoke") {
                 Save-UiReviewWindowScreenshot -WindowHandle $process.MainWindowHandle `
@@ -309,7 +309,7 @@ try {
                 Start-Sleep -Seconds 2
             }
             $headerBefore = Get-HeaderBounds
-            $pageBefore = (Find-Element "v$Version - $label" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
+            $pageBefore = (Find-Element "Public IP" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
             if ($activation -eq "keyboard") {
                 $ribbon.SetFocus()
                 [System.Windows.Forms.SendKeys]::SendWait(" ")
@@ -336,7 +336,7 @@ try {
                     throw "Acknowledging the ribbon moved or resized header '$id'."
                 }
             }
-            $pageAfter = (Find-Element "v$Version - $label" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
+            $pageAfter = (Find-Element "Public IP" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
             if ($pageBefore -ne $pageAfter) { throw "Acknowledging the ribbon moved or resized the page." }
         } else {
             $condition = [System.Windows.Automation.PropertyCondition]::new(
@@ -347,7 +347,8 @@ try {
             }
         }
 
-        Invoke-Button "About FingVibe"
+        Select-Page "Settings"
+        Invoke-Button "About FingVibe & updates"
         $back = Find-Element "Back to Settings" ([System.Windows.Automation.ControlType]::Button)
         $heading = Find-Element "About FingVibe" ([System.Windows.Automation.ControlType]::Text)
         $backBounds = $back.Current.BoundingRectangle
@@ -376,8 +377,8 @@ try {
         if (-not $row.Current.HasKeyboardFocus) { throw "Back to Settings must restore focus to the About row." }
         Invoke-Button "About FingVibe & updates"
         $null = Find-Element "Back to Settings" ([System.Windows.Automation.ControlType]::Button)
-        Select-Page "Overview"
-        Invoke-Button "About FingVibe"
+        Select-Page "Settings"
+        Invoke-Button "About FingVibe & updates"
         $null = Find-Element "Back to Settings" ([System.Windows.Automation.ControlType]::Button)
         Stop-Process -Id $process.Id
         $process.WaitForExit()

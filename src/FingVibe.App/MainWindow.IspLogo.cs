@@ -36,6 +36,7 @@ public sealed partial class MainWindow
         }
 
         NetworkPage.ShowLogo(null);
+        OverviewPage.ShowLogo(null);
         if (_ispLogoSession.Current is { } request)
         {
             _ = LoadIspLogoAsync(request);
@@ -81,6 +82,7 @@ public sealed partial class MainWindow
             }
 
             NetworkPage.ShowLogo(bitmap);
+            OverviewPage.ShowLogo(bitmap);
         }
         catch (OperationCanceledException)
         {
