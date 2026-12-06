@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 791,
+  "category": "ui",
+  "changedBehavior": "Network Activity heatmap clarifies gaps, scales greens to observed counts, includes partial weekday counts, and adds average row/column, comparison mode and persisted toolbar preferences.",
+  "selectors": [
+    "core-tests",
+    "network-activity",
+    "equipment-activity",
+    "native-network-activity"
+  ],
+  "expectedAssertions": [
+    "Gaps are never shown as zero and colours span the observed minimum to maximum.",
+    "Weekday averages include every available exact or partial count and exclude missing dates.",
+    "The average row sits below the days with an Avg column; comparison deltas skip gaps.",
+    "Period, hours and compare direction persist across sessions."
+  ]
+}

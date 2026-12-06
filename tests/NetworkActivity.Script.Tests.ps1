@@ -41,6 +41,11 @@ if ($children.Count -ne 5 -or
     throw "Network must show identity, then Health, Activity and Service status section cards in sidebar order, then connection details, then subnet and data-source expanders, not the activity grid."
 }
 $activity = [xml](Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.App\Views\NetworkActivityPageView.xaml") -Raw)
+if ($activity.SelectSingleNode("//*[@*[local-name()='Name']='NetworkActivityLayout']").GetAttribute("SizeChanged") -or
+    $activity.SelectSingleNode("//*[@*[local-name()='Name']='NetworkActivityInspector']").GetAttribute("Row", "http://schemas.microsoft.com/winfx/2006/xaml/presentation") -eq "0" -or
+    $view -notmatch 'averageCells: _activityAverageCells') {
+    throw "Heatmap First must keep the full-width grid, lower inspector and available-average row."
+}
 if (-not $activity.SelectSingleNode("//*[@*[local-name()='Name']='NetworkActivityPeriod']") -or
     -not $activity.SelectSingleNode("//*[local-name()='PageBackButton' and @Destination='Network']")) {
     throw "The dedicated Activity page must retain the grid controls and return to Network."
@@ -88,6 +93,27 @@ try {
     }
     $restored = $store.QueryAnalyticsAsync($request, $token).GetAwaiter().GetResult()
     if ($restored.Scans.Count -ne $evidence.Scans.Count) { throw "Restoring malformed Network/equipment evidence changed the fixture." }
+    $range = Join-Path $fixture "range"
+    $null = New-Item -ItemType Directory -Path $range
+    New-NetworkActivityFixture $range -CountRange
+    $rangeStore = [FingVibe.Core.Storage.DeviceInventoryStore]::new((Join-Path $range "inventory.sqlite"))
+    $rangeData = $rangeStore.LoadMetadataAsync($token).GetAwaiter().GetResult()
+    $rangeRequest = [FingVibe.Core.Models.AnalyticsEvidenceRequest]::new(
+        "ui-review-network", "127.0.0.1/32", [DateTimeOffset]::UtcNow, 7, [TimeZoneInfo]::Local, $rangeData.Revision)
+    $rangeEvidence = $rangeStore.QueryAnalyticsAsync($rangeRequest, $token).GetAwaiter().GetResult()
+    $rangeContributors = [FingVibe.Core.Models.ActivityContributor[]]@($rangeEvidence.Devices | ForEach-Object {
+        [FingVibe.Core.Models.ActivityContributor]::new($_.Identity, $null, 0, 0)
+    })
+    $rangeDays = [FingVibe.Core.Models.NetworkActivity]::Count(
+        [FingVibe.Core.Models.DeviceActivity]::Group($rangeEvidence, 1, $token),
+        $rangeContributors, [FingVibe.Core.Models.ActivityCountFilter]::new(), $token)
+    foreach ($count in 24..30) {
+        $cell = @($rangeDays | Where-Object { $_.Date -eq $yesterday -and $_.StartHour -eq $count - 16 })[0]
+        $coverage = if ($count -eq 30) { "Partial" } else { "Exact" }
+        if ($cell.Count -ne $count -or $cell.Coverage.ToString() -ne $coverage) {
+            throw "The rendered green-scale fixture must contain observed $count ($coverage), got $cell."
+        }
+    }
 } finally {
     if (Test-Path -LiteralPath $fixture) { Remove-Item -LiteralPath $fixture -Recurse -Force }
 }

@@ -19,7 +19,7 @@
             <TextBlock Grid.Column="2" Text="Activity" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer Grid.Row="1" AutomationProperties.AutomationId="NetworkActivityPage">
-            <Grid x:Name="NetworkActivityLayout" ColumnSpacing="16" RowSpacing="16" SizeChanged="ActivityLayout_SizeChanged">
+            <Grid x:Name="NetworkActivityLayout" RowSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
@@ -63,12 +63,21 @@
                                       AutomationProperties.AutomationId="NetworkActivityCategory" AutomationProperties.Name="Activity usage category"
                                       SelectionChanged="ActivitySelection_Changed" />
                             <StackPanel Spacing="0" VerticalAlignment="Top">
-                                <TextBlock x:Name="NetworkActivityHoursLabel" Text="Hours per cell: 1" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                <TextBlock x:Name="NetworkActivityHoursLabel" Text="Hours per cell: 1" TextWrapping="Wrap"
+                                           Margin="0,0,0,4" />
                                 <Slider x:Name="NetworkActivityHours" Minimum="1" Maximum="4" Value="1" StepFrequency="1"
-                                        TickFrequency="1" TickPlacement="BottomRight" SnapsTo="Ticks" MinWidth="120"
+                                        TickFrequency="1" TickPlacement="BottomRight" SnapsTo="Ticks" MinWidth="0"
                                         HorizontalAlignment="Stretch" ValueChanged="ActivityHours_Changed"
                                         AutomationProperties.AutomationId="NetworkActivityHours" AutomationProperties.Name="Network activity group hours" />
                             </StackPanel>
+                            <Button x:Name="NetworkActivityCompare" Click="ActivityCompare_Click" VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Stretch" MinWidth="0" HorizontalContentAlignment="Center"
+                                    AutomationProperties.AutomationId="NetworkActivityCompare">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="Compare" VerticalAlignment="Center" />
+                                    <FontIcon x:Name="NetworkActivityCompareIcon" Glyph="&#xE74B;" FontSize="14" />
+                                </StackPanel>
+                            </Button>
                         </Grid>
                         <TextBlock Text="Filters use current room, effective device type and usage category, not historical assignments."
                                    TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -88,8 +97,13 @@
                         </ScrollViewer>
                         <TextBlock x:Name="NetworkActivityLegend" Text="Counts are unavailable until evidence is loaded."
                                    TextWrapping="Wrap" FontSize="12" AutomationProperties.AutomationId="NetworkActivityLegend" />
+                        <TextBlock x:Name="NetworkActivityCompareNote" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   AutomationProperties.AutomationId="NetworkActivityCompareNote" />
+                        <TextBlock Text="Available average: each interval averages all available daily counts, including partial lower bounds. Missing dates are excluded, not zero. Focus or select an average for its sample count and evidence."
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Expander Header="How to read this grid" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                            <TextBlock TextWrapping="Wrap" Text="Daily counts union logical devices across scans; addresses and private-MAC associations do not add extra devices. Weekday values average exact daily counts, including known zero, and exclude unknown or incomplete counts. A small trailing ? beside an average marks excluded unknown or partial dates. N+ means at least N, including 0+, never exact zero. Cell details expose the exact numerator and denominator. Green strength is recalculated for this filtered grid; a quiet grey cell with a muted 0 is known zero, such as night or off hours, and a muted ? on a darker grey cell means the count is unavailable. Today contains only evidence collected so far. Skipped DST hours are not applicable (-); repeated hours share a cell. Use arrow keys and Home/End within the grid; focus or Enter shows details in Interval evidence. Scroll horizontally at narrow widths." />
+                            <TextBlock TextWrapping="Wrap" Text="Daily counts union logical devices across scans; addresses and private-MAC associations do not add extra devices. Weekday values average all available daily counts for that weekday and interval, even when only one date has evidence. Exact and partial counts, including observed zero, participate; missing dates are excluded, not zero. Averages including partial counts remain lower bounds, not exact counts; focus/select a cell to hear or read At least N and why evidence is incomplete. A shown 0 may also be a lower bound; only exact evidence confirms zero. Cell details expose weekday sums, observed-date denominators, partial dates included and missing dates excluded. Green shades span the actual minimum and maximum values in this filtered grid, with one shade when all values are equal. Blank cells mean no scan evidence, not zero; a dot marks an entirely future interval. Today contains only evidence collected so far, including the current partly elapsed interval. Skipped DST hours are not applicable (-); repeated hours share a cell. Use arrow keys and Home/End within the grid; focus or Enter shows details in Interval evidence. Scroll horizontally at narrow widths." />
                         </Expander>
                     </StackPanel>
                 </Border>

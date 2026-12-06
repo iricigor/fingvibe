@@ -24,6 +24,10 @@ public sealed record ActivityCountWeekday(
     IReadOnlyList<int> ExactDailyCounts)
 {
     public decimal? Mean => ExactDates == 0 ? null : (decimal)Numerator / ExactDates;
+    public IReadOnlyList<int> ObservedDailyCounts { get; init; } = [];
+    public long ObservedNumerator => ObservedDailyCounts.Sum(count => (long)count);
+    public decimal? ObservedMean => ObservedDailyCounts.Count == 0 ? null
+        : (decimal)ObservedNumerator / ObservedDailyCounts.Count;
 }
 
 public static class NetworkActivity
@@ -78,7 +82,11 @@ public static class NetworkActivity
                 applicable.Length, exact.Sum(day => (long)day.Count), exact.Length,
                 applicable.Count(day => day.Coverage == AnalyticsCoverage.Partial),
                 applicable.Count(day => day.Coverage == AnalyticsCoverage.Unknown),
-                applicable.Count(day => day.IsPartialDate), Array.AsReadOnly(exact.Select(day => day.Count).ToArray())));
+                applicable.Count(day => day.IsPartialDate), Array.AsReadOnly(exact.Select(day => day.Count).ToArray()))
+            {
+                ObservedDailyCounts = Array.AsReadOnly(applicable.Where(day => day.Coverage != AnalyticsCoverage.Unknown)
+                    .Select(day => day.Count).ToArray())
+            });
         }
         return results.AsReadOnly();
     }

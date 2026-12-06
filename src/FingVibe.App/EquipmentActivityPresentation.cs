@@ -40,7 +40,8 @@ public static class EquipmentActivityPresentation
             var category = (row is null ? null : data.GetUsageCategoryOverride(id)) ?? categories[id].Category;
             contributors[index] = new(id, null, row?.Type ?? DeviceType.Unknown, category);
         }
-        var grid = NetworkActivityPresentation.Create(evidence, contributors, hours, weekdays, new(), cancellationToken);
+        var grid = NetworkActivityPresentation.Create(evidence, contributors, hours, weekdays, new(), cancellationToken,
+            networkStyle: false);
         var roster = string.Join(", ", names);
         var cells = grid.Cells.Select((cell, index) =>
         {
