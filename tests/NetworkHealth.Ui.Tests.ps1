@@ -170,6 +170,23 @@ function Find-ById([string] $Id) {
     throw "Missing element with automation ID: $Id."
 }
 
+function Assert-CompactHealthSummary {
+    $card = Find-ById "NetworkHealthSummary"
+    foreach ($element in $card.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.Condition]::TrueCondition)) {
+        if ($element.Current.AutomationId -in @("NetworkHealthSummaryLastCheck", "NetworkHealthSummaryIncident",
+                "NetworkHealthSummaryIncidentStorage") -or $element.Current.AutomationId -like "NetworkSummaryRawResult*") {
+            throw "Detailed monitoring observations and incident history belong on Network health, not the landing card."
+        }
+    }
+    foreach ($id in @("NetworkHealthSummaryState", "NetworkHealthSummaryDetail", "OpenNetworkHealthButton")) {
+        $element = Find-ById $id
+        if ($element.Current.IsOffscreen -or $element.Current.BoundingRectangle.IsEmpty) {
+            throw "The compact Health card must retain a visible status, summary and navigation link: $id."
+        }
+    }
+}
+
 function Expand-HealthSection([string] $Id) {
     $pattern = (Find-ById $Id).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
     if ($pattern.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded) { $pattern.Expand() }
@@ -299,6 +316,14 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
     $openActivity = (Find-Control "View network activity" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
     if ($open.Current.IsOffscreen -or -not ($openHealth.Left -lt $openActivity.Left -and $openActivity.Left -lt $open.Current.BoundingRectangle.Left)) {
         throw "Network must show Health, Activity and Service status section cards side by side in sidebar order."
+    }
+    $healthCard = (Find-ById "NetworkHealthSummary").Current.BoundingRectangle
+    $connectionCard = Find-ById "NetworkConnectionDetails"
+    $connectionBounds = $connectionCard.Current.BoundingRectangle
+    $scale = [UiReviewNativeWindow]::GetDpiForWindow($process.MainWindowHandle) / 96.0
+    if ($healthCard.IsEmpty -or $connectionBounds.IsEmpty -or $connectionCard.Current.IsOffscreen -or
+        [Math]::Abs(($connectionBounds.Top - $healthCard.Bottom) / $scale - 16) -gt 1) {
+        throw "Connection details must follow the side-by-side section cards with a 16-DIP gap, without spacing from empty stacking rows."
     }
     $null = Find-Control "Not checked yet" ([System.Windows.Automation.ControlType]::Text)
     Invoke-Control "Open service status" ([System.Windows.Automation.ControlType]::Hyperlink)
@@ -741,6 +766,10 @@ try {
     Invoke-Control "Speed test"
     $null = Find-Control "Start Cloudflare speed test" ([System.Windows.Automation.ControlType]::Button)
     Select-Page Network
+    Assert-CompactHealthSummary
+    if ((Find-ById "NetworkHealthSummaryDetail").Current.Name -ne "Turn on monitoring or run diagnostics to check your connection.") {
+        throw "The Network summary must explain that monitoring is off without showing diagnostics."
+    }
     $summaryState = (Find-Control "Monitoring off" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
     $publicLabel = (Find-Control "Public IP address" ([System.Windows.Automation.ControlType]::Text)).Current.BoundingRectangle
     $openHealth = (Find-Control "Open network health" ([System.Windows.Automation.ControlType]::Hyperlink)).Current.BoundingRectangle
@@ -888,15 +917,12 @@ try {
                 $indicator.Current.Name -like "Network monitoring: Healthy. Last raw check: today *"
         }
         Select-Page Network
-        $null = Wait-UiRegressionState -Description "Network summary shows the latest raw observations" -Condition {
-            $result = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "NetworkSummaryRawResult5"))
-            $result -and $result.Current.Name -eq "Google DNS: Error: Timed out after 2 seconds"
+        $null = Wait-UiRegressionState -Description "Network summary briefly explains the learning or healthy verdict" -Condition {
+            (Find-ById "NetworkHealthSummaryDetail").Current.Name -in @(
+                "No problems found while learning your connection's normal behavior.",
+                "No problems found with your connection.")
         }
-        $null = Find-Control "Gateway 192.0.2.1: 5/5 ping responses, 2-4 ms" ([System.Windows.Automation.ControlType]::Text)
-        if ((Find-ById "NetworkHealthSummaryDetail").Current.Name -notlike "No problems found*") {
-            throw "The Network summary must explain the current verdict in text."
-        }
+        Assert-CompactHealthSummary
         if ($ScreenshotDirectory) {
             Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-summary-monitoring.png")
         }
@@ -915,6 +941,8 @@ try {
                 [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "NetworkHealthRawResult2"))
             $result -and $result.Current.Name -eq "Google 8.8.8.8: 4/5 ping responses, 15-17 ms"
         }
+        $null = Find-Control "Gateway 192.0.2.1: 5/5 ping responses, 2-4 ms" ([System.Windows.Automation.ControlType]::Text)
+        $null = Find-Control "Google DNS: Error: Timed out after 2 seconds" ([System.Windows.Automation.ControlType]::Text)
         if ((Find-ById "NetworkHealthState").Current.Name -notin @("Learning - no problems found", "Healthy")) {
             throw "Network health must show the learning or healthy verdict for the healthy fixture."
         }
@@ -958,12 +986,9 @@ try {
         Select-Page Network
         $null = Wait-UiRegressionState -Description "Network summary shows the confirmed problem" -Condition {
             (Find-ById "NetworkHealthSummaryState").Current.Name -eq "Problem confirmed" -and
-                (Find-ById "NetworkHealthSummaryDetail").Current.Name -like "*High latency: Cloudflare 1.1.1.1 215 ms median (limit 150 ms)*"
+                (Find-ById "NetworkHealthSummaryDetail").Current.Name -eq "A connection problem needs attention; open network health for details."
         }
-        # The confirmed problem is recorded once as an ongoing incident, labelled as history rather than current health.
-        $null = Wait-UiRegressionState -Description "Network summary shows the ongoing incident from saved history" -Condition {
-            (Find-ById "NetworkHealthSummaryIncident").Current.Name -like "Incident history: ongoing incident since today *High latency: Cloudflare 1.1.1.1*"
-        }
+        Assert-CompactHealthSummary
         $indicator.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
         $null = Wait-UiRegressionState -Description "Network health explains the confirmed problem and recovery" -Condition {
             (Find-ById "NetworkHealthState").Current.Name -eq "Problem confirmed" -and

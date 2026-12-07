@@ -642,8 +642,11 @@ verifying or tracking a problem, and the assessment rides on `NetworkMonitorSnap
 `NetworkMonitorViewPresentation` projects it for the header dot
 (`MainWindow.NetworkMonitorIndicator.cs`), Network health and the Network summary:
 off/paused precedence, stale after three minutes without a completed check, then
-learning, healthy, verifying, problem or uncertain, plus the last-check time and
-per-target ping/DNS rows. Dot styles in `App.xaml` pair system status brushes with
+learning, healthy, verifying, problem or uncertain. The Network landing Health
+card shows only the status, one short state-specific summary and the link to
+Network health. Last-check times, per-target ping/DNS rows, incident history and
+incident-storage warnings remain on the dedicated Network health page.
+Dot styles in `App.xaml` pair system status brushes with
 distinct shapes; titles and accessible names always state the verdict. UI-review mode reads
 this preference only when `FINGVIBE_UI_REVIEW_NETWORK_MONITOR` names an
 isolated file. `FINGVIBE_UI_REVIEW_NETWORK_MONITOR_TIME_SCALE` shortens waits

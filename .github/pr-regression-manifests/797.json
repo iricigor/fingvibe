@@ -1,0 +1,19 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 797,
+  "category": "ui",
+  "changedBehavior": "The Network landing Health card shows only the current status, one short state-specific summary and its existing navigation link. Detailed monitoring observations, timestamps, incident history and storage warnings remain on the dedicated Health page. Empty stacking rows no longer add spacing below the wide three-card layout; narrow layouts retain their inter-card spacing.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-pr-matrix",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Each resolved monitoring state has a concise landing summary without replacing the detailed Health-page presentation.",
+    "The Health landing card retains its visible status, summary and working link but contains no raw observations, last-check timestamp or incident history.",
+    "The dedicated Health page still displays ping and DNS results, confirmed problems, recovery progress and saved incident history.",
+    "Connection details follows the wide row of cards with a 16-DIP gap; stacked cards retain 12-DIP spacing."
+  ]
+}

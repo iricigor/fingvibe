@@ -24,6 +24,34 @@ dotnet run --project src\FingVibe.App\FingVibe.App.csproj -p:Platform=x64
 Official app downloads are self-contained; these prerequisites are for source
 builds. The optional speed-test host uses WebView2, not a web-based app shell.
 
+### Agent-assisted local testing
+
+In a Copilot client that supports repository skills, invoke `/localtest` to
+rebuild and launch the application from the current local Windows checkout.
+The [localtest skill](https://github.com/iricigor/fingvibe/blob/main/.github/skills/localtest/SKILL.md)
+also summarizes what to test, how to exercise it, and the expected results,
+based on the task and current changes.
+
+The command leaves the app open for manual testing. It does not reset your
+existing FingVibe data, stop other instances, or run automated UI interactions.
+If this checkout's app is already running, close it when prompted so the
+rebuild can replace its files. Remote agents provide local commands instead.
+If the new skill is not listed yet, reopen the repository session so the client
+can discover it.
+
+### Ticket-to-draft-PR workflow
+
+Invoke `/ticket-pr` with the current task and, optionally, a ticket or Epic
+reference. The [ticket-pr skill](https://github.com/iricigor/fingvibe/blob/main/.github/skills/ticket-pr/SKILL.md)
+reuses an existing ticket and PR where possible. Otherwise it creates a ticket
+under a suitable Epic, verifies native parentage and the Epic checklist, and
+opens a draft PR that references the ticket for closure.
+
+The agent then continues implementation in that PR, subject to existing
+approval and ownership gates. It asks when task scope or Epic placement is
+unclear. GitHub requires a branch diff, so an initial in-scope change may precede
+draft creation. This command does not authorize merging or marking the PR ready.
+
 ## Component boundaries
 
 | Component | Responsibility |

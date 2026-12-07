@@ -114,7 +114,7 @@
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        AutomationProperties.AutomationId="NetworkIdentityText" />
             <!-- #780: status first. The three Network sections, in sidebar order, each summarize and open their page. -->
-            <Grid x:Name="NetworkSectionsLayout" ColumnSpacing="12" RowSpacing="12" SizeChanged="NetworkSections_SizeChanged">
+            <Grid x:Name="NetworkSectionsLayout" ColumnSpacing="12" SizeChanged="NetworkSections_SizeChanged">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -156,18 +156,8 @@
                                 <TextBlock x:Name="SummaryStateText" Grid.Column="1" Text="Monitoring off" FontWeight="SemiBold" TextWrapping="Wrap"
                                            AutomationProperties.AutomationId="NetworkHealthSummaryState" />
                             </Grid>
-                            <TextBlock x:Name="SummaryDetailText" AutomationProperties.AutomationId="NetworkHealthSummaryDetail" Text="Background checks are off. Run diagnostics to check now."
+                            <TextBlock x:Name="SummaryDetailText" AutomationProperties.AutomationId="NetworkHealthSummaryDetail" Text="Turn on monitoring or run diagnostics to check your connection."
                                        TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <TextBlock x:Name="SummaryLastCheckText" Visibility="Collapsed" TextWrapping="Wrap"
-                                       AutomationProperties.AutomationId="NetworkHealthSummaryLastCheck" />
-                            <StackPanel x:Name="SummaryRawPanel" Spacing="2" Visibility="Collapsed"
-                                        AutomationProperties.Name="Latest raw monitoring observations">
-                                <StackPanel x:Name="SummaryRawRows" Spacing="2" />
-                            </StackPanel>
-                            <TextBlock x:Name="SummaryIncidentText" TextWrapping="Wrap" Text="Incident history: no confirmed incidents saved."
-                                       AutomationProperties.AutomationId="NetworkHealthSummaryIncident" />
-                            <TextBlock x:Name="SummaryIncidentStorageText" TextWrapping="Wrap" FontWeight="SemiBold" Visibility="Collapsed"
-                                       AutomationProperties.AutomationId="NetworkHealthSummaryIncidentStorage" />
                         </StackPanel>
                         <HyperlinkButton x:Name="OpenNetworkHealthButton" Grid.Row="2"
                                          HorizontalAlignment="Center" Padding="0,4"
@@ -268,7 +258,7 @@
             </Grid>
             <!-- #780: one Connection details card; local values beside internet values, each with a copy action. -->
             <Border x:Name="ConnectionDetailsCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="NetworkConnectionDetails">
+                    AutomationProperties.AutomationId="NetworkConnectionDetails" AutomationProperties.Name="Connection details">
                 <StackPanel Spacing="12">
                     <Border Style="{StaticResource CardHeadingBandStyle}">
                         <Grid Style="{StaticResource CardHeadingRowStyle}">

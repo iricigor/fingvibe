@@ -1,0 +1,20 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 799,
+  "category": "validation",
+  "changedBehavior": "Add localtest and ticket-pr repository skills for local rebuild/launch with manual test guidance and duplicate-aware ticket/Epic/draft-PR setup followed by bounded implementation, with contributor usage documentation.",
+  "selectors": [
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "documentation-publish"
+  ],
+  "expectedAssertions": [
+    "Existing PR planning, regression manifest, native validation and UI review contracts remain unchanged.",
+    "Contributor documentation checks remain valid after adding both skill usage sections.",
+    "Manual review confirms localtest requires a successful rebuild and verified window before reporting readiness, preserves user data and unrelated instances, and provides change-specific steps and expected outcomes.",
+    "Manual review confirms ticket-pr reuses matching tickets and PRs, verifies native Epic membership and its checklist, preserves approval and ownership gates, and continues implementation without merge authority.",
+    "Interactive skill discovery and real local launch remain explicit manual checks rather than claims inferred from static validation."
+  ]
+}

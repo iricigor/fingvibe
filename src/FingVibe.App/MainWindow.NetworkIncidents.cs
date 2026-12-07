@@ -182,16 +182,14 @@ public sealed partial class MainWindow
             culture);
         var evidence = incidents.ToDictionary(item => item.Id, item => NetworkIncidentPresentation.Evidence(item,
             _networkIncidentEvidence.GetValueOrDefault(item.Id), now, TimeZoneInfo.Local, culture));
-        var summary = NetworkIncidentPresentation.Summary(incidents, now, TimeZoneInfo.Local, culture);
         var message = string.Join(" ", new[] { _networkIncidentStorageMessage, _networkIncidentRetentionMessage }
             .Where(part => part is not null));
         var storage = message.Length == 0 ? null : message;
-        var signature = string.Join("\n", new[] { summary, storage ?? "" }
+        var signature = string.Join("\n", new[] { storage ?? "" }
             .Concat(rows.Select(row => row.AccessibleName))
             .Concat(evidence.Values.Select(view => view.Signature)));
         if (signature == _networkIncidentViewSignature) return;
         _networkIncidentViewSignature = signature;
-        NetworkPage.ShowIncidentSummary(summary, storage);
         ToolsPage.ShowIncidentHistory(rows, evidence, storage);
     }
 }
