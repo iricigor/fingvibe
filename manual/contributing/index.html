@@ -1000,6 +1000,30 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Build prerequisites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agent-assisted-local-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      Agent-assisted local testing
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ticket-to-draft-pr-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Ticket-to-draft-PR workflow
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1124,6 +1148,30 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Build prerequisites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agent-assisted-local-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      Agent-assisted local testing
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ticket-to-draft-pr-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      Ticket-to-draft-PR workflow
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1189,6 +1237,28 @@ assemblies; Windows PowerShell remains in use for the existing native UI checks.
 </code></pre></div>
 <p>Official app downloads are self-contained; these prerequisites are for source
 builds. The optional speed-test host uses WebView2, not a web-based app shell.</p>
+<h3 id="agent-assisted-local-testing">Agent-assisted local testing<a class="headerlink" href="#agent-assisted-local-testing" title="Permanent link">&para;</a></h3>
+<p>In a Copilot client that supports repository skills, invoke <code>/localtest</code> to
+rebuild and launch the application from the current local Windows checkout.
+The <a href="https://github.com/iricigor/fingvibe/blob/main/.github/skills/localtest/SKILL.md">localtest skill</a>
+also summarizes what to test, how to exercise it, and the expected results,
+based on the task and current changes.</p>
+<p>The command leaves the app open for manual testing. It does not reset your
+existing FingVibe data, stop other instances, or run automated UI interactions.
+If this checkout's app is already running, close it when prompted so the
+rebuild can replace its files. Remote agents provide local commands instead.
+If the new skill is not listed yet, reopen the repository session so the client
+can discover it.</p>
+<h3 id="ticket-to-draft-pr-workflow">Ticket-to-draft-PR workflow<a class="headerlink" href="#ticket-to-draft-pr-workflow" title="Permanent link">&para;</a></h3>
+<p>Invoke <code>/ticket-pr</code> with the current task and, optionally, a ticket or Epic
+reference. The <a href="https://github.com/iricigor/fingvibe/blob/main/.github/skills/ticket-pr/SKILL.md">ticket-pr skill</a>
+reuses an existing ticket and PR where possible. Otherwise it creates a ticket
+under a suitable Epic, verifies native parentage and the Epic checklist, and
+opens a draft PR that references the ticket for closure.</p>
+<p>The agent then continues implementation in that PR, subject to existing
+approval and ownership gates. It asks when task scope or Epic placement is
+unclear. GitHub requires a branch diff, so an initial in-scope change may precede
+draft creation. This command does not authorize merging or marking the PR ready.</p>
 <h2 id="component-boundaries">Component boundaries<a class="headerlink" href="#component-boundaries" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
