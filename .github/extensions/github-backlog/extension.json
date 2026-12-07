@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "commands": [
+    { "name": "backlog", "description": "Open or focus the FingVibe backlog canvas." }
+  ],
+  "canvases": [
+    {
+      "id": "github-backlog",
+      "displayName": "FingVibe backlog",
+      "description": "Compact read-only backlog grouped by parent issue, with issue numbers, titles, PR state icons, status and label badges.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "actions": [
+        {
+          "name": "refresh",
+          "description": "Reload the Open view from GitHub and return its current rows.",
+          "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+        }
+      ]
+    }
+  ]
+}
