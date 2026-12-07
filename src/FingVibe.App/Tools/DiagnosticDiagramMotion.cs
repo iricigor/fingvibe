@@ -185,26 +185,26 @@ internal sealed class DiagnosticDiagramMotion
 
     private static Span[] CreateRoute(DiagnosticCheckpoint checkpoint)
     {
-        var spans = new List<(double X1, double Y1, double X2, double Y2)> { (165, 198, 355, 198) };
+        var spans = new List<(double X1, double Y1, double X2, double Y2)> { (155, 198, 305, 198) };
         if (checkpoint == DiagnosticCheckpoint.LanPeer)
-            spans.Add((395, 178, 395, 80));
+            spans.Add((345, 178, 345, 80));
         if (checkpoint is DiagnosticCheckpoint.Hop2 or DiagnosticCheckpoint.CloudflarePing or DiagnosticCheckpoint.CloudflareDns
             or DiagnosticCheckpoint.GooglePing or DiagnosticCheckpoint.GoogleDns)
-            spans.Add((435, 198, 625, 198));
+            spans.Add((385, 198, 535, 198));
         if (checkpoint is DiagnosticCheckpoint.CloudflarePing or DiagnosticCheckpoint.CloudflareDns
             or DiagnosticCheckpoint.GooglePing or DiagnosticCheckpoint.GoogleDns)
         {
-            spans.Add((687, 198, 825, 198));
+            spans.Add((597, 198, 657, 198));
             if (checkpoint is DiagnosticCheckpoint.GooglePing or DiagnosticCheckpoint.GoogleDns)
-                spans.Add((865, 198, 985, 198));
+                spans.Add((697, 198, 787, 198));
             else
             {
-                spans.Add((865, 198, 885, 198));
-                spans.Add((885, 198, 885, 138));
-                Curve(885, 138, 885, 130, 893, 130);
-                spans.Add((893, 130, 984, 130));
-                Curve(984, 130, 992, 130, 992, 122);
-                spans.Add((992, 122, 992, 55));
+                spans.Add((697, 198, 717, 198));
+                spans.Add((717, 198, 717, 138));
+                Curve(717, 138, 717, 130, 725, 130);
+                spans.Add((725, 130, 786, 130));
+                Curve(786, 130, 794, 130, 794, 122);
+                spans.Add((794, 122, 794, 55));
             }
         }
         var route = new List<Span>();

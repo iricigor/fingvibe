@@ -1,0 +1,27 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 805,
+  "category": "validation",
+  "changedBehavior": "Network health uses an explicit quiet background-check status, keeps the monitoring switch in its own section, compacts the diagram and matching packet routes, forwards vertical wheel input over the diagram and fixed header, and orders results before monitoring, diagnostic setup and explanatory disclosures.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "pr-validation",
+    "native-validation",
+    "native-pr-matrix",
+    "native-tools-utilities",
+    "documentation-tests",
+    "documentation-publish"
+  ],
+  "expectedAssertions": [
+    "Background checks on, off and paused remain explicit, and the relocated monitoring switch changes the same saved setting.",
+    "The 942-DIP diagram aligns its first visible label with the summary surface, shortens the gap before Internet, and keeps nodes, connectors and packet routes synchronized without scaling.",
+    "Vertical mouse-wheel scrolling works over the diagram and fixed heading at ordinary and narrow widths, while horizontal panning remains independent.",
+    "Last run results, Traceroute and Incident history precede Background monitoring, Diagnostic setup and About these diagnostics.",
+    "Adapter refresh, optional WAN input, manual run and cancellation, monitoring outcomes, navigation and incident evidence remain reachable and functional.",
+    "Narrow layouts retain readable status and horizontally accessible diagram content; semantic summary text remains readable.",
+    "Directly related documentation describes the quiet status, section switch, scrolling and results-first organization.",
+    "Capture and smoke readiness require the Diagnostic setup disclosure without querying an unrealized WAN textbox; native regression still expands and tests WAN settings."
+  ]
+}

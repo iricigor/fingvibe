@@ -3,8 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App">
-    <!-- #755 header-with-actions host: the monitoring chip sits beside the title and wraps beneath it when narrow. -->
-    <Grid Margin="{StaticResource ScannerPageContentMargin}" SizeChanged="PageLayout_SizeChanged">
+    <Grid x:Name="PageLayout" Margin="{StaticResource ScannerPageContentMargin}" Background="Transparent" SizeChanged="PageLayout_SizeChanged">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
@@ -14,7 +13,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Grid Style="{StaticResource PageHeaderRowStyle}" VerticalAlignment="Top">
+        <Grid x:Name="HealthPageHeader" Style="{StaticResource PageHeaderRowStyle}" VerticalAlignment="Top">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -24,36 +23,29 @@
             <local:PageHeaderIcon Grid.Column="1" Icon="troubleshooting" />
             <TextBlock Grid.Column="2" Text="Network health" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <!-- Background monitoring status; Turn on starts monitoring without visiting Settings. -->
-        <Border x:Name="MonitoringStatusChip" Grid.Column="1" Padding="12,4,6,4" CornerRadius="16"
-                HorizontalAlignment="Right" VerticalAlignment="Center" BorderThickness="1"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource ScannerCardBorderBrush}"
-                    AutomationProperties.AutomationId="NetworkHealthCurrent" AutomationProperties.Name="Current network health">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Ellipse x:Name="HealthStateDot" Width="10" Height="10" StrokeThickness="1.5" VerticalAlignment="Center"
+        <Border x:Name="MonitoringStatusChip" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                AutomationProperties.AutomationId="NetworkHealthCurrent" AutomationProperties.Name="Current network health">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="HealthStateDot" Width="8" Height="8" StrokeThickness="1.5" VerticalAlignment="Center"
                              Style="{StaticResource NetworkMonitorDotOffStyle}"
                              IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock x:Name="HealthStateText" Text="Monitoring off" Style="{ThemeResource BodyStrongTextBlockStyle}"
-                               VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                               AutomationProperties.AutomationId="NetworkHealthState" />
-                    <HyperlinkButton x:Name="MonitoringToggleLink" Content="Turn on" Padding="6,2" VerticalAlignment="Center"
-                                     Click="MonitoringToggleLink_Click" AutomationProperties.Name="Turn on network health monitoring"
-                                     ToolTipService.ToolTip="Background monitoring checks your connection every minute while FingVibe is open." />
-                </StackPanel>
+                        <TextBlock x:Name="MonitoringActivityText" Grid.Column="1" Text="Background checks off" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   AutomationProperties.AutomationId="NetworkHealthMonitoringActivity" />
+                        <TextBlock Grid.Column="2" Text="&#x00B7;" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock x:Name="HealthStateText" Grid.Column="3" Text="Monitoring off" FontSize="12" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthState" />
+                </Grid>
             </Border>
         <ScrollViewer x:Name="NetworkHealthScroll" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,16,0,0" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="16">
-            <!-- The path diagram takes the main column with its own Run controls; the Connection panel sits beside it on wide
-                 windows and below it otherwise, so the fixed-size diagram never shrinks. -->
-            <Grid x:Name="HealthMainLayout" RowSpacing="16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition x:Name="HealthSideColumn" Width="0" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+        <StackPanel x:Name="HealthContent" Spacing="24">
             <Border x:Name="NetworkPathCard" Style="{StaticResource ScannerSummaryCardStyle}">
                 <StackPanel Spacing="12">
                     <Border Style="{StaticResource CardHeadingBandStyle}">
@@ -87,8 +79,8 @@
                     <TextBlock Text="Logical checks—not a physical network map." TextWrapping="Wrap"
                                ToolTipService.ToolTip="Motion illustrates diagnostic checks, not actual packets or timing."
                                AutomationProperties.HelpText="Motion illustrates diagnostic checks, not actual packets or timing." />
-                    <ScrollViewer x:Name="DiagramScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                        <Canvas x:Name="DiagramCanvas" Width="1170" Height="270" Margin="8">
+                    <ScrollViewer x:Name="DiagramScroll" HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
+                        <Canvas x:Name="DiagramCanvas" Width="942" Height="270" Margin="0,8" HorizontalAlignment="Left" Background="Transparent">
                             <Canvas.Resources>
                                 <Style TargetType="Path">
                                     <Setter Property="Stroke" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -98,38 +90,38 @@
                                     <Setter Property="IsHitTestVisible" Value="False" />
                                 </Style>
                             </Canvas.Resources>
-                            <Path x:Name="PcRouterConnector" Data="M165,198 H355" />
-                            <Path x:Name="RouterHopConnector" Data="M435,198 H625" />
-                            <Path x:Name="HopInternetConnector" Data="M687,198 H825" />
-                            <Path x:Name="InternetGoogleConnector" Data="M865,198 H985" />
-                            <Path Data="M885,198 V138 Q885,130 893,130 H984 Q992,130 992,122 V55" />
-                            <Path x:Name="RouterPeerConnector" Data="M395,178 V87 M395,73 V68" />
-                            <Path x:Name="DecorativePeerConnector" Data="M395,120 H226 Q218,120 218,112 V56" Opacity="0.5" />
-                            <Path Data="M250,56 V120 M282,56 V120" Opacity="0.5" />
-                            <StackPanel x:Name="LanPeers" Canvas.Left="190" Canvas.Top="12" Width="120" Opacity="0.5"
+                            <Path x:Name="PcRouterConnector" Data="M155,198 H305" />
+                            <Path x:Name="RouterHopConnector" Data="M385,198 H535" />
+                            <Path x:Name="HopInternetConnector" Data="M597,198 H657" />
+                            <Path x:Name="InternetGoogleConnector" Data="M697,198 H787" />
+                            <Path Data="M717,198 V138 Q717,130 725,130 H786 Q794,130 794,122 V55" />
+                            <Path x:Name="RouterPeerConnector" Data="M345,178 V87 M345,73 V68" />
+                            <Path x:Name="DecorativePeerConnector" Data="M345,120 H176 Q168,120 168,112 V56" Opacity="0.5" />
+                            <Path Data="M200,56 V120 M232,56 V120" Opacity="0.5" />
+                            <StackPanel x:Name="LanPeers" Canvas.Left="140" Canvas.Top="12" Width="120" Opacity="0.5"
                                         IsHitTestVisible="False">
                                 <TextBlock Text="LAN peers" FontSize="12" TextAlignment="Center" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16" Margin="0,6">
                                     <FontIcon Glyph="&#xE7F4;" FontSize="16" /><FontIcon Glyph="&#xE8EA;" FontSize="16" /><FontIcon Glyph="&#xE749;" FontSize="16" />
                                 </StackPanel>
                             </StackPanel>
-                            <StackPanel x:Name="SelectedPeerNode" Canvas.Left="315" Canvas.Top="12" Width="160" Spacing="8"
+                            <StackPanel x:Name="SelectedPeerNode" Canvas.Left="265" Canvas.Top="12" Width="160" Spacing="8"
                                         SizeChanged="SelectedPeerNode_SizeChanged">
                                 <TextBlock Text="Selected peer" FontSize="12" TextAlignment="Center"
                                            FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <FontIcon x:Name="SelectedPeerIcon" Glyph="&#xE7F4;" FontSize="32"
                                           IsTextScaleFactorEnabled="False" AutomationProperties.AccessibilityView="Raw" />
                             </StackPanel>
-                            <StackPanel x:Name="PeerCheckpoint" Canvas.Left="388" Canvas.Top="70"
+                            <StackPanel x:Name="PeerCheckpoint" Canvas.Left="338" Canvas.Top="70"
                                         Orientation="Horizontal" />
-                            <StackPanel x:Name="PcNode" Canvas.Left="0" Canvas.Top="150" Width="250" />
-                            <StackPanel x:Name="RouterNode" Canvas.Left="270" Canvas.Top="150" Width="250" />
-                            <StackPanel x:Name="HopNode" Canvas.Left="540" Canvas.Top="150" Width="250" />
-                            <StackPanel Canvas.Left="810" Canvas.Top="178" Width="70" Spacing="8">
+                            <StackPanel x:Name="PcNode" Canvas.Left="0" Canvas.Top="150" Width="230" />
+                            <StackPanel x:Name="RouterNode" Canvas.Left="230" Canvas.Top="150" Width="230" />
+                            <StackPanel x:Name="HopNode" Canvas.Left="460" Canvas.Top="150" Width="230" />
+                            <StackPanel x:Name="InternetNode" Canvas.Left="642" Canvas.Top="178" Width="70" Spacing="8">
                                 <FontIcon Glyph="&#xE774;" FontSize="40" /><TextBlock Text="Internet" TextAlignment="Center" />
                             </StackPanel>
-                            <StackPanel x:Name="CloudflareNode" Canvas.Left="900" Canvas.Top="0" Width="250" />
-                            <StackPanel x:Name="GoogleNode" Canvas.Left="900" Canvas.Top="150" Width="250" />
+                            <StackPanel x:Name="CloudflareNode" Canvas.Left="712" Canvas.Top="0" Width="230" />
+                            <StackPanel x:Name="GoogleNode" Canvas.Left="712" Canvas.Top="150" Width="230" />
                             <Ellipse x:Name="DiagramDot" Width="8" Height="8" Visibility="Collapsed"
                                      IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
                             <Ellipse x:Name="DiagramDot2" Width="8" Height="8" Visibility="Collapsed"
@@ -144,110 +136,14 @@
                                      IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
                         </Canvas>
                     </ScrollViewer>
-                    <StackPanel Spacing="0" AutomationProperties.Name="Network status summary">
-                        <Border x:Name="SummaryBanner" Padding="12" CornerRadius="4,4,0,0">
+                    <Border x:Name="SummaryBanner" Padding="12" CornerRadius="4" AutomationProperties.Name="Network status summary">
+                        <StackPanel Spacing="4">
                             <TextBlock x:Name="SummaryTitle" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                        </Border>
-                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="12" CornerRadius="0,0,4,4">
                             <TextBlock x:Name="SummaryExplanation" TextWrapping="Wrap" />
-                        </Border>
-                    </StackPanel>
-                    <Expander Header="How to interpret the network path" HorizontalAlignment="Stretch">
-                        <TextBlock Text="Loopback and self-ping do not verify the cable or Wi-Fi. Hop 2 is only an observed responder, not necessarily the router's configured upstream gateway. An unanswered intermediate hop is not evidence of failure if later hops respond. Optional WAN probes can fail while internet access works. Public egress IP is not router WAN IP: double NAT, carrier-grade NAT, or VPN/proxy routing can make them differ."
-                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </Expander>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Border>
-                <!-- Background monitoring and the manual-run setup are different jobs, so they get separate cards side by side. -->
-                <Grid x:Name="SetupRow" Grid.Row="1" ColumnSpacing="16" RowSpacing="16" SizeChanged="SetupRow_SizeChanged">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition x:Name="SetupSecondColumn" Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                <Border x:Name="MonitoringCard" Style="{StaticResource ScannerSummaryCardStyle}" VerticalAlignment="Stretch"
-                        AutomationProperties.AutomationId="NetworkHealthMonitoring" AutomationProperties.Name="Background monitoring">
-                    <StackPanel Spacing="10">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE9D9;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Background monitoring" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
-                        <StackPanel x:Name="MonitoringSection" Spacing="8">
-                            <ToggleSwitch x:Name="MonitoringSwitch" OnContent="On - checking every minute" OffContent="Off"
-                                          Toggled="MonitoringSwitch_Toggled"
-                                          AutomationProperties.Name="Monitor network health"
-                                          AutomationProperties.AutomationId="NetworkHealthMonitoringSwitch" />
-                            <StackPanel x:Name="MonitoringExplanation" Spacing="4"
-                                        AutomationProperties.AutomationId="NetworkHealthMonitoringExplanation">
-                                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           Text="While FingVibe is open, it pings your router, 1.1.1.1 and 8.8.8.8 and tests DNS every minute, and learns what is normal for this network." />
-                                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           Text="The same problem in two checks in a row is saved in Incident history with deeper evidence." />
-                                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           Text="Run diagnostics is separate: it tests every hop once, when you ask. This is the same setting as Monitor network health in Settings." />
-                            </StackPanel>
-                            <Border Height="1" Background="{ThemeResource CardHeadingDividerBrush}" Margin="0,2" />
-                            <TextBlock x:Name="HealthStateDetailText" Text="Background health checks are not running, so there is no current health result. This is not a healthy state."
-                                       TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthStateDetail" />
-                            <TextBlock x:Name="LastCheckText" Text="No raw check has completed yet." TextWrapping="Wrap" FontSize="12"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       AutomationProperties.AutomationId="NetworkHealthLastCheck" />
-                            <StackPanel x:Name="RawObservationsPanel" Spacing="4" Visibility="Collapsed"
-                                        AutomationProperties.AutomationId="NetworkHealthRawObservations"
-                                        AutomationProperties.Name="Latest raw monitoring observations">
-                                <TextBlock Text="Latest monitoring check" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <StackPanel x:Name="RawObservationRows" Spacing="2" />
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-                <Border x:Name="ConnectionChecksCard" Grid.Column="1" Style="{StaticResource ScannerSummaryCardStyle}" VerticalAlignment="Stretch"
-                        AutomationProperties.AutomationId="NetworkHealthConnectionChecks" AutomationProperties.Name="Diagnostic setup">
-                    <StackPanel Spacing="12">
-                        <Border Style="{StaticResource CardHeadingBandStyle}">
-                            <Grid Style="{StaticResource CardHeadingRowStyle}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE839;" Style="{StaticResource CardHeadingIconStyle}" />
-                                <TextBlock Grid.Column="1" Text="Diagnostic setup" Style="{StaticResource CardHeadingTextStyle}" />
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="Used by Run diagnostics." TextWrapping="Wrap" FontSize="12"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" MinWidth="160" /><ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ComboBox x:Name="AdapterPicker" Header="LAN adapter context" HorizontalAlignment="Stretch"
-                                      SelectionChanged="AdapterPicker_SelectionChanged" AutomationProperties.Name="Diagnostics LAN adapter" />
-                            <Button x:Name="RefreshButton" Grid.Column="1" Click="RefreshButton_Click" VerticalAlignment="Bottom"
-                                    ToolTipService.ToolTip="Refresh adapters" AutomationProperties.Name="Refresh adapters">
-                                <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                            </Button>
-                        </Grid>
-                        <TextBlock x:Name="ContextText" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBox x:Name="WanInput" Header="Optional router WAN IPv4 address" HorizontalAlignment="Stretch"
-                                 PlaceholderText="Leave blank if unknown" TextChanged="WanInput_TextChanged" AutomationProperties.Name="Router WAN IPv4 address" />
-                        <TextBlock x:Name="SettingsStatus" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   AutomationProperties.LiveSetting="Polite" />
-                        <Expander Header="How to find the router WAN address" HorizontalAlignment="Stretch">
-                            <TextBlock x:Name="WanHelp" TextWrapping="Wrap" />
-                        </Expander>
-                    </StackPanel>
-                </Border>
-                </Grid>
-            </Grid>
             <!-- Result sets start collapsed so the page opens without scrolling; their content stays loaded and keeps updating. -->
             <StackPanel x:Name="HealthDetailsSection" Spacing="8">
                 <Expander x:Name="CheckpointsExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
@@ -269,7 +165,7 @@
                         </Grid>
                     </Expander.Header>
                     <StackPanel x:Name="CheckpointsCard" Spacing="12" Padding="0,4" AutomationProperties.AutomationId="NetworkHealthCheckpoints" AutomationProperties.Name="Last run results">
-                        <TextBlock Text="Every hop from the latest Run diagnostics on this page. Background monitoring results are in Background monitoring above."
+                        <TextBlock Text="Every hop from the latest Run diagnostics on this page. Background monitoring results are in Background monitoring below."
                                    TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <StackPanel x:Name="DiagnosticsPanel" Spacing="6" />
                     </StackPanel>
@@ -353,22 +249,98 @@
                     </StackPanel>
                 </Expander>
             </StackPanel>
-            <StackPanel Spacing="8">
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE946;" FontSize="14" VerticalAlignment="Top" Margin="0,2,0,0"
-                              Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock Grid.Column="1" Text="Windows chooses routes and DNS settings. Selecting an adapter does not bind probes to it; VPNs and multiple adapters can change the path."
-                               TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </Grid>
-                <Expander Header="What these checks send" HorizontalAlignment="Stretch">
-                    <TextBlock Text="On Run diagnostics, ICMP probes go to local checkpoints, one random online LAN peer when available, and both public IPs, a trace goes toward 1.1.1.1, and DNS queries for example.com use Windows DNS and UDP port 53 on Cloudflare and Google. Providers see your public source IP and query. No extra LAN discovery scan, router credentials or new public-IP lookup are requested."
-                               TextWrapping="Wrap" FontSize="12" />
-                </Expander>
-            </StackPanel>
+            <Border x:Name="MonitoringCard" Style="{StaticResource ScannerSummaryCardStyle}"
+                    AutomationProperties.AutomationId="NetworkHealthMonitoring" AutomationProperties.Name="Background monitoring">
+                <StackPanel Spacing="12">
+                    <Border Style="{StaticResource CardHeadingBandStyle}">
+                        <Grid Style="{StaticResource CardHeadingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE9D9;" Style="{StaticResource CardHeadingIconStyle}" />
+                            <TextBlock Grid.Column="1" Text="Background monitoring" Style="{StaticResource CardHeadingTextStyle}" />
+                            <ToggleSwitch x:Name="MonitoringSwitch" Grid.Column="2" OnContent="On" OffContent="Off"
+                                          MinWidth="0" Toggled="MonitoringSwitch_Toggled"
+                                          AutomationProperties.Name="Monitor network health"
+                                          AutomationProperties.AutomationId="NetworkHealthMonitoringSwitch" />
+                        </Grid>
+                    </Border>
+                    <StackPanel x:Name="MonitoringSection" Spacing="6">
+                        <TextBlock x:Name="HealthStateDetailText" Text="Background health checks are not running, so there is no current health result. This is not a healthy state."
+                                   MaxWidth="760" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="NetworkHealthStateDetail" />
+                        <TextBlock x:Name="LastCheckText" Text="No raw check has completed yet." TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   AutomationProperties.AutomationId="NetworkHealthLastCheck" />
+                    </StackPanel>
+                    <StackPanel x:Name="RawObservationsPanel" Visibility="Collapsed"
+                                AutomationProperties.AutomationId="NetworkHealthRawObservations"
+                                AutomationProperties.Name="Latest raw monitoring observations">
+                        <Expander Header="Latest monitoring check" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  AutomationProperties.AutomationId="NetworkHealthMonitoringResults">
+                            <StackPanel x:Name="RawObservationRows" Spacing="4" />
+                        </Expander>
+                    </StackPanel>
+                    <Expander Header="About background checks" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel x:Name="MonitoringExplanation" Spacing="8" MaxWidth="760" HorizontalAlignment="Left"
+                                    AutomationProperties.AutomationId="NetworkHealthMonitoringExplanation">
+                            <TextBlock TextWrapping="Wrap" Text="While FingVibe is open, it pings your router, 1.1.1.1 and 8.8.8.8 and tests DNS every minute, and learns what is normal for this network." />
+                            <TextBlock TextWrapping="Wrap" Text="The same problem in two checks in a row is saved in Incident history with deeper evidence." />
+                            <TextBlock TextWrapping="Wrap" Text="Run diagnostics is separate: it tests every hop once, when you ask. This is the same setting as Monitor network health in Settings." />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </Border>
+            <Expander x:Name="ConnectionChecksCard" Header="Diagnostic setup" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      AutomationProperties.AutomationId="NetworkHealthConnectionChecks" AutomationProperties.Name="Diagnostic setup">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Used by Run diagnostics." TextWrapping="Wrap"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="160" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="AdapterPicker" Header="LAN adapter context" HorizontalAlignment="Stretch"
+                                  SelectionChanged="AdapterPicker_SelectionChanged" AutomationProperties.Name="Diagnostics LAN adapter" />
+                        <Button x:Name="RefreshButton" Grid.Column="1" Click="RefreshButton_Click" VerticalAlignment="Bottom"
+                                ToolTipService.ToolTip="Refresh adapters" AutomationProperties.Name="Refresh adapters">
+                            <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="ContextText" MaxWidth="760" HorizontalAlignment="Left" TextWrapping="Wrap" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="Windows chooses routes and DNS settings. Selecting an adapter does not bind probes to it; VPNs and multiple adapters can change the path."
+                               MaxWidth="760" HorizontalAlignment="Left" TextWrapping="Wrap" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBox x:Name="WanInput" Header="Optional router WAN IPv4 address" HorizontalAlignment="Stretch"
+                             PlaceholderText="Leave blank if unknown" TextChanged="WanInput_TextChanged" AutomationProperties.Name="Router WAN IPv4 address" />
+                    <TextBlock x:Name="SettingsStatus" MaxWidth="760" HorizontalAlignment="Left" TextWrapping="Wrap" FontSize="12"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+                    <Expander Header="How to find the router WAN address" HorizontalAlignment="Stretch">
+                        <TextBlock x:Name="WanHelp" MaxWidth="760" HorizontalAlignment="Left" TextWrapping="Wrap" />
+                    </Expander>
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="HealthHelpSection" Header="About these diagnostics" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="16" MaxWidth="760" HorizontalAlignment="Left">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="How to interpret the network path" FontWeight="SemiBold" />
+                        <TextBlock Text="Loopback and self-ping do not verify the cable or Wi-Fi. Hop 2 is only an observed responder, not necessarily the router's configured upstream gateway."
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="An unanswered intermediate hop is not evidence of failure if later hops respond. Optional WAN probes can fail while internet access works."
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Public egress IP is not router WAN IP: double NAT, carrier-grade NAT, or VPN/proxy routing can make them differ."
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="What these checks send" FontWeight="SemiBold" />
+                        <TextBlock Text="On Run diagnostics, ICMP probes go to local checkpoints, one random online LAN peer when available, and both public IPs, a trace goes toward 1.1.1.1, and DNS queries for example.com use Windows DNS and UDP port 53 on Cloudflare and Google. Providers see your public source IP and query. No extra LAN discovery scan, router credentials or new public-IP lookup are requested."
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </StackPanel>
+            </Expander>
         </StackPanel>
         </ScrollViewer>
     </Grid>
