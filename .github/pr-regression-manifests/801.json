@@ -1,0 +1,16 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 801,
+  "category": "validation",
+  "changedBehavior": "Add the read-only Copilot desktop backlog canvas and slash command, including grouped navigation, refresh, scoped filtering, accurate Epic progress and compact badge presentation.",
+  "selectors": [
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios"
+  ],
+  "expectedAssertions": [
+    "Existing PR validation planning and regression-manifest safeguards remain intact.",
+    "Existing native validation gates and authoritative check contracts remain unchanged.",
+    "Existing UI review scenario selection and navigation contracts remain unchanged."
+  ]
+}

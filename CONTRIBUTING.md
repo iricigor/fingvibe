@@ -3,6 +3,61 @@
 For local builds, core/native regression checks, build identity, and CI review
 gates, see the [FingVibe reference](docs/reference.md#test).
 
+## Copilot desktop backlog canvas
+
+The repository extension in `.github/extensions/github-backlog` provides a
+read-only version of the [FingVibe backlog Open view](https://github.com/users/iricigor/projects/5/views/2).
+Enable repository extensions, then use `/backlog` to open or focus the same
+backlog panel, or ask Copilot to "open the FingVibe backlog canvas".
+It uses the local GitHub CLI account (`gh`) with access to the private
+project and the `read:project` scope; it does not use browser sign-in or store
+tokens in the repository.
+
+The compact list groups items into collapsible parent-issue sections, preserves
+project order within each group, and shows only issue number, title,
+linked PRs with state icons (open, draft, closed or merged), status and label
+badges. The title can use the full row width; linked PRs and badges wrap as a
+group rather than leaving individual badges stranded below it. Use the Refresh
+button at the right of any group header (or ask Copilot) to fetch all project
+items without changing the expanded groups. Buttons show loading and prevent
+duplicate refreshes; failures retain the previous list and show an error.
+Click status or label badges to filter only their group. Further badge clicks
+add AND conditions; the funnel clears that group's badges and search together.
+Hover or keyboard-focus a group header to reveal its search field (always
+available on touch screens). Search matches ticket titles or descriptions,
+case-insensitively, combines with badge filters and stays visible while populated.
+Filters survive data refreshes; legend frequencies use the unfiltered backlog.
+GitHub remains the source of truth; the canvas does not edit issues.
+The Project's Status field drives the symbols before ticket numbers: ▶️ for
+In progress or In review, ✅ for Done, and nothing for Todo, Backlog or Not started.
+The 14px icons overlap the hierarchy connector by 4px without shifting ticket numbers.
+Todo and In progress status badges are omitted from both rows and the legend; other status and
+label badges remain available for filtering.
+Each Epic header shows `Σ total · ✅ done · ▶️ active` for all direct native
+sub-issues, including closed tasks and tasks outside the Project. Done includes
+closed issues or Done status; active combines In progress and In review.
+Statuses use the Project field for listed items and native issue status otherwise.
+Counts are paginated, refresh with the backlog, and do not change with local filters.
+Below each summary, a matching-width line shows the proportions done (green),
+in progress/review (blue), and other open tasks (gray).
+Status and label badges present on at least 50% of visible non-Epic issues are
+shown as dots, with their names in the footer legend and accessible hover/focus
+labels. The most frequent remaining label below 50% is also abbreviated, using a
+larger dot in rows and the legend; ties use first appearance in project order.
+Dot-only badges follow text badges at the far right, in a consistent order.
+Other less-common badges retain their text. Epic headers are highlighted,
+with indented tickets and a connecting hierarchy line.
+Parentless items labeled `type:epic` are hidden; other parentless items appear
+under "No parent issue" at the top of the list. That group is omitted when empty.
+It reads every project-item page, omits archived and non-open items, reports
+inaccessible items and truncated nested lists, and shows refresh errors rather
+than treating them as an empty backlog. Draft issues have no open state and are
+not shown. Changes to the saved filter, layout, grouping or sort require updating
+the extension. The compact layout intentionally does not mirror extra columns.
+
+Run its focused checks with
+`node --test .github\extensions\github-backlog\github.test.mjs`.
+
 ## Parallel feature work
 
 Keep changes within the owning module whenever possible. Coordinate changes to shared models and contracts before editing them, and keep pull requests focused on one feature or structural refactor.
