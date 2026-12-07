@@ -32,15 +32,15 @@ public sealed class DiagnosticDiagramMotionTests
         });
         Assert.Equal(new[]
         {
-            "M165,198 H355", "M435,198 H625", "M687,198 H825", "M865,198 H985",
-            "M885,198 V138 Q885,130 893,130 H984 Q992,130 992,122 V55"
+            "M155,198 H305", "M385,198 H535", "M597,198 H657", "M697,198 H787",
+            "M717,198 V138 Q717,130 725,130 H786 Q794,130 794,122 V55"
         }, canvas.Elements().Where(element => element.Name.LocalName == "Path")
             .Take(5).Select(element => (string?)element.Attribute("Data")));
         var peers = canvas.Elements().Single(element => (string?)element.Attribute(xaml + "Name") == "LanPeers");
         Assert.Equal("120", (string?)peers.Attribute("Width"));
         Assert.Equal("0.5", (string?)peers.Attribute("Opacity"));
         var selectedPeer = canvas.Elements().Single(element => (string?)element.Attribute(xaml + "Name") == "SelectedPeerNode");
-        Assert.Equal(395, (double)selectedPeer.Attribute("Canvas.Left")! + (double)selectedPeer.Attribute("Width")! / 2);
+        Assert.Equal(345, (double)selectedPeer.Attribute("Canvas.Left")! + (double)selectedPeer.Attribute("Width")! / 2);
         Assert.True((double)peers.Attribute("Canvas.Left")! + (double)peers.Attribute("Width")!
             < (double)selectedPeer.Attribute("Canvas.Left")!);
         Assert.Contains(canvas.Elements(), element => (string?)element.Attribute(xaml + "Name") == "RouterPeerConnector");
@@ -54,16 +54,43 @@ public sealed class DiagnosticDiagramMotionTests
     }
 
     [Fact]
+    public void CompactDiagramUsesItsFullWidthWithoutOverlappingNodes()
+    {
+        var document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "NetworkHealthPage.xaml"));
+        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var canvas = document.Descendants().Single(element => (string?)element.Attribute(xaml + "Name") == "DiagramCanvas");
+        var nodes = new[] { "PcNode", "RouterNode", "HopNode", "GoogleNode" }
+            .Select(name => canvas.Elements().Single(element => (string?)element.Attribute(xaml + "Name") == name)).ToArray();
+        var left = nodes.Select(node => (double)node.Attribute("Canvas.Left")!).ToArray();
+        var right = nodes.Select(node => (double)node.Attribute("Canvas.Left")! + (double)node.Attribute("Width")!).ToArray();
+        Assert.Equal("0,8", (string?)canvas.Attribute("Margin"));
+        Assert.Equal("Left", (string?)canvas.Attribute("HorizontalAlignment"));
+        Assert.Equal(0, left[0]);
+        Assert.Equal(right[^1], (double)canvas.Attribute("Width")!);
+        Assert.InRange((double)canvas.Attribute("Width")!, 900, 950);
+        for (var index = 1; index < nodes.Length; index++)
+            Assert.True(right[index - 1] <= left[index], "Adjacent node labels need non-overlapping layout bounds.");
+        // The two original 270-DIP steps are about 15% tighter without scaling the diagram.
+        Assert.InRange(left[1] - left[0], 225, 235);
+        Assert.InRange(left[2] - left[1], 225, 235);
+        var internet = canvas.Elements().Single(element => (string?)element.Attribute(xaml + "Name") == "InternetNode");
+        var hopCenter = left[2] + (double)nodes[2].Attribute("Width")! / 2;
+        var internetCenter = (double)internet.Attribute("Canvas.Left")! + (double)internet.Attribute("Width")! / 2;
+        Assert.InRange(internetCenter - hopCenter, 100, 110);
+        Assert.Null(canvas.Element(canvas.Name.Namespace + "Canvas.RenderTransform"));
+    }
+
+    [Fact]
     public void PeerRouteGoesUpTheRouterBranchNotToDecorativePeers()
     {
         var end = DiagnosticDiagramMotion.Position(DiagnosticCheckpoint.LanPeer, 1);
-        Assert.Equal(395, end.X, 6);
+        Assert.Equal(345, end.X, 6);
         Assert.Equal(80, end.Y, 6);
         var points = Enumerable.Range(0, 1001)
             .Select(index => DiagnosticDiagramMotion.Position(DiagnosticCheckpoint.LanPeer, index / 1000d)).ToArray();
         Assert.All(points.Where(point => point.Visible && point.Y < 178),
-            point => Assert.Equal(395, point.X, 6));
-        Assert.All(points, point => Assert.InRange(point.X, 165, 395));
+            point => Assert.Equal(345, point.X, 6));
+        Assert.All(points, point => Assert.InRange(point.X, 155, 345));
     }
 
     [Fact]
@@ -145,7 +172,7 @@ public sealed class DiagnosticDiagramMotionTests
         motion.Advance(DiagnosticDiagramMotion.PulseSeconds / 2 + 0.1);
         Assert.True(dot.Returning);
         Assert.False(dot.ShowPulse);
-        Assert.Equal(985 - DiagnosticDiagramMotion.Speed * 0.1,
+        Assert.Equal(787 - DiagnosticDiagramMotion.Speed * 0.1,
             DiagnosticDiagramMotion.Position(DiagnosticCheckpoint.GooglePing, dot.Progress).X, 6);
     }
 
@@ -247,21 +274,21 @@ public sealed class DiagnosticDiagramMotionTests
     }
 
     [Theory]
-    [InlineData(DiagnosticCheckpoint.Gateway, 355, 198)]
-    [InlineData(DiagnosticCheckpoint.RouterWan, 355, 198)]
-    [InlineData(DiagnosticCheckpoint.Hop2, 625, 198)]
-    [InlineData(DiagnosticCheckpoint.GooglePing, 985, 198)]
-    [InlineData(DiagnosticCheckpoint.GoogleDns, 985, 198)]
-    [InlineData(DiagnosticCheckpoint.CloudflarePing, 992, 55)]
-    [InlineData(DiagnosticCheckpoint.CloudflareDns, 992, 55)]
+    [InlineData(DiagnosticCheckpoint.Gateway, 305, 198)]
+    [InlineData(DiagnosticCheckpoint.RouterWan, 305, 198)]
+    [InlineData(DiagnosticCheckpoint.Hop2, 535, 198)]
+    [InlineData(DiagnosticCheckpoint.GooglePing, 787, 198)]
+    [InlineData(DiagnosticCheckpoint.GoogleDns, 787, 198)]
+    [InlineData(DiagnosticCheckpoint.CloudflarePing, 794, 55)]
+    [InlineData(DiagnosticCheckpoint.CloudflareDns, 794, 55)]
     public void RoutesFollowConnectorsAndHideIconCrossings(DiagnosticCheckpoint checkpoint, double x, double y)
     {
         var start = DiagnosticDiagramMotion.Position(checkpoint, 0);
-        Assert.Equal((165d, 198d), (start.X, start.Y));
+        Assert.Equal((155d, 198d), (start.X, start.Y));
         var end = DiagnosticDiagramMotion.Position(checkpoint, 1);
         Assert.Equal(x, end.X, 6);
         Assert.Equal(y, end.Y, 6);
-        var previousX = 165d;
+        var previousX = 155d;
         var previousY = 198d;
         var stepDistance = DiagnosticDiagramMotion.TravelTime(checkpoint) * DiagnosticDiagramMotion.Speed / 1000;
         for (var index = 0; index <= 1000; index++)
@@ -273,9 +300,9 @@ public sealed class DiagnosticDiagramMotionTests
                 + Math.Pow(point.Y - previousY, 2)), 0, stepDistance + 0.000001);
             if (point.Visible)
             {
-                Assert.False(point.X > 355 && point.X < 435);
-                Assert.False(point.X > 625 && point.X < 687);
-                Assert.False(point.X > 825 && point.X < 865);
+                Assert.False(point.X > 305 && point.X < 385);
+                Assert.False(point.X > 535 && point.X < 597);
+                Assert.False(point.X > 657 && point.X < 697);
             }
             previousX = point.X;
             previousY = point.Y;
@@ -293,7 +320,7 @@ public sealed class DiagnosticDiagramMotionTests
         var dot = motion.Dots[0];
         motion.Advance(0.25);
         var first = DiagnosticDiagramMotion.Position(checkpoint, dot.Progress);
-        Assert.Equal(165 + DiagnosticDiagramMotion.Speed * 0.25, first.X, 6);
+        Assert.Equal(155 + DiagnosticDiagramMotion.Speed * 0.25, first.X, 6);
         motion.Advance(0.03);
         var next = DiagnosticDiagramMotion.Position(checkpoint, dot.Progress);
         Assert.Equal(DiagnosticDiagramMotion.Speed * 0.03, next.X - first.X, 6);
@@ -302,16 +329,16 @@ public sealed class DiagnosticDiagramMotionTests
     [Fact]
     public void FartherTargetsTakeLongerAndIconGapsDoNotTeleport()
     {
-        Assert.Equal(190 / DiagnosticDiagramMotion.Speed,
+        Assert.Equal(150 / DiagnosticDiagramMotion.Speed,
             DiagnosticDiagramMotion.TravelTime(DiagnosticCheckpoint.Gateway), 6);
-        Assert.Equal(460 / DiagnosticDiagramMotion.Speed,
+        Assert.Equal(380 / DiagnosticDiagramMotion.Speed,
             DiagnosticDiagramMotion.TravelTime(DiagnosticCheckpoint.Hop2), 6);
-        Assert.Equal(820 / DiagnosticDiagramMotion.Speed,
+        Assert.Equal(632 / DiagnosticDiagramMotion.Speed,
             DiagnosticDiagramMotion.TravelTime(DiagnosticCheckpoint.GooglePing), 6);
         Assert.True(DiagnosticDiagramMotion.TravelTime(DiagnosticCheckpoint.CloudflarePing)
             > DiagnosticDiagramMotion.TravelTime(DiagnosticCheckpoint.GooglePing));
-        var inRouter = DiagnosticDiagramMotion.Position(DiagnosticCheckpoint.GooglePing, (395d - 165) / 820);
-        Assert.Equal(395, inRouter.X, 6);
+        var inRouter = DiagnosticDiagramMotion.Position(DiagnosticCheckpoint.GooglePing, (345d - 155) / 632);
+        Assert.Equal(345, inRouter.X, 6);
         Assert.False(inRouter.Visible);
     }
 

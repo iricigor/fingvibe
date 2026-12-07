@@ -8,6 +8,7 @@ using FingVibe.Core.Storage;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Networking.Connectivity;
 using Windows.UI;
@@ -45,6 +46,8 @@ public sealed partial class NetworkHealthPage : UserControl
     public NetworkHealthPage()
     {
         InitializeComponent();
+        DiagramScroll.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(PageLayout_PointerWheelChanged), true);
+        PageLayout.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(PageLayout_PointerWheelChanged), true);
         // Collapsed result headers mirror the live status so they stay informative without expanding.
         ProgressText.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => CheckpointsSummary.Text = ProgressText.Text);
         TraceStatus.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => TracerouteSummary.Text = TraceStatus.Text);
@@ -88,8 +91,12 @@ public sealed partial class NetworkHealthPage : UserControl
         LastCheckText.Text = view.LastCheck;
         NetworkMonitorDots.RenderRows(RawObservationsPanel, RawObservationRows, view.Rows, "NetworkHealthRawResult");
         var off = view.Kind == NetworkMonitorIndicatorKind.Off;
-        MonitoringToggleLink.Content = off ? "Turn on" : "Turn off";
-        AutomationProperties.SetName(MonitoringToggleLink, off ? "Turn on network health monitoring" : "Turn off network health monitoring");
+        MonitoringActivityText.Text = view.Kind switch
+        {
+            NetworkMonitorIndicatorKind.Off => "Background checks off",
+            NetworkMonitorIndicatorKind.Paused => "Background checks paused",
+            _ => "Background checks on"
+        };
         _updatingMonitoring = true;
         try
         {
@@ -99,6 +106,7 @@ public sealed partial class NetworkHealthPage : UserControl
         {
             _updatingMonitoring = false;
         }
+        UpdateHeaderLayout();
     }
 
     internal void ShowIncidentHistory(IReadOnlyList<NetworkIncidentRow> rows,
@@ -582,9 +590,17 @@ public sealed partial class NetworkHealthPage : UserControl
 
     private void BackButton_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 
-    private void PageLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void PageLayout_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateHeaderLayout();
+
+    private void UpdateHeaderLayout()
     {
-        var beside = e.NewSize.Width >= 640 * _uiSettings.TextScaleFactor;
+        if (HealthPageHeader is null || MonitoringStatusChip is null || PageLayout.ActualWidth <= 0) return;
+        var unconstrained = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        HealthPageHeader.Measure(unconstrained);
+        MonitoringStatusChip.MaxWidth = double.PositiveInfinity;
+        MonitoringStatusChip.Measure(unconstrained);
+        var beside = PageLayout.ActualWidth >= HealthPageHeader.DesiredSize.Width + MonitoringStatusChip.DesiredSize.Width + 16;
+        MonitoringStatusChip.MaxWidth = PageLayout.ActualWidth;
         Grid.SetRow(MonitoringStatusChip, beside ? 0 : 1);
         Grid.SetColumn(MonitoringStatusChip, beside ? 1 : 0);
         Grid.SetColumnSpan(MonitoringStatusChip, beside ? 1 : 2);
@@ -592,21 +608,26 @@ public sealed partial class NetworkHealthPage : UserControl
         MonitoringStatusChip.Margin = new Thickness(0, beside ? 0 : 12, 0, 0);
     }
 
-    private void SetupRow_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void PageLayout_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
-        var beside = e.NewSize.Width >= 880 * _uiSettings.TextScaleFactor;
-        Grid.SetRow(ConnectionChecksCard, beside ? 0 : 1);
-        Grid.SetColumn(ConnectionChecksCard, beside ? 1 : 0);
-        SetupSecondColumn.Width = beside ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        SetupRow.ColumnSpacing = beside ? 16 : 0;
+        var point = e.GetCurrentPoint(PageLayout);
+        if (point.Properties.IsHorizontalMouseWheel
+            || (e.KeyModifiers & (Windows.System.VirtualKeyModifiers.Shift | Windows.System.VirtualKeyModifiers.Control)) != 0)
+            return;
+        var scrollTop = NetworkHealthScroll.TransformToVisual(PageLayout).TransformPoint(new(0, 0)).Y;
+        // The horizontal diagram viewer consumes wheel events; the fixed header has no scrolling ancestor.
+        if (!ReferenceEquals(sender, DiagramScroll) && point.Position.Y >= scrollTop) return;
+        if (NetworkHealthScroll.ScrollableHeight <= 0) return;
+        var offset = Math.Clamp(NetworkHealthScroll.VerticalOffset - point.Properties.MouseWheelDelta,
+            0, NetworkHealthScroll.ScrollableHeight);
+        NetworkHealthScroll.ChangeView(null, offset, null, disableAnimation: true);
+        e.Handled = true;
     }
 
     private void MonitoringSwitch_Toggled(object sender, RoutedEventArgs e)
     {
         if (!_updatingMonitoring) MonitoringChangeRequested?.Invoke(this, MonitoringSwitch.IsOn);
     }
-
-    private void MonitoringToggleLink_Click(object sender, RoutedEventArgs e) => MonitoringSwitch.IsOn = !MonitoringSwitch.IsOn;
 
     private void Render()
     {
@@ -627,6 +648,7 @@ public sealed partial class NetworkHealthPage : UserControl
         SummaryBanner.Background = StatusBrush(summary.Kind);
         SummaryTitle.Foreground = _accessibility.HighContrast || summary.Kind == DiagnosticSummaryKind.Neutral
             ? (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"] : new SolidColorBrush(Microsoft.UI.Colors.White);
+        SummaryExplanation.Foreground = SummaryTitle.Foreground;
     }
 
     private void PeerNode()
@@ -668,13 +690,14 @@ public sealed partial class NetworkHealthPage : UserControl
     private void SelectedPeerNode_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (PeerCheckpoint is null) return;
+        var center = Canvas.GetLeft(SelectedPeerNode) + SelectedPeerNode.Width / 2;
         var bottom = Canvas.GetTop(SelectedPeerNode) + e.NewSize.Height;
         Canvas.SetTop(PeerCheckpoint, bottom + 2);
         var geometry = new PathGeometry();
         foreach (var (start, end) in new[]
         {
-            (new Windows.Foundation.Point(395, 178), new Windows.Foundation.Point(395, bottom + 19)),
-            (new Windows.Foundation.Point(395, bottom + 5), new Windows.Foundation.Point(395, bottom))
+            (new Windows.Foundation.Point(center, 178), new Windows.Foundation.Point(center, bottom + 19)),
+            (new Windows.Foundation.Point(center, bottom + 5), new Windows.Foundation.Point(center, bottom))
         })
         {
             var figure = new PathFigure { StartPoint = start };
@@ -744,13 +767,14 @@ public sealed partial class NetworkHealthPage : UserControl
             AutomationProperties.SetAutomationId(marker, $"DiagramPort{checkpoint}");
             _diagramPorts[checkpoint] = marker;
             var left = index == 0;
+            var firstLabel = panel == PcNode && left;
             var addressColumn = left ? 0 : 4;
             Grid.SetColumn(marker, left ? 1 : 3);
             device.Children.Add(marker);
             var addressText = new TextBlock
             {
                 Text = address, FontSize = 11, VerticalAlignment = VerticalAlignment.Bottom,
-                HorizontalAlignment = left ? HorizontalAlignment.Right : HorizontalAlignment.Left
+                HorizontalAlignment = left && !firstLabel ? HorizontalAlignment.Right : HorizontalAlignment.Left
             };
             AutomationProperties.SetAutomationId(addressText, $"DiagramAddress{checkpoint}");
             Grid.SetColumn(addressText, addressColumn);
@@ -759,7 +783,7 @@ public sealed partial class NetworkHealthPage : UserControl
             {
                 Text = $"{PortLabel(checkpoint)}\n{observation.State}",
                 TextWrapping = TextWrapping.Wrap, FontSize = 11,
-                TextAlignment = left ? TextAlignment.Right : TextAlignment.Left
+                TextAlignment = left && !firstLabel ? TextAlignment.Right : TextAlignment.Left
             };
             AutomationProperties.SetAutomationId(description, $"DiagramCheckpoint{checkpoint}");
             ToolTipService.SetToolTip(marker, NetworkDiagnosticFormatter.Describe(observation));

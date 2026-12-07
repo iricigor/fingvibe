@@ -4,16 +4,28 @@ Use **Network > Health** to run connection checks manually. The
 **Open network health** link in the Network page's **Health** card opens the
 same page. Opening the page does not send diagnostic probes.
 
-The chip beside the page title shows the background monitoring state. With monitoring off,
+The quiet status beside the page title shows **Background checks on** alongside
+the current health verdict (for example **Healthy**). Paused checks are labelled
+**Background checks paused**. With monitoring off,
 it shows **Monitoring off**: no background checks run, so FingVibe shows no
 current health result instead of implying that the network is healthy.
-Select **Turn on** in that chip (it changes to **Turn off** while monitoring
-runs), or use the switch in the **Background monitoring** card. That card
+Use the switch in the **Background monitoring** section to turn checks on or off. That section
 explains what monitoring does: while FingVibe is open it pings the router,
 `1.1.1.1` and `8.8.8.8` and tests DNS every minute, and saves confirmed problems
 to **Incident history**. This is the same saved setting as **Monitor network
 health** under **Settings > Background activity**
 ([Scheduled scans and monitoring](scheduled-scans.md)).
+
+The diagram and its manual-run summary come first, followed by **Last run
+results**, **Traceroute** and **Incident history**. Expand these sections for
+details. **Background monitoring** shows the current verdict and last check;
+expand **Latest monitoring check** for raw observations or **About background
+checks** for an explanation. Adapter and optional WAN controls are under
+**Diagnostic setup**. Interpretation and privacy notes are grouped under
+**About these diagnostics**.
+
+The mouse wheel scrolls the page over the diagram and page heading too. In
+narrow windows, the diagram's horizontal scrollbar reveals the remaining path.
 
 ## Monitoring state and health verdicts
 
