@@ -757,7 +757,7 @@
     # #689: content cards on the tool pages start with the shared H4 card heading used by Device Details (#578).
     # Speed test (#776) uses a gauge-first layout without card headings; SpeedTest.Ui.Tests.ps1 owns its structure.
     foreach ($toolPage in @(
-        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Network path and status", "Background monitoring", "Diagnostic setup") },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Headings = @("Network path and status", "Background monitoring") },
         @{ Path = "Tools\FingImportPage.xaml"; Headings = @("1   Choose a file", "2   Analysis", "3   Changes and conflicts") },
         @{ Path = "Tools\AboutPage.xaml"; Headings = @("FingVibe LAN Scanner", "Updates") }
     )) {
@@ -781,6 +781,15 @@
             Where-Object { $_.SelectSingleNode("ancestor::*[local-name()='Border' and @Style='{StaticResource ScannerSummaryCardStyle}'][1]").GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") -notin @($toolPage.Excluded) })
         if (($toolTitles -join "|") -cne ($toolPage.Headings -join "|") -or $plainHeadings.Count -ne 0) {
             throw "$($toolPage.Path) must use the shared card heading for exactly: $($toolPage.Headings -join ', '); found $($toolTitles -join ', ')."
+        }
+        if ($toolPage.Path -eq "Tools\NetworkHealthPage.xaml") {
+            $setup = $toolDocument.SelectSingleNode("//*[@*[local-name()='Name']='ConnectionChecksCard']")
+            if (-not $setup -or $setup.LocalName -cne "Expander" -or
+                $setup.GetAttribute("Header") -cne "Diagnostic setup" -or
+                $setup.GetAttribute("AutomationProperties.AutomationId") -cne "NetworkHealthConnectionChecks" -or
+                $setup.GetAttribute("IsExpanded") -eq "True") {
+                throw "Network health must preserve Diagnostic setup as an initially collapsed native expander with its existing automation ID."
+            }
         }
     }
     $toolIcons = @(
