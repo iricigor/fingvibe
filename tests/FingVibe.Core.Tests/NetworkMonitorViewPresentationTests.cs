@@ -57,6 +57,20 @@ public sealed class NetworkMonitorViewPresentationTests
 
         Assert.Equal(Enum.GetValues<NetworkMonitorIndicatorKind>(), views.Select(view => view.Kind).ToArray());
         Assert.Equal(views.Length, views.Select(view => view.Title).Distinct().Count());
+        Assert.Equal(
+        [
+            "Turn on monitoring or run diagnostics to check your connection.",
+            "Background checks are paused, so there is no current health result.",
+            "Waiting for the first background health check.",
+            "Checking your connection in the background.",
+            "Check results are available, but connection health has not been assessed.",
+            "The last result is too old to show current connection health.",
+            "No problems found while learning your connection's normal behavior.",
+            "No problems found with your connection.",
+            "Checking a possible connection problem before confirming it.",
+            "A connection problem needs attention; open network health for details.",
+            "Multiple network routes prevent a reliable health assessment."
+        ], views.Select(view => view.Summary).ToArray());
         Assert.Equal("Last raw check: today 09:24:30. Not current: monitoring is paused.", views[1].LastCheck);
         Assert.Equal("Last raw check: today 09:21:59. Not current: no newer result has been delivered.", views[5].LastCheck);
         Assert.StartsWith("No check has completed for over three minutes", views[5].Detail);

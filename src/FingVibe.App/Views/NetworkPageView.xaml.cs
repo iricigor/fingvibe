@@ -43,6 +43,7 @@ public sealed partial class NetworkPageView : UserControl
     private void NetworkSections_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         var stacked = e.NewSize.Width < 840;
+        NetworkSectionsLayout.RowSpacing = stacked ? 12 : 0;
         var cards = new FrameworkElement[] { NetworkHealthSummary, NetworkActivitySummary, ServiceStatusSummary };
         for (var index = 0; index < cards.Length; index++)
         {
@@ -138,20 +139,7 @@ public sealed partial class NetworkPageView : UserControl
     {
         NetworkMonitorDots.Apply(SummaryStateDot, view.Kind);
         SummaryStateText.Text = view.Title;
-        SummaryDetailText.Text = view.Kind == NetworkMonitorIndicatorKind.Off
-            ? "Background checks are off. Run diagnostics to check now."
-            : view.Detail;
-        SummaryLastCheckText.Text = view.LastCheck;
-        SummaryLastCheckText.Visibility = view.Kind == NetworkMonitorIndicatorKind.Off && view.Rows.Count == 0
-            ? Visibility.Collapsed : Visibility.Visible;
-        NetworkMonitorDots.RenderRows(SummaryRawPanel, SummaryRawRows, view.Rows, "NetworkSummaryRawResult");
-    }
-
-    internal void ShowIncidentSummary(string summary, string? storageMessage)
-    {
-        SummaryIncidentText.Text = summary;
-        SummaryIncidentStorageText.Text = storageMessage ?? "";
-        SummaryIncidentStorageText.Visibility = storageMessage is null ? Visibility.Collapsed : Visibility.Visible;
+        SummaryDetailText.Text = view.Summary;
     }
 
     internal void ShowLocalNetwork(LanNetwork? network)

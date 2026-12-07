@@ -29,6 +29,21 @@ internal sealed record NetworkMonitorView(
     IReadOnlyList<NetworkMonitorRawRow> Rows)
 {
     public string IndicatorName => $"Network monitoring: {Title}. {LastCheck} Opens Network health.";
+
+    public string Summary => Kind switch
+    {
+        NetworkMonitorIndicatorKind.Off => "Turn on monitoring or run diagnostics to check your connection.",
+        NetworkMonitorIndicatorKind.Paused => "Background checks are paused, so there is no current health result.",
+        NetworkMonitorIndicatorKind.NoResult => "Waiting for the first background health check.",
+        NetworkMonitorIndicatorKind.Checking => "Checking your connection in the background.",
+        NetworkMonitorIndicatorKind.Stale => "The last result is too old to show current connection health.",
+        NetworkMonitorIndicatorKind.Learning => "No problems found while learning your connection's normal behavior.",
+        NetworkMonitorIndicatorKind.Healthy => "No problems found with your connection.",
+        NetworkMonitorIndicatorKind.Verifying => "Checking a possible connection problem before confirming it.",
+        NetworkMonitorIndicatorKind.Problem => "A connection problem needs attention; open network health for details.",
+        NetworkMonitorIndicatorKind.Uncertain => "Multiple network routes prevent a reliable health assessment.",
+        _ => "Check results are available, but connection health has not been assessed."
+    };
 }
 
 /// <summary>Projects the monitor snapshot and its health verdict for the header dot, Network health and the Network summary.</summary>
