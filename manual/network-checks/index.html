@@ -1278,16 +1278,26 @@
 <p>Use <strong>Network &gt; Health</strong> to run connection checks manually. The
 <strong>Open network health</strong> link in the Network page's <strong>Health</strong> card opens the
 same page. Opening the page does not send diagnostic probes.</p>
-<p>The chip beside the page title shows the background monitoring state. With monitoring off,
+<p>The quiet status beside the page title shows <strong>Background checks on</strong> alongside
+the current health verdict (for example <strong>Healthy</strong>). Paused checks are labelled
+<strong>Background checks paused</strong>. With monitoring off,
 it shows <strong>Monitoring off</strong>: no background checks run, so FingVibe shows no
 current health result instead of implying that the network is healthy.
-Select <strong>Turn on</strong> in that chip (it changes to <strong>Turn off</strong> while monitoring
-runs), or use the switch in the <strong>Background monitoring</strong> card. That card
+Use the switch in the <strong>Background monitoring</strong> section to turn checks on or off. That section
 explains what monitoring does: while FingVibe is open it pings the router,
 <code>1.1.1.1</code> and <code>8.8.8.8</code> and tests DNS every minute, and saves confirmed problems
 to <strong>Incident history</strong>. This is the same saved setting as <strong>Monitor network
 health</strong> under <strong>Settings &gt; Background activity</strong>
 (<a href="../scheduled-scans/">Scheduled scans and monitoring</a>).</p>
+<p>The diagram and its manual-run summary come first, followed by <strong>Last run
+results</strong>, <strong>Traceroute</strong> and <strong>Incident history</strong>. Expand these sections for
+details. <strong>Background monitoring</strong> shows the current verdict and last check;
+expand <strong>Latest monitoring check</strong> for raw observations or <strong>About background
+checks</strong> for an explanation. Adapter and optional WAN controls are under
+<strong>Diagnostic setup</strong>. Interpretation and privacy notes are grouped under
+<strong>About these diagnostics</strong>.</p>
+<p>The mouse wheel scrolls the page over the diagram and page heading too. In
+narrow windows, the diagram's horizontal scrollbar reveals the remaining path.</p>
 <h2 id="monitoring-state-and-health-verdicts">Monitoring state and health verdicts<a class="headerlink" href="#monitoring-state-and-health-verdicts" title="Permanent link">&para;</a></h2>
 <p>A small dot beside <strong>Network:</strong> in the header shows the monitoring state on every
 page. Hover over it or focus it to read the state and last-check time, and select
