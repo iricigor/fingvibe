@@ -258,7 +258,7 @@
             </Grid>
             <!-- #780: one Connection details card; local values beside internet values, each with a copy action. -->
             <Border x:Name="ConnectionDetailsCard" Style="{StaticResource ScannerSummaryCardStyle}"
-                    AutomationProperties.AutomationId="NetworkConnectionDetails">
+                    AutomationProperties.AutomationId="NetworkConnectionDetails" AutomationProperties.Name="Connection details">
                 <StackPanel Spacing="12">
                     <Border Style="{StaticResource CardHeadingBandStyle}">
                         <Grid Style="{StaticResource CardHeadingRowStyle}">
