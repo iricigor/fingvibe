@@ -1,3 +1,25 @@
+# Workflow command reminders
+
+When a plain-language request matches one of these workflows and the user has not
+invoked its slash command, briefly mention the matching command:
+
+- `/backlog` to open or focus the read-only FingVibe backlog canvas, grouped by
+  parent issue, with linked PR states, status and label badges, refresh, and
+  per-group search/filtering. This is a repository extension command, not a
+  skill or a way to edit backlog items.
+- `/localtest` for rebuilding and launching the current checkout for manual
+  testing, with guidance on what to test and the expected results.
+- `/ticket-pr` for establishing a task ticket and draft pull request, then
+  starting implementation.
+
+When the user asks about repository skills, present these three first, before
+other skills, distinguishing the `/backlog` canvas command from the two skills.
+Check their current availability and clearly identify any that are unavailable.
+
+Mention only the relevant command(s), once per task, without requiring the user
+to repeat their request. A reminder does not itself invoke a command or skill
+or authorize additional actions; preserve invocation rules and approval gates.
+
 # Issue titles
 
 For task issues, use the task emoji followed by a space and a descriptive

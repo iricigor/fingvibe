@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 803,
+  "category": "validation",
+  "changedBehavior": "Add repository-wide reminders for backlog, localtest and ticket-pr plain-language requests and prioritize these three when asked about repository skills, accurately identifying backlog as a read-only extension canvas command.",
+  "selectors": [
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios"
+  ],
+  "expectedAssertions": [
+    "Existing PR validation, native validation and UI review scenario contracts remain unchanged.",
+    "Manual review confirms the backlog description matches the merged extension and does not imply write access or skill invocation.",
+    "Manual review confirms reminders are relevant, once per task, do not require a repeated request and preserve invocation rules and approval gates.",
+    "Repository skill answers list backlog, localtest and ticket-pr first while distinguishing the extension command from the two skills.",
+    "Static checks do not establish interactive client discovery or reminder behavior."
+  ]
+}
