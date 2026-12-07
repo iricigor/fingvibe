@@ -259,8 +259,8 @@ function Show-UiReviewCaptureScenario {
         $null = Assert-VisibleUiReviewElement -Value "Back to Network"
         $null = Assert-VisibleUiReviewElement -Value "Monitoring off"
         $null = Assert-VisibleUiReviewElement -Value "Run network diagnostics"
-        # Connection settings are below the initial viewport; native tests scroll to and verify them.
-        $null = Find-WebDriverElement -Using name -Value "Router WAN IPv4 address"
+        # Collapsed setup does not realize its WAN textbox; native tests expand and verify it.
+        $null = Find-WebDriverElement -Using xpath -Value "//*[@AutomationId='NetworkHealthConnectionChecks']"
     }
     elseif ($Scenario -eq "ServiceStatus") {
         # The Network section cards can sit below a short window's fold, so use the sidebar child like Activity does.

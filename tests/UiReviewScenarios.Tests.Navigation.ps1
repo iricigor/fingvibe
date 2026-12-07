@@ -16,6 +16,7 @@
     $script:personAssignmentsFocused = $false
     $script:routeDestination = ""
     $script:routeTraced = $false
+    $script:missingHealthSetup = $false
     function Show-UiReviewPersonAssignments([switch] $Top) {
         $script:personAssignmentsFocused = -not $Top
     }
@@ -41,6 +42,7 @@
     }
     function Find-WebDriverElement([string] $Using, [string] $Value) {
         if ($Value -eq "Completed backups, newest first") { throw "The collapsed backups table has no automation peer." }
+        if ($Value -eq "Router WAN IPv4 address") { throw "The collapsed diagnostic setup has no WAN automation peer." }
         if ($Using -eq "xpath") {
             if ($Value -eq "//ListItem[@Name='Health']") { return "control-Network health" }
             if ($Value -eq "//ListItem[@Name='Activity']") { return "control-Network activity item" }
@@ -64,6 +66,12 @@
             if ($Value -eq "//Button[@Name='View room map']") { return "control-View room map" }
             if ($Value -eq "//Button[@Name='Route map']") { return "control-Route map" }
             if ($Value -eq "//*[@AutomationId='RouteMapTraceButton']") { return "control-RouteMapTraceButton" }
+            if ($Value -eq "//*[@AutomationId='NetworkHealthConnectionChecks']") {
+                if ($script:currentPage -ne "NetworkHealth" -or $script:missingHealthSetup) {
+                    throw "Missing diagnostic setup disclosure."
+                }
+                return "control-NetworkHealthConnectionChecks"
+            }
             throw "Unexpected XPath '$Value'."
         }
         return "control-$Value"
@@ -153,7 +161,6 @@
                     "control-Analyze again" { $script:currentPage -eq "FingImport" }
                     "control-Monitoring off" { $script:currentPage -eq "NetworkHealth" }
                     "control-Run network diagnostics" { $script:currentPage -eq "NetworkHealth" }
-                    "control-Router WAN IPv4 address" { $script:currentPage -eq "NetworkHealth" }
                     "control-Service status item" { $script:currentPage -in @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus") }
                     "control-Refresh provider reports" { $script:currentPage -eq "ServiceStatus" }
                     "control-Feed unreadable" { $script:currentPage -eq "ServiceStatus" }
@@ -218,6 +225,9 @@
     Assert-Throws { Show-UiReviewCaptureScenario "DeviceDetails" } "*not visible*"
     $script:hiddenControl = "control-Router WAN IPv4 address"
     Show-UiReviewCaptureScenario "NetworkHealth"
+    $script:missingHealthSetup = $true
+    Assert-Throws { Show-UiReviewCaptureScenario "NetworkHealth" } "*Missing diagnostic setup disclosure*"
+    $script:missingHealthSetup = $false
     $script:hiddenControl = "control-Run network diagnostics"
     Assert-Throws { Show-UiReviewCaptureScenario "NetworkHealth" } "*not visible*"
     $script:hiddenControl = ""
