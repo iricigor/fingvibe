@@ -210,6 +210,29 @@
         $serviceStatusCode -notmatch 'expander.Content = DetailsPanel') {
         throw "Service status must lead with attention cards, followed by contained provider chips and an inline expandable inspector, not a table."
     }
+    & {
+        $serviceUiAst = [Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PSScriptRoot 'NetworkHealth.Ui.Tests.ps1'), [ref]$null, [ref]$null)
+        $attentionAssertion = $serviceUiAst.Find({
+            param($node)
+            $node -is [Management.Automation.Language.IfStatementAst] -and
+                $node.Clauses[0].Item1.Extent.Text -like '*$attentionIds*'
+        }, $true)
+        if (-not $attentionAssertion) { throw 'Expected the native Service status attention-card assertion.' }
+        $compareAttention = [scriptblock]::Create($attentionAssertion.Clauses[0].Item1.Extent.Text)
+        $expectedIds = @('ServiceStatusAttentionHeadline-google-cloud', 'ServiceStatusAttentionHeadline-cloudflare-network',
+            'ServiceStatusAttentionHeadline-cloudflare-dns', 'ServiceStatusAttentionHeadline-github-actions')
+        foreach ($case in @(
+            @{ Ids = @($expectedIds[3..0]); Reject = $false; Name = 'matching cards in a different order' },
+            @{ Ids = @($expectedIds[0..2]); Reject = $true; Name = 'a missing attention card' },
+            @{ Ids = @($expectedIds + 'ServiceStatusAttentionHeadline-microsoft-outlook'); Reject = $true; Name = 'an unexpected healthy card' }
+        )) {
+            $attentionIds = $case.Ids
+            $reject = & $compareAttention
+            if ($reject -isnot [bool]) { throw 'The native attention-card comparison must return a Boolean, not a joined string.' }
+            Assert-Equal $reject $case.Reject "Native attention-card assertion rejects $($case.Name)"
+        }
+    }
     $roomMapDocument = [xml](Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml") -Raw)
     $roomMapCode = Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml.cs") -Raw
     $roomMapLayoutCode = Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.Core\Models\RoomMapLayout.cs") -Raw

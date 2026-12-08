@@ -352,9 +352,9 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
     $attentionIds = @($script:root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.Condition]::TrueCondition) |
         ForEach-Object { $_.Current.AutomationId } | Where-Object { $_ -like "ServiceStatusAttentionHeadline-*" })
-    if (($attentionIds | Sort-Object) -join "," -ne
-        (@("ServiceStatusAttentionHeadline-google-cloud", "ServiceStatusAttentionHeadline-cloudflare-network",
-            "ServiceStatusAttentionHeadline-cloudflare-dns", "ServiceStatusAttentionHeadline-github-actions") | Sort-Object) -join ",") {
+    if ((($attentionIds | Sort-Object) -join ",") -ne
+        ((@("ServiceStatusAttentionHeadline-google-cloud", "ServiceStatusAttentionHeadline-cloudflare-network",
+            "ServiceStatusAttentionHeadline-cloudflare-dns", "ServiceStatusAttentionHeadline-github-actions") | Sort-Object) -join ",")) {
         throw "Needs attention must promote the incident and each unavailable, outdated or unreadable feed, never healthy reports."
     }
     foreach ($entryId in @("google-cloud", "cloudflare-network", "cloudflare-dns", "github-actions")) {
