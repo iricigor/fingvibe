@@ -332,6 +332,19 @@ async function load(refresh = false) {
         setRefreshing(false);
     }
 }
+let fontSize = 13;
+const decreaseFont = actionButton("Decrease font size", "M1 12 4.5 3 8 12M2.2 9h4.6M10 8h5", "font-size");
+const increaseFont = actionButton("Increase font size", "M1 12 4.5 3 8 12M2.2 9h4.6M10 8h5M12.5 5.5v5", "font-size");
+function changeFontSize(delta) {
+    fontSize = Math.min(24, Math.max(10, fontSize + delta));
+    document.documentElement.style.setProperty("--canvas-font-size", `${fontSize}px`);
+    decreaseFont.disabled = fontSize === 10;
+    increaseFont.disabled = fontSize === 24;
+}
+decreaseFont.addEventListener("click", () => changeFontSize(-1));
+increaseFont.addEventListener("click", () => changeFontSize(1));
+$("font-controls").append(decreaseFont, increaseFont);
+
 const events = new EventSource("events");
 events.onmessage = event => {
     $("error").hidden = true;

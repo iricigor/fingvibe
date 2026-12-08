@@ -27,10 +27,17 @@ Hover or keyboard-focus a group header to reveal its search field (always
 available on touch screens). Search matches ticket titles or descriptions,
 case-insensitively, combines with badge filters and stays visible while populated.
 Filters survive data refreshes; legend frequencies use the unfiltered backlog.
+Use the small A-minus and A-plus buttons to the right of the footer legend to
+decrease or increase text size (10-24px, starting at 13px). The size stays selected
+during data refreshes for the current panel and also applies to badges and summaries.
+Below the default size, each A-minus step reduces vertical row padding by 2px
+(8px down to 2px per side). Wrapped-line gaps and spacing between groups tighten
+with it, making the list visibly more compact; A-plus restores the spacing.
+These controls remain available when there are no legend badges or open items.
 GitHub remains the source of truth; the canvas does not edit issues.
 The Project's Status field drives the symbols before ticket numbers: ▶️ for
 In progress or In review, ✅ for Done, and nothing for Todo, Backlog or Not started.
-The 14px icons overlap the hierarchy connector by 4px without shifting ticket numbers.
+At the default text size, the 14px icons overlap the hierarchy connector by 4px without shifting ticket numbers.
 Todo and In progress status badges are omitted from both rows and the legend; other status and
 label badges remain available for filtering.
 Each Epic header shows `Σ total · ✅ done · ▶️ active` for all direct native
