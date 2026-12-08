@@ -498,7 +498,11 @@ function Test-RoomMapScale {
         } | ConvertTo-Json -Depth 4 |
             Set-Content -LiteralPath (Join-Path $ScreenshotDirectory 'room-map-scale.json') -Encoding UTF8
         Write-Host "Room map rendered 10 rooms, hid 19 offline and one unknown device by default, restored all 100 devices, retained two-line names in both modes, and reached the final keyboard target in $($layoutClock.Elapsed.TotalSeconds.ToString('F2')) seconds."
-        Test-RoomMapExport
+        try { Test-RoomMapExport }
+        catch {
+            Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory 'room-map-export-failure.png')
+            throw
+        }
     }
     finally {
         Stop-SidebarApp
@@ -528,6 +532,7 @@ function Test-RoomMapExport {
     }
     $width = [int]$Matches[1]
     $height = [int]$Matches[2]
+    if ($height -le 4096) { throw 'The high-resolution export fixture must exceed the 4096-pixel single-texture limit.' }
     $preview = & $find RoomMapExportPreview
     $labels = @($preview.FindAll([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.PropertyCondition]::new(
@@ -554,26 +559,32 @@ function Test-RoomMapExport {
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'PrimaryButton'))
     if (-not $save) { throw 'The export dialog has no native primary Save action.' }
     $save.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    $picker = Wait-UiRegressionState -Description 'PNG save picker after full-map rendering' -Condition {
+    $picker = Wait-UiRegressionState -TimeoutMilliseconds 30000 -Description 'PNG save picker after full-map rendering' -Condition {
         $failure = & $find RoomMapExportError
-        if ($failure -and -not $failure.Current.IsOffscreen) {
-            throw 'Full-map PNG rendering failed before the file picker opened.'
+        if ($failure -and $failure.Current.Name) {
+            throw "Full-map PNG export failed before the file picker opened: $($failure.Current.Name)"
         }
         $handle = [UiReviewNativeWindow]::GetForegroundWindow()
         if ($handle -eq $windowHandle -or $handle -eq [IntPtr]::Zero) { return }
         $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
-        if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
+        if ($candidate.Current.ClassName -eq '#32770' -and
+            [AppearanceReviewPicker]::IsReady($handle)) { return $candidate }
     }
     [AppearanceReviewPicker]::Choose([IntPtr]$picker.Current.NativeWindowHandle, $null)
     $null = Wait-UiRegressionState -Description 'cancelled save picker leaves export dialog open' -Condition {
         $save.Current.IsEnabled -and [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
     }
     $save.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    $picker = Wait-UiRegressionState -Description 'PNG save picker for full-map file' -Condition {
+    $picker = Wait-UiRegressionState -TimeoutMilliseconds 30000 -Description 'PNG save picker for full-map file' -Condition {
+        $failure = & $find RoomMapExportError
+        if ($failure -and $failure.Current.Name) {
+            throw "Full-map PNG export failed before the file picker opened: $($failure.Current.Name)"
+        }
         $handle = [UiReviewNativeWindow]::GetForegroundWindow()
         if ($handle -eq $windowHandle -or $handle -eq [IntPtr]::Zero) { return }
         $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
-        if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
+        if ($candidate.Current.ClassName -eq '#32770' -and
+            [AppearanceReviewPicker]::IsReady($handle)) { return $candidate }
     }
     $path = Join-Path $ScreenshotDirectory 'room-map-export-full.png'
     if (Test-Path -LiteralPath $path) { throw "PNG fixture must not overwrite an existing artifact: '$path'." }
@@ -586,11 +597,18 @@ function Test-RoomMapExport {
         if ($png.Width -ne $width -or $png.Height -ne $height -or $png.Height -le 400) {
             throw "PNG must preserve full-map dimensions, not preview/viewport size: $($png.Width)x$($png.Height), expected ${width}x${height}."
         }
+        for ($y = 40; $y -lt $png.Height - 40; $y += 128) {
+            foreach ($x in @(40, [int]($png.Width / 2), ($png.Width - 40))) {
+                if ($png.GetPixel($x, $y).A -ne 255) {
+                    throw "Full-map PNG has uncaptured transparent content at ${x}, ${y}."
+                }
+            }
+        }
         $footerInk = 0
         for ($y = $png.Height - 110; $y -lt $png.Height - 20; $y += 2) {
             for ($x = 40; $x -lt $png.Width - 40; $x += 2) {
                 $pixel = $png.GetPixel($x, $y)
-                if ($pixel.R -lt 180 -and $pixel.G -lt 180 -and $pixel.B -lt 180) { $footerInk++ }
+                if ($pixel.A -eq 255 -and $pixel.R -lt 180 -and $pixel.G -lt 180 -and $pixel.B -lt 180) { $footerInk++ }
             }
         }
         if ($footerInk -lt 20) { throw 'The saved full-map PNG is missing its bottom observation/disclaimer text.' }

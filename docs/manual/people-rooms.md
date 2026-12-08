@@ -179,7 +179,7 @@ taller so labels stay inside them.
 
 ### Export the Room map
 
-Choose **Export PNG** beside the Room map heading. The compact dialog takes a
+Choose **Export PNG** above the **Only online** filter. The compact dialog takes a
 snapshot of the selected network and its **Only online** filter. Its preview
 includes the entire filtered map, including off-screen content and both no-room
 groups, rather than a screenshot of the current viewport.

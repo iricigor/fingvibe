@@ -17,7 +17,7 @@
     "Room map keeps its existing navigation, filter, room/device rendering and personal/non-personal unassigned grouping.",
     "Export snapshots Only online and selected-network observation time without modifying the saved inventory.",
     "Preview and PNG use the same whole-map content, theme and anonymized names, with mandatory evidence time and conceptual disclaimer.",
-    "Raster dimensions reflect full content and selected resolution; oversized output produces an actionable error instead of clipping.",
+    "Raster dimensions reflect full content and selected resolution, including 2x images above 4096 pixels without transparent gaps or preview upscaling; oversized output produces an actionable error instead of clipping.",
     "Cancelling export or the save picker is non-destructive; failed rendering/encoding cannot truncate an existing image.",
     "The compact dialog supports keyboard operation and scrolls when window or text size constrains its content."
   ]

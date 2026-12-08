@@ -51,6 +51,7 @@ internal static class RoomMapExportDialog
         AutomationProperties.SetLiveSetting(error, AutomationLiveSetting.Polite);
         var content = new StackPanel { Spacing = 10, MinWidth = 240, MaxWidth = 500 };
         content.Children.Add(Text("Save the whole filtered map, including off-screen content."));
+        content.Children.Add(error);
         content.Children.Add(previewHost);
         content.Children.Add(Text(snapshot.Summary, 12));
         content.Children.Add(resolution);
@@ -61,7 +62,6 @@ internal static class RoomMapExportDialog
             "Replace room and device names with neutral labels; omit network identifiers and IP/MAC addresses. "
             + "Device types, status and assignments remain visible.", 12));
         content.Children.Add(Text("Always included: observation time and conceptual-map note.", 12));
-        content.Children.Add(error);
         var scroll = new ScrollViewer
         {
             Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -82,7 +82,9 @@ internal static class RoomMapExportDialog
         void SetError(Exception exception)
         {
             error.Message = exception.Message;
+            AutomationProperties.SetName(error, exception.Message);
             error.IsOpen = true;
+            error.StartBringIntoView();
         }
 
         void UpdatePreview()
@@ -92,6 +94,7 @@ internal static class RoomMapExportDialog
             size = null;
             dialog.IsPrimaryButtonEnabled = false;
             error.IsOpen = false;
+            AutomationProperties.SetName(error, string.Empty);
             preview.Child = null;
             try
             {
@@ -157,23 +160,23 @@ internal static class RoomMapExportDialog
             dialog.IsPrimaryButtonEnabled = false;
             resolution.IsEnabled = theme.IsEnabled = privacy.IsEnabled = false;
             error.IsOpen = false;
+            AutomationProperties.SetName(error, string.Empty);
+            var operation = "render the full map";
             try
             {
                 // Render and encode before opening a destination, so a failed capture cannot touch a file.
-                image.UpdateLayout();
-                var bitmap = new RenderTargetBitmap();
-                await bitmap.RenderAsync(image, outputSize.Width, outputSize.Height);
-                if (bitmap.PixelWidth != outputSize.Width || bitmap.PixelHeight != outputSize.Height)
-                    throw new InvalidOperationException(
-                        "Windows could not render the full PNG at this resolution. Choose Standard or reduce the map.");
-                var pixels = await bitmap.GetPixelsAsync();
-                if (pixels.Length != (long)outputSize.Width * outputSize.Height * 4)
-                    throw new InvalidOperationException("The full map could not be captured. Close the dialog and try again.");
+                dimensions.Text = "Rendering full-resolution PNG...";
+                var pixels = await CaptureAsync(image, preview, scroll, dialog.Background, outputSize,
+                    resolution.SelectedIndex == 0 ? 1 : 2);
                 using var encoded = new InMemoryRandomAccessStream();
+                operation = "encode the PNG";
+                dimensions.Text = "Encoding PNG...";
                 var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, encoded);
                 encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
-                    (uint)bitmap.PixelWidth, (uint)bitmap.PixelHeight, 96, 96, pixels.ToArray());
+                    (uint)outputSize.Width, (uint)outputSize.Height, 96, 96, pixels);
                 await encoder.FlushAsync();
+                operation = "open the PNG save picker";
+                dimensions.Text = "Choose a PNG destination...";
                 var picker = new FileSavePicker(windowId)
                 {
                     SuggestedFileName = "Room map.png",
@@ -183,6 +186,7 @@ internal static class RoomMapExportDialog
                 var file = await picker.PickSaveFileAsync();
                 if (file is not null)
                 {
+                    operation = "save the PNG";
                     encoded.Seek(0);
                     await SaveAsync(encoded.AsStreamForRead(), file.Path);
                     args.Cancel = false;
@@ -191,11 +195,13 @@ internal static class RoomMapExportDialog
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
                 or COMException or InvalidOperationException or ArgumentException)
             {
-                SetError(exception);
+                SetError(new InvalidOperationException(
+                    $"Could not {operation}: {exception.Message} (0x{exception.HResult:X8}).", exception));
             }
             finally
             {
                 busy = false;
+                dimensions.Text = $"{outputSize.Width} x {outputSize.Height} pixels - whole filtered map";
                 dialog.IsPrimaryButtonEnabled = size is not null;
                 resolution.IsEnabled = theme.IsEnabled = privacy.IsEnabled = true;
                 deferral.Complete();
@@ -203,6 +209,95 @@ internal static class RoomMapExportDialog
         };
         try { await dialog.ShowAsync(); }
         finally { root.Changed -= RootChanged; }
+    }
+
+    private static async Task<byte[]> CaptureAsync(
+        FrameworkElement image, Viewbox preview, ScrollViewer scroll, Brush background,
+        RoomMapExportSize size, int scale)
+    {
+        // Keep each native-scale tile visible and outside the downscaled preview; GPU textures may cap at 4096 px.
+        var tileWidthLimit = Math.Min(512, (int)Math.Floor(scroll.ViewportWidth) - 2);
+        var tileHeightLimit = Math.Min(512, (int)Math.Floor(scroll.ViewportHeight) - 2);
+        if (tileWidthLimit < 1 || tileHeightLimit < 1)
+            throw new InvalidOperationException("Enlarge the window so the PNG can be rendered.");
+        var pixels = new byte[checked(size.Width * size.Height * 4)];
+        var viewport = new Canvas();
+        var width = image.Width;
+        var height = image.Height;
+        var transform = image.RenderTransform;
+        var content = scroll.Content;
+        var scrollWidth = scroll.Width;
+        var scrollHeight = scroll.Height;
+        var offset = scroll.VerticalOffset;
+        image.UpdateLayout();
+        var frozenPreview = new RenderTargetBitmap();
+        await frozenPreview.RenderAsync(preview);
+        var overlay = new Border { Background = background };
+        var surface = new Grid { Width = scroll.ViewportWidth, Height = scroll.ViewportHeight };
+        surface.Children.Add(viewport);
+        surface.Children.Add(overlay);
+        try
+        {
+            image.Width = image.ActualWidth;
+            image.Height = image.ActualHeight;
+            scroll.Width = scroll.ActualWidth;
+            scroll.Height = scroll.ActualHeight;
+            preview.Child = null;
+            preview.Child = new Image
+            {
+                Source = frozenPreview, Width = preview.ActualWidth, Height = preview.ActualHeight
+            };
+            viewport.Children.Add(image);
+            scroll.Content = null;
+            overlay.Child = (UIElement)content;
+            scroll.Content = surface;
+            for (var top = 0; top < size.Height; top += tileHeightLimit)
+            {
+                for (var left = 0; left < size.Width; left += tileWidthLimit)
+                {
+                    var tileWidth = Math.Min(tileWidthLimit, size.Width - left);
+                    var tileHeight = Math.Min(tileHeightLimit, size.Height - top);
+                    viewport.Width = tileWidth;
+                    viewport.Height = tileHeight;
+                    viewport.Clip = new RectangleGeometry
+                    {
+                        Rect = new Windows.Foundation.Rect(0, 0, tileWidth, tileHeight)
+                    };
+                    image.RenderTransform = new CompositeTransform
+                    {
+                        ScaleX = scale, ScaleY = scale, TranslateX = -left, TranslateY = -top
+                    };
+                    viewport.UpdateLayout();
+                    var bitmap = new RenderTargetBitmap();
+                    await bitmap.RenderAsync(viewport, tileWidth, tileHeight);
+                    if (bitmap.PixelWidth != tileWidth || bitmap.PixelHeight != tileHeight)
+                        throw new InvalidOperationException("Windows could not render a full-resolution PNG tile.");
+                    var tile = (await bitmap.GetPixelsAsync()).ToArray();
+                    if (tile.Length != tileWidth * tileHeight * 4)
+                        throw new InvalidOperationException("Windows returned an incomplete PNG tile.");
+                    for (var row = 0; row < tileHeight; row++)
+                        System.Buffer.BlockCopy(tile, row * tileWidth * 4, pixels,
+                            ((top + row) * size.Width + left) * 4, tileWidth * 4);
+                }
+            }
+            return pixels;
+        }
+        finally
+        {
+            scroll.Content = null;
+            overlay.Child = null;
+            viewport.Children.Clear();
+            image.Width = width;
+            image.Height = height;
+            image.RenderTransform = transform;
+            preview.Child = null;
+            preview.Child = image;
+            scroll.Content = content;
+            scroll.Width = scrollWidth;
+            scroll.Height = scrollHeight;
+            scroll.UpdateLayout();
+            scroll.ChangeView(null, offset, null, true);
+        }
     }
 
     private static async Task SaveAsync(Stream png, string destination)

@@ -12,32 +12,46 @@ public static class AppearanceReviewPicker
     private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr window, StringBuilder name, int capacity);
+    [DllImport("user32.dll")]
+    private static extern int GetDlgCtrlID(IntPtr window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
         string text, uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
 
-    private static IntPtr FindEdit(IntPtr parent)
+    private static IntPtr FindEdit(IntPtr parent, bool fileNameOnly = false)
     {
         if (parent == IntPtr.Zero) return IntPtr.Zero;
         var name = new StringBuilder(256);
         GetClassName(parent, name, name.Capacity);
-        if (name.ToString() == "Edit") return parent;
+        if (name.ToString() == "Edit" && (!fileNameOnly || GetDlgCtrlID(parent) == 1001)) return parent;
         var child = IntPtr.Zero;
         while ((child = FindWindowEx(parent, child, null, null)) != IntPtr.Zero)
         {
-            var edit = FindEdit(child);
+            var edit = FindEdit(child, fileNameOnly);
             if (edit != IntPtr.Zero) return edit;
         }
         return IntPtr.Zero;
+    }
+
+    private static IntPtr FindFileName(IntPtr dialog)
+    {
+        var edit = FindEdit(GetDlgItem(dialog, 1148));
+        return edit != IntPtr.Zero ? edit : FindEdit(dialog, true);
+    }
+
+    public static bool IsReady(IntPtr dialog)
+    {
+        return FindFileName(dialog) != IntPtr.Zero &&
+            GetDlgItem(dialog, 1) != IntPtr.Zero && GetDlgItem(dialog, 2) != IntPtr.Zero;
     }
 
     public static void Choose(IntPtr dialog, string path)
     {
         if (!string.IsNullOrEmpty(path))
         {
-            var filename = FindEdit(GetDlgItem(dialog, 1148));
+            var filename = FindFileName(dialog);
             if (filename == IntPtr.Zero)
                 throw new InvalidOperationException("The native picker has no file-name control.");
             UIntPtr result;
