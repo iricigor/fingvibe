@@ -20,6 +20,9 @@ public static class AppearanceReviewPicker
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
         IntPtr value, uint flags, uint timeout, out UIntPtr result);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
+        StringBuilder text, uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
 
@@ -48,6 +51,27 @@ public static class AppearanceReviewPicker
     {
         return FindFileName(dialog) != IntPtr.Zero &&
             GetDlgItem(dialog, 1) != IntPtr.Zero && GetDlgItem(dialog, 2) != IntPtr.Zero;
+    }
+
+    public static string Describe(IntPtr dialog)
+    {
+        var result = new StringBuilder();
+        DescribeChildren(dialog, FindFileName(dialog), result, 0);
+        return result.ToString();
+    }
+
+    private static void DescribeChildren(IntPtr parent, IntPtr filename, StringBuilder result, int depth)
+    {
+        var name = new StringBuilder(256);
+        var text = new StringBuilder(1024);
+        GetClassName(parent, name, name.Capacity);
+        UIntPtr ignored;
+        SendMessageTimeout(parent, 0x000d, new UIntPtr((uint)text.Capacity), text, 2, 100, out ignored);
+        result.Append(' ', depth).Append(name).Append(" id=").Append(GetDlgCtrlID(parent))
+            .Append(parent == filename ? " [selected filename]" : "").Append(" text=").AppendLine(text.ToString());
+        var child = IntPtr.Zero;
+        while ((child = FindWindowEx(parent, child, null, null)) != IntPtr.Zero)
+            DescribeChildren(child, filename, result, depth + 1);
     }
 
     public static void Choose(IntPtr dialog, string path)
