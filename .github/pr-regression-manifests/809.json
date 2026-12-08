@@ -1,0 +1,23 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 809,
+  "category": "ui",
+  "changedBehavior": "Service status uses neutral provider initial badges, larger green healthy checkmarks, hover/keyboard-focus external-link icons, and live relative report/retrieval ages. Ages below two minutes read now; details retain exact timestamps and explicit status text.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Healthy service rows use compact checkmarks while incident and unavailable, stale or unreadable feeds remain explicit.",
+    "Relative ages use now below 120 seconds and whole singular/plural minutes, hours and days thereafter, preserving exact provider timestamps in details.",
+    "Relative ages advance without fetching reports, replacing controls or moving keyboard focus.",
+    "Neutral provider initials remain beside their names in wide and stacked layouts.",
+    "External-link icons appear on hover or keyboard focus without moving content.",
+    "Healthy checkmarks are larger and green outside high contrast, close to the report age and left-aligned down each status column.",
+    "Service details, official links, refresh and Back navigation remain available."
+  ]
+}

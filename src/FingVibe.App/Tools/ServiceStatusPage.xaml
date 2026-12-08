@@ -21,16 +21,24 @@
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         </Style>
         <Style x:Key="ServiceStatusQuietHeadlineStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         </Style>
-        <Style x:Key="ServiceStatusInfoGlyphStyle" TargetType="FontIcon">
-            <Setter Property="Glyph" Value="&#xE946;" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="IsHitTestVisible" Value="False" />
-            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
-            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Style x:Key="ServiceStatusProviderBadgeStyle" TargetType="Border">
+            <Setter Property="MinWidth" Value="24" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        </Style>
+        <Style x:Key="ServiceStatusProviderInitialsStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
         </Style>
         <!-- Service names read as row content; the external-link icon beside them carries the link color. -->
         <Style x:Key="ServiceStatusServiceNameStyle" TargetType="TextBlock">
@@ -94,22 +102,9 @@
                       HorizontalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="ServiceStatusScroll">
         <StackPanel Spacing="16">
-            <!-- The caveat and the current summary share one line; the summary wraps below it when narrow. -->
-            <Grid x:Name="SummaryLayout" ColumnSpacing="24" RowSpacing="4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <TextBlock TextWrapping="Wrap" Text="Provider reports, not measurements of your connection."
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <TextBlock x:Name="SummaryText" Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold"
-                           AutomationProperties.AutomationId="ServiceStatusSummary"
-                           AutomationProperties.LiveSetting="Polite" />
-            </Grid>
+            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold"
+                       AutomationProperties.AutomationId="ServiceStatusSummary"
+                       AutomationProperties.LiveSetting="Polite" />
             <TextBlock x:Name="RequestErrorText" Visibility="Collapsed" TextWrapping="Wrap"
                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                        AutomationProperties.AutomationId="ServiceStatusRequestError" AutomationProperties.LiveSetting="Assertive" />
@@ -159,12 +154,12 @@
                                  AutomationProperties.AutomationId="ServiceStatusDetailsLink">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock x:Name="DetailsLinkText" />
-                        <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
+                        <FontIcon x:Name="DetailsLinkIcon" Style="{StaticResource ExternalLinkIconStyle}" Opacity="0" />
                     </StackPanel>
                 </HyperlinkButton>
             </StackPanel>
             <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       Text="A clear feed does not prove a service works for you. Provider reports never change this network's measured health, and this page sends no local network probes." />
+                       Text="&#x2713; No incidents reported. Provider reports are not a connection test or availability guarantee. No local probes are sent." />
         </StackPanel>
         </ScrollViewer>
     </Grid>

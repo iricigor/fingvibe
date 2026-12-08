@@ -148,20 +148,30 @@ provider has one row with its everyday (**Consumer**) service and its
 Azure, Google Gmail and Google Cloud, Amazon Ring and AWS, Cloudflare 1.1.1.1
 public DNS and CDN/network, Apple iCloud and Developer services, and GitHub
 website/repositories and Actions. Each service's status sits on the same line as its name, with the provider's
-own report time when it has one; healthy services stay quiet so incidents and
-feeds without current data stand out. The line beside the caveat summarizes
+own report age when it has a timestamp: **now** for less than two minutes,
+then **2 minutes ago**, **3 minutes ago**, **1 hour ago**, and so on.
+Healthy services use a checkmark, explained once below the table as
+**No incidents reported**, so incidents and
+feeds without current data stand out. The line above the table summarizes
 what needs attention. Choose a service name to open its official status page
 in your browser; choose its status line to show that service's details below
 the table. **Back to Network** returns to the Network page.
 
+Provider names have neutral initial badges, not brand logos. External-link
+icons appear on hover or keyboard focus without moving the content. Healthy
+checkmarks are larger and green (system text color in high contrast), with a
+small gap before the report age; status columns remain left-aligned.
+
 Provider reports are not measurements of your connection, never change this
 network's measured health, and the page sends no local network probes. Each
-service keeps its state explicit: **No incidents reported**, an incident title
+service keeps its state explicit: a **No incidents reported** checkmark, an incident title
 such as **Degraded service**, **Feed unavailable**, **Report outdated** or
 **Feed unreadable**. Only **No incidents reported** comes from a current
-provider report; every other state means FingVibe does not know the service's
-status. The details panel shows the provider's own timestamp separately from the
-local **Updated** time beside **Refresh reports**. The Network page card
+provider report. Incident titles describe published incidents; feed errors mean
+FingVibe does not know the service's status. The details panel keeps the full
+**No incidents reported** label and the provider's exact timestamp separately from the
+local **Updated** age beside **Refresh reports**. Relative ages update while the page is open,
+without requesting new reports or moving keyboard focus. The Network page card
 summarizes the latest retrieval; it never requests reports by itself.
 
 Opening Service status retrieves a supported public feed when there is no

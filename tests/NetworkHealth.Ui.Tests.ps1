@@ -346,6 +346,22 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
         throw "Each service's status must sit beside its name on the same line."
     }
     $null = Find-ServiceStatusId "ServiceStatusTime-google-cloud"
+    if ((Find-ServiceStatusId "ServiceStatusTime-google-cloud").Current.Name -ne "4 minutes ago" -or
+        (Find-ServiceStatusId "ServiceStatusTime-microsoft-outlook").Current.Name -ne "now") {
+        throw "Provider ages must use relative minutes, with ages below two minutes shown as now."
+    }
+    $outlookTime = (Find-ServiceStatusId "ServiceStatusTime-microsoft-outlook").Current.BoundingRectangle
+    $gmailState = (Find-ServiceStatusId "ServiceStatusReport-google-gmail").Current.BoundingRectangle
+    if ($outlookTime.Left - $outlookState.Right -gt 6 -or
+        $outlookTime.Left -lt $outlookState.Right -or
+        $outlookState.Height -le $outlookTime.Height -or
+        [Math]::Abs($gmailState.Left - $outlookState.Left) -gt 1) {
+        throw "Healthy checkmarks must be larger than age text, close to it, and left-aligned down each status column."
+    }
+    foreach ($provider in @("Microsoft", "Google", "Amazon", "Cloudflare", "Apple", "GitHub")) {
+        $providerName = Find-ServiceStatusId "ServiceStatusProvider-$provider"
+        if ($providerName.Current.IsOffscreen) { throw "Provider name with initial badge must remain visible: $provider." }
+    }
     if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "ServiceStatusTime-github-actions"))) {
         throw "An unavailable feed must not show a provider report time."
@@ -646,7 +662,7 @@ try {
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "ServiceStatusRetrieval"))
     $null = Wait-UiRegressionState -Description "Refresh reports completes with a retrieval time" -Condition {
-        $refresh.Current.IsEnabled -and $retrieval.Current.Name -like "Updated today, *" -and (Get-ServiceStatusEntryIds).Count -eq 12
+        $refresh.Current.IsEnabled -and $retrieval.Current.Name -eq "Updated now" -and (Get-ServiceStatusEntryIds).Count -eq 12
     }
     $bounds = Get-UiReviewWindowBounds $process.MainWindowHandle
     $null = [UiReviewNativeWindow]::SetWindowPos(
