@@ -17,12 +17,6 @@ public static class AppearanceReviewPicker
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
         string text, uint flags, uint timeout, out UIntPtr result);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
-        IntPtr value, uint flags, uint timeout, out UIntPtr result);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
-        StringBuilder text, uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
 
@@ -53,27 +47,6 @@ public static class AppearanceReviewPicker
             GetDlgItem(dialog, 1) != IntPtr.Zero && GetDlgItem(dialog, 2) != IntPtr.Zero;
     }
 
-    public static string Describe(IntPtr dialog)
-    {
-        var result = new StringBuilder();
-        DescribeChildren(dialog, FindFileName(dialog), result, 0);
-        return result.ToString();
-    }
-
-    private static void DescribeChildren(IntPtr parent, IntPtr filename, StringBuilder result, int depth)
-    {
-        var name = new StringBuilder(256);
-        var text = new StringBuilder(1024);
-        GetClassName(parent, name, name.Capacity);
-        UIntPtr ignored;
-        SendMessageTimeout(parent, 0x000d, new UIntPtr((uint)text.Capacity), text, 2, 100, out ignored);
-        result.Append(' ', depth).Append(name).Append(" id=").Append(GetDlgCtrlID(parent))
-            .Append(parent == filename ? " [selected filename]" : "").Append(" text=").AppendLine(text.ToString());
-        var child = IntPtr.Zero;
-        while ((child = FindWindowEx(parent, child, null, null)) != IntPtr.Zero)
-            DescribeChildren(child, filename, result, depth + 1);
-    }
-
     public static void Choose(IntPtr dialog, string path)
     {
         if (!string.IsNullOrEmpty(path))
@@ -82,14 +55,8 @@ public static class AppearanceReviewPicker
             if (filename == IntPtr.Zero)
                 throw new InvalidOperationException("The native picker has no file-name control.");
             UIntPtr result;
-            // Focus and edit the field so the shell updates its pending file name, not just the displayed text.
-            if (SendMessageTimeout(dialog, 0x0028, new UIntPtr(unchecked((ulong)filename.ToInt64())),
-                    new IntPtr(1), 2, 5000, out result) == IntPtr.Zero ||
-                SendMessageTimeout(filename, 0x00b1, UIntPtr.Zero, new IntPtr(-1),
-                    2, 5000, out result) == IntPtr.Zero ||
-                SendMessageTimeout(filename, 0x00c2, new UIntPtr(1), path,
-                    2, 5000, out result) == IntPtr.Zero)
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Editing the picker file name failed.");
+            if (SendMessageTimeout(filename, 0x000c, UIntPtr.Zero, path, 2, 5000, out result) == IntPtr.Zero)
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Setting the picker file name failed.");
         }
         var button = GetDlgItem(dialog, string.IsNullOrEmpty(path) ? 2 : 1);
         if (button == IntPtr.Zero)
@@ -159,9 +126,13 @@ function Select-AppearancePickerPath($Dialog, [string] $Path) {
         $folder = [IO.Path]::GetDirectoryName($Path)
         [AppearanceReviewPicker]::Choose($handle, "$folder\")
         $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {
+            # The filename edit and address toolbar both expose automation ID 1001.
             $address = $Dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new(
-                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '1001'))
+                [System.Windows.Automation.AndCondition]::new(
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '1001'),
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::ClassNameProperty, 'ToolbarWindow32')))
             $address -and $address.Current.Name -eq "Address: $folder"
         }
         [AppearanceReviewPicker]::Choose($handle, [IO.Path]::GetFileName($Path))

@@ -593,18 +593,7 @@ function Test-RoomMapExport {
     }
     $path = Join-Path $ScreenshotDirectory 'room-map-export-full.png'
     if (Test-Path -LiteralPath $path) { throw "PNG fixture must not overwrite an existing artifact: '$path'." }
-    Write-Host "PNG destination: '$path'. Native picker controls before selection:"
-    Write-Host ([AppearanceReviewPicker]::Describe([IntPtr]$picker.Current.NativeWindowHandle))
-    try { Select-AppearancePickerPath $picker $path }
-    catch {
-        Write-Host 'Native picker controls after selection failure:'
-        Write-Host ([AppearanceReviewPicker]::Describe([IntPtr]$picker.Current.NativeWindowHandle))
-        $picker.FindAll([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {
-                Write-Host "$($_.Current.AutomationId) | $($_.Current.ClassName) | $($_.Current.Name)"
-            }
-        throw
-    }
+    Select-AppearancePickerPath $picker $path
     $null = Wait-UiRegressionState -Description 'full-map PNG saved and dialog dismissed' -Condition {
         $failure = & $find RoomMapExportError
         if ($failure -and $failure.Current.Name) {

@@ -23,7 +23,13 @@ foreach ($pickerCase in @('save', 'cancel', 'wrong-folder')) {
         $pickerDialog = [pscustomobject]@{ Current = @{ NativeWindowHandle = 42 } }
         $pickerDialog | Add-Member ScriptMethod FindFirst {
             param($Scope, $Match)
-            Assert-Regression ($Match.Value -eq '1001') 'Picker navigation must wait for its address control.'
+            if ($Match -is [System.Windows.Automation.PropertyCondition]) {
+                return [pscustomobject]@{ Current = @{ Name = 'Room map'; ClassName = 'Edit' } }
+            }
+            $conditions = $Match.GetConditions()
+            Assert-Regression ($conditions.Count -eq 2 -and $conditions[0].Value -eq '1001' -and
+                $conditions[1].Value -eq 'ToolbarWindow32') `
+                'Picker navigation must distinguish the address toolbar from the filename edit sharing ID 1001.'
             $pickerState.Reads++
             $address = if ($pickerState.Reads -lt 3 -or $pickerCase -eq 'wrong-folder') { 'C:\old folder' }
                 else { 'C:\export artifacts' }
