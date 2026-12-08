@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 809,
   "category": "ui",
-  "changedBehavior": "Service status uses neutral provider initial badges, larger green healthy checkmarks, hover/keyboard-focus external-link icons, and live relative report/retrieval ages. Ages below two minutes read now; details retain exact timestamps and explicit status text.",
+  "changedBehavior": "Service status follows an incident-first inbox: attention cards precede the complete provider directory, each expandable provider row holds two contained category/service chips, and full selected-service details open inside that row. Neutral provider badges, explicit feed failures, trimmed status text, official links and live relative ages remain available.",
   "selectors": [
     "core-tests",
     "ui-regression-helpers",
@@ -17,7 +17,12 @@
     "Relative ages advance without fetching reports, replacing controls or moving keyboard focus.",
     "Neutral provider initials remain beside their names in wide and stacked layouts.",
     "External-link icons appear on hover or keyboard focus without moving content.",
-    "Healthy checkmarks are larger and green outside high contrast, close to the report age and left-aligned down each status column.",
+    "Healthy checkmarks are larger and green outside high contrast; every status symbol precedes its service name.",
+    "Needs attention promotes published incidents and unavailable, stale or unreadable feeds above the complete directory, without treating feed failures as outages.",
+    "The directory summary counts only current no-incidents reports, never incidents, retained stale reports or unmonitored services.",
+    "Each provider has two contained service chips with status symbol, service link, optional provider age, category and single-line status; chips stack in narrow or enlarged-text layouts.",
+    "Provider details start collapsed; selecting an attention card, status symbol or secondary line opens that service inside its provider and closes the previous inspector.",
+    "Long messages trim with an ellipsis instead of wrapping; full text remains available in tooltips and selected-service details.",
     "Service details, official links, refresh and Back navigation remain available."
   ]
 }

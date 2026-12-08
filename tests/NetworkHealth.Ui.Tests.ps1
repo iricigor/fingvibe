@@ -299,6 +299,14 @@ function Find-ServiceStatusId([string] $Id) {
     return $element
 }
 
+function Show-ServiceStatusIds([string[]] $Ids) {
+    $targets = {
+        foreach ($id in $Ids) { Find-ServiceStatusId $id }
+    }
+    $null = Show-UiRegressionScrollTargets -Description ($Ids -join ", ") -GetWindow { $script:root } `
+        -GetViewport { Find-ServiceStatusId "ServiceStatusScroll" } -GetTargets $targets
+}
+
 function Open-ServiceStatusFromNetwork([switch] $ViaBack) {
     # Narrow windows collapse the sidebar, so the enlarged-text check returns to Network through Health's Back action.
     if ($ViaBack) { Invoke-Control "Back to Network" } else { Select-Page Network }
@@ -338,12 +346,31 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
             throw "The six-provider list needs no filter; '$text' must not appear."
         }
     }
-    # Status sits on the same line as its service name, and only states with a provider report show its time.
+    if ((Find-ServiceStatusId "ServiceStatusCoverage").Current.Name -ne "8 services with no incidents reported") {
+        throw "The provider directory must count only current all-clear reports, not incidents or feed problems."
+    }
+    $attentionIds = @($script:root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.Condition]::TrueCondition) |
+        ForEach-Object { $_.Current.AutomationId } | Where-Object { $_ -like "ServiceStatusAttentionHeadline-*" })
+    if (($attentionIds | Sort-Object) -join "," -ne
+        (@("ServiceStatusAttentionHeadline-google-cloud", "ServiceStatusAttentionHeadline-cloudflare-network",
+            "ServiceStatusAttentionHeadline-cloudflare-dns", "ServiceStatusAttentionHeadline-github-actions") | Sort-Object) -join ",") {
+        throw "Needs attention must promote the incident and each unavailable, outdated or unreadable feed, never healthy reports."
+    }
+    foreach ($entryId in @("google-cloud", "cloudflare-network", "cloudflare-dns", "github-actions")) {
+        $null = Find-ServiceStatusId "ServiceStatusAttentionSelect-$entryId"
+        $null = Find-ServiceStatusId "ServiceStatusAttentionLink-$entryId"
+    }
+    if ($ScreenshotDirectory) {
+        Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "$ScreenshotName.png")
+    }
+    # Each chip binds its symbol, service, age and category; the directory may scroll below attention cards.
+    Show-ServiceStatusIds @("ServiceStatusLink-microsoft-outlook", "ServiceStatusLink-microsoft-azure")
     $outlookName = (Find-ServiceStatusId "ServiceStatusService-microsoft-outlook").Current.BoundingRectangle
     $outlookState = (Find-ServiceStatusId "ServiceStatusReport-microsoft-outlook").Current.BoundingRectangle
     if ([Math]::Abs(($outlookName.Top + $outlookName.Bottom) / 2 - ($outlookState.Top + $outlookState.Bottom) / 2) -gt 6 -or
-        $outlookState.Left -le $outlookName.Right) {
-        throw "Each service's status must sit beside its name on the same line."
+        $outlookState.Right -ge $outlookName.Left) {
+        throw "Each service's status symbol must sit before its name on the same line."
     }
     $null = Find-ServiceStatusId "ServiceStatusTime-google-cloud"
     if ((Find-ServiceStatusId "ServiceStatusTime-google-cloud").Current.Name -ne "4 minutes ago" -or
@@ -351,16 +378,36 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
         throw "Provider ages must use relative minutes, with ages below two minutes shown as now."
     }
     $outlookTime = (Find-ServiceStatusId "ServiceStatusTime-microsoft-outlook").Current.BoundingRectangle
-    $gmailState = (Find-ServiceStatusId "ServiceStatusReport-google-gmail").Current.BoundingRectangle
-    if ($outlookTime.Left - $outlookState.Right -gt 6 -or
-        $outlookTime.Left -lt $outlookState.Right -or
-        $outlookState.Height -le $outlookTime.Height -or
-        [Math]::Abs($gmailState.Left - $outlookState.Left) -gt 1) {
-        throw "Healthy checkmarks must be larger than age text, close to it, and left-aligned down each status column."
+    if ($outlookTime.Left -lt $outlookName.Right -or
+        $outlookState.Height -le $outlookTime.Height) {
+        throw "Healthy checkmarks must be larger than age text, with the age following the service name."
+    }
+    foreach ($entryId in Get-ServiceStatusEntryIds) {
+        Show-ServiceStatusIds @("ServiceStatusLink-$entryId", "ServiceStatusMessage-$entryId")
+        $linkBounds = (Find-ServiceStatusId "ServiceStatusLink-$entryId").Current.BoundingRectangle
+        $stateBounds = (Find-ServiceStatusId "ServiceStatusState-$entryId").Current.BoundingRectangle
+        $symbolGap = ($linkBounds.Left - $stateBounds.Right) / $scale
+        if ($symbolGap -lt 0 -or $symbolGap -gt 8) {
+            throw "Service $entryId must keep its status symbol within 8 DIPs before its link."
+        }
+        $messageBounds = (Find-ServiceStatusId "ServiceStatusMessage-$entryId").Current.BoundingRectangle
+        $reportBounds = (Find-ServiceStatusId "ServiceStatusReport-$entryId").Current.BoundingRectangle
+        $categoryBounds = (Find-ServiceStatusId "ServiceStatusCategory-$entryId").Current.BoundingRectangle
+        if ([Math]::Abs($messageBounds.Left - $linkBounds.Left) -gt 1 -or
+            $messageBounds.Top -lt $linkBounds.Bottom -or $reportBounds.Height / $scale -gt 26 -or
+            $categoryBounds.Height / $scale -gt 26) {
+            throw "Service $entryId must keep its category and trimmed status on one secondary line inside the chip."
+        }
     }
     foreach ($provider in @("Microsoft", "Google", "Amazon", "Cloudflare", "Apple", "GitHub")) {
+        Show-ServiceStatusIds @("ServiceStatusProvider-$provider")
         $providerName = Find-ServiceStatusId "ServiceStatusProvider-$provider"
         if ($providerName.Current.IsOffscreen) { throw "Provider name with initial badge must remain visible: $provider." }
+        $expander = (Find-ServiceStatusId "ServiceStatusProviderReports-$provider").GetCurrentPattern(
+            [System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+        if ($expander.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
+            throw "Provider details must start collapsed: $provider."
+        }
     }
     if ($script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "ServiceStatusTime-github-actions"))) {
@@ -379,26 +426,40 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
         "Status page for Apple iCloud (opens in browser)")) {
         $null = Find-Control $link ([System.Windows.Automation.ControlType]::Hyperlink)
     }
-    # One provider per row: both services share the row, and the link icon follows the service name.
+    Show-ServiceStatusIds @("ServiceStatusLink-microsoft-outlook", "ServiceStatusLink-microsoft-azure")
     $outlook = (Find-ServiceStatusId "ServiceStatusLink-microsoft-outlook").Current.BoundingRectangle
     $azure = (Find-ServiceStatusId "ServiceStatusLink-microsoft-azure").Current.BoundingRectangle
     $name = (Find-ServiceStatusId "ServiceStatusService-microsoft-outlook").Current.BoundingRectangle
-    if ([Math]::Abs($outlook.Top - $azure.Top) -gt 4 -or $azure.Left -le $outlook.Right -or $outlook.Right - $name.Right -gt 40) {
-        throw "Outlook.com and Azure must share the Microsoft row, each link icon immediately after its service name."
+    if (($azure.Top -lt $outlook.Bottom -and $azure.Left -le $outlook.Right) -or $outlook.Right - $name.Right -gt 40) {
+        throw "A provider's service chips must sit side by side or stack without overlap, keeping link icons beside their names."
     }
-    # The first entry that needs attention is selected for details; selecting another service updates the panel.
-    $null = Wait-UiRegressionState -Description "initial details show Google Cloud" -Condition {
+    if ($ScreenshotDirectory) {
+        Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "$ScreenshotName-directory.png")
+    }
+    Show-ServiceStatusIds @("ServiceStatusAttentionSelect-google-cloud")
+    (Find-ServiceStatusId "ServiceStatusAttentionSelect-google-cloud").GetCurrentPattern(
+        [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Wait-UiRegressionState -Description "attention card opens Google Cloud details" -Condition {
         (Find-ServiceStatusId "ServiceStatusDetailsTitle").Current.Name -eq "Google Google Cloud - Infrastructure"
     }
+    $google = (Find-ServiceStatusId "ServiceStatusProviderReports-Google").GetCurrentPattern(
+        [System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    if ($google.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Expanded) {
+        throw "Attention-card details must open inside the matching provider."
+    }
+    Show-ServiceStatusIds @("ServiceStatusState-github-actions")
     (Find-ServiceStatusId "ServiceStatusState-github-actions").GetCurrentPattern(
         [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Wait-UiRegressionState -Description "details follow the selected service" -Condition {
         (Find-ServiceStatusId "ServiceStatusDetailsTitle").Current.Name -eq "GitHub Actions - Infrastructure" -and
         (Find-ServiceStatusId "ServiceStatusDetailsRecovery").Current.Name -like "Service status is unknown*"
     }
-    if ($ScreenshotDirectory) {
-        Save-UiReviewWindowScreenshot $process.MainWindowHandle (Join-Path $ScreenshotDirectory "$ScreenshotName.png")
+    if ($google.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
+        throw "Opening another provider must collapse the previous inspector."
     }
+    $github = (Find-ServiceStatusId "ServiceStatusProviderReports-GitHub").GetCurrentPattern(
+        [System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    $github.Collapse()
     $window = Get-UiReviewWindowBounds $process.MainWindowHandle
     $refreshBounds = $refresh.Current.BoundingRectangle
     if ($refresh.Current.IsOffscreen -or $refreshBounds.Right -gt $window.X + $window.Width) {
@@ -408,37 +469,40 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
 
 function Test-ServiceStatusTextContrast([string] $Mode) {
     $path = Join-Path ([System.IO.Path]::GetTempPath()) "fingvibe-service-status-contrast-$([Guid]::NewGuid().ToString('N')).png"
-    Save-UiReviewWindowScreenshot $process.MainWindowHandle $path
-    $bitmap = [System.Drawing.Bitmap]::new($path)
     try {
         $window = Get-UiReviewWindowBounds $process.MainWindowHandle
-        # Rows near the top stay visible at every tested window height; Google Cloud covers the colored incident text.
-        foreach ($id in @("ServiceStatusReport-microsoft-outlook", "ServiceStatusReport-microsoft-azure", "ServiceStatusReport-google-cloud")) {
-            $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
-            if (-not $element -or $element.Current.IsOffscreen) { throw "$Mode Service status text is not visible: $id." }
-            $bounds = $element.Current.BoundingRectangle
-            $left = [Math]::Max(0, [int]($bounds.Left - $window.Left)); $top = [Math]::Max(0, [int]($bounds.Top - $window.Top))
-            $right = [Math]::Min($bitmap.Width - 1, [int]($bounds.Right - $window.Left)); $bottom = [Math]::Min($bitmap.Height - 1, [int]($bounds.Bottom - $window.Top))
-            $darkest = 1.0; $lightest = 0.0
-            for ($y = $top; $y -le $bottom; $y++) {
-                for ($x = $left; $x -le $right; $x++) {
-                    $pixel = $bitmap.GetPixel($x, $y)
-                    $channels = foreach ($channel in @($pixel.R, $pixel.G, $pixel.B)) {
-                        $value = $channel / 255.0
-                        if ($value -le 0.04045) { $value / 12.92 } else { [Math]::Pow(($value + 0.055) / 1.055, 2.4) }
+        foreach ($id in @("ServiceStatusReport-microsoft-outlook", "ServiceStatusReport-microsoft-azure", "ServiceStatusAttentionHeadline-google-cloud")) {
+            # Attention cards and chips need not share one viewport, especially with enlarged text.
+            Show-ServiceStatusIds @($id)
+            Save-UiReviewWindowScreenshot $process.MainWindowHandle $path
+            $bitmap = [System.Drawing.Bitmap]::new($path)
+            try {
+                $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                    [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))
+                if (-not $element -or $element.Current.IsOffscreen) { throw "$Mode Service status text is not visible: $id." }
+                $bounds = $element.Current.BoundingRectangle
+                $left = [Math]::Max(0, [int]($bounds.Left - $window.Left)); $top = [Math]::Max(0, [int]($bounds.Top - $window.Top))
+                $right = [Math]::Min($bitmap.Width - 1, [int]($bounds.Right - $window.Left)); $bottom = [Math]::Min($bitmap.Height - 1, [int]($bounds.Bottom - $window.Top))
+                $darkest = 1.0; $lightest = 0.0
+                for ($y = $top; $y -le $bottom; $y++) {
+                    for ($x = $left; $x -le $right; $x++) {
+                        $pixel = $bitmap.GetPixel($x, $y)
+                        $channels = foreach ($channel in @($pixel.R, $pixel.G, $pixel.B)) {
+                            $value = $channel / 255.0
+                            if ($value -le 0.04045) { $value / 12.92 } else { [Math]::Pow(($value + 0.055) / 1.055, 2.4) }
+                        }
+                        $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2]
+                        $darkest = [Math]::Min($darkest, $luminance); $lightest = [Math]::Max($lightest, $luminance)
                     }
-                    $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2]
-                    $darkest = [Math]::Min($darkest, $luminance); $lightest = [Math]::Max($lightest, $luminance)
                 }
+                $ratio = ($lightest + 0.05) / ($darkest + 0.05)
+                if ($ratio -lt 3) { throw "$Mode Service status text $id renders at contrast $([Math]::Round($ratio, 2)):1, below 3:1." }
             }
-            $ratio = ($lightest + 0.05) / ($darkest + 0.05)
-            if ($ratio -lt 3) { throw "$Mode Service status text $id renders at contrast $([Math]::Round($ratio, 2)):1, below 3:1." }
+            finally { $bitmap.Dispose() }
         }
     }
     finally {
-        $bitmap.Dispose()
-        Remove-Item -LiteralPath $path
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
     }
 }
 
@@ -667,12 +731,12 @@ try {
     $bounds = Get-UiReviewWindowBounds $process.MainWindowHandle
     $null = [UiReviewNativeWindow]::SetWindowPos(
         $process.MainWindowHandle, [IntPtr]::Zero, $bounds.X, $bounds.Y, 640, 600, 0x0044)
-    # Narrow windows hide the column header and label each stacked service with its category instead.
+    # Narrow windows stack both contained chips, keeping category labels inside them.
+    Show-ServiceStatusIds @("ServiceStatusLink-microsoft-outlook", "ServiceStatusLink-microsoft-azure")
     $null = Wait-UiRegressionState -Description "narrow Service status stacks category labels" -Condition {
-        $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Business / infrastructure")) -and
-            -not $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-            [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, "Provider"))
+        $outlook = (Find-ServiceStatusId "ServiceStatusLink-microsoft-outlook").Current.BoundingRectangle
+        $azure = (Find-ServiceStatusId "ServiceStatusLink-microsoft-azure").Current.BoundingRectangle
+        $azure.Top -gt $outlook.Bottom
     }
     $narrowWindow = Get-UiReviewWindowBounds $process.MainWindowHandle
     foreach ($id in @("ServiceStatusService-microsoft-outlook", "ServiceStatusLink-microsoft-outlook", "ServiceStatusLink-microsoft-azure")) {

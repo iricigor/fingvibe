@@ -80,6 +80,23 @@ public sealed class ServiceStatusPresentationTests
     }
 
     [Fact]
+    public void DirectoryCountsOnlyCurrentAllClearReports()
+    {
+        var snapshot = ControlledServiceStatusSource.Create(Now);
+        Assert.Equal("8 services with no incidents reported",
+            ServiceStatusPresentation.DirectorySummary(ServiceStatusPresentation.Rows(snapshot, Now)));
+
+        var rows = ServiceStatusCatalog.Entries.Select((entry, index) => ServiceStatusPresentation.Row(entry,
+            new ProviderReport(entry.Id, index == 0 ? ProviderReportState.NoIncidents : ProviderReportState.Incident), Now)).ToList();
+        Assert.Equal("1 service with no incidents reported", ServiceStatusPresentation.DirectorySummary(rows));
+        Assert.Equal("No current all-clear reports",
+            ServiceStatusPresentation.DirectorySummary(ServiceStatusPresentation.Rows(
+                ServiceStatusPresentation.MarkStale(snapshot, Now), Now)));
+        Assert.Equal("No current all-clear reports",
+            ServiceStatusPresentation.DirectorySummary(ServiceStatusPresentation.Rows(null, Now)));
+    }
+
+    [Fact]
     public void OverviewSummarizesAttentionOrAllClear()
     {
         var snapshot = ControlledServiceStatusSource.Create(Now);

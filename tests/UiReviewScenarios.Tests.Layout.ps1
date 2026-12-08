@@ -192,6 +192,24 @@
             }
         }
     }
+    $serviceStatusCode = Get-Content (Join-Path $appDirectory "Tools\ServiceStatusPage.xaml.cs") -Raw
+    $serviceHeadline = [regex]::Match($serviceStatusCode, '(?s)private TextBlock Headline\(.*?(?=\r?\n    private )').Value
+    if ($serviceHeadline -notmatch 'TextWrapping = TextWrapping.NoWrap' -or
+        $serviceHeadline -notmatch 'TextTrimming = TextTrimming.CharacterEllipsis' -or
+        $serviceHeadline -notmatch 'MaxLines = 1') {
+        throw "Service status messages must stay on one line and trim long incident titles with an ellipsis."
+    }
+    $serviceStatusDocument = [xml](Get-Content (Join-Path $appDirectory "Tools\ServiceStatusPage.xaml") -Raw)
+    $serviceAttention = $serviceStatusDocument.SelectSingleNode("//*[@*[local-name()='Name']='AttentionSection']")
+    $serviceEntries = $serviceStatusDocument.SelectSingleNode("//*[@*[local-name()='Name']='EntriesPanel']")
+    if (-not $serviceAttention -or -not $serviceEntries -or
+        $serviceAttention.ParentNode -ne $serviceEntries.ParentNode.ParentNode -or
+        $serviceAttention.SelectSingleNode("following-sibling::*//*[@*[local-name()='Name']='EntriesPanel']") -eq $null -or
+        $serviceStatusDocument.SelectSingleNode("//*[@*[local-name()='Name']='HeaderRow']") -or
+        $serviceStatusCode -notmatch 'Header = _narrow == true \? NarrowProvider' -or
+        $serviceStatusCode -notmatch 'expander.Content = DetailsPanel') {
+        throw "Service status must lead with attention cards, followed by contained provider chips and an inline expandable inspector, not a table."
+    }
     $roomMapDocument = [xml](Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml") -Raw)
     $roomMapCode = Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml.cs") -Raw
     $roomMapLayoutCode = Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.Core\Models\RoomMapLayout.cs") -Raw

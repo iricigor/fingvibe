@@ -42,6 +42,12 @@ public static class ServiceStatusPresentation
 
     public static bool NeedsAttention(ServiceStatusRow row) => row.Tone == ServiceStatusTone.Attention;
 
+    public static string DirectorySummary(IReadOnlyCollection<ServiceStatusRow> rows)
+    {
+        var clear = rows.Count(row => row.State == ProviderReportState.NoIncidents);
+        return clear == 0 ? "No current all-clear reports" : $"{clear} {Plural(clear, "service")} with no incidents reported";
+    }
+
     public static IReadOnlyList<ServiceStatusRow> Rows(ServiceStatusSnapshot? snapshot, DateTimeOffset now)
     {
         var reports = snapshot?.Reports.GroupBy(report => report.EntryId, StringComparer.Ordinal)
