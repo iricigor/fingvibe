@@ -26,8 +26,8 @@
             <local:PageHeaderIcon Icon="overview" />
             <TextBlock Grid.Column="1" Text="Overview" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <ScrollViewer x:Name="OverviewPage" Grid.Row="1" SizeChanged="OverviewPage_SizeChanged"
-                      local:PageScrollBehavior.IsEnabled="True"
+        <ScrollViewer x:Name="OverviewPage" Grid.Row="1" local:PageScrollBehavior.IsEnabled="True"
+                      SizeChanged="OverviewPage_SizeChanged"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel Spacing="8">
                 <TextBlock x:Name="ScanProgressText" Visibility="Collapsed" TextWrapping="Wrap"

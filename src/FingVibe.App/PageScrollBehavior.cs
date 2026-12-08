@@ -8,7 +8,9 @@ namespace FingVibe.App;
 public static class PageScrollBehavior
 {
     private const string GutterAppliedResourceKey = "PageScrollBehaviorGutterApplied";
+    private const string OriginalPaddingResourceKey = "PageScrollBehaviorOriginalPaddingRight";
     private const string ThumbMinWidthResourceKey = "ScrollBarVerticalThumbMinWidth";
+    private const double NarrowViewportThreshold = 520;
 
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.RegisterAttached(
         "IsEnabled", typeof(bool), typeof(PageScrollBehavior),
@@ -28,7 +30,11 @@ public static class PageScrollBehavior
         if (args.NewValue is true)
         {
             if (element is ScrollViewer scrollViewer)
+            {
                 ReserveGutter(scrollViewer);
+                scrollViewer.SizeChanged -= PageScrollViewer_SizeChanged;
+                scrollViewer.SizeChanged += PageScrollViewer_SizeChanged;
+            }
             element.Loaded += PageRoot_Loaded;
         }
     }
@@ -73,12 +79,28 @@ public static class PageScrollBehavior
             scrollViewer.Margin = new Thickness(
                 margin.Left, margin.Top, margin.Right - 8, margin.Bottom);
             var padding = scrollViewer.Padding;
-            scrollViewer.Padding = new Thickness(
-                padding.Left, padding.Top, padding.Right + 24, padding.Bottom);
+            scrollViewer.Resources[OriginalPaddingResourceKey] = padding.Right;
             scrollViewer.Resources[GutterAppliedResourceKey] = true;
         }
 
+        scrollViewer.SizeChanged -= PageScrollViewer_SizeChanged;
+        scrollViewer.SizeChanged += PageScrollViewer_SizeChanged;
+        UpdateGutterPadding(scrollViewer);
         scrollViewer.Resources[ThumbMinWidthResourceKey] = 10d;
+    }
+
+    private static void PageScrollViewer_SizeChanged(object sender, SizeChangedEventArgs args)
+    {
+        UpdateGutterPadding((ScrollViewer)sender);
+    }
+
+    private static void UpdateGutterPadding(ScrollViewer scrollViewer)
+    {
+        var originalPadding = (double)scrollViewer.Resources[OriginalPaddingResourceKey];
+        var gutterPadding = scrollViewer.ActualWidth < NarrowViewportThreshold ? 8 : 24;
+        var padding = scrollViewer.Padding;
+        scrollViewer.Padding = new Thickness(
+            padding.Left, padding.Top, originalPadding + gutterPadding, padding.Bottom);
     }
 
     private static void ApplyNativeIndicatorWidth(DependencyObject root, bool insideScrollViewer)
