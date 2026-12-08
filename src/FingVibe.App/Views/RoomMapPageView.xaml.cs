@@ -29,6 +29,8 @@ public sealed partial class RoomMapPageView : UserControl
     private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
     private string[] _brushThemes = ["Light"];
     private bool _highContrast;
+    private Canvas? _exportCanvas;
+    private Canvas DrawingCanvas => _exportCanvas ?? RoomMapCanvas;
 
     public RoomMapPageView()
     {
@@ -50,6 +52,46 @@ public sealed partial class RoomMapPageView : UserControl
     public event RoutedEventHandler? BackToRoomsRequested;
     public event EventHandler<string>? DeviceRequested;
     public event EventHandler<Guid>? RoomRequested;
+    public event EventHandler? ExportRequested;
+
+    private void ExportButton_Click(object sender, RoutedEventArgs e) =>
+        ExportRequested?.Invoke(this, EventArgs.Empty);
+
+    internal async Task ShowExportDialogAsync(Microsoft.UI.WindowId windowId)
+    {
+        if (_network is null)
+            throw new InvalidOperationException("Choose a network before exporting its Room map.");
+        var snapshot = RoomMapExportSnapshot.Create(
+            _data, _network, _networkId, RoomMapOnlineOnlySwitch.IsOn);
+        await RoomMapExportDialog.ShowAsync(
+            XamlRoot, windowId, snapshot, Math.Max(720, _renderWidth),
+            _uiSettings.TextScaleFactor, CreateExportCanvas);
+    }
+
+    private Canvas CreateExportCanvas(RoomMapLayout layout, ElementTheme theme)
+    {
+        var canvas = new Canvas
+        {
+            Width = layout.Width, Height = layout.Height,
+            RequestedTheme = theme, IsHitTestVisible = false
+        };
+        var previousThemes = _brushThemes;
+        var previousHighContrast = _highContrast;
+        try
+        {
+            _exportCanvas = canvas;
+            _brushThemes = theme == ElementTheme.Dark ? ["Dark", "Default"] : ["Light"];
+            _highContrast = false;
+            PaintMap(layout, false);
+        }
+        finally
+        {
+            _exportCanvas = null;
+            _brushThemes = previousThemes;
+            _highContrast = previousHighContrast;
+        }
+        return canvas;
+    }
 
     // Panels have no automation peer, so expose the page itself as the RoomMapPage pane.
     protected override AutomationPeer OnCreateAutomationPeer() => new RoomMapPagePeer(this);
@@ -146,6 +188,7 @@ public sealed partial class RoomMapPageView : UserControl
             ? ["HighContrast"]
             : ActualTheme == ElementTheme.Dark ? ["Dark", "Default"] : ["Light"];
         RoomMapOnlineOnlySwitch.IsEnabled = _network is not null;
+        RoomMapExportButton.IsEnabled = _network is not null && string.IsNullOrEmpty(_networkError);
         if (_network is null)
         {
             RoomMapNetworkText.Text = "No active IPv4 network";
@@ -179,10 +222,6 @@ public sealed partial class RoomMapPageView : UserControl
         var roomCount = projection.Rooms.Count(room => room.Id is not null);
         var onlineCount = projection.Devices.Count(device => device.Status == RoomMapDeviceStatus.Online);
         var onlyOnline = RoomMapOnlineOnlySwitch.IsOn;
-        var onlineDeviceIds = projection.Devices
-            .Where(device => device.Status == RoomMapDeviceStatus.Online)
-            .Select(device => device.IdentityKey)
-            .ToHashSet(StringComparer.Ordinal);
         RoomMapNetworkText.Text = projection.NetworkLabel;
         RoomMapSummaryText.Text = onlyOnline
             ? $"{roomCount} {(roomCount == 1 ? "saved room" : "saved rooms")} · "
@@ -213,6 +252,20 @@ public sealed partial class RoomMapPageView : UserControl
         RoomMapCanvas.Children.Clear();
         _navigationTargets.Clear();
 
+        PaintMap(layout, onlyOnline);
+        if (preserveViewport)
+        {
+            RestoreViewport(previousViewport);
+        }
+    }
+
+    private void PaintMap(RoomMapLayout layout, bool onlyOnline)
+    {
+        var onlineDeviceIds = layout.Projection.Devices
+            .Where(device => device.Status == RoomMapDeviceStatus.Online)
+            .Select(device => device.IdentityKey).ToHashSet(StringComparer.Ordinal);
+        var visibleUnassignedCount = layout.Projection.UnassignedDevices.Count(
+            device => !onlyOnline || device.Status == RoomMapDeviceStatus.Online);
         AddConnections(layout.Connections, onlyOnline, onlineDeviceIds, visibleUnassignedCount);
         foreach (var room in layout.Rooms)
         {
@@ -230,10 +283,6 @@ public sealed partial class RoomMapPageView : UserControl
         AddRootLink(layout);
         AddGlobe(layout.GlobeBounds);
         AddUnassignedStrip(layout, onlyOnline);
-        if (preserveViewport)
-        {
-            RestoreViewport(previousViewport);
-        }
     }
 
     private void AddRoom(RoomMapRoomPlacement room)
@@ -252,7 +301,7 @@ public sealed partial class RoomMapPageView : UserControl
         };
         titleRow.Children.Add(roomIcon);
         FrameworkElement roomName;
-        if (room.Id is { } roomId)
+        if (_exportCanvas is null && room.Id is { } roomId)
         {
             var openRoom = new HyperlinkButton
             {
@@ -340,9 +389,9 @@ public sealed partial class RoomMapPageView : UserControl
             BorderThickness = new Thickness(2),
             CornerRadius = new CornerRadius(10),
             UseSystemFocusVisuals = true,
-            IsTabStop = true
+            IsTabStop = _exportCanvas is null
         };
-        if (!_highContrast)
+        if (!_highContrast && _exportCanvas is null)
         {
             var shadow = new ThemeShadow();
             shadow.Receivers.Add(RoomMapCanvas);
@@ -362,7 +411,7 @@ public sealed partial class RoomMapPageView : UserControl
         AutomationProperties.SetLocalizedControlType(card, "room");
         Canvas.SetLeft(card, room.Bounds.X);
         Canvas.SetTop(card, room.Bounds.Y);
-        RoomMapCanvas.Children.Add(card);
+        DrawingCanvas.Children.Add(card);
         RegisterNavigationTarget(roomAutomationId, card, room.Id, room.Bounds);
         if (roomName is Control roomNameControl && room.Id is not null)
         {
@@ -458,7 +507,7 @@ public sealed partial class RoomMapPageView : UserControl
             BorderThickness = new Thickness(device.IsLocal ? 2 : 1),
             CornerRadius = new CornerRadius(7),
             UseSystemFocusVisuals = true,
-            IsTabStop = true
+            IsTabStop = _exportCanvas is null
         };
         var automationId = $"RoomMapDevice-{device.IdentityKey}";
         AutomationProperties.SetAutomationId(tile, automationId);
@@ -473,7 +522,7 @@ public sealed partial class RoomMapPageView : UserControl
         };
         Canvas.SetLeft(tile, placement.Bounds.X);
         Canvas.SetTop(tile, placement.Bounds.Y);
-        RoomMapCanvas.Children.Add(tile);
+        DrawingCanvas.Children.Add(tile);
         RegisterNavigationTarget(automationId, tile, device.RoomId, placement.Bounds);
     }
 
@@ -499,7 +548,7 @@ public sealed partial class RoomMapPageView : UserControl
         AutomationProperties.SetAccessibilityView(marker, AccessibilityView.Raw);
         Canvas.SetLeft(marker, anchor.Bounds.X);
         Canvas.SetTop(marker, anchor.Bounds.Y);
-        RoomMapCanvas.Children.Add(marker);
+        DrawingCanvas.Children.Add(marker);
     }
 
     private void AddConnections(
@@ -551,7 +600,7 @@ public sealed partial class RoomMapPageView : UserControl
             AutomationProperties.SetAutomationId(
                 path, $"RoomMapConnection-{connection.Kind}-{index}");
             AutomationProperties.SetAccessibilityView(path, AccessibilityView.Raw);
-            RoomMapCanvas.Children.Add(path);
+            DrawingCanvas.Children.Add(path);
         }
     }
 
@@ -604,7 +653,7 @@ public sealed partial class RoomMapPageView : UserControl
 
     private void AddRootLink(RoomMapLayout layout)
     {
-        RoomMapCanvas.Children.Add(new Line
+        DrawingCanvas.Children.Add(new Line
         {
             X1 = layout.RootLinkX,
             X2 = layout.RootLinkX,
@@ -646,14 +695,14 @@ public sealed partial class RoomMapPageView : UserControl
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(36),
             UseSystemFocusVisuals = true,
-            IsTabStop = true
+            IsTabStop = _exportCanvas is null
         };
         AutomationProperties.SetAutomationId(globe, "RoomMapInternet");
         AutomationProperties.SetName(globe, "Internet connection anchor");
         AutomationProperties.SetHelpText(globe, "Conceptual anchor; this does not verify Internet access.");
         Canvas.SetLeft(globe, bounds.X);
         Canvas.SetTop(globe, bounds.Y);
-        RoomMapCanvas.Children.Add(globe);
+        DrawingCanvas.Children.Add(globe);
     }
 
     private void AddUnassignedStrip(RoomMapLayout layout, bool onlyOnline)
@@ -671,7 +720,7 @@ public sealed partial class RoomMapPageView : UserControl
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             VerticalContentAlignment = VerticalAlignment.Top,
             UseSystemFocusVisuals = true,
-            IsTabStop = true
+            IsTabStop = _exportCanvas is null
         };
         var header = new StackPanel { Padding = new Thickness(14, 8, 14, 6), Spacing = 2 };
         header.Children.Add(new TextBlock
@@ -698,7 +747,7 @@ public sealed partial class RoomMapPageView : UserControl
         AutomationProperties.SetLocalizedControlType(strip, "unassigned devices");
         Canvas.SetLeft(strip, layout.UnassignedBounds.X);
         Canvas.SetTop(strip, layout.UnassignedBounds.Y);
-        RoomMapCanvas.Children.Add(strip);
+        DrawingCanvas.Children.Add(strip);
         foreach (var group in layout.UnassignedGroups)
         {
             var visibleCount = onlyOnline
@@ -755,7 +804,7 @@ public sealed partial class RoomMapPageView : UserControl
             AutomationProperties.SetLocalizedControlType(groupContainer, "device group");
             Canvas.SetLeft(groupContainer, group.Bounds.X);
             Canvas.SetTop(groupContainer, group.Bounds.Y);
-            RoomMapCanvas.Children.Add(groupContainer);
+            DrawingCanvas.Children.Add(groupContainer);
             foreach (var device in group.Devices)
             {
                 AddDevice(device, onlyOnline);
@@ -810,6 +859,7 @@ public sealed partial class RoomMapPageView : UserControl
         Guid? roomId,
         RoomMapBounds bounds)
     {
+        if (_exportCanvas is not null) return;
         _navigationTargets[automationId] = new(
             control,
             roomId,

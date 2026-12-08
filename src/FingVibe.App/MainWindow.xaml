@@ -534,6 +534,7 @@
                 <!-- Room map -->
                 <views:RoomMapPageView x:Name="RoomMapPage" Visibility="Collapsed"
                         BackToRoomsRequested="BackToRoomsFromMapButton_Click"
+                        ExportRequested="RoomMapExportRequested"
                         DeviceRequested="RoomMapDeviceRequested"
                         RoomRequested="RoomMapRoomRequested" />
 

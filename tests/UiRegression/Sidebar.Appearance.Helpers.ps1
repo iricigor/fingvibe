@@ -12,37 +12,60 @@ public static class AppearanceReviewPicker
     private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr window, StringBuilder name, int capacity);
+    [DllImport("user32.dll")]
+    private static extern int GetDlgCtrlID(IntPtr window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
         string text, uint flags, uint timeout, out UIntPtr result);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr parameter,
+        IntPtr value, uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr parameter, IntPtr value);
 
-    private static IntPtr FindEdit(IntPtr parent)
+    private static IntPtr FindEdit(IntPtr parent, bool fileNameOnly = false)
     {
         if (parent == IntPtr.Zero) return IntPtr.Zero;
         var name = new StringBuilder(256);
         GetClassName(parent, name, name.Capacity);
-        if (name.ToString() == "Edit") return parent;
+        if (name.ToString() == "Edit" && (!fileNameOnly || GetDlgCtrlID(parent) == 1001)) return parent;
         var child = IntPtr.Zero;
         while ((child = FindWindowEx(parent, child, null, null)) != IntPtr.Zero)
         {
-            var edit = FindEdit(child);
+            var edit = FindEdit(child, fileNameOnly);
             if (edit != IntPtr.Zero) return edit;
         }
         return IntPtr.Zero;
+    }
+
+    private static IntPtr FindFileName(IntPtr dialog)
+    {
+        var edit = FindEdit(GetDlgItem(dialog, 1148));
+        return edit != IntPtr.Zero ? edit : FindEdit(dialog, true);
+    }
+
+    public static bool IsReady(IntPtr dialog)
+    {
+        return FindFileName(dialog) != IntPtr.Zero &&
+            GetDlgItem(dialog, 1) != IntPtr.Zero && GetDlgItem(dialog, 2) != IntPtr.Zero;
     }
 
     public static void Choose(IntPtr dialog, string path)
     {
         if (!string.IsNullOrEmpty(path))
         {
-            var filename = FindEdit(GetDlgItem(dialog, 1148));
+            var filename = FindFileName(dialog);
             if (filename == IntPtr.Zero)
                 throw new InvalidOperationException("The native picker has no file-name control.");
             UIntPtr result;
-            if (SendMessageTimeout(filename, 0x000c, UIntPtr.Zero, path, 2, 5000, out result) == IntPtr.Zero)
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Setting the picker file name failed.");
+            // WM_SETTEXT alone does not update the shell's pending filename on the hosted desktop.
+            if (SendMessageTimeout(dialog, 0x0028, new UIntPtr(unchecked((ulong)filename.ToInt64())),
+                    new IntPtr(1), 2, 5000, out result) == IntPtr.Zero ||
+                SendMessageTimeout(filename, 0x00b1, UIntPtr.Zero, new IntPtr(-1),
+                    2, 5000, out result) == IntPtr.Zero ||
+                SendMessageTimeout(filename, 0x00c2, new UIntPtr(1), path,
+                    2, 5000, out result) == IntPtr.Zero)
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Editing the picker file name failed.");
         }
         var button = GetDlgItem(dialog, string.IsNullOrEmpty(path) ? 2 : 1);
         if (button == IntPtr.Zero)
@@ -106,6 +129,26 @@ function Select-AppearanceTile([string] $Gallery, [string] $Name) {
     return $item
 }
 
+function Select-AppearancePickerPath($Dialog, [string] $Path) {
+    $handle = [IntPtr]$Dialog.Current.NativeWindowHandle
+    if ($Path) {
+        $folder = [IO.Path]::GetDirectoryName($Path)
+        [AppearanceReviewPicker]::Choose($handle, "$folder\")
+        $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {
+            # The filename edit and address toolbar both expose automation ID 1001.
+            $address = $Dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.AndCondition]::new(
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '1001'),
+                    [System.Windows.Automation.PropertyCondition]::new(
+                        [System.Windows.Automation.AutomationElement]::ClassNameProperty, 'ToolbarWindow32')))
+            $address -and $address.Current.Name -eq "Address: $folder"
+        }
+        [AppearanceReviewPicker]::Choose($handle, [IO.Path]::GetFileName($Path))
+    }
+    else { [AppearanceReviewPicker]::Choose($handle, $null) }
+}
+
 function Invoke-AppearanceImageBrowse([string] $Path) {
     if ($Path -and -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         throw "Header image fixture does not exist: '$Path'."
@@ -122,19 +165,7 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
     }
     # Classic picker controls have no UIA patterns on the runner; bound text input and post the real button click.
     Write-Host "Native header picker action: '$Path'."
-    $handle = [IntPtr]$dialog.Current.NativeWindowHandle
-    if ($Path) {
-        $folder = [IO.Path]::GetDirectoryName($Path)
-        [AppearanceReviewPicker]::Choose($handle, "$folder\")
-        $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {
-            $address = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new(
-                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '1001'))
-            $address -and $address.Current.Name -eq "Address: $folder"
-        }
-        [AppearanceReviewPicker]::Choose($handle, [IO.Path]::GetFileName($Path))
-    }
-    else { [AppearanceReviewPicker]::Choose($handle, $null) }
+    Select-AppearancePickerPath $dialog $Path
     $null = Wait-UiRegressionState -Description 'header image picker closed' -Condition {
         [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
     }

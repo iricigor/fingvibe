@@ -51,8 +51,12 @@
                                AutomationProperties.Name="No room assigned, 0 devices"
                                AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
-                <ToggleSwitch x:Name="RoomMapOnlineOnlySwitch"
-                              Grid.Column="1"
+                <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
+                    <Button x:Name="RoomMapExportButton" Content="Export PNG"
+                            HorizontalAlignment="Right"
+                            AutomationProperties.AutomationId="RoomMapExportButton"
+                            Click="ExportButton_Click" />
+                    <ToggleSwitch x:Name="RoomMapOnlineOnlySwitch"
                               Header="Only online"
                               IsOn="True"
                               HorizontalAlignment="Right"
@@ -60,6 +64,7 @@
                               AutomationProperties.Name="Only online devices"
                               AutomationProperties.HelpText="Hide offline devices and devices without local scan evidence"
                               Toggled="OnlineOnlySwitch_Toggled" />
+                </StackPanel>
             </Grid>
 
             <Border Grid.Row="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"

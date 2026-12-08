@@ -1,4 +1,70 @@
 # Sidebar feature helpers: Settings and preference readiness, scan flows and People/Rooms.
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+public static class AppearanceReviewPicker
+{
+    public static readonly List<string> Paths = new List<string>();
+    public static void Choose(IntPtr dialog, string path) { Paths.Add(path); }
+}
+'@
+foreach ($pickerCase in @('save', 'cancel', 'wrong-folder')) {
+    & {
+        $appearanceAst = [Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Appearance.Helpers.ps1'), [ref]$null, [ref]$null)
+        $selectPath = $appearanceAst.Find({
+            param($node)
+            $node -is [Management.Automation.Language.FunctionDefinitionAst] -and
+                $node.Name -eq 'Select-AppearancePickerPath'
+        }, $true)
+        . ([scriptblock]::Create($selectPath.Extent.Text))
+        [AppearanceReviewPicker]::Paths.Clear()
+        $pickerState = @{ Reads = 0 }
+        $pickerDialog = [pscustomobject]@{ Current = @{ NativeWindowHandle = 42 } }
+        $pickerDialog | Add-Member ScriptMethod FindFirst {
+            param($Scope, $Match)
+            if ($Match -is [System.Windows.Automation.PropertyCondition]) {
+                return [pscustomobject]@{ Current = @{ Name = 'Room map'; ClassName = 'Edit' } }
+            }
+            $conditions = $Match.GetConditions()
+            Assert-Regression ($conditions.Count -eq 2 -and $conditions[0].Value -eq '1001' -and
+                $conditions[1].Value -eq 'ToolbarWindow32') `
+                'Picker navigation must distinguish the address toolbar from the filename edit sharing ID 1001.'
+            $pickerState.Reads++
+            $address = if ($pickerState.Reads -lt 3 -or $pickerCase -eq 'wrong-folder') { 'C:\old folder' }
+                else { 'C:\export artifacts' }
+            return [pscustomobject]@{ Current = @{ Name = "Address: $address" } }
+        }
+        function Wait-UiRegressionState([scriptblock] $Condition, [string] $Description) {
+            foreach ($attempt in 1..3) {
+                Assert-Regression ([AppearanceReviewPicker]::Paths.Count -eq 1) `
+                    'The file name must not be submitted before folder navigation completes.'
+                if (& $Condition) { return }
+            }
+            throw "Timed out waiting for $Description."
+        }
+        if ($pickerCase -eq 'cancel') {
+            Select-AppearancePickerPath $pickerDialog $null
+            Assert-Regression ([AppearanceReviewPicker]::Paths.Count -eq 1 -and
+                -not [AppearanceReviewPicker]::Paths[0] -and $pickerState.Reads -eq 0) `
+                'Picker cancellation must not navigate or submit a file name.'
+        }
+        elseif ($pickerCase -eq 'wrong-folder') {
+            Assert-RegressionFailure {
+                Select-AppearancePickerPath $pickerDialog 'C:\export artifacts\Room map.png'
+            } '*Timed out*native picker fixture folder*'
+            Assert-Regression ([AppearanceReviewPicker]::Paths.Count -eq 1) `
+                'Failed folder navigation must not save into the previous folder.'
+        }
+        else {
+            Select-AppearancePickerPath $pickerDialog 'C:\export artifacts\Room map.png'
+            Assert-Regression ([AppearanceReviewPicker]::Paths.Count -eq 2 -and
+                [AppearanceReviewPicker]::Paths[0] -eq 'C:\export artifacts\' -and
+                [AppearanceReviewPicker]::Paths[1] -eq 'Room map.png' -and $pickerState.Reads -eq 3) `
+                'Native pickers must navigate to the destination before submitting only the leaf file name.'
+        }
+    }
+}
 & {
     $settingsAst = [Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Settings.Helpers.ps1'), [ref]$null, [ref]$null)

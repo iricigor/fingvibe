@@ -330,6 +330,7 @@ function Resolve-LinkDraft {
             [System.Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected
     } "keyboard person choice"
     Select-LinkChoice MergeMacChoiceRoomOther
+    Select-LinkChoice MergeMacChoiceUsageCategoryThis
     foreach ($field in @("Vendor", "Family", "Model")) {
         $id = "MergeMacChoice${field}Separate"
         $call = Start-UiRegressionCall positioning
@@ -733,7 +734,7 @@ try {
         Wait-Link { (Find-Link MergeMacOtherName).Current.Name -eq "Link desk dock" } "the remaining suggestion"
         Open-LinkPicker "Suggested|Link desk dock*|Other devices|Link declined*Declined|Link pair*2 MAC addresses|Link plain*"
         Close-LinkPicker
-        Assert-LinkMerge $false "7 differences need a choice*"
+        Assert-LinkMerge $false "8 differences need a choice*"
         foreach ($id in @("MergeMacChoiceNameThis", "MergeMacChoiceNameOther", "MergeMacChoiceDeviceTypeThis", "MergeMacChoiceDeviceTypeOther",
             "MergeMacChoicePersonThis", "MergeMacChoiceRoomOther", "MergeMacNameInput", "MergeMacSeparateRecords")) {
             $null = Find-Link $id
@@ -753,7 +754,7 @@ try {
         Assert-LinkMerge $true "Every value is chosen*"
         if ((Find-Link MergeMacResultRoom).Current.Name -ne "Linked device Room: Link room") { throw "The chosen room must be the linked value." }
         Invoke-Link MergeMacCancel
-        Assert-LinkMerge $false "7 differences need a choice*"
+        Assert-LinkMerge $false "8 differences need a choice*"
         if ((Find-Link MergeMacNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value) {
             throw "Cancel must discard the typed name."
         }
