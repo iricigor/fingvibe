@@ -570,6 +570,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="View the Room map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#export-the-room-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      Export the Room map
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1199,6 +1214,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="View the Room map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#export-the-room-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      Export the Room map
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1385,6 +1415,27 @@ relevant device again. Use the Back action to return to <strong>Rooms</strong>, 
 normal-size device icons and allow horizontal and vertical
 scrolling. With larger Windows text sizes, room headers and device tiles grow
 taller so labels stay inside them.</p>
+<h3 id="export-the-room-map">Export the Room map<a class="headerlink" href="#export-the-room-map" title="Permanent link">&para;</a></h3>
+<p>Choose <strong>Export PNG</strong> above the <strong>Only online</strong> filter. The compact dialog takes a
+snapshot of the selected network and its <strong>Only online</strong> filter. Its preview
+includes the entire filtered map, including off-screen content and both no-room
+groups, rather than a screenshot of the current viewport.</p>
+<p>Choose <strong>Standard (1x)</strong> or <strong>High (2x)</strong> resolution and review the actual pixel
+dimensions. Choose <strong>Light</strong> or <strong>Dark</strong> for the exported image independently of
+the application theme. <strong>Hide identifying labels</strong> starts checked: room and
+device names become neutral labels, and network identifiers and IP/MAC addresses
+are omitted. Device types, statuses and assignment grouping remain visible, so
+review the preview before sharing. Turning this option off includes the saved
+names and network label; neither choice changes your saved data.</p>
+<p>The image always includes the latest available observation time for the selected
+network, with its time-zone offset, and the conceptual-map disclaimer. Without
+local scan evidence, the time is explicitly unavailable; exporting does not
+perform a scan or claim that old evidence is current.</p>
+<p>Choose <strong>Save PNG...</strong> to select a destination. Cancelling leaves the dialog
+available without saving. Rendering and encoding finish before a destination is
+opened; a failed write preserves an existing destination file. Output is limited
+to 8192 pixels on either side and 16 megapixels. If it is too large, choose
+Standard or close the dialog and enable Only online, then export again.</p>
 <h2 id="find-edit-or-delete">Find, edit, or delete<a class="headerlink" href="#find-edit-or-delete" title="Permanent link">&para;</a></h2>
 <p>Use <strong>Search people and rooms</strong> to filter both sections at once. Open an entry to review its assigned
 equipment. Use its edit action to change the name, icon, or notes. Each row also
