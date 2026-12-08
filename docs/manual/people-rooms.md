@@ -177,6 +177,32 @@ normal-size device icons and allow horizontal and vertical
 scrolling. With larger Windows text sizes, room headers and device tiles grow
 taller so labels stay inside them.
 
+### Export the Room map
+
+Choose **Export PNG** beside the Room map heading. The compact dialog takes a
+snapshot of the selected network and its **Only online** filter. Its preview
+includes the entire filtered map, including off-screen content and both no-room
+groups, rather than a screenshot of the current viewport.
+
+Choose **Standard (1x)** or **High (2x)** resolution and review the actual pixel
+dimensions. Choose **Light** or **Dark** for the exported image independently of
+the application theme. **Hide identifying labels** starts checked: room and
+device names become neutral labels, and network identifiers and IP/MAC addresses
+are omitted. Device types, statuses and assignment grouping remain visible, so
+review the preview before sharing. Turning this option off includes the saved
+names and network label; neither choice changes your saved data.
+
+The image always includes the latest available observation time for the selected
+network, with its time-zone offset, and the conceptual-map disclaimer. Without
+local scan evidence, the time is explicitly unavailable; exporting does not
+perform a scan or claim that old evidence is current.
+
+Choose **Save PNG...** to select a destination. Cancelling leaves the dialog
+available without saving. Rendering and encoding finish before a destination is
+opened; a failed write preserves an existing destination file. Output is limited
+to 8192 pixels on either side and 16 megapixels. If it is too large, choose
+Standard or close the dialog and enable Only online, then export again.
+
 ## Find, edit, or delete
 
 Use **Search people and rooms** to filter both sections at once. Open an entry to review its assigned

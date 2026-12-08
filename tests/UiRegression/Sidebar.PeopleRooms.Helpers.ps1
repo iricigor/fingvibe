@@ -498,6 +498,7 @@ function Test-RoomMapScale {
         } | ConvertTo-Json -Depth 4 |
             Set-Content -LiteralPath (Join-Path $ScreenshotDirectory 'room-map-scale.json') -Encoding UTF8
         Write-Host "Room map rendered 10 rooms, hid 19 offline and one unknown device by default, restored all 100 devices, retained two-line names in both modes, and reached the final keyboard target in $($layoutClock.Elapsed.TotalSeconds.ToString('F2')) seconds."
+        Test-RoomMapExport
     }
     finally {
         Stop-SidebarApp
@@ -505,6 +506,96 @@ function Test-RoomMapScale {
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth
     }
+}
+
+function Test-RoomMapExport {
+    Invoke-PeopleRoomsElement AutomationId RoomMapExportButton RoomMapPage
+    $dialog = Find-PeopleRoomsElement AutomationId RoomMapExportDialog
+    $find = {
+        param([string] $Id)
+        $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $Id))
+    }
+    $privacy = & $find RoomMapExportPrivacy
+    $toggle = $privacy.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    if ($toggle.Current.ToggleState -ne [System.Windows.Automation.ToggleState]::On) {
+        throw 'PNG export must hide identifying labels by default.'
+    }
+    $dimensions = & $find RoomMapExportDimensions
+    if ($dimensions.Current.Name -notmatch '^(\d+) x (\d+) pixels') {
+        throw "Export must show actual full-map dimensions; got '$($dimensions.Current.Name)'."
+    }
+    $width = [int]$Matches[1]
+    $height = [int]$Matches[2]
+    $preview = & $find RoomMapExportPreview
+    $labels = @($preview.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)) |
+        ForEach-Object { $_.Current.Name })
+    if (@($labels | Where-Object { $_ -match '^Device \d+$' }).Count -ne 100 -or
+        @($labels | Where-Object { $_ -match 'Scale device|Scale room|127\.0\.0\.1' }).Count -gt 0) {
+        throw 'The full privacy preview must contain all 100 neutral device labels and no fixture names/addresses.'
+    }
+    if (-not ($labels | Where-Object { $_ -like 'Latest observation: 2026-11-17*' }) -or
+        -not ($labels | Where-Object { $_ -like 'Conceptual map - not discovered topology*' })) {
+        throw 'The export preview must include observation evidence and the conceptual-map disclaimer.'
+    }
+    $toggle.Toggle()
+    $null = Wait-UiRegressionState -Description 'export includes saved labels when requested' -Condition {
+        $preview.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty, 'Scale room 0'))
+    }
+    $toggle.Toggle()
+    Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory 'room-map-export-dialog.png')
+    $save = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'PrimaryButton'))
+    if (-not $save) { throw 'The export dialog has no native primary Save action.' }
+    $save.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $picker = Wait-UiRegressionState -Description 'PNG save picker after full-map rendering' -Condition {
+        $failure = & $find RoomMapExportError
+        if ($failure -and -not $failure.Current.IsOffscreen) {
+            throw 'Full-map PNG rendering failed before the file picker opened.'
+        }
+        $handle = [UiReviewNativeWindow]::GetForegroundWindow()
+        if ($handle -eq $windowHandle -or $handle -eq [IntPtr]::Zero) { return }
+        $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
+        if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
+    }
+    [AppearanceReviewPicker]::Choose([IntPtr]$picker.Current.NativeWindowHandle, $null)
+    $null = Wait-UiRegressionState -Description 'cancelled save picker leaves export dialog open' -Condition {
+        $save.Current.IsEnabled -and [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
+    }
+    $save.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $picker = Wait-UiRegressionState -Description 'PNG save picker for full-map file' -Condition {
+        $handle = [UiReviewNativeWindow]::GetForegroundWindow()
+        if ($handle -eq $windowHandle -or $handle -eq [IntPtr]::Zero) { return }
+        $candidate = [System.Windows.Automation.AutomationElement]::FromHandle($handle)
+        if ($candidate.Current.ClassName -eq '#32770') { return $candidate }
+    }
+    $path = Join-Path $ScreenshotDirectory 'room-map-export-full.png'
+    if (Test-Path -LiteralPath $path) { throw "PNG fixture must not overwrite an existing artifact: '$path'." }
+    [AppearanceReviewPicker]::Choose([IntPtr]$picker.Current.NativeWindowHandle, $path)
+    $null = Wait-UiRegressionState -Description 'full-map PNG saved and dialog dismissed' -Condition {
+        (Test-Path -LiteralPath $path) -and -not (Test-UiRegressionElementVisible $dialog)
+    }
+    $png = [Drawing.Bitmap]::new($path)
+    try {
+        if ($png.Width -ne $width -or $png.Height -ne $height -or $png.Height -le 400) {
+            throw "PNG must preserve full-map dimensions, not preview/viewport size: $($png.Width)x$($png.Height), expected ${width}x${height}."
+        }
+        $footerInk = 0
+        for ($y = $png.Height - 110; $y -lt $png.Height - 20; $y += 2) {
+            for ($x = 40; $x -lt $png.Width - 40; $x += 2) {
+                $pixel = $png.GetPixel($x, $y)
+                if ($pixel.R -lt 180 -and $pixel.G -lt 180 -and $pixel.B -lt 180) { $footerInk++ }
+            }
+        }
+        if ($footerInk -lt 20) { throw 'The saved full-map PNG is missing its bottom observation/disclaimer text.' }
+    }
+    finally { $png.Dispose() }
 }
 
 function Get-SidebarAppearanceSelection([string] $Picker) {

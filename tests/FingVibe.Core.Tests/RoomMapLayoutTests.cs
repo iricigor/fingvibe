@@ -19,6 +19,97 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
         "ethernet-test");
 
     [Fact]
+    public void ExportSnapshotFiltersAndRedactsWithoutChangingTheInventory()
+    {
+        var room = new ManagedRoom(Guid.NewGuid(), "Private office", "PO");
+        var personal = Guid.NewGuid();
+        var online = Device("001122334401", "Private PC", "192.168.50.20", DeviceType.Computer, true);
+        var offline = Device("001122334402", "Private printer", "192.168.50.30", DeviceType.Printer, false);
+        var data = DeviceInventoryData.Empty with
+        {
+            Devices = new Dictionary<string, InventoryDevice> { [online.Mac] = online, [offline.Mac] = offline },
+            PeopleRooms = new PeopleRoomsData([new(personal, "Private person", "PP")], [room], new Dictionary<string, DeviceAssignment>
+            {
+                [online.Mac] = new(personal, room.Id),
+                [offline.Mac] = new(personal)
+            })
+        };
+        var snapshot = RoomMapExportSnapshot.Create(data, Network, "selected-network", true);
+        Assert.Single(snapshot.Projection.Devices);
+        Assert.Empty(snapshot.Projection.UnassignedDevices);
+        var redacted = snapshot.ForLabels(true);
+        Assert.Null(redacted.Network);
+        Assert.Null(redacted.NetworkId);
+        Assert.Equal("Room map", redacted.NetworkLabel);
+        var exportedRoom = Assert.Single(redacted.Rooms, item => item.Id == room.Id);
+        Assert.Equal("Room 1", exportedRoom.Name);
+        Assert.Equal("Room 1", exportedRoom.ShortName);
+        var device = Assert.Single(redacted.Devices);
+        Assert.Equal("Device 1", device.Name);
+        Assert.Empty(device.Address);
+        Assert.Equal(personal, device.PersonId);
+        Assert.All(redacted.Rooms, item =>
+            Assert.DoesNotContain("192.168", item.PlaceholderText ?? string.Empty));
+        Assert.Equal("Private office", snapshot.Projection.Rooms.Single(item => item.Id == room.Id).Name);
+        Assert.Equal("Private PC", data.Devices[online.Mac].Imported.Name);
+        Assert.Same(snapshot.Projection, snapshot.ForLabels(false));
+        Assert.Equal(2, RoomMapExportSnapshot.Create(data, Network, "selected-network", false).Projection.Devices.Count);
+    }
+
+    [Fact]
+    public void ExportObservationUsesSelectedNetworkEvidenceNotTheExportTime()
+    {
+        var observed = new DateTimeOffset(2026, 12, 8, 18, 52, 0, TimeSpan.FromHours(1));
+        var device = Device("001122334401", "PC", "192.168.50.20", DeviceType.Computer, true);
+        var observation = device.Observations[0] with { LastChecked = observed };
+        var data = DeviceInventoryData.Empty with
+        {
+            Devices = new Dictionary<string, InventoryDevice>
+            {
+                [device.Mac] = device with
+                {
+                    Observations =
+                    [
+                        observation,
+                        observation with { NetworkId = "other", LastChecked = observed.AddDays(1) },
+                        observation with { Subnet = "10.0.0.0/24", LastChecked = observed.AddDays(2) }
+                    ]
+                }
+            }
+        };
+        var snapshot = RoomMapExportSnapshot.Create(data, Network, "selected-network", false);
+        Assert.Equal(observed, snapshot.ObservedAt);
+        Assert.Contains("+01:00", snapshot.ObservationText);
+        var empty = RoomMapExportSnapshot.Create(DeviceInventoryData.Empty, Network, "selected-network", true);
+        Assert.Null(empty.ObservedAt);
+        Assert.Contains("unavailable", empty.ObservationText);
+    }
+
+    [Theory]
+    [InlineData(1200.1, 800.2, 1, 1201, 801)]
+    [InlineData(1200.1, 800.2, 2, 2401, 1601)]
+    [InlineData(8192, 1, 1, 8192, 1)]
+    [InlineData(4000, 4000, 1, 4000, 4000)]
+    public void ExportSizeUsesFullContentAndSelectedScale(
+        double width, double height, int scale, int expectedWidth, int expectedHeight)
+    {
+        Assert.Equal(new RoomMapExportSize(expectedWidth, expectedHeight),
+            RoomMapExportSize.Create(width, height, scale));
+    }
+
+    [Theory]
+    [InlineData(8193, 10, 1)]
+    [InlineData(4000, 4001, 1)]
+    [InlineData(4000, 4000, 2)]
+    [InlineData(0, 100, 1)]
+    [InlineData(double.NaN, 100, 1)]
+    [InlineData(double.PositiveInfinity, 100, 2)]
+    public void ExportSizeRejectsOversizeOrInvalidContent(double width, double height, int scale)
+    {
+        Assert.Throws<ArgumentException>(() => RoomMapExportSize.Create(width, height, scale));
+    }
+
+    [Fact]
     public void ProjectionGroupsFullInventoryAndKeepsGatewayAndLocalHighlightsExplicit()
     {
         var rootId = Guid.NewGuid();

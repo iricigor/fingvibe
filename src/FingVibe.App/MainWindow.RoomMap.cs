@@ -11,6 +11,24 @@ public sealed partial class MainWindow
     private bool _roomDetailsFromRoomMap;
     private NavigationViewItem? _roomMapReturnNavigationItem;
     private RoomMapOrigin _roomMapOrigin = RoomMapOrigin.PeopleRooms;
+    private bool _roomMapExportOpen;
+
+    private async void RoomMapExportRequested(object? sender, EventArgs e)
+    {
+        if (_roomMapExportOpen) return;
+        _roomMapExportOpen = true;
+        try
+        {
+            await RoomMapPage.ShowExportDialogAsync(AppWindow.Id);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException
+            or ArgumentException or IOException or UnauthorizedAccessException
+            or System.Runtime.InteropServices.COMException)
+        {
+            RoomMapPage.SetNavigationError($"The Room map could not be exported: {exception.Message}");
+        }
+        finally { _roomMapExportOpen = false; }
+    }
 
     private void ViewRoomMapButton_Click(object sender, RoutedEventArgs e) =>
         OpenRoomMap(RoomMapOrigin.PeopleRooms);

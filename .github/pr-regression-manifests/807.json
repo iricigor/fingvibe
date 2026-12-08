@@ -1,0 +1,24 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 807,
+  "category": "ui",
+  "changedBehavior": "Room map offers a compact full-map PNG export dialog with a filtered snapshot, independent Light/Dark output, actual 1x/2x dimensions, privacy-safe labels by default, observation time, conceptual disclaimer and native save with explicit failures.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-sidebar-scan-flows",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Room map keeps its existing navigation, filter, room/device rendering and personal/non-personal unassigned grouping.",
+    "Export snapshots Only online and selected-network observation time without modifying the saved inventory.",
+    "Preview and PNG use the same whole-map content, theme and anonymized names, with mandatory evidence time and conceptual disclaimer.",
+    "Raster dimensions reflect full content and selected resolution; oversized output produces an actionable error instead of clipping.",
+    "Cancelling export or the save picker is non-destructive; failed rendering/encoding cannot truncate an existing image.",
+    "The compact dialog supports keyboard operation and scrolls when window or text size constrains its content."
+  ]
+}
