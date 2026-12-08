@@ -258,12 +258,13 @@ async function mountPage(rows) {
         focus() { document.activeElement = this; }
         setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }
     }
-    const elements = Object.fromEntries(["items", "loading", "error", "warning", "main", "legend"]
+    const elements = Object.fromEntries(["items", "loading", "error", "warning", "main", "legend", "font-controls"]
         .map(id => [id, new Element(id)]));
     let events;
     const requests = [];
     let fetchHandler = async () => ({ ok: true, json: async () => ({ items: rows }) });
     const document = {
+        documentElement: new Element("html"),
         activeElement: null,
         getElementById: id => elements[id],
         querySelector: selector => elements[selector],
@@ -284,6 +285,40 @@ async function mountPage(rows) {
 }
 
 const rowFields = row => [row.children[0], row.children[1].children[0], ...row.children[1].children[1].children];
+
+test("font controls resize text within bounds without fetching or losing filters, including an empty backlog", async () => {
+    const rows = filterRows();
+    const { elements, document, events, requests } = await mountPage(rows);
+    const [decrease, increase] = elements["font-controls"].children;
+    assert.equal(decrease.attributes["aria-label"], "Decrease font size");
+    assert.equal(increase.attributes["aria-label"], "Increase font size");
+    assert.equal(decrease.type, "button");
+    assert.equal(increase.children[0].attributes["aria-hidden"], "true");
+    const first = elements.items.children[0];
+    badgeNamed(first.children[1].children[0], "Label: A").handlers.click();
+    increase.handlers.click();
+    assert.equal(document.documentElement.style["--canvas-font-size"], "14px");
+    assert.equal(elements.items.children[0], first);
+    assert.deepEqual(visibleNumbers(first), ["#1", "#2"]);
+    for (let i = 0; i < 30; i++) increase.handlers.click();
+    assert.equal(document.documentElement.style["--canvas-font-size"], "24px");
+    assert.equal(increase.disabled, true);
+    assert.equal(decrease.disabled, false);
+    events.onmessage({ data: JSON.stringify({ items: rows }) });
+    assert.equal(document.documentElement.style["--canvas-font-size"], "24px");
+    assert.equal(elements["font-controls"].children[1], increase);
+    assert.deepEqual(visibleNumbers(elements.items.children[0]), ["#1", "#2"]);
+    for (let i = 0; i < 30; i++) decrease.handlers.click();
+    assert.equal(document.documentElement.style["--canvas-font-size"], "10px");
+    assert.equal(decrease.disabled, true);
+    assert.equal(increase.disabled, false);
+    events.onmessage({ data: JSON.stringify({ items: [] }) });
+    assert.equal(elements.legend.hidden, true);
+    increase.handlers.click();
+    assert.equal(document.documentElement.style["--canvas-font-size"], "11px");
+    assert.equal(decrease.disabled, false);
+    assert.equal(requests.length, 1);
+});
 
 test("compact grouped rows preserve PR icons and abbreviate badges at the exact 50% task threshold", async () => {
     const item = issue("first").content;
