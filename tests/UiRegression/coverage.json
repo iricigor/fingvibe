@@ -1084,6 +1084,7 @@
             { "name": "Get-AppearanceSurfaceSamples", "refactored": true },
             { "name": "Test-AppearanceSurfaceTint", "refactored": true },
             { "name": "Select-AppearanceTile", "refactored": true },
+            { "name": "Select-AppearancePickerPath", "refactored": true },
             { "name": "Invoke-AppearanceImageBrowse", "refactored": true },
             { "name": "Test-AppearanceAssets", "refactored": true }
           ],

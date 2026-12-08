@@ -120,6 +120,22 @@ function Select-AppearanceTile([string] $Gallery, [string] $Name) {
     return $item
 }
 
+function Select-AppearancePickerPath($Dialog, [string] $Path) {
+    $handle = [IntPtr]$Dialog.Current.NativeWindowHandle
+    if ($Path) {
+        $folder = [IO.Path]::GetDirectoryName($Path)
+        [AppearanceReviewPicker]::Choose($handle, "$folder\")
+        $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {
+            $address = $Dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '1001'))
+            $address -and $address.Current.Name -eq "Address: $folder"
+        }
+        [AppearanceReviewPicker]::Choose($handle, [IO.Path]::GetFileName($Path))
+    }
+    else { [AppearanceReviewPicker]::Choose($handle, $null) }
+}
+
 function Invoke-AppearanceImageBrowse([string] $Path) {
     if ($Path -and -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         throw "Header image fixture does not exist: '$Path'."
@@ -136,19 +152,7 @@ function Invoke-AppearanceImageBrowse([string] $Path) {
     }
     # Classic picker controls have no UIA patterns on the runner; bound text input and post the real button click.
     Write-Host "Native header picker action: '$Path'."
-    $handle = [IntPtr]$dialog.Current.NativeWindowHandle
-    if ($Path) {
-        $folder = [IO.Path]::GetDirectoryName($Path)
-        [AppearanceReviewPicker]::Choose($handle, "$folder\")
-        $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {
-            $address = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
-                [System.Windows.Automation.PropertyCondition]::new(
-                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '1001'))
-            $address -and $address.Current.Name -eq "Address: $folder"
-        }
-        [AppearanceReviewPicker]::Choose($handle, [IO.Path]::GetFileName($Path))
-    }
-    else { [AppearanceReviewPicker]::Choose($handle, $null) }
+    Select-AppearancePickerPath $dialog $Path
     $null = Wait-UiRegressionState -Description 'header image picker closed' -Condition {
         [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
     }

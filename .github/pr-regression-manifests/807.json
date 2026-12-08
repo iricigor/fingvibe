@@ -11,6 +11,7 @@
     "native-pr-matrix",
     "native-sidebar-presentation",
     "native-sidebar-scan-flows",
+    "native-details-linking",
     "native-tools-utilities"
   ],
   "expectedAssertions": [

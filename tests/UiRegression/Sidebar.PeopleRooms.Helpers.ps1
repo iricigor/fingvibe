@@ -500,7 +500,12 @@ function Test-RoomMapScale {
         Write-Host "Room map rendered 10 rooms, hid 19 offline and one unknown device by default, restored all 100 devices, retained two-line names in both modes, and reached the final keyboard target in $($layoutClock.Elapsed.TotalSeconds.ToString('F2')) seconds."
         try { Test-RoomMapExport }
         catch {
-            Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory 'room-map-export-failure.png')
+            Write-Host $_
+            Write-Host $_.ScriptStackTrace
+            try {
+                Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path (Join-Path $ScreenshotDirectory 'room-map-export-failure.png')
+            }
+            catch { Write-Warning "Room map export failure capture failed: $($_.Exception.Message)" }
             throw
         }
     }
@@ -570,7 +575,7 @@ function Test-RoomMapExport {
         if ($candidate.Current.ClassName -eq '#32770' -and
             [AppearanceReviewPicker]::IsReady($handle)) { return $candidate }
     }
-    [AppearanceReviewPicker]::Choose([IntPtr]$picker.Current.NativeWindowHandle, $null)
+    Select-AppearancePickerPath $picker $null
     $null = Wait-UiRegressionState -Description 'cancelled save picker leaves export dialog open' -Condition {
         $save.Current.IsEnabled -and [UiReviewNativeWindow]::GetForegroundWindow() -eq $windowHandle
     }
@@ -588,8 +593,12 @@ function Test-RoomMapExport {
     }
     $path = Join-Path $ScreenshotDirectory 'room-map-export-full.png'
     if (Test-Path -LiteralPath $path) { throw "PNG fixture must not overwrite an existing artifact: '$path'." }
-    [AppearanceReviewPicker]::Choose([IntPtr]$picker.Current.NativeWindowHandle, $path)
+    Select-AppearancePickerPath $picker $path
     $null = Wait-UiRegressionState -Description 'full-map PNG saved and dialog dismissed' -Condition {
+        $failure = & $find RoomMapExportError
+        if ($failure -and $failure.Current.Name) {
+            throw "Full-map PNG export could not save the selected file: $($failure.Current.Name)"
+        }
         (Test-Path -LiteralPath $path) -and -not (Test-UiRegressionElementVisible $dialog)
     }
     $png = [Drawing.Bitmap]::new($path)
