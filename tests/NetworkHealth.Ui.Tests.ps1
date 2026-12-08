@@ -292,10 +292,10 @@ function Get-ServiceStatusEntryIds {
         ForEach-Object { $_.Substring("ServiceStatusService-".Length) })
 }
 
-function Find-ServiceStatusId([string] $Id) {
+function Find-ServiceStatusId([string] $Id, [switch] $Optional) {
     $element = $script:root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $Id))
-    if (-not $element) { throw "Missing Service status element: $Id." }
+    if (-not $element -and -not $Optional) { throw "Missing Service status element: $Id." }
     return $element
 }
 
@@ -440,7 +440,8 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
     (Find-ServiceStatusId "ServiceStatusAttentionSelect-google-cloud").GetCurrentPattern(
         [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Wait-UiRegressionState -Description "attention card opens Google Cloud details" -Condition {
-        (Find-ServiceStatusId "ServiceStatusDetailsTitle").Current.Name -eq "Google Google Cloud - Infrastructure"
+        $title = Find-ServiceStatusId "ServiceStatusDetailsTitle" -Optional
+        $title -and $title.Current.Name -eq "Google Google Cloud - Infrastructure"
     }
     $google = (Find-ServiceStatusId "ServiceStatusProviderReports-Google").GetCurrentPattern(
         [System.Windows.Automation.ExpandCollapsePattern]::Pattern)
@@ -451,8 +452,10 @@ function Test-ServiceStatusPage([string] $ScreenshotName) {
     (Find-ServiceStatusId "ServiceStatusState-github-actions").GetCurrentPattern(
         [System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $null = Wait-UiRegressionState -Description "details follow the selected service" -Condition {
-        (Find-ServiceStatusId "ServiceStatusDetailsTitle").Current.Name -eq "GitHub Actions - Infrastructure" -and
-        (Find-ServiceStatusId "ServiceStatusDetailsRecovery").Current.Name -like "Service status is unknown*"
+        $title = Find-ServiceStatusId "ServiceStatusDetailsTitle" -Optional
+        $recovery = Find-ServiceStatusId "ServiceStatusDetailsRecovery" -Optional
+        $title -and $recovery -and $title.Current.Name -eq "GitHub Actions - Infrastructure" -and
+            $recovery.Current.Name -like "Service status is unknown*"
     }
     if ($google.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
         throw "Opening another provider must collapse the previous inspector."

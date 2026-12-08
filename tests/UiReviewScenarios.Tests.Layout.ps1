@@ -232,6 +232,38 @@
             if ($reject -isnot [bool]) { throw 'The native attention-card comparison must return a Boolean, not a joined string.' }
             Assert-Equal $reject $case.Reject "Native attention-card assertion rejects $($case.Name)"
         }
+        $detailsConditions = @($serviceUiAst.FindAll({
+            param($node)
+            $node -is [Management.Automation.Language.ScriptBlockExpressionAst] -and
+                $node.ScriptBlock.Extent.Text -like '*Find-ServiceStatusId "ServiceStatusDetailsTitle"*'
+        }, $true))
+        Assert-Equal $detailsConditions.Count 2 'Both native service-selection waits must check current details'
+        $detailsElements = @{}
+        function Find-ServiceStatusId([string] $Id, [switch] $Optional) {
+            $element = $detailsElements[$Id]
+            if (-not $element -and -not $Optional) { throw "Missing Service status element: $Id." }
+            return $element
+        }
+        foreach ($detailsCondition in $detailsConditions) {
+            $condition = $detailsCondition.ScriptBlock.GetScriptBlock()
+            $detailsElements.Clear()
+            Assert-Equal (& $condition) $false 'Selection waits while the details panel is detached'
+            $detailsElements['ServiceStatusDetailsTitle'] = [pscustomobject]@{
+                Current = [pscustomobject]@{ Name = 'Previous service' }
+            }
+            $detailsElements['ServiceStatusDetailsRecovery'] = [pscustomobject]@{
+                Current = [pscustomobject]@{ Name = 'Service status is unknown; retry.' }
+            }
+            Assert-Equal (& $condition) $false 'Selection waits until details identify the newly selected service'
+            $detailsElements['ServiceStatusDetailsTitle'].Current.Name =
+                if ($detailsCondition.Extent.Text -like '*Google Cloud*') { 'Google Google Cloud - Infrastructure' }
+                else { 'GitHub Actions - Infrastructure' }
+            Assert-Equal (& $condition) $true 'Selection completes only when the expected service details appear'
+            if ($detailsCondition.Extent.Text -like '*ServiceStatusDetailsRecovery*') {
+                $detailsElements.Remove('ServiceStatusDetailsRecovery')
+                Assert-Equal (& $condition) $false 'Unavailable-feed selection also waits for its recovery guidance'
+            }
+        }
     }
     $roomMapDocument = [xml](Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml") -Raw)
     $roomMapCode = Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml.cs") -Raw
