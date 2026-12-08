@@ -615,6 +615,7 @@
                             </Grid>
                         </Grid>
                         <ListView x:Name="ResultsList" Grid.Row="1" SelectionMode="Single"
+                                  local:PageScrollBehavior.IsEnabled="True"
                                   IsItemClickEnabled="True" ItemClick="ResultsList_ItemClick"
                                   KeyDown="ResultsList_KeyDown"
                                   ContainerContentChanging="ResultsList_ContainerContentChanging"

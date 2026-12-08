@@ -71,6 +71,7 @@
             </Border>
         </Grid>
         <ScrollViewer x:Name="DevicePage" Grid.Row="1" AutomationProperties.AutomationId="DeviceDetailsScroll"
+                      app:PageScrollBehavior.IsEnabled="True"
                       HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="16">
             <Border x:Name="DeviceNameEditor" Visibility="Collapsed" Style="{StaticResource ScannerSummaryCardStyle}">

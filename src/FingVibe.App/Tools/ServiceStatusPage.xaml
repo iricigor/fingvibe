@@ -91,6 +91,7 @@
                     Style="{ThemeResource AccentButtonStyle}" AutomationProperties.Name="Refresh provider reports" />
         </StackPanel>
         <ScrollViewer x:Name="ServiceStatusScroll" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
+                      local:PageScrollBehavior.IsEnabled="True"
                       HorizontalScrollBarVisibility="Disabled"
                       AutomationProperties.AutomationId="ServiceStatusScroll">
         <StackPanel Spacing="16">

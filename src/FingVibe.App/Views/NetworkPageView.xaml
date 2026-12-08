@@ -108,7 +108,8 @@
             <local:PageHeaderIcon Icon="network" />
             <TextBlock Grid.Column="1" Text="Network" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <ScrollViewer x:Name="NetworkPage" Grid.Row="1" AutomationProperties.AutomationId="NetworkPage">
+        <ScrollViewer x:Name="NetworkPage" Grid.Row="1" AutomationProperties.AutomationId="NetworkPage"
+                      local:PageScrollBehavior.IsEnabled="True">
         <StackPanel Spacing="16">
             <TextBlock x:Name="NetworkIdentityText" Text="Detecting network identity..." TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"

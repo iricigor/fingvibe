@@ -89,6 +89,7 @@
 
             <ScrollViewer x:Name="RoomMapScroll"
                           Grid.Row="4"
+                          local:PageScrollBehavior.IsEnabled="True"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollMode="Enabled"

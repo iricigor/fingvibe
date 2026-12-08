@@ -61,6 +61,7 @@
                 <TextBlock Grid.Column="1" Text="Settings" Style="{StaticResource PageHeaderTitleStyle}" />
             </Grid>
             <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                          local:PageScrollBehavior.IsEnabled="True"
                           AutomationProperties.AutomationId="SettingsPage">
         <StackPanel Spacing="16">
             <StackPanel x:Name="SettingsCards" Spacing="4">

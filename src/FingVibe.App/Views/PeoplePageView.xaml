@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App"
     xmlns:models="using:FingVibe.Core.Models">
-    <ScrollViewer x:Name="PeoplePage">
+    <ScrollViewer x:Name="PeoplePage" local:PageScrollBehavior.IsEnabled="True">
         <StackPanel Margin="{StaticResource ScannerPageContentMargin}" Spacing="12">
             <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>

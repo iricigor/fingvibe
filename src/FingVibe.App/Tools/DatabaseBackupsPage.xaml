@@ -67,7 +67,8 @@
             <local:PageHeaderIcon Grid.Column="1" Icon="database-backups" />
             <TextBlock Grid.Column="2" Text="Database backups" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <ScrollViewer x:Name="BackupsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="BackupsScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                      local:PageScrollBehavior.IsEnabled="True">
         <StackPanel Spacing="16">
             <TextBlock Text="Local copies of your saved devices, corrections, People/Rooms, assignments and scan history."
                        TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

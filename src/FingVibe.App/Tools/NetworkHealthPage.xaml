@@ -44,7 +44,8 @@
                                    TextWrapping="Wrap" AutomationProperties.AutomationId="NetworkHealthState" />
                 </Grid>
             </Border>
-        <ScrollViewer x:Name="NetworkHealthScroll" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,16,0,0" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="NetworkHealthScroll" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,16,0,0"
+                      local:PageScrollBehavior.IsEnabled="True" HorizontalScrollBarVisibility="Disabled">
         <StackPanel x:Name="HealthContent" Spacing="24">
             <Border x:Name="NetworkPathCard" Style="{StaticResource ScannerSummaryCardStyle}">
                 <StackPanel Spacing="12">

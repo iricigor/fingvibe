@@ -18,6 +18,7 @@
                 <TextBlock Grid.Column="1" Text="Tools" Style="{StaticResource PageHeaderTitleStyle}" />
             </Grid>
             <ScrollViewer x:Name="ToolsLanding" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                          local:PageScrollBehavior.IsEnabled="True"
                           AutomationProperties.AutomationId="ToolsLanding">
             <!-- Native tools (also Tools sidebar subtabs) above the separator; shortcuts to pages owned by other
                  sections below it. -->
