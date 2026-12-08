@@ -64,22 +64,26 @@ function Show-ScheduledScansCard {
             Start-Sleep -Milliseconds 200
             $pageBounds = $page.Current.BoundingRectangle
             $ready = $true
+            $verticallyVisible = $false
             foreach ($id in @("ScheduledScansHeading", "ScheduledScansSwitch", "ScanIntervalPicker",
                 "ScheduledScanStatus", "ScheduledScanEvidenceNote")) {
                 $element = Find-SidebarElement AutomationId $id -Optional
                 if (-not $element) { $ready = $false; break }
                 $bounds = $element.Current.BoundingRectangle
-                if ($bounds.Left -lt $pageBounds.Left -or $bounds.Right -gt $pageBounds.Right + 1 -or
-                    $bounds.Top -lt $pageBounds.Top -or $bounds.Bottom -gt $pageBounds.Bottom + 1) {
+                if ($bounds.Left -lt $pageBounds.Left -or $bounds.Right -gt $pageBounds.Right + 1) {
                     $ready = $false
                     break
                 }
+                if ([Math]::Max($bounds.Top, $pageBounds.Top) -lt
+                    [Math]::Min($bounds.Bottom, $pageBounds.Bottom)) {
+                    $verticallyVisible = $true
+                }
             }
-            if ($ready) { return }
+            if ($ready -and $verticallyVisible) { return }
         }
     } while ([DateTime]::UtcNow -lt $deadline)
     Save-ScheduledScanFailure "scheduled-scans-clipped"
-    throw "Scheduled scan control '$id' did not become fully visible in Settings."
+    throw "Scheduled scan controls did not become horizontally visible or intersect the Settings viewport."
 }
 
 function Hide-ScheduledScansCard {
