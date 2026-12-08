@@ -37,11 +37,32 @@ public static class PageScrollBehavior
     {
         var element = (FrameworkElement)sender;
         element.Loaded -= PageRoot_Loaded;
+        if (element is Control control)
+            control.ApplyTemplate();
 
         if (element is ScrollViewer scrollViewer)
             ReserveGutter(scrollViewer);
+        else
+            ReserveOwnedScrollViewer(element);
 
         ApplyNativeIndicatorWidth(element, false);
+    }
+
+    private static bool ReserveOwnedScrollViewer(DependencyObject root)
+    {
+        if (root is ScrollViewer scrollViewer)
+        {
+            ReserveGutter(scrollViewer);
+            return true;
+        }
+
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            if (ReserveOwnedScrollViewer(VisualTreeHelper.GetChild(root, index)))
+                return true;
+        }
+
+        return false;
     }
 
     private static void ReserveGutter(ScrollViewer scrollViewer)

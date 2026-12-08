@@ -672,6 +672,7 @@
     if ($pageScrollCode -notmatch 'margin\.Right - 8' -or
         $pageScrollCode -notmatch 'padding\.Right \+ 24' -or
         $pageScrollCode -notmatch 'Resources\[ThumbMinWidthResourceKey\] = 10d' -or
+        $pageScrollCode -notmatch 'ReserveOwnedScrollViewer' -or
         $pageScrollCode -notmatch 'Name: "VerticalPanningThumb"' -or
         $pageScrollCode -notmatch 'indicator\.Width = 4' -or
         $pageScrollCode -notmatch 'root is ScrollContentPresenter') {
