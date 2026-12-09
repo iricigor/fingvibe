@@ -748,9 +748,9 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 [double]::IsNaN($scrollBounds.Width) -or [double]::IsInfinity($scrollBounds.Width)) {
                 throw "Room map connection bounds are unavailable for '$Name'."
             }
-            # The canvas is the scroll viewport minus 16 DIP; the shared trunk is 344 DIP from its right edge.
+            # The wide shared page gutter reserves 24 DIP; the trunk is 344 DIP from the canvas's right edge.
             [int][Math]::Round(
-                $scrollBounds.Left - $window.Left + $scrollBounds.Width - 360 * $scale)
+                $scrollBounds.Left - $window.Left + $scrollBounds.Width - 368 * $scale)
         }
         $viewportTopValue = if (-not [double]::IsNaN($scrollViewer.Current.BoundingRectangle.Top) -and
             -not [double]::IsInfinity($scrollViewer.Current.BoundingRectangle.Top)) {
@@ -959,6 +959,13 @@ function Test-RoomMapAccessibility {
         foreach ($tile in (& $fullyVisible $tiles)) { $normal[$tile.Current.AutomationId] = $tile.Current.BoundingRectangle }
         if ($normal.Count -eq 0) { throw 'At least one Room map device must be fully visible before resizing.' }
         $normalSizes = @($normal.Values | ForEach-Object { [System.Windows.Size]::new($_.Width, $_.Height) })
+        $wideMapScroll = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapScroll'))
+        $null = Wait-UiRegressionState -Description 'wide Room map without phantom horizontal overflow' -Condition {
+            -not $wideMapScroll.GetCurrentPattern(
+                [System.Windows.Automation.ScrollPattern]::Pattern).Current.HorizontallyScrollable
+        }
         Set-SidebarWindowWidth 640
         # The scroll viewer is not focusable, and the RoomMapPage pane has no ScrollPattern to reveal it with.
         $page = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(

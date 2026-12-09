@@ -16,6 +16,8 @@
     "A crowded room gains at most one useful ordinary-device column only when safe row space is available and the change reduces its height.",
     "A screenshot-shaped crowded room can fit two ordinary-device columns plus its router column at 360 logical pixels without increasing map width or reducing donor column capacity.",
     "Insufficient spare space or a router column that already determines room height preserves the existing layout.",
-    "Status-only changes and Only online preserve geometry; narrow and wide layouts, enlarged text, unresolved gateways, navigation and full-map exports retain their behavior."
+    "Status-only changes and Only online preserve geometry; narrow and wide layouts, enlarged text, unresolved gateways, navigation and full-map exports retain their behavior.",
+    "Wide Room maps fit the usable viewport without phantom horizontal overflow; narrow viewports retain deliberate horizontal scrolling.",
+    "The compact header keeps actions side by side and summaries on one line when they fit, stacks constrained layouts, and preserves the conceptual disclaimer in an accessible information hint."
   ]
 }

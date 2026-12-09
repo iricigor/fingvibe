@@ -136,6 +136,11 @@ Workstation's Ethernet and Wi-Fi MACs count once; its highlight identifies
 
 The map includes all saved rooms, their assigned devices, and a separate
 **No room assigned** area. Empty saved rooms remain visible.
+The compact header puts **Only online**, **Export PNG** and an **About the Room map**
+information button together. Open the information hint for the conceptual-map
+explanation. Network and device summaries share one line when space permits,
+and stack when the window or text size needs more room. Horizontal scrolling
+is used only when the viewport is narrower than the map's minimum width.
 At the bottom of the map, the no-room area has two separate, equal-width
 containers side by side, with Personal devices on the left and Non-personal
 devices on the right. **Personal devices** have a saved Person

@@ -505,6 +505,20 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
     }
 
     [Theory]
+    [InlineData(720.1, 720)]
+    [InlineData(1032.9, 1032)]
+    [InlineData(1159.9, 1159)]
+    [InlineData(1160.1, 1160)]
+    [InlineData(1920.75, 1920)]
+    public void LayoutDoesNotRoundPastTheAvailableViewport(double viewportWidth, double expectedWidth)
+    {
+        var projection = new RoomMapProjection(Network.DisplayLabel, Network, "network", [], []);
+        var layout = RoomMapLayout.Create(projection, viewportWidth);
+        Assert.Equal(expectedWidth, layout.Width);
+        Assert.True(layout.Width <= viewportWidth);
+    }
+
+    [Theory]
     [InlineData(0, 0, 720, 1)]
     [InlineData(5, 0, 1024, 1)]
     [InlineData(1, 4, 1160, 2)]

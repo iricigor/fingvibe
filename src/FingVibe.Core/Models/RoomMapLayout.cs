@@ -361,7 +361,7 @@ public sealed record RoomMapLayout(
     {
         ArgumentNullException.ThrowIfNull(projection);
         var metrics = Metrics.For(textScale);
-        var width = Math.Max(MinimumWidth, double.IsFinite(viewportWidth) ? Math.Ceiling(viewportWidth) : MinimumWidth);
+        var width = Math.Max(MinimumWidth, double.IsFinite(viewportWidth) ? Math.Floor(viewportWidth) : MinimumWidth);
         var columns = width >= 1160 ? 3 : width >= 900 ? 2 : 1;
         var leftWidth = width - Margin * 2 - RootWidth - RootGutter;
         var cellWidth = (leftWidth - ColumnGap * (columns - 1)) / columns;

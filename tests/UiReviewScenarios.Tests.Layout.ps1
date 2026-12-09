@@ -289,8 +289,30 @@
         $roomMapBackButton.GetAttribute("Destination") -cne "Rooms" -or
         $roomMapBackButton.HasAttribute("Style") -or
         $roomMapOnlineOnly.GetAttribute("IsOn") -cne "True" -or
-        $roomMapOnlineOnly.GetAttribute("Header") -cne "Only online") {
+        $roomMapOnlineOnly.GetAttribute("OnContent") -cne "Only online" -or
+        $roomMapOnlineOnly.GetAttribute("OffContent") -cne "All devices" -or
+        $roomMapOnlineOnly.HasAttribute("Header")) {
         throw "Room map must use the shared Back control (Back to Rooms by default) and start with Only online enabled."
+    }
+    $roomMapActions = $roomMapDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomMapActions']")
+    $roomMapExport = $roomMapDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomMapExportButton']")
+    $roomMapHint = $roomMapDocument.SelectSingleNode("//*[@AutomationProperties.AutomationId='RoomMapHintButton']")
+    $roomMapDisclaimer = $roomMapDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomMapDisclaimer']")
+    if ($roomMapActions.GetAttribute("Orientation") -cne "Horizontal" -or
+        -not [object]::ReferenceEquals($roomMapOnlineOnly.ParentNode, $roomMapActions) -or
+        -not [object]::ReferenceEquals($roomMapExport.ParentNode, $roomMapActions) -or
+        -not [object]::ReferenceEquals($roomMapHint.ParentNode, $roomMapActions) -or
+        $roomMapDisclaimer.ParentNode.LocalName -cne "Flyout" -or
+        $roomMapDisclaimer.GetAttribute("Text") -notlike '*not discovered topology*' -or
+        $roomMapCode -notmatch 'RoomMapSummaryRow\.DesiredSize\.Width <= RoomMapPage\.ActualWidth' -or
+        $roomMapCode -notmatch 'Orientation\.Horizontal : Orientation\.Vertical') {
+        throw "Room map must compact actions and summaries when they fit, adapt when constrained, and preserve the conceptual disclaimer in a keyboard-accessible hint."
+    }
+    if ($roomMapCode -notmatch 'RoomMapScroll\.ViewportWidth' -or
+        $roomMapCode -notmatch 'padding\.Left - padding\.Right' -or
+        $roomMapCode -notmatch 'Math\.Floor\(viewportWidth > 0 \? Math\.Min\(contentWidth, viewportWidth\)' -or
+        $roomMapCode -match 'RoomMapScroll\.ActualWidth - 16') {
+        throw "Room map must fit its usable viewport after shared scrollbar padding instead of leaving persistent horizontal overflow."
     }
     $deviceTileCode = [regex]::Match($roomMapCode, '(?s)private void AddDevice\(.*?(?=\r?\n    private void AddAnchor)').Value
     if ($deviceTileCode -notmatch 'TextWrapping = TextWrapping.Wrap,\s*MaxLines = 2' -or
@@ -1072,7 +1094,7 @@
         @{ Path = "Tools\FingImportPage.xaml"; Icon = "import"; Title = "Import from Fing"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Icon = "speed-test"; Title = "Speed test"; Back = "Tools"; Click = "BackButton_Click" },
         @{ Path = "Tools\RouteMapPage.xaml"; Icon = "route-map"; Title = "Route map"; Back = "Tools"; Click = "BackButton_Click" },
-        @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton" },
+        @{ Path = "Views\RoomMapPageView.xaml"; Icon = "rooms"; Title = "Room map"; Back = "Rooms"; Click = "BackToRoomsButton_Click"; RowName = "RoomMapHeadingRow"; BackName = "RoomMapBackButton"; Actions = "RoomMapActions" },
         @{ Path = "Tools\NetworkHealthPage.xaml"; Icon = "troubleshooting"; Title = "Network health"; Back = "Network"; Click = "BackButton_Click"; Actions = "MonitoringStatusChip" },
         @{ Path = "Tools\ServiceStatusPage.xaml"; Icon = "network"; Title = "Service status"; Back = "Network"; Click = "BackButton_Click"; Actions = "RefreshControls" },
         @{ Path = "Tools\DatabaseBackupsPage.xaml"; Icon = "database-backups"; Title = "Database backups"; Back = "Tools"; Click = "Back_Click"; BackName = "BackupsBackButton" },
