@@ -1,0 +1,21 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 813,
+  "category": "ui",
+  "changedBehavior": "Apply the Overview page scrollbar gutter and widened native vertical indicator consistently to navigable page bodies and the Devices list host.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "native-sidebar-presentation",
+    "native-devices-presentation",
+    "native-tools-utilities",
+    "native-tools-maintenance"
+  ],
+  "expectedAssertions": [
+    "Every navigable page body reserves the same 8px outward scrollbar gutter as Overview, using 24px padding at normal widths and 8px padding below 520px so narrow content keeps its original effective width.",
+    "Page-level and generated Devices-list vertical indicators use a 4px resting thumb and 10px interactive minimum width while preserving native behavior.",
+    "Flyout pickers and nested table, diagram, result and activity scrollers are not independently configured as page bodies; Overview compact layout still uses the padded viewport."
+  ]
+}

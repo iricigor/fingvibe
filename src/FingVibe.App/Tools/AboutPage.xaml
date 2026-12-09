@@ -19,7 +19,8 @@
             <TextBlock x:Name="PageHeading" Grid.Column="2" Text="About FingVibe"
                        Style="{StaticResource PageHeaderTitleStyle}" IsTabStop="True" />
         </Grid>
-        <ScrollViewer x:Name="UpdatesScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="UpdatesScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                      local:PageScrollBehavior.IsEnabled="True">
         <StackPanel Spacing="16">
             <Border Style="{StaticResource ScannerSummaryCardStyle}">
                 <StackPanel Spacing="12">

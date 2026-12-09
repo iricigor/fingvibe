@@ -63,7 +63,8 @@
             <local:PageHeaderIcon Grid.Column="1" Icon="sql-editor" />
             <TextBlock Grid.Column="2" Text="SQL editor" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <ScrollViewer x:Name="SqlPageScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="SqlPageScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                      local:PageScrollBehavior.IsEnabled="True">
         <!-- #776: query and results on the left, Schema/Examples sidebar on the right; narrow windows stack the
              sidebar below the results (SqlLayout_SizeChanged). -->
         <Grid x:Name="SqlLayout" ColumnSpacing="24" RowSpacing="24" SizeChanged="SqlLayout_SizeChanged">

@@ -18,7 +18,8 @@
             <local:PageHeaderIcon Grid.Column="1" Icon="network" />
             <TextBlock Grid.Column="2" Text="Activity" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <ScrollViewer Grid.Row="1" AutomationProperties.AutomationId="NetworkActivityPage">
+        <ScrollViewer Grid.Row="1" AutomationProperties.AutomationId="NetworkActivityPage"
+                      local:PageScrollBehavior.IsEnabled="True">
             <Grid x:Name="NetworkActivityLayout" RowSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

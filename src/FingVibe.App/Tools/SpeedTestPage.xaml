@@ -18,7 +18,8 @@
             <local:PageHeaderIcon Grid.Column="1" Icon="speed-test" />
             <TextBlock Grid.Column="2" Text="Speed test" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
-        <ScrollViewer x:Name="SpeedTestScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="SpeedTestScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                      local:PageScrollBehavior.IsEnabled="True">
             <!-- Gauge-first layout (#776): provider and actions, the larger Download card beside the compact
                  Upload and latency column, then explanatory detail collapsed under About this test. -->
             <StackPanel x:Name="SpeedTestBody" Spacing="24">

@@ -687,24 +687,77 @@
     $overviewDocument.Load((Join-Path $appDirectory "Views\OverviewPageView.xaml"))
     $overviewScroll = $overviewDocument.SelectSingleNode(
         "//*[local-name()='ScrollViewer' and @*[local-name()='Name']='OverviewPage']")
-    $scrollMargin = @($overviewScroll.Margin.Split(',') | ForEach-Object { [double] $_ })
-    $scrollPadding = @($overviewScroll.Padding.Split(',') | ForEach-Object { [double] $_ })
-    if ($scrollMargin[2] -ge 0 -or $scrollMargin[2] -lt -8 -or
-        $scrollPadding[2] + $scrollMargin[2] -lt 16) {
-        throw "Overview must move its scrollbar outward by at most 8px and reserve at least 16px beside the original card edge."
-    }
     Assert-Equal $overviewScroll.HorizontalScrollBarVisibility "Disabled" "Overview retains vertical-only scrolling"
-    $overviewThumbWidth = $overviewScroll.SelectSingleNode(
-        "*[local-name()='ScrollViewer.Resources']/*[@*[local-name()='Key']='ScrollBarVerticalThumbMinWidth']")
-    if ([double] $overviewThumbWidth.InnerText -le 8 -or [double] $overviewThumbWidth.InnerText -gt 12) {
-        throw "Overview must subtly widen the native interactive thumb without changing other pages."
+    $pageScrollTargets = @(
+        @{ Path = "Views\OverviewPageView.xaml"; Name = "OverviewPage" },
+        @{ Path = "Views\NetworkPageView.xaml"; Name = "NetworkPage" },
+        @{ Path = "Views\NetworkActivityPageView.xaml"; AutomationId = "NetworkActivityPage" },
+        @{ Path = "Views\DevicesPageView.xaml"; Name = "ResultsList" },
+        @{ Path = "Views\DeviceDetailsPageView.xaml"; Name = "DevicePage" },
+        @{ Path = "Views\PeopleRoomsPageView.xaml"; Name = "PeopleRoomsPage" },
+        @{ Path = "Views\PersonDetailsPageView.xaml"; Name = "PersonDetailPage" },
+        @{ Path = "Views\RoomDetailsPageView.xaml"; Name = "RoomDetailPage" },
+        @{ Path = "Views\RoomMapPageView.xaml"; Name = "RoomMapScroll" },
+        @{ Path = "Views\SettingsPageView.xaml"; Name = "SettingsScroll" },
+        @{ Path = "Views\PeoplePageView.xaml"; Name = "PeoplePage" },
+        @{ Path = "Views\RoomsPageView.xaml"; Name = "RoomsPage" },
+        @{ Path = "Tools\ToolsPage.xaml"; Name = "ToolsLanding" },
+        @{ Path = "Tools\SqlEditorPage.xaml"; Name = "SqlPageScroll" },
+        @{ Path = "Tools\FingImportPage.xaml"; Name = "ImportScroll" },
+        @{ Path = "Tools\SpeedTestPage.xaml"; Name = "SpeedTestScroll" },
+        @{ Path = "Tools\RouteMapPage.xaml"; Name = "RouteMapScroll" },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Name = "NetworkHealthScroll" },
+        @{ Path = "Tools\ServiceStatusPage.xaml"; Name = "ServiceStatusScroll" },
+        @{ Path = "Tools\DatabaseBackupsPage.xaml"; Name = "BackupsScroll" },
+        @{ Path = "Tools\AboutPage.xaml"; Name = "UpdatesScroll" }
+    )
+    foreach ($entry in $pageScrollTargets) {
+        $document = [xml](Get-Content (Join-Path $appDirectory $entry.Path) -Raw)
+        $target = if ($entry.Name) {
+            $document.SelectSingleNode("//*[@*[local-name()='Name']='$($entry.Name)']")
+        } else {
+            $document.SelectSingleNode("//*[@*[local-name()='AutomationProperties.AutomationId']='$($entry.AutomationId)']")
+        }
+        $enabled = @($target.Attributes | Where-Object { $_.LocalName -ceq "PageScrollBehavior.IsEnabled" })
+        if (-not $target -or $enabled.Count -ne 1 -or $enabled[0].Value -cne "True") {
+            throw "$($entry.Path) must enable the shared page scrollbar behavior on its page body or generated list host."
+        }
+    }
+    $componentScrollers = @(
+        @{ Path = "Views\DeviceClassificationPicker.xaml"; Name = "PickerViewport" },
+        @{ Path = "Views\PersonIconPicker.xaml"; Name = "PickerViewport" },
+        @{ Path = "Views\DevicesPageView.xaml"; Name = "TableViewport" },
+        @{ Path = "Views\DeviceDetailsPageView.xaml"; Name = "ActivityScroll" },
+        @{ Path = "Views\DeviceDetailsPageView.xaml"; Name = "DeviceScanHistoryList" },
+        @{ Path = "Views\NetworkActivityPageView.xaml"; Name = "NetworkActivityScroll" },
+        @{ Path = "Views\PersonDetailsPageView.xaml"; Name = "EquipmentActivityScroll" },
+        @{ Path = "Tools\NetworkHealthPage.xaml"; Name = "DiagramScroll" },
+        @{ Path = "Tools\SqlEditorPage.xaml"; Name = "ResultScroll" }
+    )
+    foreach ($entry in $componentScrollers) {
+        $document = [xml](Get-Content (Join-Path $appDirectory $entry.Path) -Raw)
+        $target = $document.SelectSingleNode("//*[@*[local-name()='Name']='$($entry.Name)']")
+        if (@($target.Attributes | Where-Object { $_.LocalName -ceq "PageScrollBehavior.IsEnabled" }).Count -ne 0) {
+            throw "$($entry.Path) must not apply page scrollbar gutter behavior to component-local '$($entry.Name)'."
+        }
+    }
+    $pageScrollCode = Get-Content (Join-Path $appDirectory "PageScrollBehavior.cs") -Raw
+    if ($pageScrollCode -notmatch 'margin\.Right - 8' -or
+        $pageScrollCode -notmatch 'scrollViewer\.ActualWidth < NarrowViewportThreshold \? 8 : 24' -or
+        $pageScrollCode -notmatch 'originalPadding \+ gutterPadding' -or
+        $pageScrollCode -notmatch 'Resources\[ThumbMinWidthResourceKey\] = 10d' -or
+        $pageScrollCode -notmatch 'ReserveOwnedScrollViewer' -or
+        $pageScrollCode -notmatch 'Name: "VerticalPanningThumb"' -or
+        $pageScrollCode -notmatch 'indicator\.Width = 4' -or
+        $pageScrollCode -notmatch 'root is ScrollContentPresenter') {
+        throw "Shared page scrollbar behavior must reserve the Overview-sized gutter, widen native indicators and stop at nested scroll content."
     }
     $overviewCode = Get-Content (Join-Path $appDirectory "Views\OverviewPageView.xaml.cs") -Raw
-    if ($overviewScroll.Loaded -ne 'OverviewPage_Loaded' -or
-        $overviewCode -notmatch 'Name: "VerticalPanningThumb"' -or
-        $overviewCode -notmatch 'indicator.Width = 4;' -or
+    if ($overviewScroll.GetAttribute("Loaded") -or
+        $overviewScroll.SelectSingleNode("./*[local-name()='ScrollViewer.Resources']") -or
+        $overviewCode -match 'WidenVerticalScrollIndicator' -or
         $overviewCode -notmatch 'e.NewSize.Width - OverviewPage.Padding.Left - OverviewPage.Padding.Right < 720') {
-        throw "Overview must widen its resting native indicator and calculate compact cards from the padded viewport."
+        throw "Overview must use the shared scrollbar behavior and calculate compact cards from the padded viewport."
     }
     foreach ($click in @('ViewNetworkButton_Click', 'RetainedDevices_Click', 'ReviewUnlabeled_Click',
         'SpeedTest_Click', 'Devices_Click', 'People_Click', 'RoomMap_Click')) {

@@ -29,6 +29,7 @@
             <TextBlock Grid.Column="2" Text="Route map" Style="{StaticResource PageHeaderTitleStyle}" />
         </Grid>
         <ScrollViewer x:Name="RouteMapScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                      local:PageScrollBehavior.IsEnabled="True"
                       AutomationProperties.AutomationId="RouteMapScroll">
             <StackPanel Spacing="16" Padding="0,0,0,16">
                 <Grid ColumnSpacing="{Binding ColumnSpacing, ElementName=RouteBody}">

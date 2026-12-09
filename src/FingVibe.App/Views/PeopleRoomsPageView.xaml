@@ -42,6 +42,7 @@
                  PlaceholderText="Search people and rooms" AutomationProperties.Name="Search people and rooms"
                  TextChanged="PeopleRoomsSearchBox_TextChanged" />
         <ScrollViewer x:Name="PeopleRoomsPage" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0"
+                      local:PageScrollBehavior.IsEnabled="True"
                       AutomationProperties.AutomationId="PeopleRoomsPage">
         <StackPanel Spacing="12">
             <TextBlock Text="Manage people and manually assigned device locations; response counts describe the last scan, not presence."
