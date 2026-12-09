@@ -266,10 +266,16 @@ public sealed partial class RoomMapPageView : UserControl
             .Select(device => device.IdentityKey).ToHashSet(StringComparer.Ordinal);
         var visibleUnassignedCount = layout.Projection.UnassignedDevices.Count(
             device => !onlyOnline || device.Status == RoomMapDeviceStatus.Online);
-        AddConnections(layout.Connections, onlyOnline, onlineDeviceIds, visibleUnassignedCount);
+        AddConnections(layout.Connections.Where(connection => connection.Kind != RoomMapConnectionKind.RootRouter),
+            onlyOnline, onlineDeviceIds, visibleUnassignedCount);
         foreach (var room in layout.Rooms)
         {
             AddRoom(room);
+            if (room.IsRoot)
+            {
+                AddConnections(layout.Connections.Where(connection => connection.Kind == RoomMapConnectionKind.RootRouter),
+                    onlyOnline, onlineDeviceIds, visibleUnassignedCount);
+            }
             foreach (var device in room.Devices)
             {
                 AddDevice(device, onlyOnline);

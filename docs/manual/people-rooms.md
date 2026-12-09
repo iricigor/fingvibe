@@ -148,10 +148,17 @@ treatment even when it has no saved room.
 
 Room and device
 sizes use bounded tiers, so counts do not turn into a proportional floor plan.
+Crowded rooms can borrow a modest amount of unused width from neighboring rooms
+to fit one more device column and reduce their height. Tiles keep their size,
+neighbors retain their existing device-column capacity, and the map does not
+become wider. If there is not enough spare width, the existing arrangement stays.
+Sizing uses all saved devices, so **Only online** does not rearrange rooms.
 Orthogonal lines connect each router or fallback room anchor to the root
 gateway entry; the **No room assigned** area uses a dashed line. Additional
 routers in the root room connect locally to the gateway. The selected
-network's gateway identifies the root room. This PC and its saved room have
+network's gateway identifies the root room and sits at its bottom-left, with
+room connections entering from the left and a separate line going downward
+to the Internet symbol. This PC and its saved room have
 separate highlights when that evidence is available.
 Connector bends are rounded to make the room relationships easier to follow.
 

@@ -501,6 +501,120 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
 
         Assert.Equal(placedGateway.X + placedGateway.Width / 2, layout.RootLinkX);
         Assert.Equal(layout.RootLinkX, layout.GlobeBounds.X + layout.GlobeBounds.Width / 2);
+        Assert.Equal(placedGateway.Bottom, layout.RootLinkStartY);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 720, 1)]
+    [InlineData(5, 0, 1024, 1)]
+    [InlineData(1, 4, 1160, 2)]
+    [InlineData(8, 2, 720, 3)]
+    public void GatewayOccupiesItsOwnBottomLeftPositionWithDistinctOutlets(
+        int bodyCount, int routerCount, double width, double textScale)
+    {
+        var roomId = Guid.NewGuid();
+        var gateway = DeviceSource("gateway", "Z Gateway", DeviceType.Router, roomId) with { IsGateway = true };
+        var devices = Enumerable.Range(0, bodyCount + routerCount).Select(index =>
+            DeviceSource($"device-{index}", $"Device {index}",
+                index < routerCount ? DeviceType.Router : DeviceType.Computer, roomId))
+            .Append(gateway).ToArray();
+        var projection = new RoomMapProjection(Network.DisplayLabel, Network, "network",
+            [new(roomId, "Hall", "H", null, devices, true, false)], []);
+        var layout = RoomMapLayout.Create(projection, width, textScale);
+        var room = Assert.Single(layout.Rooms);
+        var placed = Assert.Single(room.Devices, device => device.Device.IsGateway);
+        Assert.Equal(room.Bounds.X + 16, placed.Bounds.X);
+        Assert.Equal(room.Bounds.Bottom - 16, placed.Bounds.Bottom);
+        Assert.All(room.Devices.Where(device => !device.Device.IsGateway),
+            device => Assert.True(device.Bounds.Bottom + 8 <= placed.Bounds.Y));
+        var entry = Assert.Single(room.Anchors, anchor => anchor.Kind == "root-entry").Bounds;
+        Assert.Equal(placed.Bounds.X, entry.CenterX);
+        Assert.Equal(placed.Bounds.CenterY, entry.CenterY);
+        Assert.Equal(placed.Bounds.CenterX, layout.RootLinkX);
+        Assert.Equal(placed.Bounds.Bottom, layout.RootLinkStartY);
+        Assert.True(layout.RootLinkEndY > layout.RootLinkStartY);
+        Assert.Equal(layout.RootLinkX, layout.GlobeBounds.CenterX);
+        Assert.All(layout.Connections, connection =>
+            Assert.All(connection.Points.Zip(connection.Points.Skip(1)), segment =>
+                Assert.False(IntersectsInterior(segment.First, segment.Second, placed.Bounds))));
+        Assert.Equal(Geometry(layout), Geometry(RoomMapLayout.Create(projection with
+        {
+            Rooms = [projection.Rooms[0] with { Devices = devices.Reverse().ToArray() }]
+        }, width, textScale)));
+    }
+
+    [Theory]
+    [InlineData(991, 3, 0, 299.5, 280)]
+    [InlineData(992, 3, 0, 360, 240)]
+    [InlineData(1032, 3, 0, 360, 280)]
+    [InlineData(992, 1, 3, 360, 240)]
+    [InlineData(1032, 1, 3, 360, 280)]
+    [InlineData(1080, 3, 0, 360, 280)]
+    [InlineData(1016, 0, 3, 360, 264)]
+    [InlineData(1112, 3, 0, 480, 240)]
+    [InlineData(1015, 0, 10, 311.5, 311.5)]
+    public void RoomWidthsRecoverOneUsefulColumnOnlyWhenNeighborsHaveSafeSpace(
+        double width, int neighborRouters, int neighborComputers, double expectedLivingWidth, double expectedNeighborWidth)
+    {
+        var livingId = Guid.NewGuid();
+        var neighborId = Guid.NewGuid();
+        var living = Enumerable.Range(0, 11).Select(index =>
+            DeviceSource($"living-{index}", $"Living {index}",
+                index == 0 ? DeviceType.Router : DeviceType.Computer, livingId)).ToArray();
+        var neighbor = Enumerable.Range(0, neighborRouters + neighborComputers).Select(index =>
+            DeviceSource($"neighbor-{index}", $"Neighbor {index}",
+                index < neighborRouters ? DeviceType.Router : DeviceType.Computer, neighborId)).ToArray();
+        var projection = new RoomMapProjection(Network.DisplayLabel, Network, "network",
+            [
+                new(null, "Gateway unavailable", "GW", null, [], true, false, true),
+                new(livingId, "Living", "L", null, living, false, false),
+                new(neighborId, "Neighbor", "N", null, neighbor, false, false)
+            ], []);
+        var layout = RoomMapLayout.Create(projection, width);
+        var room = Assert.Single(layout.Rooms, room => room.Id == livingId);
+        var other = Assert.Single(layout.Rooms, room => room.Id == neighborId);
+        Assert.Equal(expectedLivingWidth, room.Bounds.Width);
+        Assert.Equal(expectedNeighborWidth, other.Bounds.Width);
+        Assert.Equal(Math.Min(neighborComputers, neighborRouters > 0 ? 1 : 2),
+            other.Devices.Where(device => !device.Device.IsRouter).Select(device => device.Bounds.X).Distinct().Count());
+        var columns = (int)((expectedLivingWidth - 120) / 120);
+        Assert.Equal(columns, room.Devices.Where(device => !device.Device.IsRouter)
+            .Select(device => device.Bounds.X).Distinct().Count());
+        Assert.Equal(104 + 60 * Math.Ceiling(10d / columns), room.Bounds.Height);
+        Assert.Equal(width, layout.Width);
+        Assert.True(other.Bounds.X - room.Bounds.Right >= 24);
+        Assert.Equal(320, Assert.Single(layout.Rooms, room => room.IsRoot).Bounds.Width);
+        var statusOnly = projection with
+        {
+            Rooms = projection.Rooms.Select(item => item with
+            {
+                Devices = item.Devices.Select(device => device with { Status = RoomMapDeviceStatus.Offline }).ToArray()
+            }).ToArray()
+        };
+        Assert.Equal(Geometry(layout), Geometry(RoomMapLayout.Create(statusOnly, width)));
+        var enlarged = RoomMapLayout.Create(projection, width, 3);
+        Assert.Equal(layout.Rooms.Select(item => (item.Bounds.X, item.Bounds.Width)),
+            enlarged.Rooms.Select(item => (item.Bounds.X, item.Bounds.Width)));
+    }
+
+    [Fact]
+    public void RoomDoesNotBorrowWidthWhenItsRouterColumnWouldKeepTheSameHeight()
+    {
+        var roomId = Guid.NewGuid();
+        var devices = Enumerable.Range(0, 6).Select(index =>
+            DeviceSource($"device-{index}", $"Device {index}",
+                index < 3 ? DeviceType.Router : DeviceType.Computer, roomId)).ToArray();
+        var projection = new RoomMapProjection(Network.DisplayLabel, Network, "network",
+            [
+                new(null, "Gateway unavailable", "GW", null, [], true, false, true),
+                new(roomId, "Routers", "R", null, devices, false, false),
+                new(Guid.NewGuid(), "Empty", "E", null, [], false, false)
+            ], []);
+        var layout = RoomMapLayout.Create(projection, 1080);
+        var room = Assert.Single(layout.Rooms, room => room.Id == roomId);
+        Assert.Equal(280, room.Bounds.Width);
+        Assert.Equal(284, room.Bounds.Height);
+        Assert.Equal(240, Assert.Single(layout.Rooms, room => room.Name == "Empty").Bounds.Width);
     }
 
     [Fact]
@@ -600,7 +714,8 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
             Assert.All(interiorSegments, segment =>
                 Assert.DoesNotContain(
                     layout.Rooms,
-                    room => IntersectsInterior(segment.First, segment.Second, room.Bounds)));
+                    room => !(connection.Kind == RoomMapConnectionKind.RootRouter && room.IsRoot)
+                        && IntersectsInterior(segment.First, segment.Second, room.Bounds)));
         });
         Assert.All(layout.Connections.Where(connection => connection.Kind is not RoomMapConnectionKind.RootRouter),
             connection => Assert.Equal("root-entry", connection.TargetId));
@@ -717,6 +832,14 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
     [InlineData(false, 1d, 720d)]
     [InlineData(false, 2d, 1024d)]
     [InlineData(false, 3d, 1024d)]
+    [InlineData(true, 1d, 900d)]
+    [InlineData(true, 3d, 1032d)]
+    [InlineData(true, 2d, 1112d)]
+    [InlineData(true, 1d, 1159d)]
+    [InlineData(true, 2d, 1160d)]
+    [InlineData(false, 3d, 1160d)]
+    [InlineData(true, 1d, 1440d)]
+    [InlineData(false, 2d, 1920d)]
     public void ScaleLayoutLinksEveryRouterAndRoomWithoutCrossingRoomsDevicesOrText(
         bool gatewayResolved,
         double textScale,
@@ -765,11 +888,16 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
                 var (start, end) = segments[index];
                 Assert.True(Math.Abs(start.X - end.X) < 0.001 || Math.Abs(start.Y - end.Y) < 0.001,
                     $"{connection.SourceId} contains a diagonal segment.");
-                // The first segment deliberately leaves the source room, and the last one enters the root room.
+                // Root-room routers also use the reserved empty lane above the gateway.
                 var deliberate = index == 0 ? sourceRoom : index == segments.Length - 1 ? root : null;
                 var room = layout.Rooms.FirstOrDefault(room =>
-                    !ReferenceEquals(room, deliberate) && IntersectsInterior(start, end, room.Bounds));
+                    !ReferenceEquals(room, deliberate) &&
+                    !(connection.Kind == RoomMapConnectionKind.RootRouter && room.IsRoot) &&
+                    IntersectsInterior(start, end, room.Bounds));
                 Assert.True(room is null, $"{connection.SourceId} segment {index} crosses room {room?.Name}.");
+                Assert.False(connection.Kind == RoomMapConnectionKind.RootRouter &&
+                    IntersectsInterior(start, end, root.Bounds with { Height = 40 + 56 * textScale }),
+                    $"{connection.SourceId} segment {index} crosses the root header.");
                 var device = devices.FirstOrDefault(device =>
                     !ReferenceEquals(device, source) && IntersectsInterior(start, end, device.Bounds));
                 Assert.True(device is null,
@@ -779,8 +907,16 @@ public sealed class RoomMapLayoutTests(ITestOutputHelper output)
                     $"{connection.SourceId} segment {index} crosses the unassigned strip.");
                 Assert.False(IntersectsInterior(start, end, layout.GlobeBounds),
                     $"{connection.SourceId} segment {index} crosses the Internet globe.");
+                if (Math.Abs(start.Y - end.Y) < 0.001)
+                {
+                    Assert.False(start.Y > layout.RootLinkStartY && start.Y < layout.RootLinkEndY &&
+                        layout.RootLinkX > Math.Min(start.X, end.X) && layout.RootLinkX < Math.Max(start.X, end.X),
+                        $"{connection.SourceId} segment {index} crosses the Internet line.");
+                }
             }
         }
+        Assert.All(devices, device => Assert.False(IntersectsInterior(
+            new(layout.RootLinkX, layout.RootLinkStartY), new(layout.RootLinkX, layout.RootLinkEndY), device.Bounds)));
     }
 
     [Fact]

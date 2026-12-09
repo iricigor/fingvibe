@@ -384,14 +384,17 @@ public sealed record RoomMapLayout(
         for (var index = 0; index < otherRooms.Length;)
         {
             var take = Math.Min(columns, otherRooms.Length - index);
+            var rowRooms = otherRooms.Skip(index).Take(take).ToArray();
+            var (slotWidths, roomWidths) = AllocateRoomWidths(rowRooms, cellWidth);
             var rowBounds = new List<RoomMapBounds>(take);
+            var cellLeft = Margin;
             for (var column = 0; column < take; column++)
             {
-                var room = otherRooms[index + column];
-                var roomWidth = RoomWidth(SizeTier(room), cellWidth);
-                var cellLeft = Margin + column * (cellWidth + ColumnGap);
-                var x = cellLeft + (cellWidth - roomWidth) / 2;
+                var room = rowRooms[column];
+                var roomWidth = roomWidths[column];
+                var x = cellLeft + (slotWidths[column] - roomWidth) / 2;
                 rowBounds.Add(MeasureRoom(room, x, rowTop, roomWidth, metrics));
+                cellLeft += slotWidths[column] + ColumnGap;
             }
             var rowHeight = rowBounds.Max(bounds => bounds.Height);
             for (var column = 0; column < take; column++)
@@ -449,7 +452,7 @@ public sealed record RoomMapLayout(
             placements,
             globeBounds,
             rootCenter,
-            rootBottom,
+            gatewayPlacement?.Bounds.Bottom ?? rootBottom,
             globeBounds.Y - 4,
             unassignedBounds,
             unassignedDevices,
@@ -470,18 +473,76 @@ public sealed record RoomMapLayout(
             _ => cellWidth
         };
 
+    private static int BodyColumns(double width, bool hasRouters) =>
+        Math.Max(1, (int)Math.Floor(
+            (width - 32 - (hasRouters ? EdgeDeviceWidth + DeviceGap : 0) + DeviceGap)
+            / (DeviceWidth + DeviceGap)));
+
+    private static double WidthForColumns(int columns, bool hasRouters) =>
+        32 + (hasRouters ? EdgeDeviceWidth + DeviceGap : 0)
+        + columns * (DeviceWidth + DeviceGap) - DeviceGap;
+
+    private static (double[] Slots, double[] Rooms) AllocateRoomWidths(
+        IReadOnlyList<RoomMapRoom> rooms, double cellWidth)
+    {
+        var slots = rooms.Select(_ => cellWidth).ToArray();
+        var widths = rooms.Select(room => RoomWidth(SizeTier(room), cellWidth)).ToArray();
+        var minimums = rooms.Select((room, index) =>
+        {
+            var bodyCount = room.Devices.Count(device => !device.IsRouter);
+            var hasRouters = room.Devices.Any(device => device.IsRouter);
+            var occupiedColumns = Math.Min(bodyCount, BodyColumns(widths[index], hasRouters));
+            return Math.Min(widths[index], Math.Max(240, WidthForColumns(occupiedColumns, hasRouters)));
+        }).ToArray();
+
+        for (var index = 0; index < rooms.Count; index++)
+        {
+            var routers = rooms[index].Devices.Count(device => device.IsRouter);
+            var bodyCount = rooms[index].Devices.Count - routers;
+            var columns = BodyColumns(widths[index], routers > 0);
+            var oldRows = Math.Max(routers, (int)Math.Ceiling((double)bodyCount / columns));
+            var newRows = Math.Max(routers, (int)Math.Ceiling((double)bodyCount / (columns + 1)));
+            if (newRows >= oldRows) continue;
+
+            var targetWidth = WidthForColumns(columns + 1, routers > 0);
+            var required = Math.Max(0, targetWidth - slots[index]);
+            var available = slots.Select((slot, donor) => donor == index ? 0 : slot - minimums[donor]).Sum();
+            if (required > available) continue;
+
+            // Reclaim empty slot space before narrowing any neighboring room.
+            foreach (var preserveWidth in new[] { true, false })
+            {
+                for (var donor = 0; donor < rooms.Count && required > 0; donor++)
+                {
+                    if (donor == index) continue;
+                    var reserve = preserveWidth ? widths[donor] : minimums[donor];
+                    var donated = Math.Min(required, Math.Max(0, slots[donor] - reserve));
+                    slots[donor] -= donated;
+                    slots[index] += donated;
+                    widths[donor] = Math.Min(widths[donor], slots[donor]);
+                    required -= donated;
+                }
+            }
+            widths[index] = targetWidth;
+            minimums[index] = targetWidth;
+        }
+        return (slots, widths);
+    }
+
     private static RoomMapBounds MeasureRoom(RoomMapRoom room, double x, double y, double width, Metrics metrics)
     {
         var (deviceHeight, headerHeight) = (metrics.DeviceHeight, metrics.HeaderHeight);
         var edgeDevices = room.Devices.Count(device => device.IsRouter && !device.IsGateway);
-        var bodyDevices = room.Devices.Where(device => !device.IsRouter || device.IsGateway).ToArray();
-        var edgeReserve = edgeDevices > 0 ? EdgeDeviceWidth + DeviceGap : 0;
-        var columns = Math.Max(1, (int)Math.Floor(
-            (width - 32 - edgeReserve + DeviceGap) / (DeviceWidth + DeviceGap)));
+        var gateway = room.IsRoot && room.Devices.Any(device => device.IsGateway);
+        var bodyDevices = room.Devices.Where(device =>
+            (!device.IsRouter || device.IsGateway) && !(room.IsRoot && device.IsGateway)).ToArray();
+        var columns = BodyColumns(width, edgeDevices > 0);
         var bodyRows = (int)Math.Ceiling((double)Math.Max(bodyDevices.Length, 0) / columns);
         var bodyHeight = bodyRows > 0 ? bodyRows * (deviceHeight + DeviceGap) - DeviceGap : 0;
         var edgeHeight = edgeDevices > 0 ? edgeDevices * (deviceHeight + DeviceGap) - DeviceGap : 0;
         var contentHeight = Math.Max(bodyHeight, edgeHeight);
+        // A separate gateway row leaves a clear horizontal routing lane above its two outlets.
+        if (gateway) contentHeight += (contentHeight > 0 ? DeviceGap : 0) + deviceHeight;
         return new(x, y, width, Math.Max(32 + headerHeight, headerHeight + contentHeight + 16));
     }
 
@@ -501,26 +562,30 @@ public sealed record RoomMapLayout(
             .OrderByDescending(device => device.IsGateway)
             .ThenBy(device => device.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(device => device.IdentityKey, StringComparer.Ordinal).ToArray();
-        var edgeReserve = edgeDevices.Length > 0 ? EdgeDeviceWidth + DeviceGap : 0;
-        var columns = Math.Max(1, (int)Math.Floor(
-            (width - 32 - edgeReserve + DeviceGap) / (DeviceWidth + DeviceGap)));
+        var columns = BodyColumns(width, edgeDevices.Length > 0);
         var placements = new List<RoomMapDevicePlacement>();
         var anchors = new List<RoomMapAnchorPlacement>();
-        if (room.IsRoot)
+        if (room.IsRoot && !bodyDevices.Any(device => device.IsGateway))
         {
             anchors.Add(new("root-entry", new(x + 8, y + headerHeight + 18, 8, 8)));
         }
+        var bodyIndex = 0;
         for (var index = 0; index < bodyDevices.Length; index++)
         {
             var device = bodyDevices[index];
-            var bounds = new RoomMapBounds(
-                x + 16 + index % columns * (DeviceWidth + DeviceGap),
-                y + headerHeight + index / columns * (deviceHeight + DeviceGap),
-                DeviceWidth,
-                deviceHeight);
+            var isRootGateway = room.IsRoot && device.IsGateway;
+            var bounds = isRootGateway
+                ? new RoomMapBounds(x + 16, y + height - 16 - deviceHeight, DeviceWidth, deviceHeight)
+                : new RoomMapBounds(
+                    x + 16 + bodyIndex % columns * (DeviceWidth + DeviceGap),
+                    y + headerHeight + bodyIndex / columns * (deviceHeight + DeviceGap),
+                    DeviceWidth,
+                    deviceHeight);
+            if (!isRootGateway) bodyIndex++;
             placements.Add(new(device, bounds));
-            if (room.IsRoot && device.IsGateway)
+            if (isRootGateway)
             {
+                anchors.Add(new("root-entry", new(bounds.X - 4, bounds.CenterY - 4, 8, 8)));
                 anchors.Add(new(
                     "gateway-entry",
                     new(bounds.X - 4, bounds.CenterY - 4, 8, 8),
@@ -620,7 +685,7 @@ public sealed record RoomMapLayout(
                     anchor.DeviceIdentity ?? $"router:{root.Name}",
                     gatewayEntry.DeviceIdentity ?? "gateway",
                     RoomMapConnectionKind.RootRouter,
-                    RouteRootRouter(anchor.Bounds, root.Bounds, trunkX, gatewayEntry.Bounds)));
+                    RouteRootRouter(anchor.Bounds, root.Bounds, trunkX, gatewayEntry.Bounds, root.Devices)));
             }
         }
 
@@ -678,7 +743,8 @@ public sealed record RoomMapLayout(
             ]);
         }
 
-        var rowGapY = sourceRoom.Bounds.Bottom + RowGap / 2;
+        var rowGapY = rooms.Where(room => !room.IsRoot && room.Bounds.Y == sourceRoom.Bounds.Y)
+            .Max(room => room.Bounds.Bottom) + RowGap / 2;
         return Orthogonal(
         [
             source,
@@ -701,11 +767,13 @@ public sealed record RoomMapLayout(
         RoomMapBounds sourceBounds,
         RoomMapBounds root,
         double trunkX,
-        RoomMapBounds targetBounds)
+        RoomMapBounds targetBounds,
+        IReadOnlyList<RoomMapDevicePlacement> devices)
     {
         var source = Center(sourceBounds);
         var outsideX = root.Right + 4;
-        var laneY = root.Bottom + RowGap / 2;
+        var gateway = devices.First(device => device.Device.IsGateway);
+        var laneY = gateway.Bounds.Y - DeviceGap / 2;
         var target = Center(targetBounds);
         return Orthogonal(
         [
