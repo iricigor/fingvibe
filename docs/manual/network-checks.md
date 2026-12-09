@@ -142,26 +142,49 @@ progress.
 ## Service status
 
 The **Service status** card on **Network** (and **Network > Service status**)
-opens a separate page of provider-published reports for six providers. Each
-provider has one row with its everyday (**Consumer**) service and its
-**Business / infrastructure** service side by side: Microsoft Outlook.com and
+opens a separate page of provider-published reports for six providers.
+**Needs attention** comes first, with a compact card for each published incident
+or feed without current data. Cards show the service, provider, report title,
+scope or recovery guidance, and an **Open official report** link. Feed problems
+remain explicitly unknown or outdated; they are not reported as service outages.
+The section disappears when nothing needs attention.
+
+The complete **Provider reports** directory follows, with one expandable row per
+provider and two contained service chips: its everyday (**Consumer**) service and
+its **Business / infrastructure** service. These are Microsoft Outlook.com and
 Azure, Google Gmail and Google Cloud, Amazon Ring and AWS, Cloudflare 1.1.1.1
 public DNS and CDN/network, Apple iCloud and Developer services, and GitHub
-website/repositories and Actions. Each service's status sits on the same line as its name, with the provider's
-own report time when it has one; healthy services stay quiet so incidents and
-feeds without current data stand out. The line beside the caveat summarizes
-what needs attention. Choose a service name to open its official status page
-in your browser; choose its status line to show that service's details below
-the table. **Back to Network** returns to the Network page.
+website/repositories and Actions. Each chip puts the status symbol before the
+service name, the category and any status message on a compact secondary line,
+and the provider's own report age when it has a timestamp: **now** for less than two minutes,
+then **2 minutes ago**, **3 minutes ago**, **1 hour ago**, and so on.
+Healthy services use a checkmark, explained once below the directory as
+**No incidents reported**. The directory's count includes only current
+all-clear reports, not incidents, failed feeds or unmonitored services.
+Choose a service name to open its official report in your browser. Choose its
+status symbol or secondary line to open full details inside its provider row;
+an attention card's service name opens the same details. The provider chevron
+expands or collapses the inspector. Only one provider is expanded at a time,
+and all start collapsed. **Back to Network** returns to the Network page.
+
+Provider names have neutral initial badges, not brand logos. External-link
+icons appear on hover or keyboard focus without moving the content. Healthy
+checkmarks are larger and green (system text color in high contrast).
+Chips sit side by side in wide windows and stack beneath their provider in
+narrow windows or with enlarged text. Long card titles and chip status messages
+are trimmed with an ellipsis rather than wrapping onto extra lines; tooltips
+and expanded details retain the full message.
 
 Provider reports are not measurements of your connection, never change this
 network's measured health, and the page sends no local network probes. Each
-service keeps its state explicit: **No incidents reported**, an incident title
+service keeps its state explicit: a **No incidents reported** checkmark, an incident title
 such as **Degraded service**, **Feed unavailable**, **Report outdated** or
 **Feed unreadable**. Only **No incidents reported** comes from a current
-provider report; every other state means FingVibe does not know the service's
-status. The details panel shows the provider's own timestamp separately from the
-local **Updated** time beside **Refresh reports**. The Network page card
+provider report. Incident titles describe published incidents; feed errors mean
+FingVibe does not know the service's status. The details panel keeps the full
+**No incidents reported** label and the provider's exact timestamp separately from the
+local **Updated** age beside **Refresh reports**. Relative ages update while the page is open,
+without requesting new reports or moving keyboard focus. The Network page card
 summarizes the latest retrieval; it never requests reports by itself.
 
 Opening Service status retrieves a supported public feed when there is no

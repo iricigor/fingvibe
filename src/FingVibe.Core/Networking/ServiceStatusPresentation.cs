@@ -1,4 +1,5 @@
 using System.Globalization;
+using FingVibe.Core.Formatting;
 
 namespace FingVibe.Core.Networking;
 
@@ -22,6 +23,7 @@ public sealed record ServiceStatusRow(
     string? ProviderTime = null)
 {
     public string CategoryText => ServiceStatusPresentation.CategoryText(Entry.Category);
+    public string CompactHeadline => State == ProviderReportState.NoIncidents ? "\u2713" : Headline;
 
     public string AccessibleName =>
         $"{Entry.Provider} {Entry.Service}, {CategoryText}: {Headline}. {Detail}. {SourceLine}, {TimestampLine}.";
@@ -39,6 +41,12 @@ public static class ServiceStatusPresentation
         rows.Where(NeedsAttention).Select(row => row.Entry.Provider).Distinct(StringComparer.Ordinal).Count();
 
     public static bool NeedsAttention(ServiceStatusRow row) => row.Tone == ServiceStatusTone.Attention;
+
+    public static string DirectorySummary(IReadOnlyCollection<ServiceStatusRow> rows)
+    {
+        var clear = rows.Count(row => row.State == ProviderReportState.NoIncidents);
+        return clear == 0 ? "No current all-clear reports" : $"{clear} {Plural(clear, "service")} with no incidents reported";
+    }
 
     public static IReadOnlyList<ServiceStatusRow> Rows(ServiceStatusSnapshot? snapshot, DateTimeOffset now)
     {
@@ -87,7 +95,7 @@ public static class ServiceStatusPresentation
             _ => "No feed timestamp"
         };
         var providerTime = state is ProviderReportState.NoIncidents or ProviderReportState.Incident
-            && report?.ProviderUpdated is { } providerUpdated ? Time(providerUpdated, now) : null;
+            && report?.ProviderUpdated is { } providerUpdated ? RelativeTime(providerUpdated, now) : null;
         return new(entry, state, headline, detail, tone, entry.SourceName, timestamp, link, linkLabel, providerTime);
     }
 
@@ -107,7 +115,7 @@ public static class ServiceStatusPresentation
 
     public static string RetrievalText(ServiceStatusSnapshot? snapshot, DateTimeOffset now) =>
         snapshot?.RetrievedAt is { } retrieved
-            ? $"Updated {(retrieved.Date == now.Date ? "today, " : "")}{Time(retrieved, now)}"
+            ? $"Updated {RelativeTime(retrieved, now)}"
             : "Not retrieved yet";
 
     /// <summary>The Network page summary; it reflects the latest retrieval and never requests reports itself.</summary>
@@ -143,6 +151,9 @@ public static class ServiceStatusPresentation
         value.Date == now.Date
             ? value.ToString("HH:mm", CultureInfo.InvariantCulture)
             : value.ToString("d MMM, HH:mm", CultureInfo.InvariantCulture);
+
+    private static string RelativeTime(DateTimeOffset value, DateTimeOffset now) =>
+        now - value < TimeSpan.FromMinutes(2) ? "now" : $"{ScanAgeFormatter.FormatAge(now - value)} ago";
 
     private static string Plural(int count, string singular, string? plural = null) =>
         count == 1 ? singular : plural ?? singular + "s";

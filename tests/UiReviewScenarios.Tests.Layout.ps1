@@ -192,6 +192,79 @@
             }
         }
     }
+    $serviceStatusCode = Get-Content (Join-Path $appDirectory "Tools\ServiceStatusPage.xaml.cs") -Raw
+    $serviceHeadline = [regex]::Match($serviceStatusCode, '(?s)private TextBlock Headline\(.*?(?=\r?\n    private )').Value
+    if ($serviceHeadline -notmatch 'TextWrapping = TextWrapping.NoWrap' -or
+        $serviceHeadline -notmatch 'TextTrimming = TextTrimming.CharacterEllipsis' -or
+        $serviceHeadline -notmatch 'MaxLines = 1') {
+        throw "Service status messages must stay on one line and trim long incident titles with an ellipsis."
+    }
+    $serviceStatusDocument = [xml](Get-Content (Join-Path $appDirectory "Tools\ServiceStatusPage.xaml") -Raw)
+    $serviceAttention = $serviceStatusDocument.SelectSingleNode("//*[@*[local-name()='Name']='AttentionSection']")
+    $serviceEntries = $serviceStatusDocument.SelectSingleNode("//*[@*[local-name()='Name']='EntriesPanel']")
+    if (-not $serviceAttention -or -not $serviceEntries -or
+        $serviceAttention.ParentNode -ne $serviceEntries.ParentNode.ParentNode -or
+        $serviceAttention.SelectSingleNode("following-sibling::*//*[@*[local-name()='Name']='EntriesPanel']") -eq $null -or
+        $serviceStatusDocument.SelectSingleNode("//*[@*[local-name()='Name']='HeaderRow']") -or
+        $serviceStatusCode -notmatch 'Header = _narrow == true \? NarrowProvider' -or
+        $serviceStatusCode -notmatch 'expander.Content = DetailsPanel') {
+        throw "Service status must lead with attention cards, followed by contained provider chips and an inline expandable inspector, not a table."
+    }
+    & {
+        $serviceUiAst = [Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PSScriptRoot 'NetworkHealth.Ui.Tests.ps1'), [ref]$null, [ref]$null)
+        $attentionAssertion = $serviceUiAst.Find({
+            param($node)
+            $node -is [Management.Automation.Language.IfStatementAst] -and
+                $node.Clauses[0].Item1.Extent.Text -like '*$attentionIds*'
+        }, $true)
+        if (-not $attentionAssertion) { throw 'Expected the native Service status attention-card assertion.' }
+        $compareAttention = [scriptblock]::Create($attentionAssertion.Clauses[0].Item1.Extent.Text)
+        $expectedIds = @('ServiceStatusAttentionHeadline-google-cloud', 'ServiceStatusAttentionHeadline-cloudflare-network',
+            'ServiceStatusAttentionHeadline-cloudflare-dns', 'ServiceStatusAttentionHeadline-github-actions')
+        foreach ($case in @(
+            @{ Ids = @($expectedIds[3..0]); Reject = $false; Name = 'matching cards in a different order' },
+            @{ Ids = @($expectedIds[0..2]); Reject = $true; Name = 'a missing attention card' },
+            @{ Ids = @($expectedIds + 'ServiceStatusAttentionHeadline-microsoft-outlook'); Reject = $true; Name = 'an unexpected healthy card' }
+        )) {
+            $attentionIds = $case.Ids
+            $reject = & $compareAttention
+            if ($reject -isnot [bool]) { throw 'The native attention-card comparison must return a Boolean, not a joined string.' }
+            Assert-Equal $reject $case.Reject "Native attention-card assertion rejects $($case.Name)"
+        }
+        $detailsConditions = @($serviceUiAst.FindAll({
+            param($node)
+            $node -is [Management.Automation.Language.ScriptBlockExpressionAst] -and
+                $node.ScriptBlock.Extent.Text -like '*Find-ServiceStatusId "ServiceStatusDetailsTitle"*'
+        }, $true))
+        Assert-Equal $detailsConditions.Count 2 'Both native service-selection waits must check current details'
+        $detailsElements = @{}
+        function Find-ServiceStatusId([string] $Id, [switch] $Optional) {
+            $element = $detailsElements[$Id]
+            if (-not $element -and -not $Optional) { throw "Missing Service status element: $Id." }
+            return $element
+        }
+        foreach ($detailsCondition in $detailsConditions) {
+            $condition = $detailsCondition.ScriptBlock.GetScriptBlock()
+            $detailsElements.Clear()
+            Assert-Equal (& $condition) $false 'Selection waits while the details panel is detached'
+            $detailsElements['ServiceStatusDetailsTitle'] = [pscustomobject]@{
+                Current = [pscustomobject]@{ Name = 'Previous service' }
+            }
+            $detailsElements['ServiceStatusDetailsRecovery'] = [pscustomobject]@{
+                Current = [pscustomobject]@{ Name = 'Service status is unknown; retry.' }
+            }
+            Assert-Equal (& $condition) $false 'Selection waits until details identify the newly selected service'
+            $detailsElements['ServiceStatusDetailsTitle'].Current.Name =
+                if ($detailsCondition.Extent.Text -like '*Google Cloud*') { 'Google Google Cloud - Infrastructure' }
+                else { 'GitHub Actions - Infrastructure' }
+            Assert-Equal (& $condition) $true 'Selection completes only when the expected service details appear'
+            if ($detailsCondition.Extent.Text -like '*ServiceStatusDetailsRecovery*') {
+                $detailsElements.Remove('ServiceStatusDetailsRecovery')
+                Assert-Equal (& $condition) $false 'Unavailable-feed selection also waits for its recovery guidance'
+            }
+        }
+    }
     $roomMapDocument = [xml](Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml") -Raw)
     $roomMapCode = Get-Content (Join-Path $appDirectory "Views\RoomMapPageView.xaml.cs") -Raw
     $roomMapLayoutCode = Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.Core\Models\RoomMapLayout.cs") -Raw
