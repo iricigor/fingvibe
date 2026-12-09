@@ -6,7 +6,6 @@
     AutomationProperties.AutomationId="RoomMapPage">
     <Grid x:Name="RoomMapPage"
           Margin="{StaticResource ScannerPageContentMargin}"
-          RowSpacing="14"
           SizeChanged="RoomMapPage_SizeChanged">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -15,6 +14,10 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
             <Grid x:Name="RoomMapHeadingRow" Style="{StaticResource PageHeaderRowStyle}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -28,13 +31,36 @@
                 <TextBlock Grid.Column="2" Text="Room map"
                            Style="{StaticResource PageHeaderTitleStyle}" />
             </Grid>
+                <StackPanel x:Name="RoomMapActions" Grid.Column="1" Orientation="Horizontal"
+                            Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <Button AutomationProperties.AutomationId="RoomMapHintButton"
+                            AutomationProperties.Name="About the Room map"
+                            ToolTipService.ToolTip="About the Room map">
+                        <FontIcon Glyph="&#xE946;" FontSize="16"
+                                  AutomationProperties.AccessibilityView="Raw" />
+                        <Button.Flyout>
+                            <Flyout>
+                                <TextBlock x:Name="RoomMapDisclaimer" MaxWidth="420"
+                                           Text="A Room map organizes saved assignments and latest scan evidence. Connections are conceptual, not discovered topology, verified Internet access, or physical-room detection."
+                                           TextWrapping="Wrap"
+                                           AutomationProperties.AutomationId="RoomMapDisclaimer" />
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <ToggleSwitch x:Name="RoomMapOnlineOnlySwitch"
+                                  OnContent="Only online" OffContent="All devices"
+                                  IsOn="True" MinWidth="0" VerticalAlignment="Center"
+                                  AutomationProperties.AutomationId="RoomMapOnlineOnlySwitch"
+                                  AutomationProperties.Name="Only online devices"
+                                  AutomationProperties.HelpText="Hide offline devices and devices without local scan evidence"
+                                  Toggled="OnlineOnlySwitch_Toggled" />
+                    <Button x:Name="RoomMapExportButton" Content="Export PNG"
+                            AutomationProperties.AutomationId="RoomMapExportButton"
+                            Click="ExportButton_Click" />
+                </StackPanel>
 
-            <Grid Grid.Row="1" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Spacing="2">
+                <StackPanel x:Name="RoomMapSummaryRow" Grid.Row="2" Grid.ColumnSpan="2"
+                            Margin="0,8,0,0" Orientation="Horizontal" Spacing="16">
                     <TextBlock x:Name="RoomMapNetworkText"
                                FontWeight="SemiBold"
                                TextWrapping="Wrap"
@@ -51,41 +77,8 @@
                                AutomationProperties.Name="No room assigned, 0 devices"
                                AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right">
-                    <Button x:Name="RoomMapExportButton" Content="Export PNG"
-                            HorizontalAlignment="Right"
-                            AutomationProperties.AutomationId="RoomMapExportButton"
-                            Click="ExportButton_Click" />
-                    <ToggleSwitch x:Name="RoomMapOnlineOnlySwitch"
-                              Header="Only online"
-                              IsOn="True"
-                              HorizontalAlignment="Right"
-                              AutomationProperties.AutomationId="RoomMapOnlineOnlySwitch"
-                              AutomationProperties.Name="Only online devices"
-                              AutomationProperties.HelpText="Hide offline devices and devices without local scan evidence"
-                              Toggled="OnlineOnlySwitch_Toggled" />
-                </StackPanel>
-            </Grid>
 
-            <Border Grid.Row="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource ScannerCardBorderBrush}"
-                    BorderThickness="1" CornerRadius="8" Padding="12">
-                <Grid ColumnSpacing="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE946;" FontSize="18"
-                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                              AutomationProperties.AccessibilityView="Raw" />
-                    <TextBlock x:Name="RoomMapDisclaimer" Grid.Column="1"
-                               Text="A Room map organizes saved assignments and latest scan evidence. Connections are conceptual, not discovered topology, verified Internet access, or physical-room detection."
-                               TextWrapping="Wrap"
-                               AutomationProperties.AutomationId="RoomMapDisclaimer" />
-                </Grid>
-            </Border>
-
-            <TextBlock x:Name="RoomMapErrorText" Grid.Row="3"
+            <TextBlock x:Name="RoomMapErrorText" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,8,0,0"
                        TextWrapping="Wrap"
                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                        AutomationProperties.LiveSetting="Polite"
@@ -93,7 +86,8 @@
                        AutomationProperties.AutomationId="RoomMapErrorText" />
 
             <ScrollViewer x:Name="RoomMapScroll"
-                          Grid.Row="4"
+                          Grid.Row="4" Grid.ColumnSpan="2" Margin="0,14,0,0"
+                          LayoutUpdated="RoomMapScroll_LayoutUpdated"
                           local:PageScrollBehavior.IsEnabled="True"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto"
@@ -105,7 +99,7 @@
                         AutomationProperties.AutomationId="RoomMapCanvas" />
             </ScrollViewer>
 
-            <StackPanel x:Name="RoomMapEmptyState" Grid.Row="4"
+            <StackPanel x:Name="RoomMapEmptyState" Grid.Row="4" Grid.ColumnSpan="2"
                         Spacing="8"
                         HorizontalAlignment="Center"
                         Margin="0,40"

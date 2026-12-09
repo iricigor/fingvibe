@@ -176,6 +176,44 @@ public sealed partial class RoomMapPageView : UserControl
     private void RoomMapPage_SizeChanged(object sender, SizeChangedEventArgs e) =>
         Render();
 
+    private double AvailableMapWidth()
+    {
+        var padding = RoomMapScroll.Padding;
+        var border = RoomMapScroll.BorderThickness;
+        var contentWidth = RoomMapScroll.ActualWidth - padding.Left - padding.Right - border.Left - border.Right;
+        var viewportWidth = RoomMapScroll.ViewportWidth;
+        return Math.Max(720, Math.Floor(viewportWidth > 0 ? Math.Min(contentWidth, viewportWidth) : contentWidth));
+    }
+
+    private void RoomMapScroll_LayoutUpdated(object? sender, object e)
+    {
+        if (IsLoaded && _network is not null && Math.Abs(AvailableMapWidth() - _renderWidth) >= 1)
+            Render();
+    }
+
+    private void UpdateHeaderLayout()
+    {
+        RoomMapActions.Orientation = Orientation.Horizontal;
+        RoomMapActions.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        RoomMapHeadingRow.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        if (RoomMapActions.DesiredSize.Width > RoomMapPage.ActualWidth)
+            RoomMapActions.Orientation = Orientation.Vertical;
+        var separateActions = RoomMapPage.ActualWidth < RoomMapActions.DesiredSize.Width
+            + RoomMapHeadingRow.DesiredSize.Width + 12;
+        Grid.SetColumnSpan(RoomMapHeadingRow, separateActions ? 2 : 1);
+        Grid.SetRow(RoomMapActions, separateActions ? 1 : 0);
+        Grid.SetColumn(RoomMapActions, separateActions ? 0 : 1);
+        Grid.SetColumnSpan(RoomMapActions, separateActions ? 2 : 1);
+        RoomMapActions.HorizontalAlignment = separateActions ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        RoomMapActions.Margin = new Thickness(0, separateActions ? 8 : 0, 0, 0);
+        RoomMapSummaryRow.Orientation = Orientation.Horizontal;
+        RoomMapSummaryRow.Spacing = 16;
+        RoomMapSummaryRow.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        var fitsSummary = RoomMapSummaryRow.DesiredSize.Width <= RoomMapPage.ActualWidth;
+        RoomMapSummaryRow.Orientation = fitsSummary ? Orientation.Horizontal : Orientation.Vertical;
+        RoomMapSummaryRow.Spacing = fitsSummary ? 16 : 2;
+    }
+
     private void Render()
     {
         if (!IsLoaded)
@@ -201,12 +239,14 @@ public sealed partial class RoomMapPageView : UserControl
             RoomMapEmptyText.Text = "No network to map";
             RoomMapCanvas.Children.Clear();
             _navigationTargets.Clear();
+            UpdateHeaderLayout();
             return;
         }
 
-        var availableWidth = Math.Max(720, RoomMapScroll.ActualWidth - 16);
+        var availableWidth = AvailableMapWidth();
         if (Math.Abs(availableWidth - _renderWidth) < 1 && RoomMapCanvas.Children.Count > 0)
         {
+            UpdateHeaderLayout();
             return;
         }
         _renderWidth = availableWidth;
@@ -241,6 +281,7 @@ public sealed partial class RoomMapPageView : UserControl
         AutomationProperties.SetName(
             RoomMapUnassignedSummaryText,
             $"No room assigned, {visibleUnassignedCount} devices shown");
+        UpdateHeaderLayout();
         RoomMapErrorText.Text = _networkError ?? string.Empty;
         RoomMapErrorText.Visibility = string.IsNullOrWhiteSpace(_networkError)
             ? Visibility.Collapsed
@@ -266,10 +307,16 @@ public sealed partial class RoomMapPageView : UserControl
             .Select(device => device.IdentityKey).ToHashSet(StringComparer.Ordinal);
         var visibleUnassignedCount = layout.Projection.UnassignedDevices.Count(
             device => !onlyOnline || device.Status == RoomMapDeviceStatus.Online);
-        AddConnections(layout.Connections, onlyOnline, onlineDeviceIds, visibleUnassignedCount);
+        AddConnections(layout.Connections.Where(connection => connection.Kind != RoomMapConnectionKind.RootRouter),
+            onlyOnline, onlineDeviceIds, visibleUnassignedCount);
         foreach (var room in layout.Rooms)
         {
             AddRoom(room);
+            if (room.IsRoot)
+            {
+                AddConnections(layout.Connections.Where(connection => connection.Kind == RoomMapConnectionKind.RootRouter),
+                    onlyOnline, onlineDeviceIds, visibleUnassignedCount);
+            }
             foreach (var device in room.Devices)
             {
                 AddDevice(device, onlyOnline);

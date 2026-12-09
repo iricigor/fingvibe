@@ -1,0 +1,23 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 815,
+  "category": "ui",
+  "changedBehavior": "Room map pins the main gateway bottom-left with separate leftward room connections and a downward Internet line, and modestly redistributes spare row width to reduce crowded room height without shrinking tiles or widening the map.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "native-pr-matrix"
+  ],
+  "expectedAssertions": [
+    "The main gateway remains bottom-left independently of device ordering, with room connections entering its left side and the Internet line starting at its bottom center.",
+    "Root-room routers use the reserved clear lane above the gateway; connections avoid device tiles, room headers, unrelated rooms and the Internet line.",
+    "A crowded room gains at most one useful ordinary-device column only when safe row space is available and the change reduces its height.",
+    "A screenshot-shaped crowded room can fit two ordinary-device columns plus its router column at 360 logical pixels without increasing map width or reducing donor column capacity.",
+    "Insufficient spare space or a router column that already determines room height preserves the existing layout.",
+    "Status-only changes and Only online preserve geometry; narrow and wide layouts, enlarged text, unresolved gateways, navigation and full-map exports retain their behavior.",
+    "Wide Room maps fit the usable viewport without phantom horizontal overflow; narrow viewports retain deliberate horizontal scrolling.",
+    "The compact header keeps actions side by side and summaries on one line when they fit, stacks constrained layouts, and preserves the conceptual disclaimer in an accessible information hint."
+  ]
+}

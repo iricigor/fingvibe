@@ -636,9 +636,23 @@ function Get-SidebarAppearanceSelection([string] $Picker) {
     $selected[0].Current.Name
 }
 
+function Get-RoomMapConnectionProbe(
+    [double] $RootHeight, [bool] $HasGateway, [double] $TextScale, [double] $Scale) {
+    $headerHeight = (40 + 56 * $TextScale) * $Scale
+    $deviceHeight = (24 + 28 * $TextScale) * $Scale
+    $entry = if ($HasGateway) { $RootHeight - 16 * $Scale - $deviceHeight / 2 }
+        else { $headerHeight + 22 * $Scale }
+    $firstAnchor = $headerHeight + [Math]::Max(22 * $Scale, $deviceHeight / 2)
+    if ($HasGateway -and $entry - $firstAnchor -ge 56 * $Scale) {
+        $start = [Math]::Max($firstAnchor + 8 * $Scale, $entry - 120 * $Scale)
+        return [pscustomobject]@{ Offset = $start; Length = $entry - 4 * $Scale - $start }
+    }
+    [pscustomobject]@{ Offset = $entry + 4 * $Scale; Length = 116 * $Scale }
+}
+
 function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
     # Connection paths are Raw-view shapes without control peers, so legibility is measured from rendered pixels on
-    # the shared trunk in the root gutter: it runs down from the root-entry anchor, and nothing is drawn above it.
+    # the shared trunk in the root gutter, above a lower gateway entry or below an upper/placeholder entry.
     $page = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(
         [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapPage')) `
         -Description 'Room map connection page' -Container { $root }
@@ -648,6 +662,8 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 ($_.Current.AutomationId -like 'RoomMapRoom-*' -and $_.Current.Name -like '*, root room*')
         })
     if ($rootRoom.Count -ne 1) { throw "The Room map must show one root room for '$Name'." }
+    $probe = Get-RoomMapConnectionProbe -RootHeight $rootRoom[0].Current.BoundingRectangle.Height `
+        -HasGateway ($rootRoom[0].Current.Name -like '*, root room*') -TextScale $TextScale -Scale $scale
     $scrollViewer = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapScroll'))
@@ -675,12 +691,12 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 $viewportBounds.Bottom
             } else { $windowBounds.Bottom }
             $visibleBottom = [Math]::Min($viewportBottomValue, $windowBounds.Bottom) - 24 * $scale
-            $entryOffset = (40 + 56 * $TextScale + 22) * $scale
+            $entryOffset = $probe.Offset
             for ($move = 0; $move -lt 4; $move++) {
                 $rootTop = $rootRoom[0].Current.BoundingRectangle.Top
                 if ([double]::IsNaN($rootTop) -or [double]::IsInfinity($rootTop)) { break }
                 $entryY = $rootTop + $entryOffset
-                $visibleLength = [Math]::Min($entryY + 120 * $scale, $visibleBottom) -
+                $visibleLength = [Math]::Min($entryY + $probe.Length, $visibleBottom) -
                     [Math]::Max($entryY, $visibleTop)
                 # #755: automation bounds can report the map extent rather than its clipped viewport, so keep the
                 # measured interval near the top of the viewport instead of trusting the reported bottom.
@@ -732,9 +748,9 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
                 [double]::IsNaN($scrollBounds.Width) -or [double]::IsInfinity($scrollBounds.Width)) {
                 throw "Room map connection bounds are unavailable for '$Name'."
             }
-            # The canvas is the scroll viewport minus 16 DIP; the shared trunk is 344 DIP from its right edge.
+            # The wide shared page gutter reserves 24 DIP; the trunk is 344 DIP from the canvas's right edge.
             [int][Math]::Round(
-                $scrollBounds.Left - $window.Left + $scrollBounds.Width - 360 * $scale)
+                $scrollBounds.Left - $window.Left + $scrollBounds.Width - 368 * $scale)
         }
         $viewportTopValue = if (-not [double]::IsNaN($scrollViewer.Current.BoundingRectangle.Top) -and
             -not [double]::IsInfinity($scrollViewer.Current.BoundingRectangle.Top)) {
@@ -754,11 +770,11 @@ function Assert-RoomMapConnectionInk([string] $Name, [double] $TextScale) {
         $lastRow = $visibleBottom
         if (-not [double]::IsNaN($bounds.Top) -and -not [double]::IsInfinity($bounds.Top)) {
             $top = [int][Math]::Round($bounds.Top - $window.Top)
-            $entryY = $top + [int][Math]::Ceiling((40 + 56 * $TextScale + 22) * $scale)
+            $entryY = $top + [int][Math]::Ceiling($probe.Offset)
             $firstRow = [int][Math]::Max(
-                $visibleTop, $entryY + [int][Math]::Ceiling(4 * $scale))
+                $visibleTop, $entryY)
             $lastRow = [int][Math]::Min(
-                [double]($entryY + [int](120 * $scale)),
+                [double]($entryY + [int]$probe.Length),
                 [double]$visibleBottom)
         }
         if ($trunkX -lt 3 -or $trunkX + 3 -ge $bitmap.Width -or $firstRow -lt 0 -or
@@ -943,6 +959,13 @@ function Test-RoomMapAccessibility {
         foreach ($tile in (& $fullyVisible $tiles)) { $normal[$tile.Current.AutomationId] = $tile.Current.BoundingRectangle }
         if ($normal.Count -eq 0) { throw 'At least one Room map device must be fully visible before resizing.' }
         $normalSizes = @($normal.Values | ForEach-Object { [System.Windows.Size]::new($_.Width, $_.Height) })
+        $wideMapScroll = $page.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'RoomMapScroll'))
+        $null = Wait-UiRegressionState -Description 'wide Room map without phantom horizontal overflow' -Condition {
+            -not $wideMapScroll.GetCurrentPattern(
+                [System.Windows.Automation.ScrollPattern]::Pattern).Current.HorizontallyScrollable
+        }
         Set-SidebarWindowWidth 640
         # The scroll viewer is not focusable, and the RoomMapPage pane has no ScrollPattern to reveal it with.
         $page = Find-UiRegressionElement -Condition ([System.Windows.Automation.PropertyCondition]::new(

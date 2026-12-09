@@ -1,4 +1,22 @@
 # Sidebar feature helpers: Settings and preference readiness, scan flows and People/Rooms.
+foreach ($textScale in @(1, 2, 3)) {
+    foreach ($dpiScale in @(1, 1.5, 2)) {
+        $header = 40 + 56 * $textScale
+        $tile = 24 + 28 * $textScale
+        $placeholder = Get-RoomMapConnectionProbe 128 $false $textScale $dpiScale
+        Assert-Regression ($placeholder.Offset -eq ($header + 26) * $dpiScale) `
+            'Unresolved gateway probes must remain below the placeholder entry.'
+        $alone = Get-RoomMapConnectionProbe (($header + $tile + 16) * $dpiScale) $true $textScale $dpiScale
+        Assert-Regression ($alone.Offset -eq ($header + $tile / 2 + 4) * $dpiScale) `
+            'A gateway without sibling devices must probe below its entry.'
+        $rootHeight = ($header + 5 * ($tile + 8) + $tile + 16) * $dpiScale
+        $resolved = Get-RoomMapConnectionProbe $rootHeight $true $textScale $dpiScale
+        $entry = $rootHeight - (16 + $tile / 2) * $dpiScale
+        Assert-Regression ($resolved.Length -ge 40 * $dpiScale -and
+            $resolved.Offset + $resolved.Length -eq $entry - 4 * $dpiScale) `
+            'A lower gateway must probe the solid trunk above its entry, not the dashed no-room link below.'
+    }
+}
 Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;

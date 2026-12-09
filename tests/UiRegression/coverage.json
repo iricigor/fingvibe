@@ -1333,6 +1333,7 @@
             { "name": "Test-RoomMapScale", "refactored": true },
             { "name": "Test-RoomMapExport", "refactored": true, "introducedBy": "#807: full-map privacy preview, save-picker cancellation and PNG dimensions/footer on the 100-device fixture." },
             { "name": "Get-SidebarAppearanceSelection", "refactored": true, "introducedBy": "#557: read the current Settings appearance choices so Room map theme checks restore them." },
+            { "name": "Get-RoomMapConnectionProbe", "refactored": true },
             { "name": "Assert-RoomMapConnectionInk", "refactored": true, "introducedBy": "#557: rendered Room map connection trunk contrast in light, dark, high-contrast and 200% text-scale modes." },
             { "name": "Assert-RoomMapDetailsBack", "refactored": true, "introducedBy": "#557: unclipped Room map Back label beside the Device Details tabs at narrow width and 200% text scale." },
             { "name": "Test-RoomMapAccessibility", "refactored": true, "introducedBy": "#361: narrow-window scrolling with normal-size devices and 200% text-scale room and device labels on the 10-room/100-device fixture." },
