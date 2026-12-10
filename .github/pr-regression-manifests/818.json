@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 818,
+  "category": "ui",
+  "changedBehavior": "Service status chips have a 5-DIP top and bottom margin so their borders no longer touch the enclosing full-width provider row.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-pr-matrix",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Each service chip is vertically inset by 5 DIPs while retaining its existing internal padding.",
+    "Consumer and business service chips remain side by side in wide layouts and stacked in narrow layouts.",
+    "Status colors, high-contrast brushes, service links and inline expandable details remain unchanged."
+  ]
+}
