@@ -39,7 +39,7 @@
     foreach ($case in @(
         @('IsOffline', 'StatusChoiceOfflineBrush', 'OfflineRowBadgeBackgroundBrush'),
         @('IsFingOnly', 'StatusChoiceFingOnlyBrush', 'FingOnlyRowBadgeBackgroundBrush'),
-        @('IsHistorical', 'ScannerOfflineForegroundBrush', 'ScannerOfflineBackgroundBrush')
+        @('IsStatusMuted', 'ScannerOfflineForegroundBrush', 'ScannerOfflineBackgroundBrush')
     )) {
         $badge = @($badges | Where-Object Visibility -eq "{x:Bind $($case[0]), Mode=OneWay}")
         Assert-Equal $badge.Count 1 "$($case[0]) has one badge"
@@ -48,7 +48,7 @@
         Assert-Equal $badge[0].StackPanel.TextBlock.Foreground "{ThemeResource $($case[1])}" "$($case[0]) badge text"
         Assert-Equal $badge[0].StackPanel.TextBlock.Text '{x:Bind StatusLabel, Mode=OneWay}' "Refresh status labels with reused scan rows"
     }
-    Assert-Equal $badges[-1].Visibility '{x:Bind IsHistorical, Mode=OneWay}' "Neutral historical badge refreshes when a scan confirms current evidence"
+    Assert-Equal $badges[-1].Visibility '{x:Bind IsStatusMuted, Mode=OneWay}' "Neutral saved-status badge follows freshness without changing live-response eligibility"
     $onlineBadge = @($badges | Where-Object Visibility -eq '{x:Bind IsOnline, Mode=OneWay}')
     Assert-Equal $onlineBadge.Count 1 "Online badge refreshes with reused scan rows"
     Assert-Equal $onlineBadge[0].StackPanel.TextBlock.Text '{x:Bind StatusLabel, Mode=OneWay}' "Online label refreshes after status changes"
