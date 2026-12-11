@@ -14,9 +14,14 @@ public sealed partial class MainWindow
     private const float HeaderArtworkWidth = 1320;
     private const float HeaderArtworkHeight = 132;
     private const float HeaderArtworkEdgeFade = 140;
+    private const float HeaderArtworkTopInset = 4;
+    private const float HeaderArtworkTopFade = 8;
     private const double HeaderArtworkMinimumWindowWidth = 1000;
     private const double HeaderArtworkGap = 40;
     private SpriteVisual? _headerArtwork;
+    private SpriteVisual? _headerArtworkOutput;
+    private CompositionVisualSurface? _headerArtworkVisualSurface;
+    private CompositionLinearGradientBrush? _headerArtworkTopMask;
     private CompositionLinearGradientBrush? _headerArtworkMask;
     private CompositionColorGradientStop? _headerArtworkFadeStart;
     private CompositionColorGradientStop? _headerArtworkFadeEnd;
@@ -46,7 +51,24 @@ public sealed partial class MainWindow
             _headerArtwork = compositor.CreateSpriteVisual();
             _headerArtwork.Brush = masked;
             _headerArtwork.Size = new Vector2(HeaderArtworkWidth, HeaderArtworkHeight);
-            ElementCompositionPreview.SetElementChildVisual(HeaderArtworkHost, _headerArtwork);
+
+            // A visual surface lets independent top and right masks combine without nesting mask brushes.
+            _headerArtworkVisualSurface = compositor.CreateVisualSurface();
+            _headerArtworkVisualSurface.SourceVisual = _headerArtwork;
+            _headerArtworkVisualSurface.SourceSize = _headerArtwork.Size;
+            _headerArtworkTopMask = compositor.CreateLinearGradientBrush();
+            _headerArtworkTopMask.MappingMode = CompositionMappingMode.Absolute;
+            _headerArtworkTopMask.StartPoint = Vector2.Zero;
+            _headerArtworkTopMask.EndPoint = new Vector2(0, HeaderArtworkTopFade);
+            _headerArtworkTopMask.ColorStops.Add(compositor.CreateColorGradientStop(0, Colors.Transparent));
+            _headerArtworkTopMask.ColorStops.Add(compositor.CreateColorGradientStop(1, Colors.White));
+            var topMasked = compositor.CreateMaskBrush();
+            topMasked.Source = compositor.CreateSurfaceBrush(_headerArtworkVisualSurface);
+            topMasked.Mask = _headerArtworkTopMask;
+            _headerArtworkOutput = compositor.CreateSpriteVisual();
+            _headerArtworkOutput.Brush = topMasked;
+            _headerArtworkOutput.Size = _headerArtwork.Size;
+            ElementCompositionPreview.SetElementChildVisual(HeaderArtworkHost, _headerArtworkOutput);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
                                         or ArgumentException or InvalidOperationException
@@ -62,9 +84,14 @@ public sealed partial class MainWindow
 
         RootGrid.SizeChanged += (_, _) => UpdateHeaderArtwork();
         AppIdentityRow.SizeChanged += (_, _) => UpdateHeaderArtwork();
+        AppTitleBar.SizeChanged += (_, _) => UpdateHeaderArtwork();
         Closed += (_, _) =>
         {
             _headerArtworkSurface?.Dispose();
+            _headerArtworkOutput?.Brush?.Dispose();
+            _headerArtworkOutput?.Dispose();
+            _headerArtworkTopMask?.Dispose();
+            _headerArtworkVisualSurface?.Dispose();
             _headerArtworkMask?.Dispose();
             _headerArtwork?.Dispose();
         };
@@ -73,7 +100,16 @@ public sealed partial class MainWindow
 
     private void UpdateHeaderArtwork()
     {
-        if (_headerArtwork is null || _headerArtworkFadeStart is null || _headerArtworkFadeEnd is null)
+        var palette = AppearancePalette.For(_appearance);
+        var accent = AppearancePalette.PrimaryColor(_appearance);
+        var gradient = (LinearGradientBrush)HeaderAccentHost.Resources["HeaderAccentBrush"];
+        gradient.GradientStops[0].Color = Windows.UI.Color.FromArgb(
+            palette.IsDark ? (byte)32 : (byte)20, (byte)(accent >> 16), (byte)(accent >> 8), (byte)accent);
+        gradient.GradientStops[1].Color = Windows.UI.Color.FromArgb(
+            0, (byte)(accent >> 16), (byte)(accent >> 8), (byte)accent);
+        HeaderAccentHost.Visibility = _accessibilitySettings.HighContrast ? Visibility.Collapsed : Visibility.Visible;
+        if (_headerArtwork is null || _headerArtworkOutput is null || _headerArtworkVisualSurface is null
+            || _headerArtworkFadeStart is null || _headerArtworkFadeEnd is null)
         {
             return;
         }
@@ -91,13 +127,18 @@ public sealed partial class MainWindow
             return;
         }
 
-        HeaderArtworkHost.Margin = new Thickness(left, 0, 0, 0);
+        // Keep the original depth below the title bar as well as extending into it.
+        var height = HeaderArtworkHeight + (float)AppTitleBar.ActualHeight - HeaderArtworkTopInset;
+        var size = new Vector2(HeaderArtworkWidth, height);
+        HeaderArtworkHost.Height = height;
+        HeaderArtworkHost.Margin = new Thickness(left, HeaderArtworkTopInset, 0, 0);
+        _headerArtwork.Size = _headerArtworkOutput.Size = _headerArtworkVisualSurface.SourceSize = size;
         // Fade the last stretch before the window edge, or leave the artwork's own soft edge when it fits.
         var edge = (float)Math.Min(1, available / HeaderArtworkWidth);
         _headerArtworkFadeStart.Offset = Math.Max(0, edge - HeaderArtworkEdgeFade / HeaderArtworkWidth);
         _headerArtworkFadeEnd.Offset = edge;
         _headerArtworkFadeEnd.Color = edge < 1 ? Colors.Transparent : Colors.White;
-        _headerArtwork.Opacity = AppearancePalette.For(_appearance).IsDark ? 0.32f : 0.6f;
+        _headerArtworkOutput.Opacity = palette.IsDark ? 0.32f : 0.6f;
     }
 
     private void LoadHeaderArtwork()

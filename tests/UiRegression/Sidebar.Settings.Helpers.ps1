@@ -484,28 +484,32 @@ function Test-AppearanceShortcutPersistence {
         $env:FINGVIBE_UI_REVIEW_APPEARANCE = $appearancePath
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth
-        Set-SidebarAppearance BackdropPicker Acrylic
-        foreach ($pair in @(
-            @{ Light = 'Standard Light'; Style = 'Default'; DarkStyle = 'Default'; Preset = 'default' },
-            @{ Light = 'Warm Light'; Style = 'Yellow gold'; DarkStyle = 'Yellow gold'; Preset = 'gold' },
-            @{ Light = 'Colorful Light'; Style = 'Iris'; DarkStyle = 'Iris'; Preset = 'iris' })) {
-            Set-SidebarAppearance ThemePicker $pair.Light
-            if ((Get-AppearanceShortcut).Current.Name -ne 'Appearance mode: Light') {
-                throw "A Settings change to $($pair.Light) must update the shortcut."
-            }
-            foreach ($step in @(
-                @{ Mode = 'Dark'; Style = $pair.DarkStyle },
-                @{ Mode = 'Light'; Style = $pair.Style })) {
-                Select-SidebarPage "People & rooms" "Search people and rooms"
-                Set-AppearanceShortcutMode $step.Mode
-                $choices = Get-SidebarAppearanceChoices
-                $saved = Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json
-                if ($choices.ModePicker -ne $step.Mode -or $choices.ThemePicker -ne $step.Style -or
-                    $choices.BackdropPicker -ne 'Acrylic' -or $saved.colorPreset -ne $pair.Preset -or $saved.backdrop -ne 'Acrylic') {
-                    throw "Shortcut $($step.Mode) from $($pair.Light) must keep the paired theme and backdrop in Settings and storage."
+        foreach ($backdrop in @('Acrylic', 'Thin Acrylic')) {
+            Set-SidebarAppearance BackdropPicker $backdrop
+            foreach ($pair in @(
+                @{ Light = 'Standard Light'; Style = 'Default'; DarkStyle = 'Default'; Preset = 'default' },
+                @{ Light = 'Warm Light'; Style = 'Yellow gold'; DarkStyle = 'Yellow gold'; Preset = 'gold' },
+                @{ Light = 'Colorful Light'; Style = 'Iris'; DarkStyle = 'Iris'; Preset = 'iris' })) {
+                Set-SidebarAppearance ThemePicker $pair.Light
+                if ((Get-AppearanceShortcut).Current.Name -ne 'Appearance mode: Light') {
+                    throw "A Settings change to $($pair.Light) must update the shortcut."
+                }
+                foreach ($step in @(
+                    @{ Mode = 'Dark'; Style = $pair.DarkStyle },
+                    @{ Mode = 'Light'; Style = $pair.Style })) {
+                    Select-SidebarPage "People & rooms" "Search people and rooms"
+                    Set-AppearanceShortcutMode $step.Mode
+                    $choices = Get-SidebarAppearanceChoices
+                    $saved = Get-Content -LiteralPath $appearancePath -Raw | ConvertFrom-Json
+                    if ($choices.ModePicker -ne $step.Mode -or $choices.ThemePicker -ne $step.Style -or
+                        $choices.BackdropPicker -ne $backdrop -or $saved.colorPreset -ne $pair.Preset -or
+                        $saved.backdrop -ne ($backdrop -replace ' ', '')) {
+                        throw "Shortcut $($step.Mode) from $($pair.Light) must keep the paired theme and backdrop in Settings and storage."
+                    }
                 }
             }
         }
+        Set-SidebarAppearance BackdropPicker Acrylic
         Select-SidebarPage "People & rooms" "Search people and rooms"
         Set-AppearanceShortcutMode Dark
         Stop-SidebarApp

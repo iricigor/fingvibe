@@ -25,6 +25,29 @@ public sealed class AppearancePaletteTests
             Assert.Equal(AppearancePalette.For(theme), AppearancePalette.For(new AppearanceSettings(Theme: theme)));
     }
 
+    [Theory]
+    [InlineData(ThemeVariant.WarmLight, 0xEAC45Cu)]
+    [InlineData(ThemeVariant.ColorfulDark, 0x8E9BDFu)]
+    public void PrimaryColor_PreservesLegacyColorSelectionAcrossModeChanges(ThemeVariant theme, uint expected)
+    {
+        var settings = new AppearanceSettings(Theme: theme);
+        Assert.Equal(expected, AppearancePalette.PrimaryColor(settings));
+        var switched = AppearanceModes.WithMode(settings, !AppearanceModes.IsDark(theme))
+            with { ColorPreset = AppearanceChoices.ColorId(settings) };
+        Assert.Equal(expected, AppearancePalette.PrimaryColor(switched));
+    }
+
+    [Fact]
+    public void PrimaryColor_UsesSelectedPresetOrCustomColorIndependentlyOfHeaderImage()
+    {
+        foreach (var image in new[] { "none", "architecture", "custom" })
+        {
+            var settings = new AppearanceSettings(ColorPreset: "blue", CustomColor: 0x123456, HeaderImage: image);
+            Assert.Equal(0x619DDFu, AppearancePalette.PrimaryColor(settings));
+            Assert.Equal(0x123456u, AppearancePalette.PrimaryColor(settings with { ColorPreset = "custom" }));
+        }
+    }
+
     [Fact]
     public void For_AllPresetAndExtremeCustomSurfacesRetainReadableText()
     {

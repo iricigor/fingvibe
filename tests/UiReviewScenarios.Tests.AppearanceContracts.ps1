@@ -1,5 +1,22 @@
 # Page contracts: review appearance selection.
 & {
+    [xml] $shell = Get-Content (Join-Path $PSScriptRoot '..\src\FingVibe.App\MainWindow.xaml') -Raw
+    $title = $shell.SelectSingleNode("//*[@*[local-name()='Name']='AppTitleBar']")
+    $siblings = @($title.ParentNode.ChildNodes)
+    foreach ($name in @('HeaderArtworkHost', 'HeaderAccentHost')) {
+        $decoration = $shell.SelectSingleNode("//*[@*[local-name()='Name']='$name']")
+        if ($decoration.ParentNode -ne $title.ParentNode -or
+            $decoration.GetAttribute('Grid.Row') -notin @('', '0') -or
+            [int]$decoration.GetAttribute('Grid.RowSpan') -lt 2 -or
+            [Array]::IndexOf($siblings, $decoration) -ge [Array]::IndexOf($siblings, $title) -or
+            $decoration.GetAttribute('IsHitTestVisible') -ne 'False' -or
+            $decoration.GetAttribute('AutomationProperties.AccessibilityView') -ne 'Raw') {
+            throw "$name must start in the title-bar row, behind interactive content and outside accessible navigation."
+        }
+    }
+}
+
+& {
     . (Join-Path $PSScriptRoot "..\.github\scripts\UiReviewAppearance.ps1")
     $choices = [System.Collections.Generic.List[string]]::new()
     function Set-UiReviewAppearanceChoice {

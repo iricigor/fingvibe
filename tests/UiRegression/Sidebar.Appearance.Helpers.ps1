@@ -84,12 +84,127 @@ function Get-AppearanceSurfaceSamples([string] $Name) {
     $bitmap = [Drawing.Bitmap]::new((Join-Path $ScreenshotDirectory "$Name.png"))
     try {
         return @{
-            Title = $bitmap.GetPixel([int](16 * $scale), [int]($title.Bottom - $window.Top - 2 * $scale))
+            Title = $bitmap.GetPixel([int](280 * $scale), [int]($title.Bottom - $window.Top - 2 * $scale))
             Sidebar = $bitmap.GetPixel([int](16 * $scale), [int]($window.Height - 160 * $scale))
             Content = $bitmap.GetPixel([int]($window.Width - 48 * $scale), [int]($window.Height - 64 * $scale))
         }
     }
     finally { $bitmap.Dispose() }
+}
+
+function Assert-HeaderArtworkInTitleBar([string] $Baseline, [string] $Name, [switch] $Hidden, [switch] $CustomImage) {
+    Save-SidebarAppearance $Name
+    $window = Get-UiReviewWindowBounds $windowHandle
+    $identity = (Find-SidebarElement AutomationId AppIdentityTagline).Current.BoundingRectangle
+    $title = (Find-SidebarElement AutomationId TitleBarMinimizeButton).Current.BoundingRectangle
+    $scan = (Find-SidebarElement AutomationId ScanButton).Current.BoundingRectangle
+    $left = [int]($identity.Right - $window.Left + 40 * $scale)
+    $right = [int]($scan.Left - $window.Left - 40 * $scale)
+    if ($right - $left -lt 80 * $scale) { throw 'Header artwork check needs an expanded window.' }
+    $before = [Drawing.Bitmap]::new((Join-Path $ScreenshotDirectory "$Baseline.png"))
+    $after = [Drawing.Bitmap]::new((Join-Path $ScreenshotDirectory "$Name.png"))
+    try {
+        $changed = 0
+        for ($y = [int](6 * $scale); $y -lt $title.Bottom - $window.Top - 6 * $scale; $y += 2) {
+            for ($x = $left; $x -lt $right; $x += 2) {
+                $a = $before.GetPixel($x, $y)
+                $b = $after.GetPixel($x, $y)
+                if ([Math]::Abs($a.R - $b.R) + [Math]::Abs($a.G - $b.G) + [Math]::Abs($a.B - $b.B) -gt 12) {
+                    $changed++
+                }
+            }
+        }
+        if ($Hidden) {
+            if ($changed -ne 0) { throw "$Name must hide header artwork." }
+        }
+        elseif ($changed -lt 20) { throw "$Name must visibly render artwork inside the title bar, not just below it." }
+        if ($CustomImage) {
+            $x = [int]($right - 20 * $scale)
+            $difference = {
+                param([int] $Y)
+                $a = $before.GetPixel($x, $Y)
+                $b = $after.GetPixel($x, $Y)
+                [Math]::Abs($a.R - $b.R) + [Math]::Abs($a.G - $b.G) + [Math]::Abs($a.B - $b.B)
+            }
+            $edge = & $difference ([int](2 * $scale))
+            $fade = & $difference ([int](8 * $scale))
+            $full = & $difference ([int](14 * $scale))
+            if ($edge -gt 3 -or $fade -lt 4 -or $full -le $fade + 4) {
+                throw "$Name must leave a top gap and fade into the title-bar artwork: edge=$edge, fade=$fade, full=$full."
+            }
+            $body = & $difference ([int]($title.Bottom - $window.Top + 120 * $scale))
+            if ($body -lt 8) {
+                throw "$Name must still show through the main surface near its original lower extent."
+            }
+        }
+    }
+    finally { $before.Dispose(); $after.Dispose() }
+}
+
+function Test-HeaderDecorations {
+    foreach ($mode in @('Light', 'Dark')) {
+        Set-SidebarAppearance ThemePicker "Standard $mode"
+        Set-SidebarAppearance HeaderImagePicker None
+        foreach ($color in @('Blue', 'Rose')) {
+            Select-SidebarPage Settings 'Window backdrop'
+            Set-UiReviewAppearanceChoice -Root $root -Picker ThemePicker -Choice $color
+            Select-SidebarPage 'People & rooms' 'Search people and rooms'
+            $name = "header-wedges-$mode-$color"
+            Save-SidebarAppearance $name
+            $window = Get-UiReviewWindowBounds $windowHandle
+            $title = (Find-SidebarElement AutomationId TitleBarMinimizeButton).Current.BoundingRectangle
+            $bitmap = [Drawing.Bitmap]::new((Join-Path $ScreenshotDirectory "$name.png"))
+            try {
+                $y = [int]($title.Bottom - $window.Top + 4 * $scale)
+                $inside = $bitmap.GetPixel([int](16 * $scale), $y)
+                $gap = $bitmap.GetPixel([int](68 * $scale), $y)
+                $redChange = [int]$inside.R - $gap.R
+                $blueChange = [int]$inside.B - $gap.B
+                if (($color -eq 'Blue' -and $blueChange - $redChange -lt 2) -or
+                    ($color -eq 'Rose' -and $redChange - $blueChange -lt 2)) {
+                    throw "$name must tint the downward wedge, leaving the gap uncolored even with header image None."
+                }
+            }
+            finally { $bitmap.Dispose() }
+        }
+        $baseline = "header-wedges-$mode-Rose"
+        Set-SidebarAppearance HeaderImagePicker 'Network architecture'
+        Assert-HeaderArtworkInTitleBar $baseline "header-artwork-$mode"
+        try {
+            Set-SidebarWindowWidth 980
+            Set-SidebarAppearance HeaderImagePicker None
+            Save-SidebarAppearance "header-narrow-none-$mode"
+            Set-SidebarAppearance HeaderImagePicker 'Network architecture'
+            Assert-HeaderArtworkInTitleBar "header-narrow-none-$mode" "header-narrow-$mode" -Hidden
+        }
+        finally { Set-SidebarWindowWidth $expandedWidth }
+    }
+    $highContrast = [SidebarReviewKeyboard]::GetHighContrastFlags()
+    try {
+        [SidebarReviewKeyboard]::SetHighContrastFlags($highContrast -bor 1)
+        Start-Sleep -Seconds 2
+        Set-SidebarAppearance HeaderImagePicker None
+        Save-SidebarAppearance 'header-high-contrast-none'
+        $bitmap = [Drawing.Bitmap]::new((Join-Path $ScreenshotDirectory 'header-high-contrast-none.png'))
+        try {
+            $window = Get-UiReviewWindowBounds $windowHandle
+            $title = (Find-SidebarElement AutomationId TitleBarMinimizeButton).Current.BoundingRectangle
+            $y = [int]($title.Bottom - $window.Top + 4 * $scale)
+            if ($bitmap.GetPixel([int](16 * $scale), $y).ToArgb() -ne
+                $bitmap.GetPixel([int](68 * $scale), $y).ToArgb()) {
+                throw 'High contrast must hide the accent wedges.'
+            }
+        }
+        finally { $bitmap.Dispose() }
+        Set-SidebarAppearance HeaderImagePicker 'Network architecture'
+        Assert-HeaderArtworkInTitleBar 'header-high-contrast-none' 'header-high-contrast' -Hidden
+    }
+    finally {
+        [SidebarReviewKeyboard]::SetHighContrastFlags($highContrast)
+        Start-Sleep -Seconds 2
+    }
+    Set-SidebarAppearance ThemePicker 'Standard Light'
+    Set-SidebarAppearance HeaderImagePicker None
 }
 
 function Test-AppearanceSurfaceTint {
@@ -192,6 +307,7 @@ function Test-AppearanceAssets {
         Start-SidebarApp
         Set-SidebarWindowWidth $expandedWidth
         Test-AppearanceSurfaceTint
+        Test-HeaderDecorations
         Select-SidebarPage Settings 'Window backdrop'
         $tile = Select-AppearanceTile ColorGallery Default
         [SidebarReviewKeyboard]::Tap(0x27)
@@ -273,6 +389,9 @@ function Test-AppearanceAssets {
         if ((Get-Content -LiteralPath $appearancePath -Raw) -cne $before -or (Test-Path -LiteralPath $customPath)) {
             throw 'Cancelling Browse must preserve both the current choice and the custom image.'
         }
+        Select-SidebarPage 'People & rooms' 'Search people and rooms'
+        Save-SidebarAppearance 'header-custom-none'
+        Select-SidebarPage Settings 'Window backdrop'
         foreach ($format in @('Png', 'Jpeg')) {
             $extension = if ($format -eq 'Png') { 'png' } else { 'jpg' }
             $imagePath = Join-Path $directory "import.$extension"
@@ -289,6 +408,9 @@ function Test-AppearanceAssets {
                     (Test-Path -LiteralPath $customPath) -and
                     (Get-FileHash -LiteralPath $imagePath).Hash -eq (Get-FileHash -LiteralPath $customPath).Hash
             }
+            Select-SidebarPage 'People & rooms' 'Search people and rooms'
+            Assert-HeaderArtworkInTitleBar 'header-custom-none' "header-custom-$format" -CustomImage
+            Select-SidebarPage Settings 'Window backdrop'
             Remove-Item -LiteralPath $imagePath
         }
         $null = Select-AppearanceTile HeaderImageGallery None

@@ -25,4 +25,11 @@ internal sealed class ThinAcrylicBackdrop : SystemBackdrop
         _controller?.Dispose();
         _controller = null;
     }
+
+    protected override void OnDefaultSystemBackdropConfigurationChanged(
+        ICompositionSupportsSystemBackdrop target, XamlRoot xamlRoot)
+    {
+        // The controller observes the live default configuration already. Forwarding this
+        // notification through the managed base callback can reject the composition target.
+    }
 }

@@ -15,8 +15,7 @@ internal sealed record AppearancePalette(
         if (settings.ColorPreset == "plain")
             return dark ? For(ThemeVariant.OledDark)
                 : new(false, 0xFFFFFF, 0xF5F5F5, 0x8A8A8A, 0xFFFFFF, 0xFFFFFF, 0xEEEEEE, 0xDDDDDD, 0xF3F3F3);
-        var tint = settings.ColorPreset == "custom" ? settings.CustomColor
-            : AppearanceChoices.Colors.Single(choice => choice.Id == settings.ColorPreset).Color;
+        var tint = PrimaryColor(settings);
         uint Surface(double amount) => Mix(dark ? 0x101216u : 0xFFFFFFu, tint, amount);
         var palette = settings.ColorPreset switch
         {
@@ -38,6 +37,10 @@ internal sealed record AppearancePalette(
             AlternateRow = Mix(palette.AlternateRow, tint, boost * .7)
         };
     }
+
+    public static uint PrimaryColor(AppearanceSettings settings) =>
+        AppearanceChoices.ColorId(settings) == "custom" ? settings.CustomColor
+            : AppearanceChoices.Colors.Single(choice => choice.Id == AppearanceChoices.ColorId(settings)).Color;
 
     private static uint Mix(uint background, uint tint, double amount)
     {
