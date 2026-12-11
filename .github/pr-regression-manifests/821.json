@@ -1,0 +1,23 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 821,
+  "category": "ui",
+  "changedBehavior": "At startup, complete saved scans younger than twice the configured scheduling interval retain normal Online badge colors without enabling live probes. Old scans prompt for a fresh scan for one minute, with three-second primary-color pulses at 15, 30 and 45 seconds.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-pr-matrix",
+    "native-sidebar-scan-presentation",
+    "native-sidebar-scan-flows",
+    "native-devices-presentation",
+    "documentation-tests"
+  ],
+  "expectedAssertions": [
+    "Startup freshness expires exactly at twice every supported scheduling interval, including when scheduling is disabled; incomplete and future-dated scans do not become fresh.",
+    "Recent matching saved Online evidence uses normal colors for ordinary, linked, virtual and unkeyed rows without enabling probes or latency bars; old, unmatched and offline evidence retains its existing treatment.",
+    "Reminder pulses occur only in the 15-18, 30-33 and 45-48 second windows and are suppressed for reduced motion and high contrast.",
+    "The tooltip presents a rounded largest-unit scan age, clears at one minute and is removed when a manual or scheduled scan starts.",
+    "Existing title-bar scan progress, cancellation, device status rendering and authoritative native PR checks remain intact."
+  ]
+}

@@ -50,6 +50,7 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     private bool _isPointerOver;
     private InventoryDevice? _inventoryDevice;
     private bool _historical;
+    private bool _hasFreshSavedStatus;
     private bool _showLatency = true;
     private DeviceInventoryData? _sourceData;
     private readonly Dictionary<string, ScanResult> _connectionOverrides = new();
@@ -516,6 +517,7 @@ public sealed class ScanResultRow : INotifyPropertyChanged
         var choice = SelectedTargetChoice;
         _inventoryDevice = updated._inventoryDevice;
         _historical = updated._historical;
+        _hasFreshSavedStatus = updated._hasFreshSavedStatus;
         _showLatency = updated._showLatency;
         _sourceData = updated._sourceData;
         _prefixLength = updated._prefixLength;
@@ -765,13 +767,29 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     public bool IsOffline => Status == InventoryDeviceStatus.Offline;
     public bool IsFingOnly => Status == InventoryDeviceStatus.FingOnly;
     public bool IsHistorical => !IsFingOnly && _historical;
+    public bool IsStatusMuted => IsHistorical && !_hasFreshSavedStatus;
     public bool IsCurrentScanResponse => IsOnline && !IsHistorical;
     public bool CanProbe => IsCurrentScanResponse && Result is not null;
     public string StatusLabel => IsFingOnly ? "Fing Only" : IsOnline ? "Online" : IsOffline ? "Offline" : "Unknown";
     public string StatusContext => IsFingOnly ? "Imported from Fing; never observed locally."
         : _inventoryDevice?.LatestObservation is { } observation
-            ? $"{StatusLabel} · {(IsCurrentScanResponse ? "response in latest scan" : "saved scan evidence")} · {observation.Subnet} · last seen {observation.LastSeen:g}"
+            ? $"{StatusLabel} · {(IsCurrentScanResponse ? "response in latest scan" : _hasFreshSavedStatus ? "recent saved scan evidence" : "saved scan evidence")} · {observation.Subnet} · last seen {observation.LastSeen:g}"
             : StatusLabel + (IsHistorical ? " · saved scan evidence" : string.Empty);
+
+    public void SetSavedStatusFreshness(ScanSnapshot? freshScan)
+    {
+        var observation = VirtualDevice?.LatestConnection.Observation ?? _inventoryDevice?.LatestObservation;
+        var fresh = IsHistorical && IsOnline && freshScan is { State: ScanCheckpointState.Complete }
+            && (observation is not null
+                ? observation.LastChecked == freshScan.CompletedAt
+                    && observation.NetworkId == freshScan.NetworkId && observation.Subnet == freshScan.Subnet
+                : Result is not null && freshScan.Results.Contains(Result));
+        if (_hasFreshSavedStatus == fresh) return;
+        _hasFreshSavedStatus = fresh;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsStatusMuted)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusContext)));
+    }
+
     public double NameOpacity => NameText == AddressText || NameText == "-" ? 0.65 : 1;
     public double VendorOpacity => DeviceVendorPresentation.FilterValue(VendorText) == DeviceVendorPresentation.Unknown ? 0.65 : 1;
     public double OperatingSystemOpacity => OperatingSystem == DeviceOperatingSystem.Unknown ? 0.65 : 1;

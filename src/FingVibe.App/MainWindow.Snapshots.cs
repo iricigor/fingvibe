@@ -42,6 +42,9 @@ public sealed partial class MainWindow
             }
 
             _currentScanSnapshot = snapshot;
+            var now = DateTimeOffset.UtcNow;
+            var schedule = _periodicScanController.Settings;
+            _startupFreshScan = StartupScanPresentation.IsFresh(snapshot, schedule, now) ? snapshot : null;
             var isCurrentReviewSnapshot = IsUiReview
                 && _inventory.LatestScan is null
                 && Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW_CURRENT_SNAPSHOT") == "1"
@@ -61,6 +64,8 @@ public sealed partial class MainWindow
             RefreshInventoryRows();
             UpdatePeopleRoomsPages();
             ShowSavedSnapshotStatus(snapshot);
+            if (StartupScanPresentation.IsOld(snapshot, schedule, now))
+                StartStartupScanReminder(snapshot);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
         {

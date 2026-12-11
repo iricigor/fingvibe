@@ -112,6 +112,11 @@
                                 <TextBlock x:Name="CancelButtonLabel" Text="Stop scan" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
+                        <Border x:Name="StartupScanReminderHighlight" CornerRadius="4,0,0,4"
+                                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                BorderThickness="2" Opacity="0" IsHitTestVisible="False"
+                                Visibility="Collapsed" AutomationProperties.AccessibilityView="Raw" />
                         <Grid x:Name="ScanProgressArea" Visibility="Collapsed" IsHitTestVisible="False">
                             <local:ScanBorderProgressBar x:Name="ScanProgressBar" Minimum="0" Maximum="1" Value="0"
                                          Width="Auto" Height="Auto" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using FingVibe.Core.Models;
 using Microsoft.UI.Xaml;
 
 namespace FingVibe.App;
@@ -8,11 +9,55 @@ public sealed partial class MainWindow
     private readonly DispatcherTimer _scanPulseTimer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly Stopwatch _scanPulseClock = new();
     private bool _scanPulseInitialized;
+    private readonly Stopwatch _startupScanClock = new();
+    private readonly DispatcherTimer _startupScanReminderTimer = new() { Interval = TimeSpan.FromMilliseconds(33) };
+    private ScanSnapshot? _startupOldScan;
+    private string? _startupScanReminderText;
 
     private void InitializeScanAction()
     {
+        _startupScanClock.Start();
+        _startupScanReminderTimer.Tick += (_, _) => UpdateStartupScanReminder();
+        Closed += (_, _) => StopStartupScanReminder();
         ScanButton.IsEnabledChanged += (_, _) => UpdateScanActionIcon();
         UpdateScanActionIcon();
+    }
+
+    private void StartStartupScanReminder(ScanSnapshot scan)
+    {
+        _startupOldScan = scan;
+        UpdateStartupScanReminder();
+        if (_startupOldScan is not null) _startupScanReminderTimer.Start();
+    }
+
+    private void UpdateStartupScanReminder()
+    {
+        if (_startupOldScan is not { } scan) return;
+        var elapsed = _startupScanClock.Elapsed;
+        var text = StartupScanPresentation.ReminderText(scan, elapsed, DateTimeOffset.UtcNow);
+        if (_isScanning || text is null)
+        {
+            StopStartupScanReminder();
+            return;
+        }
+
+        StartupScanReminderHighlight.Visibility = ScanButton.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        StartupScanReminderHighlight.Opacity = StartupScanPresentation.PulseOpacity(elapsed,
+            _uiSettings.AnimationsEnabled && !_accessibilitySettings.HighContrast);
+        if (_startupScanReminderText == text) return;
+        _startupScanReminderText = text;
+        UpdateScanStatus();
+    }
+
+    private void StopStartupScanReminder()
+    {
+        _startupScanReminderTimer.Stop();
+        _startupOldScan = null;
+        StartupScanReminderHighlight.Opacity = 0;
+        StartupScanReminderHighlight.Visibility = Visibility.Collapsed;
+        if (_startupScanReminderText is null) return;
+        _startupScanReminderText = null;
+        UpdateScanStatus();
     }
 
     // A fixed accent foreground cannot dim with the disabled label, so disabled actions use the inherited icon.

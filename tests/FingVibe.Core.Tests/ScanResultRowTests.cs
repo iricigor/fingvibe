@@ -9,6 +9,108 @@ namespace FingVibe.Core.Tests;
 public sealed class ScanResultRowTests
 {
     [Fact]
+    public void RecentSavedOnlineBadgeDoesNotEnableLiveProbesOrLatency()
+    {
+        var result = new ScanResult(IPAddress.Parse("192.0.2.1"), HostStatus.Alive, 3,
+            TimeSpan.Zero, MacAddress: PhysicalAddress.Parse("001122334455"));
+        var scan = new ScanSnapshot("192.0.2.0/24", DateTimeOffset.UtcNow, [result]) { NetworkId = "home" };
+        var data = DeviceInventoryData.Empty.ObserveCompletedScan(scan.NetworkId, scan, historical: true);
+        var row = Assert.Single(ScanResultRow.CreateInventoryRows(data));
+        var changes = new List<string?>();
+        row.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+
+        Assert.True(row.IsStatusMuted);
+        row.SetSavedStatusFreshness(scan);
+
+        Assert.False(row.IsStatusMuted);
+        Assert.True(row.IsHistorical);
+        Assert.True(row.IsOnline);
+        Assert.False(row.IsCurrentScanResponse);
+        Assert.False(row.CanProbe);
+        Assert.False(row.HasLatency);
+        Assert.Contains("recent saved scan evidence", row.StatusContext);
+        Assert.Contains(nameof(row.IsStatusMuted), changes);
+        row.SetSavedStatusFreshness(null);
+        Assert.True(row.IsStatusMuted);
+    }
+
+    [Fact]
+    public void SavedFreshnessRequiresTheSameCompleteScanAndNetwork()
+    {
+        var result = new ScanResult(IPAddress.Parse("192.0.2.1"), HostStatus.Alive, 3,
+            TimeSpan.Zero, MacAddress: PhysicalAddress.Parse("001122334455"));
+        var scan = new ScanSnapshot("192.0.2.0/24", DateTimeOffset.UtcNow, [result]) { NetworkId = "home" };
+        var data = DeviceInventoryData.Empty.ObserveCompletedScan(scan.NetworkId, scan, historical: true);
+        var row = Assert.Single(ScanResultRow.CreateInventoryRows(data));
+        foreach (var other in new[]
+        {
+            scan with { NetworkId = "other" },
+            scan with { Subnet = "198.51.100.0/24" },
+            scan with { CompletedAt = scan.CompletedAt.AddMinutes(1) },
+            scan with { State = ScanCheckpointState.Incomplete }
+        })
+        {
+            row.SetSavedStatusFreshness(other);
+            Assert.True(row.IsStatusMuted);
+        }
+
+        var device = Assert.Single(data.Devices).Value;
+        var offline = new ScanResultRow(device with
+        {
+            Observations = device.Observations.Select(item => item with { Present = false }).ToArray()
+        }, 24);
+        offline.SetSavedStatusFreshness(scan);
+        Assert.True(offline.IsOffline);
+        Assert.True(offline.IsStatusMuted);
+        var imported = new ScanResultRow(device with { Observations = [] }, 24);
+        imported.SetSavedStatusFreshness(scan);
+        Assert.True(imported.IsFingOnly);
+        Assert.False(imported.IsStatusMuted);
+    }
+
+    [Fact]
+    public void RecentSavedUnkeyedResponseCanUseNormalColorWithoutBecomingLive()
+    {
+        var result = new ScanResult(IPAddress.Parse("192.0.2.1"), HostStatus.Alive, 3, TimeSpan.Zero);
+        var scan = new ScanSnapshot("192.0.2.0/24", DateTimeOffset.UtcNow, [result]);
+        var row = new ScanResultRow(result, 24, historical: true);
+        row.SetSavedStatusFreshness(scan);
+        Assert.False(row.IsStatusMuted);
+        Assert.False(row.CanProbe);
+        row.SetSavedStatusFreshness(scan with { Results = [] });
+        Assert.True(row.IsStatusMuted);
+    }
+
+    [Fact]
+    public void RecentSavedLinkedAndVirtualDevicesUseTheSameBadgeFreshness()
+    {
+        var first = new ScanResult(IPAddress.Parse("192.0.2.1"), HostStatus.Alive, 3,
+            TimeSpan.Zero, MacAddress: PhysicalAddress.Parse("001122334455"));
+        var second = first with { Address = IPAddress.Parse("192.0.2.2"), MacAddress = PhysicalAddress.Parse("001122334466") };
+        var scan = new ScanSnapshot("192.0.2.0/24", DateTimeOffset.UtcNow, [first, second]) { NetworkId = "home" };
+        var data = DeviceInventoryData.Empty.ObserveCompletedScan(scan.NetworkId, scan, historical: true);
+        var linked = new LinkedDevice(Guid.NewGuid(),
+            [new("001122334455", scan.CompletedAt), new("001122334466", scan.CompletedAt)],
+            "Linked", new(), new("Linked", new()));
+        var device = data.Devices["001122334455"];
+        var slot = new PrivateVirtualDevice(Guid.NewGuid(), "home", scan.Subnet, "001122", 1, device.Mac,
+            scan.CompletedAt, true, [new(device.Mac, Assert.Single(device.Observations), true)]);
+        foreach (var row in new[]
+        {
+            ScanResultRow.ForLinkedDevice(linked, data with { LinkedDevices = [linked] }),
+            new ScanResultRow(slot, data, 24)
+        })
+        {
+            Assert.True(row.IsStatusMuted);
+            row.SetSavedStatusFreshness(scan);
+            Assert.False(row.IsStatusMuted);
+            Assert.False(row.CanProbe);
+            row.SetSavedStatusFreshness(null);
+            Assert.True(row.IsStatusMuted);
+        }
+    }
+
+    [Fact]
     public void IndependentArtworkSurvivesTypeChangesAndUnknownIdsRemainSaved()
     {
         var row = new ScanResultRow(new ScanResult(IPAddress.Parse("192.0.2.1"),

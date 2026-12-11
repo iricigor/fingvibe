@@ -21,6 +21,20 @@ completion can make nonresponders Offline on that same network. Cancellation
 or failure retains prior statuses and committed positive results.
 Online is scan-relative, not proof of continuous live presence.
 
+At startup, Online badges from a complete saved scan keep their normal color
+until the scan is twice the configured scheduled-scan interval old (two hours
+with the default one-hour interval). This uses the configured interval even
+when scheduling is off. Older Online evidence stays muted; recent saved
+evidence does not enable live device probes or restore response-time bars.
+This freshness decision is made at startup, not continuously while the app runs.
+
+For an old saved scan, the Scan LAN tooltip asks for a fresh scan and shows the
+age rounded to one largest unit, such as "9 hours ago", during the first minute.
+The button pulses in the primary color for three seconds at 15, 30 and 45 seconds
+after startup. Starting a scan stops the reminder; after one minute it ends
+automatically. Reduced-motion and high-contrast settings suppress the pulse,
+but retain the tooltip.
+
 Color supports the status text. Green, gray, or amber alone is not the meaning.
 The totals describe the whole inventory, even when filters hide some rows.
 
