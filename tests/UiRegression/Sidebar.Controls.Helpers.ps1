@@ -302,23 +302,21 @@ function Save-SidebarAppearance {
     Save-UiRegressionScreenshot -WindowHandle $windowHandle -Path $path -MinimumWidth $MinimumWidth
     if (-not $AssertMatchingSolid) { return }
     $null = Find-SidebarElement AutomationId NetworkNavItem
-    $identityBounds = (Find-SidebarElement AutomationId AppIdentityName).Current.BoundingRectangle
     $windowBounds = Get-UiReviewWindowBounds $windowHandle
     $bitmap = [System.Drawing.Bitmap]::new($path)
     try {
-        # #755: pages sit on their own rounded content surface; the sidebar keeps the window background of the identity row.
-        # Sample the pane's left gutter: Tools subtabs can place a selected item's rounded surface anywhere in the item column,
-        # and an overlay pane draws its edge in the first DIPs.
+        # Compare undecorated gutters, outside the fading wedges and right-hand header image.
         $x = [int] (16 * $scale)
-        $y = [int] ($windowBounds.Height - 160 * $scale)
-        $identityX = [int] (16 * $scale)
-        $identityY = [int] (($identityBounds.Top + $identityBounds.Bottom) / 2 - $windowBounds.Top)
+        $y = [int] ($windowBounds.Height - 16 * $scale)
+        $identityX = [int] (280 * $scale)
+        $navigationBounds = (Find-SidebarElement AutomationId MainNavigation).Current.BoundingRectangle
+        $identityY = [int] ($navigationBounds.Top - $windowBounds.Top - 2 * $scale)
         if ($bitmap.GetPixel($x, $y).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
             throw "The sidebar and application identity row background colors must match in '$Name'."
         }
         $titleBounds = (Find-SidebarElement AutomationId TitleBarMinimizeButton).Current.BoundingRectangle
         $titleY = [int]($titleBounds.Bottom - $windowBounds.Top - 2 * $scale)
-        if ($bitmap.GetPixel($x, $titleY).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
+        if ($bitmap.GetPixel($identityX, $titleY).ToArgb() -ne $bitmap.GetPixel($identityX, $identityY).ToArgb()) {
             throw "The title bar must share the sidebar and application identity row background in '$Name'."
         }
     }

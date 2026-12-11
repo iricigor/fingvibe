@@ -73,6 +73,14 @@ public sealed partial class MainWindow
 
     private void UpdateHeaderArtwork()
     {
+        var palette = AppearancePalette.For(_appearance);
+        var accent = AppearancePalette.PrimaryColor(_appearance);
+        var gradient = (LinearGradientBrush)HeaderAccentHost.Resources["HeaderAccentBrush"];
+        gradient.GradientStops[0].Color = Windows.UI.Color.FromArgb(
+            palette.IsDark ? (byte)32 : (byte)20, (byte)(accent >> 16), (byte)(accent >> 8), (byte)accent);
+        gradient.GradientStops[1].Color = Windows.UI.Color.FromArgb(
+            0, (byte)(accent >> 16), (byte)(accent >> 8), (byte)accent);
+        HeaderAccentHost.Visibility = _accessibilitySettings.HighContrast ? Visibility.Collapsed : Visibility.Visible;
         if (_headerArtwork is null || _headerArtworkFadeStart is null || _headerArtworkFadeEnd is null)
         {
             return;
@@ -97,7 +105,7 @@ public sealed partial class MainWindow
         _headerArtworkFadeStart.Offset = Math.Max(0, edge - HeaderArtworkEdgeFade / HeaderArtworkWidth);
         _headerArtworkFadeEnd.Offset = edge;
         _headerArtworkFadeEnd.Color = edge < 1 ? Colors.Transparent : Colors.White;
-        _headerArtwork.Opacity = AppearancePalette.For(_appearance).IsDark ? 0.32f : 0.6f;
+        _headerArtwork.Opacity = palette.IsDark ? 0.32f : 0.6f;
     }
 
     private void LoadHeaderArtwork()

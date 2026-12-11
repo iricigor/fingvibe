@@ -16,6 +16,21 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <Canvas x:Name="HeaderAccentHost" Grid.RowSpan="3" Width="216" Height="465"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+            <Canvas.Resources>
+                <LinearGradientBrush x:Key="HeaderAccentBrush" StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="Transparent" Offset="0" />
+                    <GradientStop Color="Transparent" Offset="1" />
+                </LinearGradientBrush>
+            </Canvas.Resources>
+            <Polygon Points="0,0 62,0 0,465" Fill="{StaticResource HeaderAccentBrush}" />
+            <Polygon Points="78,0 142,0 50,344" Fill="{StaticResource HeaderAccentBrush}" />
+            <Polygon Points="158,0 212,0 112,233" Fill="{StaticResource HeaderAccentBrush}" />
+        </Canvas>
+        <Grid x:Name="HeaderArtworkHost" Grid.RowSpan="3" Height="132" VerticalAlignment="Top"
+              IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
         <Grid x:Name="AppTitleBar" MinHeight="40" Background="{ThemeResource ScannerHeaderBackgroundBrush}"
               LayoutUpdated="AppTitleBar_LayoutUpdated">
             <Grid.Resources>
@@ -196,10 +211,6 @@
                 </Button>
             </StackPanel>
         </Grid>
-        <!-- Decorative architecture artwork fades in behind the identity row and the translucent content surface.
-             MainWindow.HeaderArtwork.cs renders, fades and hides it; it never takes input or appears to assistive technology. -->
-        <Grid x:Name="HeaderArtworkHost" Grid.Row="1" Grid.RowSpan="2" Height="132" VerticalAlignment="Top"
-              IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
         <Grid x:Name="AppIdentityRow" Grid.Row="1" Padding="20,12,20,12" ColumnSpacing="16"
               HorizontalAlignment="Left">
             <Grid.ColumnDefinitions>
