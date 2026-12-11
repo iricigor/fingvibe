@@ -836,7 +836,7 @@
                                                                    Foreground="{ThemeResource StatusChoiceFingOnlyBrush}" />
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Visibility="{x:Bind IsHistorical, Mode=OneWay}" Padding="8,1" CornerRadius="10"
+                                                <Border Visibility="{x:Bind IsStatusMuted, Mode=OneWay}" Padding="8,1" CornerRadius="10"
                                                         HorizontalAlignment="Left" VerticalAlignment="Center"
                                                         Background="{ThemeResource ScannerOfflineBackgroundBrush}">
                                                     <StackPanel Orientation="Horizontal" Spacing="5">

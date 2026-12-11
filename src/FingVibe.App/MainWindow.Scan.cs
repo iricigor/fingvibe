@@ -63,8 +63,9 @@ public sealed partial class MainWindow : IScanExecutionSteps
         ScanButton.IsEnabled = !_isScanning && network is not null;
         ScanNetworkMenuButton.IsEnabled = !_isScanning;
         CancelButtonLabel.Text = $"Stop scan · {(int)_scanElapsed.Elapsed.TotalMinutes}:{_scanElapsed.Elapsed.Seconds:00}";
-        ToolTipService.SetToolTip(ScanButton, $"Scan LAN · {context}");
-        AutomationProperties.SetHelpText(ScanButton, context);
+        var scanHelp = _startupScanReminderText is { } reminder ? $"{context}\n{reminder}" : context;
+        ToolTipService.SetToolTip(ScanButton, $"Scan LAN · {scanHelp}");
+        AutomationProperties.SetHelpText(ScanButton, scanHelp);
         AutomationProperties.SetHelpText(ScanNetworkMenuButton, context);
         ToolTipService.SetToolTip(ScanNetworkMenuButton, $"Choose scan network\n{context}");
         var status = string.Join(" · ", new[] { IsScanProgressShown ? null : _scanMessage, _snapshotError, _inventoryError, _backupError, _discoveryMessage, _windowsNotificationMessage, targetWarning }
@@ -203,6 +204,7 @@ public sealed partial class MainWindow : IScanExecutionSteps
     {
         var focusScanAction = ScanButton.FocusState != FocusState.Unfocused;
         _isScanning = true;
+        StopStartupScanReminder();
         _overviewRunAllowsPositiveState = false;
         _scanTrigger = request.Trigger;
         _scanCancelledByUser = false;

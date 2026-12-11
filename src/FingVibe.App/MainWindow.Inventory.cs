@@ -20,6 +20,7 @@ public sealed partial class MainWindow
     private bool _inventoryUnavailable;
     private string? _inventoryError;
     private DateTimeOffset? _liveCompletedAt;
+    private ScanSnapshot? _startupFreshScan;
     private ScanSnapshot? _currentScanSnapshot;
     private IReadOnlyDictionary<string, string>? _legacyFingerprints;
 
@@ -32,6 +33,7 @@ public sealed partial class MainWindow
 
     private void RetainInventoryEvidence()
     {
+        _startupFreshScan = null;
         _liveCompletedAt = null;
         _inventory = _inventory with
         {
@@ -173,6 +175,7 @@ public sealed partial class MainWindow
             _allResults.Add(row);
             UpdateLatencyRange(row);
         }
+        foreach (var row in _allResults) row.SetSavedStatusFreshness(_startupFreshScan);
         UpdateLastSeen();
         RefreshVisibleResults();
         DevicesPage.SelectedResult = _allResults.FirstOrDefault(row => row.IdentityKey == selectedKey);
