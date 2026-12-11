@@ -1082,6 +1082,8 @@
           "introducedBy": "#782: cover coordinated solid/material surface tint, gallery keyboard interaction, real image Browse, safe import failures and restart persistence in an isolated appearance store.",
           "functions": [
             { "name": "Get-AppearanceSurfaceSamples", "refactored": true },
+            { "name": "Assert-HeaderArtworkInTitleBar", "refactored": true },
+            { "name": "Test-HeaderDecorations", "refactored": true },
             { "name": "Test-AppearanceSurfaceTint", "refactored": true },
             { "name": "Select-AppearanceTile", "refactored": true },
             { "name": "Select-AppearancePickerPath", "refactored": true },
@@ -1090,7 +1092,12 @@
           ],
           "captures": [
             "2eb134db9bbcb6ca25154179580717ccfde05c5ffdb3d1401662e8abecd1a529",
+            "2eb134db9bbcb6ca25154179580717ccfde05c5ffdb3d1401662e8abecd1a529",
+            "8413b585517e7854ce043c446ec1a506264700d5f62d7837cb1c180320825442",
+            "178ccd4aba487d0c95d11ff8ee90b2012a4b931053c8520002dc5673e3949142",
+            "f75950cd751e18eaec6bbd51a94192222ddad5f8da9c702455de71872c56b129",
             "b729292c6f85664b27f27ab88a4d5e30e27e5dc08f3bade13d697ec4cba39a79",
+            "1ead368dcbc9afe85883606722aedae8b03777877bd3ce6d3313567b8ff01b76",
             "2eb134db9bbcb6ca25154179580717ccfde05c5ffdb3d1401662e8abecd1a529"
           ],
           "fixtureAssignments": []
