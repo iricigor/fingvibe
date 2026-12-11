@@ -118,7 +118,12 @@ function Assert-InstalledUpdate {
     if (-not $registeredDirectory.Equals($directory, [StringComparison]::OrdinalIgnoreCase)) {
         throw "The verified installer did not update the expected FingVibe installation directory."
     }
-    if ([string] $registered.DisplayVersion -cne $expected.ToString()) {
+    $registeredVersion = $null
+    if (-not [version]::TryParse([string] $registered.DisplayVersion, [ref] $registeredVersion) -or
+        $registeredVersion.Major -ne $expected.Major -or
+        $registeredVersion.Minor -ne $expected.Minor -or
+        $registeredVersion.Build -ne $expected.Build -or
+        [Math]::Max(0, $registeredVersion.Revision) -ne [Math]::Max(0, $expected.Revision)) {
         throw "The installed FingVibe version is not the confirmed update."
     }
     $expectedMs = ($expected.Major -shl 16) -bor $expected.Minor
@@ -199,16 +204,22 @@ function Invoke-UpdateInstallHandoff {
         & $VerifyInstallation $record
         $relaunchStarted = $false
         $relaunchProcessId = $null
+        $relaunchError = $null
         if ([bool] $record.relaunchRequested) {
-            $relaunchProcessId = [int] (& $StartRelaunch $record)
-            $relaunchStarted = $true
+            try {
+                $relaunchProcessId = [int] (& $StartRelaunch $record)
+                $relaunchStarted = $true
+            }
+            catch {
+                $relaunchError = "Installation was verified, but FingVibe could not reopen: $($_.Exception.GetBaseException().Message)"
+            }
         }
         $record.outcome = [pscustomobject]@{
             completedUtc = [DateTimeOffset]::UtcNow.ToString("o")
             installerExitCode = $installerExitCode
             relaunchStarted = $relaunchStarted
             relaunchProcessId = $relaunchProcessId
-            error = $null
+            error = $relaunchError
         }
         $record.state = "succeeded"
         Save-UpdateInstallRecord $record $RecordPath

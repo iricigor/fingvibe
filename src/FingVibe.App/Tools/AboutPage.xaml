@@ -36,34 +36,17 @@
                 </Border>
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Image x:Name="AboutAppIcon" Grid.Column="1" Width="128" Height="128" VerticalAlignment="Top"
+                    <Image x:Name="AboutAppIcon" Width="80" Height="80" VerticalAlignment="Top"
                            Source="ms-appx:///Assets/ConnectedHome.png" Stretch="Uniform"
                            IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
-                    <StackPanel Spacing="8">
-                        <TextBlock x:Name="VersionText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <StackPanel Grid.Column="1" Spacing="8">
+                        <TextBlock x:Name="VersionText" Style="{ThemeResource SubtitleTextBlockStyle}"
+                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                         <TextBlock x:Name="BuildKindText" TextWrapping="Wrap" />
-                        <TextBlock x:Name="BuildTimestampText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                         <TextBlock Text="Open-source network discovery, by Igor." TextWrapping="Wrap" />
-                        <TextBlock x:Name="CommitText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
-                        <HyperlinkButton x:Name="PullRequestLink"
-                                         HorizontalAlignment="Left" Padding="0,4"
-                                         AutomationProperties.Name="Pull request (opens in browser)">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="Pull request" />
-                                <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
-                            </StackPanel>
-                        </HyperlinkButton>
-                        <HyperlinkButton x:Name="BuildLink"
-                                         HorizontalAlignment="Left" Padding="0,4"
-                                         AutomationProperties.Name="Build run (opens in browser)">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="Build run" />
-                                <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
-                            </StackPanel>
-                        </HyperlinkButton>
                         <HyperlinkButton Padding="0,4"
                                          NavigateUri="https://github.com/iricigor/fingvibe"
                                          AutomationProperties.Name="GitHub repository (opens in browser)">
@@ -82,6 +65,29 @@
                         </HyperlinkButton>
                     </StackPanel>
                 </Grid>
+                <Expander x:Name="BuildDetailsExpander" Header="Build details" IsExpanded="False"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="BuildTimestampText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                        <TextBlock x:Name="CommitText" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                        <HyperlinkButton x:Name="PullRequestLink" HorizontalAlignment="Left" Padding="0,4"
+                                         AutomationProperties.Name="Pull request (opens in browser)">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Pull request" />
+                                <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
+                            </StackPanel>
+                        </HyperlinkButton>
+                        <HyperlinkButton x:Name="BuildLink" HorizontalAlignment="Left" Padding="0,4"
+                                         AutomationProperties.Name="Build run (opens in browser)">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Build run" />
+                                <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
+                            </StackPanel>
+                        </HyperlinkButton>
+                        <Button Content="Copy build information" Click="CopyBuildInformation_Click" />
+                        <TextBlock x:Name="BuildCopyStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </Expander>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource ScannerSummaryCardStyle}">
@@ -96,16 +102,20 @@
                             <TextBlock Grid.Column="1" Text="Updates" Style="{StaticResource CardHeadingTextStyle}" />
                         </Grid>
                     </Border>
-                    <TextBlock x:Name="UpdateInstalledVersion" TextWrapping="Wrap" />
-                    <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" FontWeight="SemiBold"
+                               AutomationProperties.LiveSetting="Polite" />
                     <TextBlock x:Name="UpdateLastChecked" TextWrapping="Wrap"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock x:Name="UpdateInstallOutcome" TextWrapping="Wrap"
-                               AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                    <InfoBar x:Name="UpdateInstallResult" IsOpen="False" IsClosable="True">
+                        <InfoBar.Content>
+                            <TextBlock x:Name="UpdateInstallOutcome" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" />
+                        </InfoBar.Content>
+                    </InfoBar>
                     <TextBlock x:Name="UpdateScheduledStatus" TextWrapping="Wrap"
                                AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
                     <TextBlock x:Name="UpdateSecurityWarning" TextWrapping="Wrap" Visibility="Collapsed"
-                               Text="Windows may still ask for confirmation. SmartScreen, Defender, UAC or organization policy is not bypassed."
+                               Text="Updating closes FingVibe and preserves your saved data. Restart &amp; update reopens it afterward. Windows may ask for confirmation."
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <Button x:Name="CheckUpdatesButton" Content="Check for updates" Click="CheckUpdates_Click"
                             HorizontalAlignment="Left" />
@@ -114,7 +124,7 @@
                                      HorizontalAlignment="Left" Padding="0,4"
                                      AutomationProperties.Name="Stable releases (opens in browser)">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="Stable releases" />
+                            <TextBlock x:Name="UpdateReleaseText" Text="Stable releases" />
                             <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
                         </StackPanel>
                     </HyperlinkButton>
@@ -127,11 +137,18 @@
                     <TextBlock x:Name="UpdateDownloadStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     <Button x:Name="CancelUpdateDownloadButton" Content="Cancel download" Click="CancelDownload_Click"
                             Visibility="Collapsed" HorizontalAlignment="Left" />
-                    <Button x:Name="InstallUpdateButton" Content="Update now" Click="InstallUpdate_Click"
-                            Visibility="Collapsed" HorizontalAlignment="Left" />
-                    <Button x:Name="CancelScheduledUpdateButton" Content="Cancel scheduled update"
-                            Click="CancelScheduledUpdate_Click" Visibility="Collapsed"
-                            AutomationProperties.Name="Cancel scheduled update" HorizontalAlignment="Left" />
+                    <SplitButton x:Name="InstallUpdateButton" Content="Restart &amp; update"
+                                 Visibility="Collapsed" HorizontalAlignment="Left"
+                                 AutomationProperties.Name="Restart &amp; update">
+                        <SplitButton.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem x:Name="ScheduleUpdateMenuItem" Text="Install when I close"
+                                                Click="ScheduleUpdate_Click" />
+                                <MenuFlyoutItem x:Name="CancelScheduledUpdateMenuItem" Text="Cancel scheduled update"
+                                                Click="CancelScheduledUpdate_Click" Visibility="Collapsed" />
+                            </MenuFlyout>
+                        </SplitButton.Flyout>
+                    </SplitButton>
                     <!-- Untrusted release text renders only as plain TextBlocks; links open only from explicit GitHub buttons. -->
                     <Expander x:Name="ReleaseNotesExpander" IsExpanded="False" HorizontalAlignment="Stretch"
                               HorizontalContentAlignment="Stretch" Visibility="Collapsed">
@@ -157,9 +174,10 @@
                             <FontIcon Style="{StaticResource ExternalLinkIconStyle}" />
                         </StackPanel>
                     </HyperlinkButton>
-                    <Expander x:Name="UpdateDetailsExpander" Header="Update details"
+                    <Expander x:Name="UpdateDetailsExpander" Header="Technical update details"
                               IsExpanded="False" HorizontalAlignment="Stretch">
                         <StackPanel Spacing="6">
+                            <TextBlock x:Name="UpdateInstalledVersion" TextWrapping="Wrap" />
                             <TextBlock x:Name="UpdateDetails" TextWrapping="Wrap" IsTextSelectionEnabled="True"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock x:Name="UpdateDeploymentText" TextWrapping="Wrap" />

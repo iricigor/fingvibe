@@ -2,21 +2,28 @@
 
 Open **Settings > About FingVibe & updates**, or the **About FingVibe** card on
 Overview, to identify the application you are running and
-find its source. The page shows the version, build kind, build timestamp, and
-commit, with links to the pull request and build run when those identifiers
-are available. Repository and creator links open in your browser. Settings stays
+find its source. The page shows the version, build kind and attribution.
+Expand **Build details** for the timestamp, commit and available pull-request
+and build-run links, or choose **Copy build information** for a support report.
+Repository and creator links open in your browser. Settings stays
 selected; **Back to Settings** returns focus to the About row without resetting
 your preference sections. Official stable builds check for newer stable releases
 automatically while open, and offer **Check for updates**. On an unmetered
 connection, verified installed copies may silently download and stage the
 confirmed Setup in the background; metered or unknown-cost connections do not.
-**Update now** still requires confirmation. Choose **Restart now** to reuse or
-download and revalidate the Setup, close FingVibe, run Setup and reopen after
-success, or choose **When I close** to keep the verified update for the next
-completed normal close. The postponed version and its verified installer record
+Choose **Download update** if a verified Setup is not ready. Downloading keeps
+FingVibe open and can be cancelled. Once ready, **Restart & update** revalidates
+Setup, closes FingVibe, installs and reopens after success. This explicit action
+does not open a second confirmation popup; Windows may still ask for permission.
+The split button's arrow offers **Install when I close**, which installs on the
+next completed normal close without reopening. Its menu then offers
+**Cancel scheduled update** while the primary action remains **Restart & update**.
+The postponed version and its verified installer record
 survive restarts; cancelling restores the ordinary available-update state.
 About keeps a compact
-status summary and reports the result after reopening. An available update's notes
+status summary and labels the dated previous-attempt result separately from the
+current check. Successful installation without an automatic reopen is not an
+installation failure. An available update's notes
 appear in a collapsed **What's new** expander as plain text, with a link to the full
 notes on GitHub. Portable copies use manual ZIP
 replacement. PR, Test and

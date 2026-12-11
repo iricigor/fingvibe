@@ -204,16 +204,17 @@ version/time alongside the latest failure; only a successful no-newer result cle
 the indicators. Development, PR and Test builds do not check or install updates:
 their manual stable-release link warns that their versions are not comparable.
 
-For a verified per-user installation, **Update now** is offered in About and
-inside the Settings About card. Its confirmation provides **Restart now**, **When I
-close** and **Cancel**, with Cancel selected by default. Restart now reuses a
-verified staged Setup immediately or, when none is ready, downloads it with
-visible progress and Cancel. A background download already in progress joins
-that same task instead of starting twice. FingVibe then revalidates the file,
-hands it to the close-first installer and reopens after a successful install.
-When I close persists the confirmed version; it prepares a verified installer in
-the same per-version staging folder, hides the availability dots, and shows
-**Cancel scheduled update**. A missing or invalid file leaves the schedule
+For a verified per-user installation, About and the Settings About card offer
+**Download update** until a verified Setup is ready. Downloading shows progress
+and **Cancel download**, and does not close FingVibe. Background downloads use
+the same verified package rather than starting duplicate work.
+Once ready, **Restart & update** explicitly authorizes revalidating the file,
+closing FingVibe, installing and reopening. No redundant timing/confirmation
+popup appears; Windows security prompts may still require attention.
+In About, its split-button arrow offers **Install when I close**. That choice
+persists the confirmed version and verified installer, hides the availability
+dots, and changes the menu choice to **Cancel scheduled update**. The primary
+action stays **Restart & update**. A missing or invalid file leaves the schedule
 pending rather than running Setup.
 The next completed normal close that has a verified file starts the close-first updater
 with relaunch disabled, so FingVibe remains closed after installation. Cancelled
@@ -245,20 +246,24 @@ end with **View full notes on GitHub**. If a release has no readable notes,
 **View release notes on GitHub** appears instead; checking and installing are
 unaffected. Expanded notes scroll with the page.
 
-**Update details** is collapsed by default and contains exact check times,
+**Technical update details** is collapsed by default and contains exact check times,
 deployment, staging and helper diagnostics. Background download failures appear
 only here and are retried at the next qualifying check. The main Updates card
 keeps one version/status
 sentence and a relative **Last checked** value; failures and Windows security
 warnings stay visible outside the expander.
 
-After FingVibe reopens, About reads the saved update attempt/outcome record:
+After FingVibe reopens, About reads the saved update attempt/outcome record and
+labels it as a dated, dismissible **Previous update**, separate from the current check:
 it reports **Updated to X.Y.Z** only when the running installation matches the
-recorded target, otherwise it reports the failure and recovery path. Launching
+recorded target, including a successful install-on-close without automatic
+reopening. A verified installation whose automatic reopening failed is reported
+separately from failed installation. Otherwise it reports the failure and recovery path. Launching
 Setup alone does not prove installation completed.
 
-Update now replaces the previous separate Download Setup and Restart and update
-steps. SmartScreen, Defender, UAC, organization policy or cancellation may still require
+Downloading and the explicitly labeled restart action are separate; an already
+staged update needs only **Restart & update**. SmartScreen, Defender, UAC,
+organization policy or cancellation may still require
 attention; no protection is bypassed. The originating process identity, expected
 version, installer identity and observed install/relaunch outcome are recorded under
 `%LOCALAPPDATA%\FingVibe\Updates` so a later launch can distinguish an accepted

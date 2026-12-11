@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace FingVibe.App;
 
@@ -22,6 +23,27 @@ public sealed partial class AboutPage : UserControl
     }
 
     public void FocusHeading() => PageHeading.Focus(FocusState.Programmatic);
+
+    private void CopyBuildInformation_Click(object sender, RoutedEventArgs e)
+    {
+        var build = BuildIdentity.Current;
+        var lines = new List<string> { $"FingVibe {build.Summary}", build.TimestampText, build.CommitText };
+        if (build.PullRequestUri is { } pullRequest) lines.Add(pullRequest.AbsoluteUri);
+        if (build.BuildUri is { } buildRun) lines.Add(buildRun.AbsoluteUri);
+        try
+        {
+            var data = new DataPackage();
+            data.SetText(string.Join(Environment.NewLine, lines));
+            Clipboard.SetContent(data);
+            Clipboard.Flush();
+            BuildCopyStatus.Text = "Build information copied.";
+        }
+        catch (Exception exception) when (exception is System.Runtime.InteropServices.COMException
+            or UnauthorizedAccessException or InvalidOperationException)
+        {
+            BuildCopyStatus.Text = $"Could not copy build information: {exception.Message} Try again.";
+        }
+    }
 
     private void Back_Click(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 }

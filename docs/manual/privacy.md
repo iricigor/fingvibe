@@ -36,8 +36,10 @@ is off by default. The option discloses its targets and cadence before use.
 Official stable builds check for updates automatically while open. Verified
 installed copies can silently download and stage a confirmed Setup on an
 unmetered connection; metered or unknown-cost connections and portable copies
-do not background-download. Installation still requires your confirmation:
-**Restart now** or **When I close**. Development, PR and Test builds do not check
+do not background-download. Installation still requires choosing
+**Restart & update** or **Install when I close** from its dropdown; downloading
+alone never authorizes installation. There is no additional timing popup.
+Development, PR and Test builds do not check
 or download updates automatically. See [Check for updates](navigation.md#check-for-updates).
 
 ## Understand public addresses

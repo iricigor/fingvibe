@@ -231,6 +231,35 @@ $global:LASTEXITCODE = 0
     Save-UpdateInstallRecord $handoffRecord $latestHandoffRecordPath
     Save-UpdateInstallRecord $handoffRecord $handoffRecordPath
     Assert-UpdateInstaller $handoffRecord
+    & {
+        param($InstallationDirectory)
+        $registeredVersionText = "1.2.130"
+        $registeredDirectory = $InstallationDirectory
+        $markerLs = 130 -shl 16
+        function Get-ItemProperty {
+            param($LiteralPath)
+            if ($LiteralPath -like "*Uninstall*") {
+                return [pscustomobject]@{ InstallLocation = $registeredDirectory; DisplayVersion = $registeredVersionText }
+            }
+            [pscustomobject]@{ VersionMS = ((1 -shl 16) -bor 2); VersionLS = $markerLs }
+        }
+        function Test-Path { param($LiteralPath, $PathType) return $true }
+        $record = [pscustomobject]@{ expectedVersion = "1.2.130.0"; installationDirectory = $InstallationDirectory }
+        Assert-InstalledUpdate $record
+        $registeredVersionText = "1.2.130.0"
+        $record.expectedVersion = "1.2.130"
+        Assert-InstalledUpdate $record
+        foreach ($invalid in @("1.2.129", "1.2.130.1", "invalid")) {
+            $registeredVersionText = $invalid
+            Assert-Throws { Assert-InstalledUpdate $record } "*installed FingVibe version is not the confirmed update*"
+        }
+        $registeredVersionText = "1.2.130"
+        $markerLs = 129 -shl 16
+        Assert-Throws { Assert-InstalledUpdate $record } "*ownership marker does not match*"
+        $markerLs = 130 -shl 16
+        $registeredDirectory = Join-Path $InstallationDirectory "other"
+        Assert-Throws { Assert-InstalledUpdate $record } "*expected FingVibe installation directory*"
+    } $app
     $tamperedInstallerBytes = [byte[]] $originalInstallerBytes.Clone()
     $tamperedInstallerBytes[0] = [byte] (($tamperedInstallerBytes[0] + 1) % 256)
     [IO.File]::WriteAllBytes($handoffInstaller, $tamperedInstallerBytes)
@@ -297,6 +326,36 @@ $global:LASTEXITCODE = 0
     if (-not $verified.outcome.relaunchStarted -or $verified.outcome.relaunchProcessId -ne 9876 -or
         $script:handoffRelaunches -ne 1) {
         throw "Relaunch mode must start the verified installation and record its process identity."
+    }
+    $handoffRecord.state = "requested"
+    $handoffRecord.outcome = $null
+    Save-UpdateInstallRecord $handoffRecord $handoffRecordPath
+    $verified = Invoke-UpdateInstallHandoff -RecordPath $handoffRecordPath `
+        -WaitForOriginExit { param($Record) } `
+        -VerifyInstaller { param($Record) } `
+        -RunInstaller { param($Record) 0 } `
+        -VerifyInstallation { param($Record) } `
+        -StartRelaunch { param($Record) throw "Controlled relaunch failure" }
+    if ($verified.state -ne "succeeded" -or $verified.outcome.relaunchStarted -or
+        $verified.outcome.installerExitCode -ne 0 -or
+        $verified.outcome.error -notlike "*Installation was verified*Controlled relaunch failure*") {
+        throw "Relaunch failure must preserve verified installation success and explicit reopening failure."
+    }
+    $handoffRecord.state = "requested"
+    $handoffRecord.outcome = $null
+    Save-UpdateInstallRecord $handoffRecord $handoffRecordPath
+    Assert-Throws {
+        Invoke-UpdateInstallHandoff -RecordPath $handoffRecordPath `
+            -WaitForOriginExit { param($Record) } `
+            -VerifyInstaller { param($Record) } `
+            -RunInstaller { param($Record) 0 } `
+            -VerifyInstallation { param($Record) throw "Controlled post-install verification failure" } `
+            -StartRelaunch { param($Record) throw "Must not reopen an unverified installation" }
+    } "*Controlled post-install verification failure*"
+    $unverified = Get-Content -LiteralPath $handoffRecordPath -Raw | ConvertFrom-Json
+    if ($unverified.state -ne "failed" -or $unverified.outcome.relaunchStarted -or
+        $unverified.outcome.error -notlike "*Controlled post-install verification failure*") {
+        throw "Post-install verification failure must remain a failed update and must not reopen FingVibe."
     }
     $handoffRecord.state = "requested"
     $handoffRecord.outcome = $null

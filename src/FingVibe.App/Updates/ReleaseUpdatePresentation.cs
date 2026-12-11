@@ -41,9 +41,10 @@ internal static class ReleaseUpdatePresentation
         if (!StableRelease.TryParseVersion(record.ExpectedVersion, out var expected))
             return "The previous update result could not be matched to a version. Download the stable release manually.";
         var expectedText = expected.ToString(expected.Revision == 0 ? 3 : 4);
-        if (record.State == ReleaseInstallHandoffState.Succeeded &&
-            Normalize(runningVersion) == expected && record.Outcome.RelaunchStarted)
-            return $"Updated to {expectedText}.";
+        if (record.State == ReleaseInstallHandoffState.Succeeded && Normalize(runningVersion) == expected)
+            return !record.RelaunchRequested || record.Outcome.RelaunchStarted
+                ? $"Updated to {expectedText}."
+                : $"Updated to {expectedText}, but automatic reopening could not be confirmed.";
         var error = string.IsNullOrWhiteSpace(record.Outcome.Error)
             ? "The installer did not complete as expected."
             : record.Outcome.Error;

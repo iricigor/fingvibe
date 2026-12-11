@@ -109,11 +109,10 @@ public sealed partial class SettingsPageView : UserControl
             var canUpdate = actions.CanUpdateNow;
             var hasSchedule = closeScheduler.IsScheduled;
             SettingsUpdateNowButton.Visibility = canUpdate || hasSchedule ? Visibility.Visible : Visibility.Collapsed;
-            SettingsUpdateNowButton.IsEnabled = !state.IsChecking &&
-                (hasSchedule ? closeScheduler.IsReady : canUpdate);
-            SettingsUpdateNowButton.Content = hasSchedule ? "Restart now" : "Update now";
-            AutomationProperties.SetName(SettingsUpdateNowButton, hasSchedule
-                ? "Restart FingVibe now" : "Update FingVibe now");
+            SettingsUpdateNowButton.IsEnabled = !state.IsChecking && !actions.IsDownloading && canUpdate;
+            SettingsUpdateNowButton.Content = actions.CanInstall ? "Restart & update" : "Download update";
+            AutomationProperties.SetName(SettingsUpdateNowButton, actions.CanInstall
+                ? "Restart & update" : "Download update");
             ReserveAboutUpdateActionSpace();
             AboutSummary.Text = closeScheduler.ScheduledVersionText is { } scheduledVersion
                 ? $"{scheduledVersion} will install when you close FingVibe"
