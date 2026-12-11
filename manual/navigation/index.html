@@ -1404,16 +1404,17 @@ About does not clear them. A failed later check keeps the <strong>Last confirmed
 version/time alongside the latest failure; only a successful no-newer result clears
 the indicators. Development, PR and Test builds do not check or install updates:
 their manual stable-release link warns that their versions are not comparable.</p>
-<p>For a verified per-user installation, <strong>Update now</strong> is offered in About and
-inside the Settings About card. Its confirmation provides <strong>Restart now</strong>, <strong>When I
-close</strong> and <strong>Cancel</strong>, with Cancel selected by default. Restart now reuses a
-verified staged Setup immediately or, when none is ready, downloads it with
-visible progress and Cancel. A background download already in progress joins
-that same task instead of starting twice. FingVibe then revalidates the file,
-hands it to the close-first installer and reopens after a successful install.
-When I close persists the confirmed version; it prepares a verified installer in
-the same per-version staging folder, hides the availability dots, and shows
-<strong>Cancel scheduled update</strong>. A missing or invalid file leaves the schedule
+<p>For a verified per-user installation, About and the Settings About card offer
+<strong>Download update</strong> until a verified Setup is ready. Downloading shows progress
+and <strong>Cancel download</strong>, and does not close FingVibe. Background downloads use
+the same verified package rather than starting duplicate work.
+Once ready, <strong>Restart &amp; update</strong> explicitly authorizes revalidating the file,
+closing FingVibe, installing and reopening. No redundant timing/confirmation
+popup appears; Windows security prompts may still require attention.
+In About, its split-button arrow offers <strong>Install when I close</strong>. That choice
+persists the confirmed version and verified installer, hides the availability
+dots, and changes the menu choice to <strong>Cancel scheduled update</strong>. The primary
+action stays <strong>Restart &amp; update</strong>. A missing or invalid file leaves the schedule
 pending rather than running Setup.
 The next completed normal close that has a verified file starts the close-first updater
 with relaunch disabled, so FingVibe remains closed after installation. Cancelled
@@ -1442,18 +1443,22 @@ load remote content. Long notes
 end with <strong>View full notes on GitHub</strong>. If a release has no readable notes,
 <strong>View release notes on GitHub</strong> appears instead; checking and installing are
 unaffected. Expanded notes scroll with the page.</p>
-<p><strong>Update details</strong> is collapsed by default and contains exact check times,
+<p><strong>Technical update details</strong> is collapsed by default and contains exact check times,
 deployment, staging and helper diagnostics. Background download failures appear
 only here and are retried at the next qualifying check. The main Updates card
 keeps one version/status
 sentence and a relative <strong>Last checked</strong> value; failures and Windows security
 warnings stay visible outside the expander.</p>
-<p>After FingVibe reopens, About reads the saved update attempt/outcome record:
+<p>After FingVibe reopens, About reads the saved update attempt/outcome record and
+labels it as a dated, dismissible <strong>Previous update</strong>, separate from the current check:
 it reports <strong>Updated to X.Y.Z</strong> only when the running installation matches the
-recorded target, otherwise it reports the failure and recovery path. Launching
+recorded target, including a successful install-on-close without automatic
+reopening. A verified installation whose automatic reopening failed is reported
+separately from failed installation. Otherwise it reports the failure and recovery path. Launching
 Setup alone does not prove installation completed.</p>
-<p>Update now replaces the previous separate Download Setup and Restart and update
-steps. SmartScreen, Defender, UAC, organization policy or cancellation may still require
+<p>Downloading and the explicitly labeled restart action are separate; an already
+staged update needs only <strong>Restart &amp; update</strong>. SmartScreen, Defender, UAC,
+organization policy or cancellation may still require
 attention; no protection is bypassed. The originating process identity, expected
 version, installer identity and observed install/relaunch outcome are recorded under
 <code>%LOCALAPPDATA%\FingVibe\Updates</code> so a later launch can distinguish an accepted
