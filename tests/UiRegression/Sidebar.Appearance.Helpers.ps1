@@ -92,7 +92,7 @@ function Get-AppearanceSurfaceSamples([string] $Name) {
     finally { $bitmap.Dispose() }
 }
 
-function Assert-HeaderArtworkInTitleBar([string] $Baseline, [string] $Name, [switch] $Hidden) {
+function Assert-HeaderArtworkInTitleBar([string] $Baseline, [string] $Name, [switch] $Hidden, [switch] $CustomImage) {
     Save-SidebarAppearance $Name
     $window = Get-UiReviewWindowBounds $windowHandle
     $identity = (Find-SidebarElement AutomationId AppIdentityTagline).Current.BoundingRectangle
@@ -118,6 +118,25 @@ function Assert-HeaderArtworkInTitleBar([string] $Baseline, [string] $Name, [swi
             if ($changed -ne 0) { throw "$Name must hide header artwork." }
         }
         elseif ($changed -lt 20) { throw "$Name must visibly render artwork inside the title bar, not just below it." }
+        if ($CustomImage) {
+            $x = [int]($right - 20 * $scale)
+            $difference = {
+                param([int] $Y)
+                $a = $before.GetPixel($x, $Y)
+                $b = $after.GetPixel($x, $Y)
+                [Math]::Abs($a.R - $b.R) + [Math]::Abs($a.G - $b.G) + [Math]::Abs($a.B - $b.B)
+            }
+            $edge = & $difference ([int](2 * $scale))
+            $fade = & $difference ([int](8 * $scale))
+            $full = & $difference ([int](14 * $scale))
+            if ($edge -gt 3 -or $fade -lt 4 -or $full -le $fade + 4) {
+                throw "$Name must leave a top gap and fade into the title-bar artwork: edge=$edge, fade=$fade, full=$full."
+            }
+            $body = & $difference ([int]($title.Bottom - $window.Top + 120 * $scale))
+            if ($body -lt 8) {
+                throw "$Name must still show through the main surface near its original lower extent."
+            }
+        }
     }
     finally { $before.Dispose(); $after.Dispose() }
 }
@@ -390,7 +409,7 @@ function Test-AppearanceAssets {
                     (Get-FileHash -LiteralPath $imagePath).Hash -eq (Get-FileHash -LiteralPath $customPath).Hash
             }
             Select-SidebarPage 'People & rooms' 'Search people and rooms'
-            Assert-HeaderArtworkInTitleBar 'header-custom-none' "header-custom-$format"
+            Assert-HeaderArtworkInTitleBar 'header-custom-none' "header-custom-$format" -CustomImage
             Select-SidebarPage Settings 'Window backdrop'
             Remove-Item -LiteralPath $imagePath
         }

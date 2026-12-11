@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 786,
   "category": "ui",
-  "changedBehavior": "Extend existing header artwork behind the title bar and add separated downward-fading wedges in the selected appearance color.",
+  "changedBehavior": "Extend header artwork into the title bar without losing its depth behind the translucent main surface, add a small top inset/fade and selected-color wedges, and keep Thin Acrylic theme switching stable.",
   "selectors": [
     "core-tests",
     "ui-review-scenarios",
@@ -12,6 +12,8 @@
   ],
   "expectedAssertions": [
     "Built-in and custom header images visibly render within the title bar while controls, dragging and Snap Layouts remain foreground interactions.",
+    "Custom images retain a clear top gap followed by a soft fade, and remain visible through the main surface near the original lower extent.",
+    "Repeated title-bar light/dark switches with Thin Acrylic keep the chosen material and color without a composition-target exception.",
     "Separated downward wedges follow preset and custom colors across light/dark switches, independently of the header image selection.",
     "Decorations remain non-interactive and outside accessible navigation; high contrast hides decoration and narrow windows keep the existing header image suppression."
   ]

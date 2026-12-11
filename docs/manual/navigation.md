@@ -2,7 +2,9 @@
 
 The **FingVibe** name and **LAN scanner** stay at the top of the window, above
 the menu and the page. Each page sits on its own rounded surface beside the menu.
-The faint network artwork continues behind the title bar on the right. Separated,
+The faint network artwork continues behind the title bar on the right and shows
+through the translucent main page surface. A small gap and soft fade keep it
+away from the window's top edge. Separated,
 downward-fading wedges at the top left follow the selected appearance color,
 including custom colors. Both are decoration only and are hidden in Windows high
 contrast. The artwork also hides in narrow windows; choosing **None** for the
