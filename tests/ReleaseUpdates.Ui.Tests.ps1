@@ -309,6 +309,7 @@ try {
     $settingsUpdate = Show-UpdateControl SettingsUpdateNowButton SettingsPage
     Set-UpdateResponse -Download slow
     $settingsUpdate.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $null = Show-UpdateControl CancelUpdateDownloadButton
     $null = Wait-UiRegressionState {
         Test-UiRegressionElementVisible (Find-UpdateControl CancelUpdateDownloadButton)
     } 'Settings download action without timing popup'
@@ -325,6 +326,7 @@ try {
             -not (Test-UiRegressionElementVisible (Find-UpdateControl SettingsPage))
     } 'Settings Update now shared About action path'
     Wait-UpdateText UpdateStatus 'FingVibe * is available.'
+    $null = Show-UpdateControl UpdateSecurityWarning
     if (-not (Test-UiRegressionElementVisible (Find-UpdateControl UpdateSecurityWarning)) -or
         (Find-UpdateControl UpdateDetailsExpander).GetCurrentPattern(
             [System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState -ne
@@ -382,6 +384,7 @@ try {
     Invoke-UpdateControl DownloadUpdateButton
     Invoke-UpdateControl CancelUpdateDownloadButton
     Wait-UpdateText UpdateDownloadStatus 'Download cancelled*'
+    $null = Show-UpdateControl DownloadUpdateButton
     if ((Test-UiRegressionElementVisible (Find-UpdateControl InstallUpdateButton)) -or
         -not (Test-UiRegressionElementVisible (Find-UpdateControl DownloadUpdateButton))) {
         throw 'Cancelled downloads must offer download retry, never installation of an incomplete file.'
