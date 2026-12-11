@@ -360,8 +360,33 @@ try {
         }
         $null = Find-Element "v$Version" ([System.Windows.Automation.ControlType]::Text)
         $null = Find-Element $label ([System.Windows.Automation.ControlType]::Text)
+        $buildDetails = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "BuildDetailsExpander"))
+        $expand = $buildDetails.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+        if ($expand.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
+            throw "Build details must start collapsed."
+        }
+        $null = Show-UiRegressionScrollTargets -GetViewport {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "UpdatesScroll"))
+        } -GetTargets { $buildDetails } -GetWindow { $root } -Description "Build details keyboard target"
+        $buildDetails.SetFocus()
+        [BuildIdentityReviewKeyboard]::Tap(0x20)
+        $null = Wait-UiRegressionState {
+            $expand.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Expanded
+        } "keyboard expansion of Build details"
         $null = Find-Element $fullTimestamp ([System.Windows.Automation.ControlType]::Text)
         $null = Find-Element $commitText ([System.Windows.Automation.ControlType]::Text)
+        $copyBuild = Find-Element "Copy build information" ([System.Windows.Automation.ControlType]::Button)
+        $null = Show-UiRegressionScrollTargets -GetViewport {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                [System.Windows.Automation.PropertyCondition]::new(
+                    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, "UpdatesScroll"))
+        } -GetTargets { $copyBuild } -GetWindow { $root } -Description "Copy build information"
+        Invoke-Button "Copy build information"
+        $null = Find-Element "Build information copied." ([System.Windows.Automation.ControlType]::Text)
         if ($ScreenshotDirectory -and $activation -eq "invoke") {
             $null = New-Item -ItemType Directory -Path $ScreenshotDirectory -Force
             Save-UiReviewWindowScreenshot -WindowHandle $process.MainWindowHandle `

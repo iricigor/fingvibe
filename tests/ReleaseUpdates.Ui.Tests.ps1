@@ -165,7 +165,7 @@ function Wait-UpdateDialog([string] $Id, [string] $DismissButton, [string] $Desc
 
 function Invoke-UpdateDialogButton([string] $Name) {
     $button = Wait-UiRegressionState {
-        foreach ($id in @('UpdateDownloadFailureDialog', 'UpdateInstallConfirmationDialog', 'UpdateLaunchFailureDialog')) {
+        foreach ($id in @('UpdateDownloadFailureDialog', 'UpdateLaunchFailureDialog')) {
             $dialog = Find-UpdateControl $id
             if (-not (Test-UiRegressionElementVisible $dialog)) { continue }
             $found = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
@@ -183,14 +183,20 @@ function Invoke-UpdateDialogButton([string] $Name) {
 
 function Invoke-UpdateNow {
     Invoke-UpdateControl InstallUpdateButton
-    $null = Wait-UiRegressionState { Find-UpdateControl UpdateInstallConfirmationDialog } 'Update now confirmation'
-    Invoke-UpdateDialogButton 'Restart now'
+    if (Test-UiRegressionElementVisible (Find-UpdateControl UpdateInstallConfirmationDialog)) {
+        throw 'Restart & update must not open the removed timing popup.'
+    }
+}
+
+function Invoke-UpdateMenuItem([string] $Id) {
+    $split = Show-UpdateControl InstallUpdateButton
+    $split.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    $item = Wait-UiRegressionState { Find-UpdateControl $Id } "update menu item $Id"
+    $item.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
 function Invoke-UpdateWhenClosed {
-    Invoke-UpdateControl InstallUpdateButton
-    $null = Wait-UiRegressionState { Find-UpdateControl UpdateInstallConfirmationDialog } 'When I close confirmation'
-    Invoke-UpdateDialogButton 'When I close'
+    Invoke-UpdateMenuItem ScheduleUpdateMenuItem
 }
 
 function Assert-UpdateReleaseNotes([string] $Capture) {
@@ -286,8 +292,8 @@ try {
     Select-UpdateSettings
     $settingsUpdate = Find-UpdateControl SettingsUpdateNowButton
     if (-not (Test-UiRegressionElementVisible $settingsUpdate) -or
-        -not $settingsUpdate.Current.IsKeyboardFocusable -or $settingsUpdate.Current.Name -ne 'Update FingVibe now') {
-        throw 'Settings must offer a separate, keyboard-accessible Update now action.'
+        -not $settingsUpdate.Current.IsKeyboardFocusable -or $settingsUpdate.Current.Name -ne 'Download update') {
+        throw 'Settings must offer a separate, keyboard-accessible Download update action.'
     }
     $aboutBounds = (Find-UpdateControl AboutSettingsButton).Current.BoundingRectangle
     $actionBounds = $settingsUpdate.Current.BoundingRectangle
@@ -301,17 +307,18 @@ try {
     Assert-UpdateIndicators $true (Join-Path $ScreenshotDirectory 'updates-settings-light.png')
     # The Settings action lives in the Settings page scroller, not the About UpdatesScroll viewport.
     $settingsUpdate = Show-UpdateControl SettingsUpdateNowButton SettingsPage
+    Set-UpdateResponse -Download slow
     $settingsUpdate.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    $dialog = Wait-UiRegressionState { Find-UpdateControl UpdateInstallConfirmationDialog } `
-        'Settings Update now confirmation'
-    $dialogButtons = @($dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,
-        [System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-            [System.Windows.Automation.ControlType]::Button)) | ForEach-Object { $_.Current.Name })
-    if (($dialogButtons -join '|') -ne 'Restart now|When I close|Cancel') {
-        throw "Update confirmation must expose Restart now, When I close and default Cancel in that order."
+    $null = Show-UpdateControl CancelUpdateDownloadButton
+    $null = Wait-UiRegressionState {
+        Test-UiRegressionElementVisible (Find-UpdateControl CancelUpdateDownloadButton)
+    } 'Settings download action without timing popup'
+    if (Test-UiRegressionElementVisible (Find-UpdateControl UpdateInstallConfirmationDialog)) {
+        throw 'Settings Download update must not open a timing popup.'
     }
-    Invoke-UpdateDialogButton Cancel
+    Invoke-UpdateControl CancelUpdateDownloadButton
+    Wait-UpdateText UpdateDownloadStatus 'Download cancelled*'
+    Set-UpdateResponse
     Wait-UpdateText UpdateStatus 'FingVibe * is available.'
     # AboutView is a UserControl without its own UIA peer; the About scroller replacing the Settings scroller proves the shared path.
     $null = Wait-UiRegressionState {
@@ -319,6 +326,7 @@ try {
             -not (Test-UiRegressionElementVisible (Find-UpdateControl SettingsPage))
     } 'Settings Update now shared About action path'
     Wait-UpdateText UpdateStatus 'FingVibe * is available.'
+    $null = Show-UpdateControl UpdateSecurityWarning
     if (-not (Test-UiRegressionElementVisible (Find-UpdateControl UpdateSecurityWarning)) -or
         (Find-UpdateControl UpdateDetailsExpander).GetCurrentPattern(
             [System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState -ne
@@ -365,7 +373,7 @@ try {
     [UpdateReviewContrast]::SetFlags($script:contrastFlags)
     $script:contrastFlags = $null
     Start-Sleep -Seconds 2
-    Invoke-UpdateNow
+    Invoke-UpdateControl DownloadUpdateButton
     $dialog = Wait-UpdateDialog UpdateDownloadFailureDialog Close 'download failure popup'
     $links = $dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,
         [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,
@@ -373,20 +381,26 @@ try {
     if ($links.Count -ne 1 -or $links[0].Current.Name -notlike '*GitHub Releases*') { throw 'Download failure requires the manual releases hyperlink.' }
     Invoke-UpdateDialogButton Close
     Set-UpdateResponse -Download slow
-    Invoke-UpdateNow
+    Invoke-UpdateControl DownloadUpdateButton
     Invoke-UpdateControl CancelUpdateDownloadButton
     Wait-UpdateText UpdateDownloadStatus 'Download cancelled*'
-    if (-not (Test-UiRegressionElementVisible (Find-UpdateControl InstallUpdateButton))) {
-        throw 'Cancelled downloads must leave Update now available for a safe retry.'
+    $null = Show-UpdateControl DownloadUpdateButton
+    if ((Test-UiRegressionElementVisible (Find-UpdateControl InstallUpdateButton)) -or
+        -not (Test-UiRegressionElementVisible (Find-UpdateControl DownloadUpdateButton))) {
+        throw 'Cancelled downloads must offer download retry, never installation of an incomplete file.'
     }
     Set-UpdateResponse
-    if ((Find-UpdateControl InstallUpdateButton).Current.Name -ne 'Update now') {
-        throw 'A verified installed update must use the one-action Update now control.'
+    Invoke-UpdateControl DownloadUpdateButton
+    Wait-UpdateText UpdateStatus 'FingVibe * is ready to install.'
+    if ((Find-UpdateControl InstallUpdateButton).Current.Name -ne 'Restart & update') {
+        throw 'A verified download must expose the explicit Restart & update split button.'
     }
-    Invoke-UpdateControl InstallUpdateButton
-    $null = Wait-UiRegressionState { Find-UpdateControl UpdateInstallConfirmationDialog } 'explicit install confirmation'
-    Invoke-UpdateDialogButton Cancel
-    if ($script:process.HasExited) { throw 'Cancelling confirmation must keep FingVibe running.' }
+    $split = Show-UpdateControl InstallUpdateButton
+    $split.SetFocus()
+    [Windows.Forms.SendKeys]::SendWait('%{DOWN}')
+    $null = Wait-UiRegressionState { Find-UpdateControl ScheduleUpdateMenuItem } 'keyboard update menu'
+    [Windows.Forms.SendKeys]::SendWait('{ESC}')
+    if ($script:process.HasExited) { throw 'Dismissing the update menu must leave FingVibe running.' }
     Invoke-UpdateNow
     $dialog = Wait-UpdateDialog UpdateLaunchFailureDialog OK 'installer rejection popup'
     $links = $dialog.FindAll([System.Windows.Automation.TreeScope]::Descendants,
@@ -404,29 +418,31 @@ try {
 
     $phase = Step-UiRegressionPhase $phase 'Updates/schedule-when-closing' $ScreenshotDirectory
     Invoke-UpdateWhenClosed
-    Wait-UpdateText UpdateScheduledStatus '1.2.130 will install when you close FingVibe.'
-    if (-not (Test-UiRegressionElementVisible (Find-UpdateControl CancelScheduledUpdateButton))) {
-        throw 'A scheduled update must expose Cancel scheduled update.'
-    }
-    if ((Find-UpdateControl InstallUpdateButton).Current.Name -ne 'Restart now') {
-        throw 'A scheduled update must offer Restart now.'
+    Wait-UpdateText UpdateScheduledStatus '1.2.130 will install when you close FingVibe, without reopening.'
+    if ((Find-UpdateControl InstallUpdateButton).Current.Name -ne 'Restart & update') {
+        throw 'A scheduled update must retain Restart & update as its primary action.'
     }
     Invoke-UpdateControl BackToSettingsButton
     $settingsRow = Show-UpdateControl AboutSettingsButton SettingsPage
     $settingsNav = Find-UpdateSettingsNavigation
     if ($settingsRow.Current.ItemStatus -ne 'Update scheduled for close' -or
         $settingsNav.Current.ItemStatus -ne 'Update scheduled for close' -or
-        (Find-UpdateControl SettingsUpdateNowButton).Current.Name -ne 'Restart FingVibe now') {
+        (Find-UpdateControl SettingsUpdateNowButton).Current.Name -ne 'Restart & update') {
         throw 'Scheduled update state must replace the orange availability indicators in both Settings surfaces.'
     }
     Stop-UiRegressionApp $script:process
     $script:process.Dispose()
+    Set-UpdateResponse -Outcome offline
     Start-UpdateApp
     Select-UpdateSettings
     Open-UpdateAbout
-    Wait-UpdateText UpdateScheduledStatus '1.2.130 will install when you close FingVibe.'
-    Invoke-UpdateControl CancelScheduledUpdateButton
-    Wait-UpdateText UpdateStatus 'FingVibe * is available.'
+    Wait-UpdateText UpdateStatus 'Update check failed:*'
+    Wait-UpdateText UpdateScheduledStatus '1.2.130 is scheduled*'
+    $null = Wait-UiRegressionState { (Find-UpdateControl InstallUpdateButton).Current.IsEnabled } 'offline schedule cancellation menu'
+    Invoke-UpdateMenuItem CancelScheduledUpdateMenuItem
+    Set-UpdateResponse -AdvanceSeconds 10
+    Invoke-UpdateControl CheckUpdatesButton
+    Wait-UpdateText UpdateStatus 'FingVibe * is ready to install.'
     Invoke-UpdateControl BackToSettingsButton
     Assert-UpdateIndicators $true (Join-Path $ScreenshotDirectory 'updates-schedule-cancelled.png')
 

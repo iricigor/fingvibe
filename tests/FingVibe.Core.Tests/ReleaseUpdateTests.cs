@@ -107,6 +107,26 @@ public sealed class ReleaseUpdateTests
     }
 
     [Fact]
+    public void SuccessfulInstallOnCloseDoesNotRequireAutomaticRelaunch()
+    {
+        var record = NewHandoffRecord(ReleaseInstallHandoffState.Succeeded,
+            new ReleaseInstallOutcome(Start, 0, false, null, null)) with { RelaunchRequested = false };
+        Assert.Equal("Updated to 1.2.130.",
+            ReleaseUpdatePresentation.InstallResult(record, new Version(1, 2, 130)));
+        Assert.Contains("did not complete",
+            ReleaseUpdatePresentation.InstallResult(record, new Version(1, 2, 129)));
+    }
+
+    [Fact]
+    public void VerifiedInstallWithFailedRelaunchIsNotAnInstallationFailure()
+    {
+        var record = NewHandoffRecord(ReleaseInstallHandoffState.Succeeded,
+            new ReleaseInstallOutcome(Start, 0, false, null, "Reopening denied."));
+        Assert.Equal("Updated to 1.2.130, but automatic reopening could not be confirmed.",
+            ReleaseUpdatePresentation.InstallResult(record, new Version(1, 2, 130)));
+    }
+
+    [Fact]
     public async Task StartupManualCompletionAndDelayedTicksReplaceDeadlines()
     {
         var clock = new FakeTimeProvider(Start);

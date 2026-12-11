@@ -461,9 +461,9 @@
         $aboutButton.ParentNode -ne $aboutRow -or $settingsUpdate.ParentNode -ne $aboutRow) {
         throw "Settings Update now must remain a sibling action, not a nested About row control."
     }
-    if ($settingsUpdate.GetAttribute("Content") -cne "Update now" -or
+    if ($settingsUpdate.GetAttribute("Content") -cne "Download update" -or
         $settingsUpdate.GetAttribute("Click") -cne "SettingsUpdateNowButton_Click") {
-        throw "Settings must expose the shared Update now action."
+        throw "Settings must expose the explicit shared download/restart action."
     }
     if ($aboutRow.SelectSingleNode("./*[local-name()='Grid.ColumnDefinitions']") -or
         $settingsUpdate.HasAttribute("Grid.Column") -or
@@ -871,13 +871,35 @@
     $aboutDocument.Load((Join-Path $appDirectory "Tools\AboutPage.xaml"))
     $scheduledStatus = $aboutDocument.SelectSingleNode(
         "//*[@*[local-name()='Name']='UpdateScheduledStatus']")
-    $cancelScheduled = $aboutDocument.SelectSingleNode(
-        "//*[@*[local-name()='Name']='CancelScheduledUpdateButton']")
+    $splitUpdate = $aboutDocument.SelectSingleNode(
+        "//*[local-name()='SplitButton' and @*[local-name()='Name']='InstallUpdateButton']")
+    $cancelScheduled = $splitUpdate.SelectSingleNode(
+        ".//*[local-name()='MenuFlyoutItem' and @*[local-name()='Name']='CancelScheduledUpdateMenuItem']")
+    $scheduleUpdate = $splitUpdate.SelectSingleNode(
+        ".//*[local-name()='MenuFlyoutItem' and @*[local-name()='Name']='ScheduleUpdateMenuItem']")
     if (-not $scheduledStatus -or $scheduledStatus.GetAttribute("AutomationProperties.LiveSetting") -cne "Polite" -or
         $scheduledStatus.GetAttribute("Visibility") -cne "Collapsed" -or -not $cancelScheduled -or
         $cancelScheduled.GetAttribute("Click") -cne "CancelScheduledUpdate_Click" -or
         $cancelScheduled.GetAttribute("Visibility") -cne "Collapsed") {
-        throw "About must expose one polite scheduled-update line and one collapsed Cancel scheduled update action."
+        throw "About must expose a polite scheduled-update line and a cancel item in its split-button menu."
+    }
+    if (-not $splitUpdate -or $splitUpdate.GetAttribute("Content") -cne "Restart & update" -or
+        -not $scheduleUpdate -or $scheduleUpdate.GetAttribute("Click") -cne "ScheduleUpdate_Click") {
+        throw "Verified updates must use a Restart & update split button with inline scheduling choices."
+    }
+    $aboutUpdates = Get-Content (Join-Path $appDirectory "Tools\AboutPage.Updates.cs") -Raw
+    if ($aboutUpdates.Contains("UpdateInstallConfirmationDialog")) {
+        throw "Update timing must not open the removed confirmation popup."
+    }
+    $buildDetails = $aboutDocument.SelectSingleNode(
+        "//*[local-name()='Expander' and @*[local-name()='Name']='BuildDetailsExpander']")
+    if (-not $buildDetails -or $buildDetails.GetAttribute("IsExpanded") -cne "False") {
+        throw "Build details must be collapsed initially."
+    }
+    foreach ($id in @("BuildTimestampText", "CommitText", "PullRequestLink", "BuildLink")) {
+        if (-not $buildDetails.SelectSingleNode(".//*[@*[local-name()='Name']='$id']")) {
+            throw "$id must be progressively disclosed under Build details."
+        }
     }
     $browserLinks = @($aboutDocument.SelectNodes(
         "//*[local-name()='HyperlinkButton' and contains(@AutomationProperties.Name,'opens in browser')]"))
@@ -894,8 +916,7 @@
     $updateItems = @($aboutDocument.SelectSingleNode("//*[@*[local-name()='Name']='InstallUpdateButton']").ParentNode.ChildNodes |
         Where-Object { $_.NodeType -eq 'Element' } | ForEach-Object { $_.GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") })
     $notesExpander = $aboutDocument.SelectSingleNode("//*[@*[local-name()='Name']='ReleaseNotesExpander']")
-    if ([Array]::IndexOf($updateItems, "CancelScheduledUpdateButton") -ne [Array]::IndexOf($updateItems, "InstallUpdateButton") + 1 -or
-        [Array]::IndexOf($updateItems, "ReleaseNotesExpander") -ne [Array]::IndexOf($updateItems, "CancelScheduledUpdateButton") + 1 -or
+    if ([Array]::IndexOf($updateItems, "ReleaseNotesExpander") -ne [Array]::IndexOf($updateItems, "InstallUpdateButton") + 1 -or
         [Array]::IndexOf($updateItems, "ReleaseNotesFallbackLink") -ne [Array]::IndexOf($updateItems, "ReleaseNotesExpander") + 1 -or
         $notesExpander.GetAttribute("IsExpanded") -cne "False" -or
         $notesExpander.SelectSingleNode(".//*[local-name()='ScrollViewer' or local-name()='WebView2' or local-name()='RichTextBlock' or local-name()='Hyperlink']") -or

@@ -395,7 +395,7 @@
                     </Border>
                 </Button>
                 <!-- Right margin = card padding (8) + chevron slot (32) + gap (8). -->
-                <Button x:Name="SettingsUpdateNowButton" Content="Update now"
+                <Button x:Name="SettingsUpdateNowButton" Content="Download update"
                         Style="{StaticResource AccentButtonStyle}" Click="SettingsUpdateNowButton_Click"
                         SizeChanged="SettingsUpdateNowButton_SizeChanged"
                         Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,48,0"

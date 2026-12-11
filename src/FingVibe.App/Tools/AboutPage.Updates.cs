@@ -5,6 +5,7 @@ using FingVibe.Core.Updates;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace FingVibe.App;
 
@@ -15,6 +16,10 @@ public sealed partial class AboutPage
     private ReleaseUpdateCloseScheduler? _closeScheduler;
     private Action? _closeForInstaller;
     private StableRelease? _renderedNotesRelease;
+    private bool _updateActionRunning;
+    private bool _downloadFailed;
+    private ReleaseInstallHandoffRecord? _installOutcomeRecord;
+    private readonly XamlUICommand _restartUpdateCommand = new();
 
     internal void ConfigureUpdates(ReleaseUpdateSession updates, ReleaseUpdateActions actions,
         ReleaseUpdateCloseScheduler closeScheduler, bool isFixture, Action close)
@@ -23,6 +28,10 @@ public sealed partial class AboutPage
         _actions = actions;
         _closeScheduler = closeScheduler;
         _closeForInstaller = close;
+        _restartUpdateCommand.CanExecuteRequested += (_, args) =>
+            args.CanExecute = actions.CanInstall && !updates.State.IsChecking && !_updateActionRunning;
+        _restartUpdateCommand.ExecuteRequested += async (_, _) => await UpdateNowAsync();
+        InstallUpdateButton.Command = _restartUpdateCommand;
         UpdateInstalledVersion.Text = isFixture ? "Controlled update fixture: installed v1.2.99"
             : $"Installed version: {BuildIdentity.Current.Version}";
         UpdateDeploymentText.Text = updates.IsEligible ? actions.Deployment.Description
@@ -32,13 +41,27 @@ public sealed partial class AboutPage
         updates.Changed += (_, state) => DispatcherQueue.TryEnqueue(() => RenderUpdateState(state));
         actions.Changed += (_, _) => DispatcherQueue.TryEnqueue(() => RenderUpdateState(updates.State));
         closeScheduler.Changed += (_, _) => DispatcherQueue.TryEnqueue(() => RenderUpdateState(updates.State));
+        var ageTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        ageTimer.Tick += (_, _) =>
+        {
+            if (Visibility == Visibility.Visible)
+                UpdateLastChecked.Text = ReleaseUpdatePresentation.LastChecked(updates.State.CheckedAt, DateTimeOffset.UtcNow);
+        };
+        Loaded += (_, _) => ageTimer.Start();
+        Unloaded += (_, _) => ageTimer.Stop();
+        if (IsLoaded) ageTimer.Start();
         RenderUpdateState(updates.State);
         _ = RenderInstallOutcomeAsync();
     }
 
     private void RenderUpdateState(UpdateState state)
     {
-        UpdateStatus.Text = ReleaseUpdatePresentation.Status(state, _updates!.InstalledVersion);
+        var ready = _actions?.CanInstall == true;
+        var downloading = _actions?.IsDownloading == true;
+        UpdateStatus.Text = !state.IsChecking && state.Outcome != UpdateOutcome.Failed &&
+            ready && state.ConfirmedUpdate is { } readyRelease
+            ? $"FingVibe {readyRelease.VersionText} is ready to install."
+            : ReleaseUpdatePresentation.Status(state, _updates!.InstalledVersion);
         UpdateLastChecked.Text = ReleaseUpdatePresentation.LastChecked(state.CheckedAt, DateTimeOffset.UtcNow);
         var details = new List<string>();
         if (state.Latest is { } release) details.Add($"Latest known stable version: {release.VersionText}.");
@@ -57,34 +80,47 @@ public sealed partial class AboutPage
             details.Add($"Background download failed: {backgroundError} The next update check will retry.");
         if (_closeScheduler?.LastError is { } closeError)
             details.Add($"Postponed update failed: {closeError}");
+        if (_installOutcomeRecord is { } attempt)
+        {
+            details.Add($"Previous update requested {attempt.RequestedUtc:u}.");
+            if (attempt.Outcome?.Error is { } installError) details.Add(installError);
+        }
         UpdateDetails.Text = string.Join(Environment.NewLine, details);
         var scheduledVersion = _closeScheduler?.ScheduledVersionText;
         var scheduled = scheduledVersion is not null;
         UpdateScheduledStatus.Text = scheduled
             ? _closeScheduler!.IsReady
-                ? $"{scheduledVersion} will install when you close FingVibe."
-                : $"{scheduledVersion} is scheduled; its verified download is being prepared."
+                ? $"{scheduledVersion} will install when you close FingVibe, without reopening."
+                : $"{scheduledVersion} is scheduled. Waiting for its verified download before installation."
             : "";
         UpdateScheduledStatus.Visibility = scheduled ? Visibility.Visible : Visibility.Collapsed;
-        CancelScheduledUpdateButton.Visibility = scheduled ? Visibility.Visible : Visibility.Collapsed;
+        ScheduleUpdateMenuItem.Visibility = scheduled ? Visibility.Collapsed : Visibility.Visible;
+        ScheduleUpdateMenuItem.IsEnabled = ready && !state.IsChecking && !_updateActionRunning;
+        CancelScheduledUpdateMenuItem.Visibility = scheduled ? Visibility.Visible : Visibility.Collapsed;
         CheckUpdatesButton.Visibility = _updates!.IsEligible ? Visibility.Visible : Visibility.Collapsed;
-        CheckUpdatesButton.IsEnabled = !state.IsChecking;
+        CheckUpdatesButton.IsEnabled = !state.IsChecking && !_updateActionRunning && !downloading;
         UpdateReleaseLink.NavigateUri = state.ConfirmedUpdate?.PageUri ?? StableRelease.ReleasesUri;
-        UpdateReleaseLink.Content = state.ConfirmedUpdate is null ? "Stable releases (opens in browser)" : "Release notes and downloads (opens in browser)";
+        UpdateReleaseText.Text = state.ConfirmedUpdate is null ? "Stable releases" : "Release notes and downloads";
+        AutomationProperties.SetName(UpdateReleaseLink, $"{UpdateReleaseText.Text} (opens in browser)");
         var canUpdateNow = _actions?.CanUpdateNow == true;
         UpdateSecurityWarning.Visibility = canUpdateNow ? Visibility.Visible : Visibility.Collapsed;
-        DownloadUpdateButton.Visibility = !canUpdateNow && _actions?.SelectedAsset is not null
-            && _actions?.Deployment.IsInstalled == false ? Visibility.Visible : Visibility.Collapsed;
-        DownloadUpdateButton.IsEnabled = _actions is { IsDownloading: false } && !state.IsChecking;
+        DownloadUpdateButton.Visibility = !ready && !scheduled && _actions?.SelectedAsset is not null
+            ? Visibility.Visible : Visibility.Collapsed;
+        DownloadUpdateButton.IsEnabled = !downloading && !state.IsChecking && !_updateActionRunning;
         DownloadUpdateButton.Content = new TextBlock
         {
-            Text = _actions?.Deployment.IsInstalled == true ? "Download Setup" : "Download portable ZIP",
+            Text = _actions?.Deployment.IsInstalled == true
+                ? _downloadFailed ? "Retry download" : "Download update"
+                : "Download portable ZIP",
             TextWrapping = TextWrapping.Wrap
         };
-        InstallUpdateButton.Visibility = canUpdateNow || scheduled ? Visibility.Visible : Visibility.Collapsed;
-        InstallUpdateButton.IsEnabled = !state.IsChecking &&
-            (scheduled ? _closeScheduler!.IsReady : canUpdateNow);
-        InstallUpdateButton.Content = scheduled ? "Restart now" : "Update now";
+        InstallUpdateButton.Visibility = ready || scheduled ? Visibility.Visible : Visibility.Collapsed;
+        // Keep cancellation reachable in the menu even when an offline startup cannot verify the primary action.
+        InstallUpdateButton.IsEnabled = !_updateActionRunning;
+        _restartUpdateCommand.NotifyCanExecuteChanged();
+        UpdateDownloadProgress.Visibility = downloading ? Visibility.Visible : Visibility.Collapsed;
+        UpdateDownloadProgress.Value = _actions?.DownloadProgress ?? 0;
+        CancelUpdateDownloadButton.Visibility = downloading ? Visibility.Visible : Visibility.Collapsed;
         RenderReleaseNotes(state.ConfirmedUpdate);
     }
 
@@ -139,8 +175,13 @@ public sealed partial class AboutPage
     }
 
     private async void DownloadUpdate_Click(object sender, RoutedEventArgs e)
+        => await DownloadUpdateAsync();
+
+    private async Task DownloadUpdateAsync()
     {
-        if (_actions is null || _updates is null) return;
+        if (_actions is null || _updates is null || _updateActionRunning) return;
+        _updateActionRunning = true;
+        _downloadFailed = false;
         UpdateDownloadStatus.Text = "Downloading update...";
         UpdateDownloadProgress.Value = 0;
         UpdateDownloadProgress.Visibility = CancelUpdateDownloadButton.Visibility = Visibility.Visible;
@@ -151,7 +192,7 @@ public sealed partial class AboutPage
             RenderUpdateState(_updates.State);
             await download;
             UpdateDownloadStatus.Text = _actions.Deployment.IsInstalled
-                ? $"Setup downloaded to {_actions.DownloadedPath}. Installation has not started."
+                ? "Download verified. Choose Restart & update, or Install when I close from its menu."
                 : $"ZIP downloaded to {_actions.DownloadedPath}. Close FingVibe and replace your portable files manually; keep your saved data.";
         }
         catch (OperationCanceledException)
@@ -162,12 +203,13 @@ public sealed partial class AboutPage
         {
             Trace.TraceWarning($"Update download failed: {exception}");
             if (_actions.IsDisposed) return;
+            _downloadFailed = true;
             UpdateDownloadStatus.Text = $"Download failed: {exception.Message}";
             await ShowDownloadFailureAsync(exception);
         }
         finally
         {
-            UpdateDownloadProgress.Visibility = CancelUpdateDownloadButton.Visibility = Visibility.Collapsed;
+            _updateActionRunning = false;
             if (!_actions.IsDisposed) RenderUpdateState(_updates.State);
         }
     }
@@ -176,74 +218,18 @@ public sealed partial class AboutPage
 
     internal async Task UpdateNowAsync()
     {
-        if (_actions is null || !_actions.CanUpdateNow) return;
-        var confirmationDialog = new ContentDialog
+        if (_actions is null || !_actions.CanUpdateNow || _updateActionRunning) return;
+        if (!_actions.CanInstall)
         {
-            Name = "UpdateInstallConfirmationDialog", XamlRoot = XamlRoot, Title = "Update FingVibe now?",
-            Content = "FingVibe will close, update, and reopen. Saved data is preserved. Windows may still ask for confirmation.",
-            PrimaryButtonText = "Restart now", SecondaryButtonText = "When I close",
-            CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
-        };
-        AutomationProperties.SetAutomationId(confirmationDialog, "UpdateInstallConfirmationDialog");
-        var confirmation = await confirmationDialog.ShowAsync();
-        if (confirmation == ContentDialogResult.Secondary && _closeScheduler is not null)
-        {
-            UpdateDownloadProgress.Value = 0;
-            UpdateDownloadProgress.Visibility = CancelUpdateDownloadButton.Visibility = Visibility.Visible;
-            UpdateDownloadStatus.Text = "Preparing the verified update for the next normal close...";
-            try
-            {
-                await _closeScheduler.ScheduleAsync(
-                    new Progress<double>(value => UpdateDownloadProgress.Value = value));
-                UpdateDownloadStatus.Text = _closeScheduler.IsReady
-                    ? $"FingVibe {_closeScheduler.ScheduledVersionText} will install when you close FingVibe."
-                    : "The update remains scheduled; verification will continue.";
-            }
-            catch (OperationCanceledException)
-            {
-                UpdateDownloadStatus.Text = "Scheduled update cancelled. FingVibe remains available.";
-            }
-            catch (Exception exception) when (exception is IOException or InvalidDataException
-                or HttpRequestException or UnauthorizedAccessException or SecurityException)
-            {
-                Trace.TraceWarning($"Scheduling update for close failed: {exception}");
-                UpdateDownloadStatus.Text = $"The update could not be prepared: {exception.Message}";
-                await ShowDownloadFailureAsync(exception);
-            }
-            finally
-            {
-                UpdateDownloadProgress.Visibility = CancelUpdateDownloadButton.Visibility = Visibility.Collapsed;
-                if (_updates is not null) RenderUpdateState(_updates.State);
-            }
+            await DownloadUpdateAsync();
             return;
         }
-        if (confirmation != ContentDialogResult.Primary) return;
-        if (_closeScheduler is not null) await _closeScheduler.CancelAsync();
-        InstallUpdateButton.IsEnabled = false;
+        _updateActionRunning = true;
+        if (_updates is not null) RenderUpdateState(_updates.State);
         try
         {
-            UpdateDownloadProgress.Value = 0;
-            UpdateDownloadProgress.Visibility = CancelUpdateDownloadButton.Visibility = Visibility.Visible;
-            UpdateDownloadStatus.Text = "Downloading update...";
-            if (!_actions.CanInstall)
-            {
-                try
-                {
-                    await _actions.DownloadAsync(new Progress<double>(value => UpdateDownloadProgress.Value = value));
-                }
-                catch (OperationCanceledException)
-                {
-                    UpdateDownloadStatus.Text = "Download cancelled or timed out. No incomplete file can be installed.";
-                    return;
-                }
-                catch (Exception downloadException) when (downloadException is IOException or InvalidDataException
-                    or HttpRequestException or UnauthorizedAccessException or SecurityException)
-                {
-                    UpdateDownloadStatus.Text = $"Download failed: {downloadException.Message}";
-                    await ShowDownloadFailureAsync(downloadException);
-                    return;
-                }
-            }
+            if (_closeScheduler is not null) await _closeScheduler.CancelAsync();
+            UpdateDownloadStatus.Text = "Verifying the update before closing FingVibe...";
             await _actions.StartInstallHandoffAsync(relaunch: true);
             _closeForInstaller?.Invoke();
         }
@@ -266,17 +252,48 @@ public sealed partial class AboutPage
         }
         finally
         {
-            UpdateDownloadProgress.Visibility = CancelUpdateDownloadButton.Visibility = Visibility.Collapsed;
-            InstallUpdateButton.IsEnabled = true;
+            _updateActionRunning = false;
             if (!_actions.IsDisposed && _updates is not null) RenderUpdateState(_updates.State);
         }
     }
 
-    private async void InstallUpdate_Click(object sender, RoutedEventArgs e) => await UpdateNowAsync();
+    private async void ScheduleUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_actions?.CanInstall != true || _closeScheduler is null || _updateActionRunning) return;
+        _updateActionRunning = true;
+        if (_updates is not null) RenderUpdateState(_updates.State);
+        try
+        {
+            await _closeScheduler.ScheduleAsync();
+            UpdateDownloadStatus.Text = "";
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException
+            or HttpRequestException or UnauthorizedAccessException or SecurityException or InvalidOperationException
+            or OperationCanceledException)
+        {
+            Trace.TraceWarning($"Scheduling update for close failed: {exception}");
+            UpdateDownloadStatus.Text = $"Could not schedule the update: {exception.Message} Use Restart & update or try scheduling again.";
+        }
+        finally
+        {
+            _updateActionRunning = false;
+            if (_updates is not null) RenderUpdateState(_updates.State);
+        }
+    }
+
     private async void CancelScheduledUpdate_Click(object sender, RoutedEventArgs e)
     {
         if (_closeScheduler is null) return;
-        await _closeScheduler.CancelAsync();
+        try
+        {
+            await _closeScheduler.CancelAsync();
+            UpdateDownloadStatus.Text = "Scheduled update cancelled. Downloaded files are kept; nothing will install when you close.";
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            Trace.TraceWarning($"Cancelling scheduled update failed: {exception}");
+            UpdateDownloadStatus.Text = $"Could not cancel the scheduled update: {exception.Message} Try again before closing FingVibe.";
+        }
         if (_updates is not null) RenderUpdateState(_updates.State);
     }
 
@@ -295,9 +312,9 @@ public sealed partial class AboutPage
             await Task.Delay(250);
         } while (true);
         if (DispatcherQueue.HasThreadAccess)
-            ApplyInstallOutcome(message);
+            ApplyInstallOutcome(record, message);
         else
-            DispatcherQueue.TryEnqueue(() => ApplyInstallOutcome(message));
+            DispatcherQueue.TryEnqueue(() => ApplyInstallOutcome(record, message));
     }
 
     private async Task ShowDownloadFailureAsync(Exception exception)
@@ -318,10 +335,22 @@ public sealed partial class AboutPage
         await dialog.ShowAsync();
     }
 
-    private void ApplyInstallOutcome(string? message)
+    private void ApplyInstallOutcome(ReleaseInstallHandoffRecord? record, string? message)
     {
+        _installOutcomeRecord = string.IsNullOrWhiteSpace(message) ? null : record;
         UpdateInstallOutcome.Text = message ?? "";
-        UpdateInstallOutcome.Visibility = string.IsNullOrWhiteSpace(message)
-            ? Visibility.Collapsed : Visibility.Visible;
+        UpdateInstallResult.IsOpen = !string.IsNullOrWhiteSpace(message);
+        if (record is not null)
+        {
+            UpdateInstallResult.Title = $"Previous update · {record.Outcome?.CompletedUtc ?? record.RequestedUtc:u}";
+            var installed = record.State == ReleaseInstallHandoffState.Succeeded &&
+                StableRelease.TryParseVersion(record.ExpectedVersion, out var expected) &&
+                expected == _updates?.InstalledVersion;
+            UpdateInstallResult.Severity = installed
+                ? record.RelaunchRequested && record.Outcome?.RelaunchStarted != true
+                    ? InfoBarSeverity.Warning : InfoBarSeverity.Success
+                : record.State == ReleaseInstallHandoffState.Failed ? InfoBarSeverity.Error : InfoBarSeverity.Warning;
+        }
+        if (_updates is not null) RenderUpdateState(_updates.State);
     }
 }

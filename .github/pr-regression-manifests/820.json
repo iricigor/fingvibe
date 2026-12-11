@@ -1,0 +1,24 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 820,
+  "category": "ui",
+  "changedBehavior": "About progressively discloses build metadata and exposes download then verified Restart & update with scheduling in a native split-button menu, without a timing popup. Installer verification normalizes numeric versions and distinguishes installation success from reopening.",
+  "selectors": [
+    "core-tests",
+    "installer-script",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-preferences-scheduling",
+    "native-tools-maintenance"
+  ],
+  "expectedAssertions": [
+    "About keeps identity, version and build kind visible, with selectable build metadata and applicable links in collapsed Build details.",
+    "Installed copies download without closing; only a verified Setup enables Restart & update. Portable copies retain ZIP-only updates.",
+    "The split-button menu schedules installation on close or cancels an existing schedule without the removed timing confirmation dialog.",
+    "Three- and four-part equivalent versions pass post-install verification while different versions and mismatched directory/ownership evidence remain rejected.",
+    "Immediate updates reopen after verified installation; install-on-close succeeds without reopening, and failed reopening is not reported as failed installation.",
+    "Release notes, saved-data protection, cancellation, conditional links and existing Windows download/install safeguards remain intact."
+  ]
+}
