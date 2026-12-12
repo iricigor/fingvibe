@@ -159,7 +159,7 @@ function Show-UiReviewCaptureScenario {
         $review = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Know your devices']"
         Invoke-WebDriverElement -ElementId $review
         $null = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='DeviceReviewHeading']"
-        $null = Assert-VisibleUiReviewElement -Value "Device review queue"
+        $null = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='LatestQueue']"
         return
     }
 

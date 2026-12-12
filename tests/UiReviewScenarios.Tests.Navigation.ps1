@@ -52,6 +52,7 @@
                 return "control-Device review item"
             }
             if ($Value -eq "//*[@AutomationId='DeviceReviewHeading']") { return "control-Device review heading" }
+            if ($Value -eq "//*[@AutomationId='LatestQueue']") { return "control-Device review queue" }
             if ($Value -match "^//ListItem\[@Name='(.+)'\]$") {
                 if ($Matches[1] -notin @("Overview", "Network", "Devices", "People & rooms", "Tools", "Settings")) {
                     throw "Unexpected navigation item '$($Matches[1])'."

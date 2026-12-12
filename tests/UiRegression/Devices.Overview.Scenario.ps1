@@ -32,7 +32,7 @@ foreach ($width in @(1280, 640, 1280)) {
 }
 $more.SetFocus()
 [DevicesReviewInput]::Tap(0x0D)
-$null = Find-DeviceElement DeviceReviewPage
+$null = Find-DeviceElement DeviceReviewHeading
 $moreCount = (Find-DeviceElement LatestReviewCount).Current.Name
 if ($moreCount -ne 'Seen in last scan: 80 need review') {
     throw 'Keyboard activation of Show more must open the same latest-scan review group.'
@@ -156,7 +156,7 @@ $originalName = (Find-DeviceElement SelectedDeviceName).Current.Name
 (Find-DeviceElement ReviewRenameButton).SetFocus()
 $copyName = [System.Windows.Automation.PropertyCondition]::new(
     [System.Windows.Automation.AutomationElement]::NameProperty, 'Copy Device name')
-$reviewPage = Find-DeviceElement DeviceReviewPage
+$reviewPage = Find-DeviceElement DeviceReviewScroll
 $copy = $reviewPage.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $copyName)
 if (-not $copy -or -not $copy.Current.IsKeyboardFocusable) {
     throw 'The review name must offer the same keyboard-accessible copy action as Device Details.'
