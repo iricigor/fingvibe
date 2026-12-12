@@ -263,6 +263,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
         NetworkPicker.IsEnabled = true;
         CancelButton.IsEnabled = false;
         CancelButton.Visibility = Visibility.Collapsed;
+        // The border measures foreground progress only; background status stays in the page stage text.
+        ScanProgressArea.Visibility = Visibility.Collapsed;
         StopScanPulse();
         UpdateScanStatus();
         if (restoreFocus && ScanButton.Visibility == Visibility.Visible) ScanButton.Focus(FocusState.Programmatic);
