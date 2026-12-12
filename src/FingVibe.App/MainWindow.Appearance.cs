@@ -212,6 +212,8 @@ public sealed partial class MainWindow
             : Color.FromArgb(255, (byte)(palette.Hover >> 16), (byte)(palette.Hover >> 8), (byte)palette.Hover);
         var pressed = highContrast ? foreground
             : Color.FromArgb(255, (byte)(palette.Pressed >> 16), (byte)(palette.Pressed >> 8), (byte)palette.Pressed);
+        ((SolidColorBrush)AppTitleBar.Resources["ScanActionBackgroundBrush"]).Color = highContrast ? background
+            : Color.FromArgb(255, (byte)(palette.Control >> 16), (byte)(palette.Control >> 8), (byte)palette.Control);
         // Share the window's tinted material instead of painting a second, opaque header palette over it.
         AppTitleBar.Background = new SolidColorBrush(highContrast ? background : Color.FromArgb(0, 0, 0, 0));
         TitleBarAppName.Foreground = new SolidColorBrush(_titleBarActive ? foreground : inactive);

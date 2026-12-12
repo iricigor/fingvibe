@@ -586,15 +586,21 @@
     }
     $scanActions = $titleBar.SelectSingleNode(".//*[@*[local-name()='Name']='ScanActions']")
     $scanMenu = $titleBar.SelectSingleNode(".//*[@*[local-name()='Name']='ScanNetworkMenuButton']")
-    Assert-Equal $scanActions.GetAttribute('Background') '{ThemeResource ControlFillColorDefaultBrush}' 'Opaque native control underlay protects disabled and stop states from artwork'
+    Assert-Equal $scanActions.GetAttribute('Background') '{StaticResource ScanActionBackgroundBrush}' 'Opaque app-owned underlay protects disabled and stop states from artwork'
     Assert-Equal $scanMenu.GetAttribute('BorderThickness') '1,1,1,1' 'Dropdown retains an internal left divider'
     foreach ($action in @($scan, $cancel, $scanMenu)) {
-        Assert-Equal $action.GetAttribute('Background') '{ThemeResource ControlFillColorDefaultBrush}' 'Scan segments share the existing neutral control palette'
+        Assert-Equal $action.GetAttribute('Background') '{StaticResource ScanActionBackgroundBrush}' 'Scan segments share the opaque app-owned control palette'
         Assert-Equal $action.GetAttribute('BorderBrush') '{ThemeResource ScannerCardBorderBrush}' 'Scan outline and divider match the existing app borders'
         Assert-Equal $action.GetAttribute('MinHeight') '32' 'Split-button segments keep aligned minimum heights'
     }
     foreach ($action in @($scan, $cancel)) {
         Assert-Equal $action.GetAttribute('FontWeight') 'SemiBold' 'Scan action text keeps its primary hierarchy'
+    }
+    $appearance = Get-Content (Join-Path $appDirectory 'MainWindow.Appearance.cs') -Raw
+    if ($appearance -notmatch '(?s)Resources\["ScanActionBackgroundBrush"\]\)\.Color = highContrast \? background\s*: Color.FromArgb\(255, .*?palette.Control' -or
+        $titleBar.SelectSingleNode(".//*[local-name()='SolidColorBrush' and @*[local-name()='Key']='ScanActionBackgroundBrush']").Color -ne
+            '{ThemeResource SystemColorWindowColor}') {
+        throw 'The scan surface must use an opaque selected control color and Windows system background in high contrast, not the translucent native control resource.'
     }
     $sizer = $scan.ParentNode.SelectSingleNode("./*[@*[local-name()='Name']='ScanActionSizer']")
     if (-not $sizer -or $sizer.GetAttribute("Opacity") -cne "0" -or $sizer.GetAttribute("IsHitTestVisible") -cne "False" -or
