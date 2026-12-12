@@ -31,9 +31,9 @@ meanwhile. Starting another scan stops the background checks.
 During the quick phase, **Stop scan** remains available if you visit another page. Its tooltip includes
 the stage, elapsed time and protocol counters; its accessible name is **Cancel scan**.
 Narrow windows use icons with the full action names in accessible labels/tooltips.
-The border fills for the current stage's measured address count, not a time estimate.
-A separate travelling highlight indicates activity; Windows reduced motion and
-high contrast keep the measured border progress without that moving highlight.
+A highlight travelling around the button border shows the scan is working.
+With Windows reduced motion or high contrast, the border instead fills to show
+the current stage's measured address count, not a time estimate.
 
 [![Devices after a completed loopback scan, with one responding review device](../screenshots/manual/first-scan.png)](../screenshots/manual/first-scan.png)
 

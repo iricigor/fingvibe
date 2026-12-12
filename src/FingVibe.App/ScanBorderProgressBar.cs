@@ -10,6 +10,7 @@ public sealed class ScanBorderProgressBar : ProgressBar
 {
     private Rectangle? _progressOutline;
     private Rectangle? _activityOutline;
+    private bool _activityShown;
 
     public ScanBorderProgressBar()
     {
@@ -30,12 +31,14 @@ public sealed class ScanBorderProgressBar : ProgressBar
         UpdateBorder();
     }
 
+    // One visible indicator: the moving highlight while motion is allowed, otherwise the static measured fill.
+    // The measured value always remains available to assistive technology through the RangeValue peer.
     private void UpdateBorder()
     {
         if (_progressOutline is null) return;
         var perimeter = ScanProgressPresentation.BorderLength(ActualWidth, ActualHeight);
         var filled = ScanProgressPresentation.FilledWidth(Value, Maximum, perimeter);
-        _progressOutline.Visibility = filled > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _progressOutline.Visibility = filled > 0 && !_activityShown ? Visibility.Visible : Visibility.Collapsed;
         if (perimeter <= 0) return;
         _progressOutline.StrokeDashArray = new DoubleCollection { filled / 2, (perimeter - filled) / 2 };
     }
@@ -44,6 +47,11 @@ public sealed class ScanBorderProgressBar : ProgressBar
     {
         if (_activityOutline is null) return;
         _activityOutline.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        if (_activityShown != enabled)
+        {
+            _activityShown = enabled;
+            UpdateBorder();
+        }
         var perimeter = ScanProgressPresentation.BorderLength(ActualWidth, ActualHeight);
         if (perimeter <= 0) return;
         _activityOutline.StrokeDashArray = new DoubleCollection { perimeter * 0.15 / 2, perimeter * 0.85 / 2 };
