@@ -33,7 +33,7 @@ try {
         $versionScript = $versionStep.Groups["script"].Value.Replace('${{ github.run_number }}', "$runNumber")
         & ([scriptblock]::Create($versionScript))
         $identity = Get-Content -LiteralPath $releaseOutput -Raw | ConvertFrom-StringData
-        Assert-Equal @($identity.number, $identity.tag) @("1.5.$runNumber", "v1.5.$runNumber") "Generated feature version and tag retain the run number"
+        Assert-Equal @($identity.number, $identity.tag) @("1.6.$runNumber", "v1.6.$runNumber") "Generated feature version and tag retain the run number"
         $releaseScript = $releaseStep.Groups["script"].Value.
             Replace('${{ steps.version.outputs.number }}', $identity.number).
             Replace('${{ steps.version.outputs.tag }}', $identity.tag).

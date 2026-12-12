@@ -1,0 +1,23 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 837,
+  "category": "validation",
+  "changedBehavior": "Prepare the 1.6 release identity, audited changelog and previous-feature installer checks, and repair the identified main native-validation failures. Release merge waits for PRs #833 and #835; CI's separate 0.0 identity is unchanged.",
+  "selectors": [
+    "core-tests",
+    "pr-validation",
+    "installer-script",
+    "documentation-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-sidebar-scan-flows",
+    "native-sidebar-presentation",
+    "native-tools-sql-speed"
+  ],
+  "expectedAssertions": [
+    "The release identity generates version 1.6.<run> and tag v1.6.<run> with matching Setup/ZIP names.",
+    "Installer lifecycle derives previous feature family 1.5 and checks upgrade, saved-data preservation and downgrade rejection.",
+    "Release notes retain PR provenance after #727 and distinguish pending #833/#835 from verified delivery until integrated.",
+    "Affected native suites preserve their navigation, export, destination-suggestion and SQL editor assertions."
+  ]
+}

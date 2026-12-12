@@ -31,8 +31,8 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          "number=1.5.${{ github.run_number }}" >> $env:GITHUB_OUTPUT
-          "tag=v1.5.${{ github.run_number }}" >> $env:GITHUB_OUTPUT
+          "number=1.6.${{ github.run_number }}" >> $env:GITHUB_OUTPUT
+          "tag=v1.6.${{ github.run_number }}" >> $env:GITHUB_OUTPUT
 
       - name: Test networking core
         run: dotnet test tests\FingVibe.Core.Tests\FingVibe.Core.Tests.csproj --configuration Release
