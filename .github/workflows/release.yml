@@ -116,7 +116,7 @@ jobs:
             gh release create $tag $archive $installer `
               --target "${{ github.sha }}" `
               --title "FingVibe ${{ steps.version.outputs.number }}" `
-              --notes-file docs\release-notes-1.5.md `
+              --notes-file docs\release-notes-1.6.md `
               --generate-notes
           }
           if ($LASTEXITCODE -ne 0) { throw "Release publication failed." }

@@ -47,7 +47,7 @@ try {
             "artifacts\FingVibe-$($identity.number)-win-x64.zip",
             "artifacts\installer\FingVibe-$($identity.number)-win-x64-Setup.exe",
             "--target", "fixture-commit", "--title", "FingVibe $($identity.number)",
-            "--notes-file", "docs\release-notes-1.5.md", "--generate-notes"
+            "--notes-file", "docs\release-notes-1.6.md", "--generate-notes"
         ) "Release artifacts, title and tag share the generated identity and prepend curated notes"
         $global:PrValidationReleaseState.Existing = $true
         $global:PrValidationReleaseState.Calls.Clear()
