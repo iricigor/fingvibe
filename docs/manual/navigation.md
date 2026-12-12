@@ -96,9 +96,10 @@ This is last-scan evidence, not continuous live presence.
 **Know your devices** reviews the selected network's devices seen in the last
 30 days. Expand a queue section to see the **Device**, **First seen**, and
 **Vendor** columns. Choose a row to see its address and sightings in the
-detail pane, then assign a person or room, mark it as recognized without an
-assignment, or skip it without changing anything. Collapsing a section keeps
-the current device selected.
+detail pane. Use the pencil beside its name to rename a device with a saved
+identity. Renaming does not change its review status. You can also assign a
+person or room, mark it as recognized without an assignment, or skip it
+without changing anything. Collapsing a section keeps the current device selected.
 **Recognized, unassigned** is separate from devices that still need review;
 select **Clear recognition** there to put a device back in the queue.
 **All accounted for** requires a complete applicable scan with responders no

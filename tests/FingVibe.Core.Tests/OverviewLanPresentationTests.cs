@@ -132,6 +132,9 @@ public sealed class OverviewLanPresentationTests
     {
         Assert.Equal("Living room TV · 192.0.2.9", OverviewLanSummary.DeviceLabel("Living room TV", "192.0.2.9"));
         Assert.Equal("linux · 192.0.2.9", OverviewLanSummary.DeviceLabel("linux", "192.0.2.9"));
+        Assert.Equal("Private D0-C9-07 -2 · 192.0.2.9",
+            OverviewLanSummary.DeviceLabel("Private D0-C9-07 -2", "192.0.2.9", "Private D0-C9-07 -2",
+                customName: "Private D0-C9-07 -2"));
         Assert.Equal("192.0.2.9", OverviewLanSummary.DeviceLabel("Private D0-C9-07 -2", "192.0.2.9", "Private D0-C9-07 -2"));
         foreach (var name in new[] { "-", "Unknown", "raspberrypi.local", "192.0.2.1", "00-11-22-AA-00-01", "" })
             Assert.Equal("192.0.2.9", OverviewLanSummary.DeviceLabel(name, "192.0.2.9"));

@@ -93,7 +93,7 @@ internal sealed record OverviewLanSummary(
                 var vendor = mac is { Length: > 0 } && (mac[0] & 2) != 0
                     ? "Randomized MAC" : DeviceVendorPresentation.DisplayText(row.Result?.VendorName ?? "Unknown");
                 return new OverviewUnlabeledPreview(DeviceLabel(row.NameText, response.AddressText,
-                    row.VirtualDevice?.AutomaticName), age, vendor,
+                    row.VirtualDevice?.AutomaticName, row.CustomName), age, vendor,
                     response.AddressText, mac is { Length: > 0 } && (mac[0] & 2) != 0
                         ? "Locally administered MAC; this does not prove random generation or rotation."
                         : DeviceVendorPresentation.Description(row.Result?.VendorName ?? "Unknown"))
@@ -127,9 +127,9 @@ internal sealed record OverviewLanSummary(
         }).ToArray();
     }
 
-    internal static string DeviceLabel(string? name, string address, string? automaticPrivateName = null)
+    internal static string DeviceLabel(string? name, string address, string? automaticPrivateName = null, string? customName = null)
     {
-        var title = DeviceTitle(name, address, automaticPrivateName);
+        var title = customName ?? DeviceTitle(name, address, automaticPrivateName);
         return title == address ? address : $"{title} · {address}";
     }
 

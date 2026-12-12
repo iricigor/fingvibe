@@ -151,7 +151,7 @@ public sealed partial class MainWindow
         var row = _selectedDeviceRow;
         if (_deviceNameOverridesUnavailable
             || _isSavingDeviceNameOverride
-            || row?.MacAddress is not { } macAddress)
+            || row?.MacAddress is null)
         {
             return;
         }
@@ -160,24 +160,9 @@ public sealed partial class MainWindow
         var reverting = customName is null;
         UpdateDeviceNameActions();
         await _deviceDataSaveLock.WaitAsync();
-        var updatedNames = new Dictionary<string, string>(_deviceNameOverrides, StringComparer.OrdinalIgnoreCase);
-        if (customName is null)
-        {
-            updatedNames.Remove(macAddress.ToString());
-        }
-        else
-        {
-            updatedNames[macAddress.ToString()] = customName;
-        }
-
         try
         {
-            if (row.LinkedDevice is { } linked)
-                await SaveLinkedDeviceAsync(linked.Id, device => device with { Name = customName ?? device.Confirmed.Name });
-            else if (row.VirtualDevice is not null)
-                await SaveVirtualDeviceAsync(row, device => device with { Name = customName });
-            else
-                await PersistDeviceDataAsync(CurrentDeviceData with { Names = updatedNames });
+            await PersistDeviceNameAsync(row, customName);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
@@ -195,9 +180,6 @@ public sealed partial class MainWindow
             UpdateDeviceNameActions();
         }
 
-        if (row.VirtualDevice is null && !row.IsLinked) _deviceNameOverrides = updatedNames;
-        if (!row.IsLinked) row.SetCustomName(customName);
-        RefreshVisibleResults();
         if (ReferenceEquals(_selectedDeviceRow, row))
         {
             DevicePage.NameInput = row.NameText;
@@ -205,7 +187,24 @@ public sealed partial class MainWindow
             DevicePage.NameStatus = string.Empty;
             UpdateDeviceNameActions();
         }
+    }
 
+    private async Task PersistDeviceNameAsync(ScanResultRow row, string? customName)
+    {
+        var mac = row.MacAddress?.ToString() ?? throw new InvalidOperationException("The device has no saved identity.");
+        if (row.LinkedDevice is { } linked)
+            await SaveLinkedDeviceAsync(linked.Id, device => device with { Name = customName ?? device.Confirmed.Name });
+        else if (row.VirtualDevice is not null)
+            await SaveVirtualDeviceAsync(row, device => device with { Name = customName });
+        else
+        {
+            var names = new Dictionary<string, string>(_deviceNameOverrides, StringComparer.OrdinalIgnoreCase);
+            if (customName is null) names.Remove(mac);
+            else names[mac] = customName;
+            await PersistDeviceDataAsync(CurrentDeviceData with { Names = names });
+            row.SetCustomName(customName);
+        }
+        RefreshVisibleResults();
     }
 
     private void DeviceAddressRequested(object? sender, string address)

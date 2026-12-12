@@ -150,4 +150,33 @@ if ((Find-DeviceElement DeviceTypeIcon).Current.Name -ne "Virtual device - infer
     throw "Device details must use the same accessible virtual-device icon as the list."
 }
 $null = Save-DeviceCapture "devices-virtual-device-details"
+Select-DevicePage OverviewNavItem
+(Find-DeviceElement OverviewDeviceReviewRow).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$originalName = (Find-DeviceElement SelectedDeviceName).Current.Name
+(Find-DeviceElement ReviewRenameButton).SetFocus()
+[DevicesReviewInput]::Tap(0x0D)
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Discard this name')
+(Find-DeviceElement ReviewNameCancelButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+if ((Find-DeviceElement SelectedDeviceName).Current.Name -ne $originalName) {
+    throw 'Canceling a review rename must leave the selected device name unchanged.'
+}
+(Find-DeviceElement ReviewRenameButton).SetFocus()
+[DevicesReviewInput]::Tap(0x0D)
+$newName = 'Review renamed fixture device'
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(' ')
+(Find-DeviceElement ReviewNameSaveButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+if ((Find-DeviceElement ReviewRenameStatus).Current.Name -ne 'A device name cannot be empty.') {
+    throw 'A blank review name must show a validation error without closing the editor.'
+}
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($newName)
+(Find-DeviceElement ReviewNameSaveButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Renaming updates the selected name but not its review status' -Condition {
+    (Find-DeviceElement SelectedDeviceName).Current.Name -eq $newName -and
+    (Find-DeviceElement LatestReviewCount).Current.Name -eq $moreCount
+}
+Select-DevicePage OverviewNavItem
+if ((Find-DeviceElement OverviewDeviceReviewRow).Current.Name -notlike "*$newName*" -or
+    (Find-DeviceElement UnlabeledCount).Current.Name -ne '80') {
+    throw 'Overview must show the saved device name without removing it from review.'
+}
 Select-DevicePage DevicesNavItem

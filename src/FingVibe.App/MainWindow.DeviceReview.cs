@@ -15,6 +15,7 @@ public sealed partial class MainWindow
         DeviceReviewPage.DetailsRequested += (_, row) => ShowDeviceDetails(row, fromReview: true);
         DeviceReviewPage.RecognitionRequested += SaveDeviceRecognitionAsync;
         DeviceReviewPage.AssignmentRequested += SaveReviewAssignmentAsync;
+        DeviceReviewPage.RenameRequested += SaveReviewNameAsync;
     }
 
     private void OpenDeviceReview(string? identity = null)
@@ -35,7 +36,7 @@ public sealed partial class MainWindow
         {
             if (DeviceReviewPage.Visibility == Visibility.Visible)
                 DeviceReviewPage.Show(_overviewLan.Unavailable ?? "Select an identified network.",
-                    string.Empty, null, [], _peopleRooms, false, reset);
+                    string.Empty, null, [], _peopleRooms, false, false, reset);
             return;
         }
 
@@ -52,7 +53,7 @@ public sealed partial class MainWindow
             foreach (var item in review.LatestPreview)
             {
                 var row = lastRows[item.Identity];
-                var label = OverviewLanSummary.DeviceTitle(row.NameText, item.Address, row.VirtualDevice?.AutomaticName);
+                var label = row.CustomName ?? OverviewLanSummary.DeviceTitle(row.NameText, item.Address, row.VirtualDevice?.AutomaticName);
                 entries.Add(new(row, DeviceReviewGroup.Latest, label, item.Address,
                     item.FirstSeen, item.Vendor, FormatLastSeen(_overviewLan.ApplicableScanTime)));
             }
@@ -65,7 +66,7 @@ public sealed partial class MainWindow
                 {
                     var history = _overviewLan.RetainedHistory[row.IdentityKey];
                     var connection = row.GetLastConnectionOnNetwork(target.NetworkId, target.Subnet);
-                    var label = OverviewLanSummary.DeviceTitle(row.NameText, connection?.Address ?? row.IdentityKey,
+                    var label = row.CustomName ?? OverviewLanSummary.DeviceTitle(row.NameText, connection?.Address ?? row.IdentityKey,
                         row.VirtualDevice?.AutomaticName);
                     var firstSeen = history.FirstSeen is { } first && first <= now
                         ? $"{OverviewLanSummary.FormatFirstSeenAge(now - first)} ago" : "Unknown";
@@ -83,18 +84,44 @@ public sealed partial class MainWindow
             else if (review.TotalCount > 0 && review.AccountedForCount == review.TotalCount)
                 progress += " · A recent complete scan with responders is needed to confirm.";
             var evidence = _overviewLan.Unavailable ?? freshness;
+            var inventoryEditable = _inventoryReady && !_inventoryUnavailable;
             DeviceReviewPage.Show($"{network!.InterfaceName} ({target.Subnet}) · {evidence}", progress,
                 _overviewLan.ApplicableScanTime is not null && _overviewLan.Unavailable is null ? review.LatestPreview.Count : null,
-                entries.ToArray(), _peopleRooms, _inventoryReady && !_inventoryUnavailable
-                    && _peopleRoomsReady && !_peopleRoomsUnavailable, reset);
+                entries.ToArray(), _peopleRooms, inventoryEditable && _peopleRoomsReady && !_peopleRoomsUnavailable,
+                inventoryEditable && !_deviceNameOverridesUnavailable, reset);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             var message = $"Device review evidence could not be loaded: {exception.Message}";
             _overviewLan = _overviewLan.WithUnavailableReview(message);
             if (DeviceReviewPage.Visibility == Visibility.Visible)
-                DeviceReviewPage.Show(message, string.Empty, null, [], _peopleRooms, false, reset);
+                DeviceReviewPage.Show(message, string.Empty, null, [], _peopleRooms, false, false, reset);
         }
+    }
+
+    private async Task<bool> SaveReviewNameAsync(ScanResultRow row, string name)
+    {
+        var scope = _reviewScope;
+        var identity = row.UsageIdentity;
+        await _deviceDataSaveLock.WaitAsync();
+        try
+        {
+            if (scope is null || scope != _reviewScope || identity is null
+                || _allResults.FirstOrDefault(result => result.UsageIdentity == identity) is not { } current)
+                throw new InvalidOperationException("The selected network or device changed. Select the device and try again.");
+            if (_deviceNameOverridesUnavailable)
+                throw new InvalidOperationException("Saved custom names could not be loaded.");
+            await PersistDeviceNameAsync(current, name);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            or InvalidOperationException or ArgumentException)
+        {
+            DeviceReviewPage.ShowRenameError($"The custom name could not be saved: {exception.Message}");
+            return false;
+        }
+        finally { _deviceDataSaveLock.Release(); }
+        UpdateOverview();
+        return true;
     }
 
     private async Task<bool> SaveDeviceRecognitionAsync(ScanResultRow row, bool recognized)
