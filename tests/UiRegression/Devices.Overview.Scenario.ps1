@@ -206,4 +206,11 @@ if ((Find-DeviceElement OverviewDeviceReviewRow).Current.Name -notlike "*$newNam
     (Find-DeviceElement UnlabeledCount).Current.Name -ne '80') {
     throw 'Overview must show the saved device name without removing it from review.'
 }
+(Find-DeviceElement OverviewDeviceReviewRow).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+(Find-DeviceElement ReviewRenameButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($originalName)
+(Find-DeviceElement ReviewNameSaveButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Restoring the fixture name for the appearance checks' -Condition {
+    (Find-DeviceElement SelectedDeviceName).Current.Name -eq $originalName
+}
 Select-DevicePage DevicesNavItem
