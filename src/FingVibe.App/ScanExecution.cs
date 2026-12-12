@@ -87,16 +87,23 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
 {
     private CancellationTokenSource? _runningCancellation;
     private TaskCompletionSource? _stopped;
+    private volatile bool _stopping;
 
+    // Window close: stops the running scan and refuses later runs, including one already waiting for the lease of a
+    // slow phase it preempted, so no scan starts after close has passed this point.
     public async Task StopAsync()
     {
-        var stopped = _stopped;
-        _runningCancellation?.Cancel();
-        if (stopped is not null) await stopped.Task;
+        _stopping = true;
+        while (_stopped is { } stopped)
+        {
+            _runningCancellation?.Cancel();
+            await stopped.Task;
+        }
     }
 
     public async Task<ScanRunOutcome> RunAsync(ScanRequest request, CancellationToken cancellationToken = default)
     {
+        if (_stopping) return new ScanRunOutcome(ScanRunStatus.Cancelled);
         IDisposable? lease;
         try
         {
@@ -110,6 +117,12 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
         if (lease is null)
         {
             return new ScanRunOutcome(ScanRunStatus.Busy) { BlockingActivity = coordinator.ActiveKind };
+        }
+
+        if (_stopping)
+        {
+            lease.Dispose();
+            return new ScanRunOutcome(ScanRunStatus.Cancelled);
         }
 
         using (lease)

@@ -480,6 +480,30 @@ public sealed class LanScannerServiceTests
         Assert.Equal([ScanRunStatus.Cancelled, ScanRunStatus.Completed], steps.Ended.Select(outcome => outcome.Status));
     }
 
+    [Fact]
+    public async Task WindowCloseStopsTheSlowPhaseAndRefusesTheScanWaitingForItsLease()
+    {
+        _icmp.Respond = (address, _) => address == "192.0.2.1" ? ScriptedIcmp.Reply() : ScriptedIcmp.Miss();
+        var coordinator = new NetworkActivityCoordinator();
+        var steps = new ScannerSteps(Scanner()) { Known = Known(2) };
+        var execution = new ScanExecution(coordinator, steps);
+        var first = execution.RunAsync(new ScanRequest(ScanTrigger.Manual, Network));
+        await steps.Progress.WaitForAsync(item => item.Phase == LanScanPhase.QuickConfirm);
+        _time.Advance(LanScannerService.QuickRetryPause);
+        await steps.Handoffs.WaitForAsync(_ => true);
+
+        var waiting = execution.RunAsync(new ScanRequest(ScanTrigger.Manual, Network));
+        await execution.StopAsync().WaitAsync(Timeout);
+
+        Assert.Equal(ScanRunStatus.Cancelled, (await first.WaitAsync(Timeout)).Status);
+        Assert.Equal(ScanRunStatus.Cancelled, (await waiting.WaitAsync(Timeout)).Status);
+        Assert.Single(steps.Ended);
+        Assert.Single(steps.Measurements);
+        Assert.Null(coordinator.ActiveKind);
+        Assert.Equal(ScanRunStatus.Cancelled,
+            (await execution.RunAsync(new ScanRequest(ScanTrigger.Scheduled, Network))).Status);
+    }
+
     private sealed class ScriptedIcmp
     {
         private readonly ConcurrentDictionary<string, int> _counts = new();
