@@ -8,6 +8,7 @@ internal sealed record OverviewLanSummary(
 {
     internal int RetainedOnline { get; init; }
     internal bool CanIdentifyNonresponders { get; init; }
+    internal bool HasRecentCompleteScan { get; init; }
     internal int RetainedOffline { get; init; }
     internal int RetainedUnknown => Retained.Count - RetainedOnline - RetainedOffline;
     internal IReadOnlyList<OverviewUnlabeledPreview> UnlabeledPreview { get; init; } = [];
@@ -62,6 +63,7 @@ internal sealed record OverviewLanSummary(
         return new(retained, responders, unlabeled, suitable && responders.Length > 0 && unlabeled.Length == 0,
             applicable ? null : "No applicable scan for the selected network and subnet.")
         {
+            HasRecentCompleteScan = suitable,
             CanIdentifyNonresponders = applicable && snapshot!.State == ScanCheckpointState.Complete
                 && context!.Status == ScanDisplayStatus.Completed && snapshot.CompletedAt <= now,
             UnlabeledPreview = unlabeled.Select(row =>
