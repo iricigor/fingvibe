@@ -18,6 +18,7 @@
     "Explicit recognition clears review without changing an assignment.",
     "SQLite upgrades and preserves network-scoped recognition through links, without recognizing newly detached devices.",
     "Overview Review, Show more, and preview rows navigate to the dedicated Devices sidebar child without using Devices filters.",
+    "The Know your devices sidebar item has a dedicated icon and its label wraps when the pane is narrow.",
     "The review queue shows First seen and Vendor columns; collapsing a group preserves the detail selection, and opening an Overview row reveals its group.",
     "The review detail card exposes copy and rename actions on hover or keyboard focus. Editing the name in place updates Overview without reducing the review count; canceling leaves the name unchanged.",
     "Marking a device recognized and clearing it change the latest-scan review count without creating an assignment.",

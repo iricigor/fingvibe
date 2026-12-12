@@ -406,11 +406,21 @@
                                     Style="{ThemeResource SidebarDevicesIconStyle}" />
                     </NavigationViewItem.Icon>
                     <NavigationViewItem.MenuItems>
-                        <NavigationViewItem x:Name="DeviceReviewNavItem" Content="Know your devices" Tag="DeviceReview">
+                        <NavigationViewItem x:Name="DeviceReviewNavItem" Content="Know your devices" Tag="DeviceReview"
+                                            HorizontalContentAlignment="Stretch">
                             <NavigationViewItem.Resources>
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">4,-1,0,-1</Thickness>
                             </NavigationViewItem.Resources>
+                            <NavigationViewItem.Icon>
+                                <FontIcon Glyph="&#xE8FD;" AutomationProperties.AccessibilityView="Raw" />
+                            </NavigationViewItem.Icon>
+                            <NavigationViewItem.ContentTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </NavigationViewItem.ContentTemplate>
                         </NavigationViewItem>
                     </NavigationViewItem.MenuItems>
                 </NavigationViewItem>

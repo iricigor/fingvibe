@@ -494,6 +494,7 @@
     $ribbonArea = $shellDocument.SelectSingleNode("//*[@*[local-name()='Name']='BuildRibbonArea']")
     $navigation = $shellDocument.SelectSingleNode("//*[@*[local-name()='Name']='MainNavigation']")
     $toolsItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='ToolsNavItem']")
+    $deviceReviewItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='DevicesNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='DeviceReview' and @Content='Know your devices']")
     $toolSubtabs = @($toolsItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']") |
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
     $shellCode = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
@@ -502,12 +503,16 @@
         -not $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='PeopleRoomsNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='RoomMap' and @Content='Room map']") -or
         $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
         $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
-        -not $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='DevicesNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='DeviceReview' and @Content='Know your devices']") -or
+        -not $deviceReviewItem -or
         @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 4 -or
         $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.PeopleRooms\)' -or
         $shellCode -notmatch 'PeopleRoomsNavItem\.IsExpanded = peopleRoomsLocation' -or
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
         throw "Tools must expose its five native tools; Room map and Know your devices must be under their respective parents."
+    }
+    if (-not $deviceReviewItem.SelectSingleNode("./*[local-name()='NavigationViewItem.Icon']/*[local-name()='FontIcon' and @Glyph]") -or
+        -not $deviceReviewItem.SelectSingleNode("./*[local-name()='NavigationViewItem.ContentTemplate']//*[local-name()='TextBlock' and @TextWrapping='Wrap']")) {
+        throw "The Know your devices sub-item must use a real icon and let its full label wrap in a narrow pane."
     }
     # Sub-items are more compact than their parents (#776).
     foreach ($subItem in @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']"))) {
