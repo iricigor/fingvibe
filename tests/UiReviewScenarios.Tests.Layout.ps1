@@ -387,6 +387,14 @@
         $styleKey = [regex]::Match($list.GetAttribute("ItemContainerStyle"), '^\{StaticResource (\S+)\}$').Groups[1].Value
         $itemStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='$styleKey']")
         $setter = { param($property) $itemStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='$property']").GetAttribute("Value") }
+        $actionStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='PeopleRoomsActionsButtonStyle']")
+        $actionMinHeight = $actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='MinHeight']")
+        $verticalPadding = [double]$row.GetAttribute("Padding").Split(",")[1]
+        if (-not $actionMinHeight -or [double]$row.GetAttribute("MinHeight") -gt 32 -or
+            [double]$actionMinHeight.GetAttribute("Value") + 2 * $verticalPadding -gt 32 -or
+            $row.HasAttribute("Height")) {
+            throw "$name rows and their action buttons must fit the compact 32-DIP baseline without fixing height or clipping scaled text."
+        }
         if ($headerColumns -cne $rowColumns -or $headers.GetAttribute("Padding").Split(",")[0] -cne $row.GetAttribute("Padding").Split(",")[0] -or
             -not $rowAction -or -not $headerAction -or $rowAction.GetAttribute("Grid.Column") -cne $actionColumn -or
             $headerAction.GetAttribute("Opacity") -cne "0" -or
@@ -417,6 +425,8 @@
         $peopleRoomsCode -notmatch '_hoveredDeletes\.Contains\(delete\).*IsWithin\(focused, delete\)' -or
         $peopleRoomsCode -notmatch 'name\.Foreground = count\.Foreground = delete\.Foreground' -or
         $peopleRoomsCode -notmatch 'name\.TextDecorations = count\.TextDecorations' -or
+        $peopleRoomsCode -notmatch 'highContrast \? "HighContrast" : ActualTheme\.ToString\(\)' -or
+        $peopleRoomsCode -notmatch 'resources\["PeopleRoomsDeleteForegroundBrush"\]' -or
         $peopleRoomsCode -notmatch 'FocusManager\.GetFocusedElement' -or
         $peopleRoomsCode -match 'MenuFlyout') {
         throw "People & rooms must keep the agreed people evidence, focusable target-aware actions, single error notice and room-map header action without room status."

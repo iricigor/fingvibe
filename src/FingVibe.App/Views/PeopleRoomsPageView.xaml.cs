@@ -281,7 +281,9 @@ public sealed partial class PeopleRoomsPageView : UserControl
             count.FontWeight = deleting ? FontWeights.Bold : FontWeights.Normal;
             if (deleting)
             {
-                var brush = (Brush)Application.Current.Resources[highContrast ? "TextFillColorPrimaryBrush" : "SystemFillColorCriticalBrush"];
+                var theme = highContrast ? "HighContrast" : ActualTheme.ToString();
+                var resources = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[theme];
+                var brush = (Brush)resources["PeopleRoomsDeleteForegroundBrush"];
                 name.Foreground = count.Foreground = delete.Foreground = brush;
                 name.TextDecorations = count.TextDecorations = Windows.UI.Text.TextDecorations.Underline;
             }

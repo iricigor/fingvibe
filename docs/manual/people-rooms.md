@@ -12,11 +12,12 @@ unavailable evidence. **No response**, **Unknown**, **Evidence unavailable** and
 describe the evidence; none of these states proves a person's presence or absence.
 Rooms show device totals without online status.
 
-Hover a row or move keyboard focus into it to reveal the pencil **Edit** and
-trash **Delete** buttons on its right. The name becomes bold to identify the
-target; hovering or focusing Delete also underlines and colors the name and
-device count red (system colors in high contrast). Delete still asks for
-confirmation. Touch interaction keeps the action buttons visible.
+The compact tables leave more entries visible. Hover a row or move keyboard
+focus into it to reveal the pencil **Edit** and trash **Delete** buttons on its
+right. The name becomes bold to identify the target; hovering or focusing Delete
+also underlines and colors the name and device count a deeper red in either
+theme (system colors in high contrast). Delete still asks for confirmation.
+Touch interaction keeps the action buttons visible.
 
 ## Create a person or room
 
@@ -233,9 +234,9 @@ Standard or close the dialog and enable Only online, then export again.
 ## Find, edit, or delete
 
 Use **Search people and rooms** to filter both sections at once. Open an entry to review its assigned
-equipment. Use its edit action to change the name, icon, or notes. Each row also
-has an always-visible **...** button (named **Actions for** the entry) that opens
-labeled **Edit** and **Delete** actions without opening the details page.
+equipment. Reveal its pencil **Edit** or trash **Delete** button by hovering
+the row or moving keyboard focus into it. These actions do not open the details page;
+Edit lets you change the name, icon, or notes.
 Delete always asks for confirmation first.
 
 Each section keeps its count and Add action visible when empty or when nothing

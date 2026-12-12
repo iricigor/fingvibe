@@ -103,4 +103,19 @@
             }
         }
     }
+    [xml] $app = Get-Content (Join-Path $PSScriptRoot '..\src\FingVibe.App\App.xaml') -Raw
+    foreach ($case in @(
+        @('Light', '#C42B1C', '#E0E2E5'),
+        @('Dark', '#FF99A4', '#354A3D')
+    )) {
+        $brush = $app.SelectSingleNode("//*[local-name()='ResourceDictionary' and @*[local-name()='Key']='$($case[0])']/*[local-name()='SolidColorBrush' and @*[local-name()='Key']='PeopleRoomsDeleteForegroundBrush']")
+        $fg = Get-StatusBadgeLuminance $brush.Color
+        $bg = Get-StatusBadgeLuminance $case[2]
+        $contrast = ([Math]::Max($fg, $bg) + 0.05) / ([Math]::Min($fg, $bg) + 0.05)
+        if ($fg -ge (Get-StatusBadgeLuminance $case[1]) -or $contrast -lt 4.5) {
+            throw "$($case[0]) delete emphasis must be darker than Fluent critical text and retain 4.5:1 contrast on the table surface."
+        }
+    }
+    $highContrastDelete = $app.SelectSingleNode("//*[local-name()='ResourceDictionary' and @*[local-name()='Key']='HighContrast']/*[local-name()='SolidColorBrush' and @*[local-name()='Key']='PeopleRoomsDeleteForegroundBrush']")
+    Assert-Equal $highContrastDelete.Color '{ThemeResource SystemColorWindowTextColor}' 'Delete emphasis preserves high-contrast system text'
 }

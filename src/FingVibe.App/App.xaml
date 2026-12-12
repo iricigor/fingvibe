@@ -33,6 +33,7 @@
                     <SolidColorBrush x:Key="ScannerNoMatchBrush" Color="#6B6B6B" />
                     <SolidColorBrush x:Key="PeopleRoomsBadgeBackgroundBrush" Color="#DEEAFE" />
                     <SolidColorBrush x:Key="PeopleRoomsBadgeForegroundBrush" Color="#1D4ED8" />
+                    <SolidColorBrush x:Key="PeopleRoomsDeleteForegroundBrush" Color="#A4262C" />
                     <Color x:Key="SpeedGaugeSlowColor">#D92D20</Color>
                     <Color x:Key="SpeedGaugeFairColor">#E0A100</Color>
                     <Color x:Key="SpeedGaugeGoodColor">#16A34A</Color>
@@ -90,6 +91,7 @@
                     <SolidColorBrush x:Key="ScannerNoMatchBrush" Color="#A6A6A6" />
                     <SolidColorBrush x:Key="PeopleRoomsBadgeBackgroundBrush" Color="#1E3A8A" />
                     <SolidColorBrush x:Key="PeopleRoomsBadgeForegroundBrush" Color="#BFDBFE" />
+                    <SolidColorBrush x:Key="PeopleRoomsDeleteForegroundBrush" Color="#FF949E" />
                     <Color x:Key="SpeedGaugeSlowColor">#F97066</Color>
                     <Color x:Key="SpeedGaugeFairColor">#FACC15</Color>
                     <Color x:Key="SpeedGaugeGoodColor">#4ADE80</Color>
@@ -143,6 +145,7 @@
                     <SolidColorBrush x:Key="ScannerNoMatchBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="PeopleRoomsBadgeBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="PeopleRoomsBadgeForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="PeopleRoomsDeleteForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <StaticResource x:Key="SpeedGaugeSlowColor" ResourceKey="SystemColorWindowTextColor" />
                     <StaticResource x:Key="SpeedGaugeFairColor" ResourceKey="SystemColorWindowTextColor" />
                     <StaticResource x:Key="SpeedGaugeGoodColor" ResourceKey="SystemColorWindowTextColor" />

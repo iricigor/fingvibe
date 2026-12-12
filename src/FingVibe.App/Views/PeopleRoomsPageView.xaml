@@ -12,7 +12,8 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style x:Key="PeopleRoomsActionsButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-            <Setter Property="Padding" Value="8,6" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="28" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Resources>
@@ -106,7 +107,7 @@
                               ItemClick="RoomsList_ItemClick" AutomationProperties.Name="Rooms">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="local:ManagedRoomListRow">
-                                <Grid Padding="12,4" MinHeight="40" Background="Transparent"
+                                <Grid Padding="12,2" MinHeight="32" Background="Transparent"
                                       Loaded="ManagedRow_Loaded" Unloaded="ManagedRow_Unloaded"
                                       PointerEntered="ManagedRow_PointerEntered" PointerExited="ManagedRow_PointerExited"
                                       GotFocus="ManagedRow_FocusChanged" LostFocus="ManagedRow_FocusChanged">
@@ -268,7 +269,7 @@
                               ItemClick="PeopleList_ItemClick" AutomationProperties.Name="People">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="local:ManagedPersonListRow">
-                                <Grid Padding="12,4" MinHeight="40" Background="Transparent"
+                                <Grid Padding="12,2" MinHeight="32" Background="Transparent"
                                       Loaded="ManagedRow_Loaded" Unloaded="ManagedRow_Unloaded"
                                       PointerEntered="ManagedRow_PointerEntered" PointerExited="ManagedRow_PointerExited"
                                       GotFocus="ManagedRow_FocusChanged" LostFocus="ManagedRow_FocusChanged">
@@ -279,7 +280,7 @@
                                         <ColumnDefinition Width="160" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.ColumnSpan="5" Margin="-12,-4"
+                                    <Border Grid.ColumnSpan="5" Margin="-12,-2"
                                             Background="{ThemeResource SystemFillColorSuccessBrush}" Opacity="0.18"
                                             Visibility="{x:Bind HasOverviewResponse}" IsHitTestVisible="False"
                                             Loaded="ResponseShade_Loaded" Unloaded="ResponseShade_Unloaded" />
