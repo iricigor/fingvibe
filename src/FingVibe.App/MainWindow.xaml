@@ -92,37 +92,7 @@
                     </Grid>
                 </Button>
                 <Grid x:Name="ScanActions" ColumnSpacing="0" CornerRadius="4"
-                      Background="{ThemeResource ScannerHeaderBackgroundBrush}">
-                    <Grid.Resources>
-                        <ResourceDictionary>
-                            <ResourceDictionary.ThemeDictionaries>
-                                <ResourceDictionary x:Key="Light">
-                                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#005FB8" />
-                                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#0055A5" />
-                                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#004B92" />
-                                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
-                                    <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="AccentButtonForeground" />
-                                    <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="AccentButtonForeground" />
-                                </ResourceDictionary>
-                                <ResourceDictionary x:Key="Dark">
-                                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#60CDFF" />
-                                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#75D4FF" />
-                                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#8ADBFF" />
-                                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#001C2B" />
-                                    <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="AccentButtonForeground" />
-                                    <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="AccentButtonForeground" />
-                                </ResourceDictionary>
-                                <ResourceDictionary x:Key="HighContrast">
-                                    <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHighlightColor}" />
-                                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{ThemeResource SystemColorWindowTextColor}" />
-                                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{ThemeResource SystemColorWindowTextColor}" />
-                                    <SolidColorBrush x:Key="AccentButtonForeground" Color="{ThemeResource SystemColorHighlightTextColor}" />
-                                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
-                                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="{ThemeResource SystemColorWindowColor}" />
-                                </ResourceDictionary>
-                            </ResourceDictionary.ThemeDictionaries>
-                        </ResourceDictionary>
-                    </Grid.Resources>
+                      Background="{ThemeResource ControlFillColorDefaultBrush}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -135,16 +105,19 @@
                             <TextBlock Text="Stop scan · 00:00" FontWeight="SemiBold" AutomationProperties.AccessibilityView="Raw" />
                         </StackPanel>
                         <Button x:Name="ScanButton" IsEnabled="False" Click="ScanButton_Click"
-                                Style="{StaticResource AccentButtonStyle}" FontWeight="SemiBold"
+                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource ScannerCardBorderBrush}" FontWeight="SemiBold"
                                 AutomationProperties.Name="Scan LAN" Padding="10,0" MinHeight="32"
                                 CornerRadius="4,0,0,4" BorderThickness="1,1,0,1" HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon x:Name="ScanButtonIcon" Glyph="&#xE895;" FontSize="16"
-                                              IsTextScaleFactorEnabled="False" AutomationProperties.AccessibilityView="Raw" />
+                                <FontIcon x:Name="ScanButtonIcon" Glyph="&#xE895;" FontSize="16"
+                                          IsTextScaleFactorEnabled="False" AutomationProperties.AccessibilityView="Raw" />
                                 <TextBlock x:Name="ScanButtonLabel" Text="Scan LAN" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button x:Name="CancelButton" Click="CancelButton_Click" Visibility="Collapsed" IsEnabled="False"
+                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource ScannerCardBorderBrush}"
                                 FontWeight="SemiBold" AutomationProperties.Name="Cancel scan" Padding="10,0" MinHeight="32"
                                 CornerRadius="4,0,0,4" BorderThickness="1,1,0,1" HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -186,8 +159,8 @@
                         </Grid>
                     </Grid>
                     <Button x:Name="ScanNetworkMenuButton" Grid.Column="1" Padding="7,0" MinWidth="26" MinHeight="32"
-                            Style="{StaticResource AccentButtonStyle}" BorderThickness="1,1,1,1"
-                            BorderBrush="{ThemeResource AccentButtonForeground}"
+                            Background="{ThemeResource ControlFillColorDefaultBrush}" BorderThickness="1,1,1,1"
+                            BorderBrush="{ThemeResource ScannerCardBorderBrush}"
                             CornerRadius="0,4,4,0" AutomationProperties.Name="Scan network and freshness"
                             ToolTipService.ToolTip="Choose scan network and view freshness">
                         <FontIcon Glyph="&#xE70D;" FontSize="10" IsTextScaleFactorEnabled="False" />

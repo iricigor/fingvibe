@@ -576,21 +576,21 @@
     $scanIcons = @($scan.SelectNodes(".//*[local-name()='FontIcon']"))
     $scanLabel = $scan.SelectSingleNode(".//*[local-name()='TextBlock']")
     if ($scan.GetAttribute("AutomationProperties.Name") -cne "Scan LAN" -or
-        $scan.GetAttribute("Style") -cne "{StaticResource AccentButtonStyle}" -or
+        $scan.HasAttribute("Style") -or
         $scanIcons.Count -ne 1 -or $scanIcons[0].NextSibling -ne $scanLabel -or
         $scanLabel.GetAttribute("Text") -cne "Scan LAN" -or
         @($scanIcons | Where-Object { $_.GetAttribute("Glyph") -cne [string][char]0xE895 -or
             $_.GetAttribute("AutomationProperties.AccessibilityView") -cne "Raw" }).Count -ne 0 -or
         $scanIcons[0].HasAttribute("Foreground")) {
-        throw "Scan LAN must keep its accessible label on the accent surface with one decorative refresh icon inheriting enabled and disabled foreground states."
+        throw "Scan LAN must keep the native neutral style and accessible label with one decorative refresh icon inheriting enabled and disabled foreground states."
     }
     $scanActions = $titleBar.SelectSingleNode(".//*[@*[local-name()='Name']='ScanActions']")
     $scanMenu = $titleBar.SelectSingleNode(".//*[@*[local-name()='Name']='ScanNetworkMenuButton']")
-    Assert-Equal $scanActions.GetAttribute('Background') '{ThemeResource ScannerHeaderBackgroundBrush}' 'Opaque split-button underlay protects disabled and stop states from artwork'
-    Assert-Equal $scanMenu.GetAttribute('Style') '{StaticResource AccentButtonStyle}' 'Dropdown shares the primary surface'
-    Assert-Equal $scanMenu.GetAttribute('BorderBrush') '{ThemeResource AccentButtonForeground}' 'Split-button divider contrasts with the surface'
+    Assert-Equal $scanActions.GetAttribute('Background') '{ThemeResource ControlFillColorDefaultBrush}' 'Opaque native control underlay protects disabled and stop states from artwork'
     Assert-Equal $scanMenu.GetAttribute('BorderThickness') '1,1,1,1' 'Dropdown retains an internal left divider'
     foreach ($action in @($scan, $cancel, $scanMenu)) {
+        Assert-Equal $action.GetAttribute('Background') '{ThemeResource ControlFillColorDefaultBrush}' 'Scan segments share the existing neutral control palette'
+        Assert-Equal $action.GetAttribute('BorderBrush') '{ThemeResource ScannerCardBorderBrush}' 'Scan outline and divider match the existing app borders'
         Assert-Equal $action.GetAttribute('MinHeight') '32' 'Split-button segments keep aligned minimum heights'
     }
     foreach ($action in @($scan, $cancel)) {
