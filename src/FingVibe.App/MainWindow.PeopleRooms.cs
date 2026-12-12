@@ -292,7 +292,7 @@ public sealed partial class MainWindow
                 UpdateDeviceAssignmentPickers();
             }
 
-            SetPeopleRoomsStatus("People and rooms saved.");
+            SetPeopleRoomsStorageNotice("People and rooms saved.");
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException

@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 830,
+  "category": "ui",
+  "changedBehavior": "People & rooms reuses Overview scan evidence for people, shows a summary strip and responding rows, reveals target-aware Edit/Delete actions, and removes room status and redundant save notices.",
+  "selectors": [
+    "core-tests",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "native-pr-matrix"
+  ],
+  "expectedAssertions": [
+    "Successful saves do not repopulate redundant People & rooms notices; storage failures remain visible.",
+    "People share Overview responding, no-response and unknown evidence for the selected network.",
+    "Rooms have no response indicators; room-map navigation precedes Add room.",
+    "Hover and keyboard focus reveal accessible Edit/Delete buttons, with delete-target name and count emphasis."
+  ]
+}

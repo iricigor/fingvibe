@@ -400,7 +400,7 @@
     $peopleRoomsStatusSetter = [regex]::Match($peopleRoomsCode, 'internal string Status\s*\{[\s\S]*?\n    \}').Value
     $mainWindowCode = (Get-ChildItem -LiteralPath $appDirectory -Filter "MainWindow*.cs" | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
     if ($peopleRoomsStatusSetter -notmatch 'Visibility\.Collapsed' -or
-        $mainWindowCode -match 'SetPeopleRoomsStatus\("People and rooms are saved (locally|with the local device inventory)\.' -or
+        $mainWindowCode -match 'SetPeopleRoomsStatus\("People and rooms (saved|are saved (locally|with the local device inventory))\.' -or
         $mainWindowCode -notmatch 'PeopleRoomsPage\.Status = string\.Empty;') {
         throw "People & rooms must omit the storage notice and collapse empty status lines while keeping save and error feedback."
     }
