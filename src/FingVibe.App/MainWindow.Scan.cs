@@ -281,7 +281,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
             or InvalidDataException or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
         {
-            _inventoryError = $"Scan measurements could not be saved: {exception.Message}";
+            // A checkpoint or inventory error from the same storage failure stays the primary visible message.
+            _inventoryError ??= $"Scan measurements could not be saved: {exception.Message}";
         }
     }
 
