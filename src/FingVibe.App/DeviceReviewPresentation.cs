@@ -12,6 +12,13 @@ internal sealed record DeviceReviewSummary(
 
     internal IReadOnlyList<OverviewUnlabeledPreview> LatestPreview { get; init; } = [];
 
+    internal OverviewLanSummary ApplyToOverview(OverviewLanSummary lan) => lan with
+    {
+        Unlabeled = SeenInLastScan,
+        UnlabeledPreview = LatestPreview,
+        CanCelebrate = AllAccountedFor
+    };
+
     internal static DeviceReviewSummary Create(OverviewLanSummary lan, DateTimeOffset now,
         IReadOnlySet<string> recognizedOnNetwork)
     {

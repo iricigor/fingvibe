@@ -15,6 +15,15 @@ internal sealed record OverviewLanSummary(
     internal IReadOnlyList<OverviewUnlabeledPreview> UnlabeledPreview { get; init; } = [];
     internal IReadOnlyDictionary<string, DeviceHistorySummary> RetainedHistory { get; init; } =
         new Dictionary<string, DeviceHistorySummary>(StringComparer.Ordinal);
+
+    internal OverviewLanSummary WithUnavailableReview(string message) => this with
+    {
+        Unlabeled = [],
+        UnlabeledPreview = [],
+        CanCelebrate = false,
+        Unavailable = message
+    };
+
     internal static OverviewLanSummary Create(IEnumerable<ScanResultRow> rows, ScanSnapshot? snapshot,
         OverviewScanContext? context, string? networkId, string? subnet, DateTimeOffset now,
         bool storageUnavailable)

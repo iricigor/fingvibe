@@ -44,12 +44,7 @@ public sealed partial class MainWindow
             var recognized = _inventory.Recognitions.Where(item => item.NetworkId == target.NetworkId)
                 .Select(item => item.Device.Id).ToHashSet(StringComparer.Ordinal);
             var review = DeviceReviewSummary.Create(_overviewLan, now, recognized);
-            _overviewLan = _overviewLan with
-            {
-                Unlabeled = review.SeenInLastScan,
-                UnlabeledPreview = review.LatestPreview,
-                CanCelebrate = review.AllAccountedFor
-            };
+            _overviewLan = review.ApplyToOverview(_overviewLan);
             if (DeviceReviewPage.Visibility != Visibility.Visible) return;
 
             var entries = new List<DeviceReviewEntry>();
@@ -93,7 +88,7 @@ public sealed partial class MainWindow
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             var message = $"Device review evidence could not be loaded: {exception.Message}";
-            _overviewLan = _overviewLan with { Unlabeled = [], UnlabeledPreview = [], CanCelebrate = false, Unavailable = message };
+            _overviewLan = _overviewLan.WithUnavailableReview(message);
             if (DeviceReviewPage.Visibility == Visibility.Visible)
                 DeviceReviewPage.Show(message, string.Empty, null, [], _peopleRooms, false, reset);
         }
