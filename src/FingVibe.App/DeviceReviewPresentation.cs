@@ -10,8 +10,10 @@ internal sealed record DeviceReviewSummary(
 {
     private static readonly TimeSpan ReviewWindow = TimeSpan.FromDays(30);
 
-    internal static DeviceReviewSummary Create(OverviewLanSummary lan, string networkId, string subnet,
-        DateTimeOffset now, IReadOnlySet<string> recognizedOnNetwork)
+    internal IReadOnlyList<OverviewUnlabeledPreview> LatestPreview { get; init; } = [];
+
+    internal static DeviceReviewSummary Create(OverviewLanSummary lan, DateTimeOffset now,
+        IReadOnlySet<string> recognizedOnNetwork)
     {
         var responders = lan.ApplicableScanTime is { } scanTime && scanTime <= now && now - scanTime <= ReviewWindow
             ? lan.Responders.Select(row => row.IdentityKey).ToHashSet(StringComparer.Ordinal)
@@ -24,12 +26,12 @@ internal sealed record DeviceReviewSummary(
         foreach (var row in lan.Retained)
         {
             var responded = responders.Contains(row.IdentityKey);
-            if (!responded && (row.GetHistorySummary(networkId, subnet).LastSeen is not { } lastSeen
+            if (!responded && (lan.RetainedHistory[row.IdentityKey].LastSeen is not { } lastSeen
                     || lastSeen > now || now - lastSeen > ReviewWindow))
                 continue;
 
             count++;
-            var identified = row.MacAddress is not null || row.LinkedDevice is not null || row.VirtualDevice is not null;
+            var identified = row.UsageIdentity is not null;
             if (identified && (row.PersonId is not null || row.RoomId is not null))
                 accountedFor++;
             else if (identified && recognizedOnNetwork.Contains(row.IdentityKey))
@@ -43,7 +45,11 @@ internal sealed record DeviceReviewSummary(
                 earlier.Add(row);
         }
 
+        var latestIds = latest.Select(row => row.IdentityKey).ToHashSet(StringComparer.Ordinal);
         return new(latest, earlier, recognized, count, accountedFor,
-            lan.HasRecentCompleteScan && responders.Count > 0 && count == accountedFor);
+            lan.HasRecentCompleteScan && responders.Count > 0 && count == accountedFor)
+        {
+            LatestPreview = lan.UnlabeledPreview.Where(row => latestIds.Contains(row.Identity)).ToArray()
+        };
     }
 }

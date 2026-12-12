@@ -96,14 +96,17 @@ public sealed class OverviewLanPresentationTests
         namedRow.SetCustomName("Study computer");
 
         var lan = Summarize(rows, current);
-        var initial = DeviceReviewSummary.Create(lan, "home", Subnet, Now, new HashSet<string>());
+        var initial = DeviceReviewSummary.Create(lan, Now, new HashSet<string>());
         Assert.Contains(namedRow, initial.SeenInLastScan);
         Assert.Same(earlierRow, Assert.Single(initial.SeenEarlier));
         Assert.Equal(3, initial.TotalCount);
+        Assert.Equal(initial.SeenInLastScan.Select(row => row.IdentityKey).Order(),
+            initial.LatestPreview.Select(item => item.Identity).Order());
 
         var recognized = new HashSet<string> { namedRow.IdentityKey, earlierRow.IdentityKey, unknownRow.IdentityKey };
-        var review = DeviceReviewSummary.Create(lan, "home", Subnet, Now, recognized);
+        var review = DeviceReviewSummary.Create(lan, Now, recognized);
         Assert.Same(unknownRow, Assert.Single(review.SeenInLastScan));
+        Assert.Equal(unknownRow.IdentityKey, Assert.Single(review.LatestPreview).Identity);
         Assert.Empty(review.SeenEarlier);
         Assert.Equal(2, review.RecognizedUnassigned.Count);
         Assert.Equal(2, review.AccountedForCount);
@@ -117,7 +120,7 @@ public sealed class OverviewLanPresentationTests
         var rows = ScanResultRow.CreateInventoryRows(DeviceInventoryData.Empty.ObserveCompletedScan("home", scan)).ToArray();
         var recognized = new HashSet<string> { Assert.Single(rows).IdentityKey };
         bool IsComplete(DateTimeOffset now, ScanDisplayStatus status) =>
-            DeviceReviewSummary.Create(Summarize(rows, scan, status, now: now), "home", Subnet, now, recognized).AllAccountedFor;
+            DeviceReviewSummary.Create(Summarize(rows, scan, status, now: now), now, recognized).AllAccountedFor;
 
         Assert.True(IsComplete(Now.AddHours(2), ScanDisplayStatus.Completed));
         Assert.False(IsComplete(Now.AddHours(2).AddSeconds(1), ScanDisplayStatus.Completed));

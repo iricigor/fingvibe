@@ -197,6 +197,14 @@ public sealed partial class MainWindow : Window
             ShowPage(NetworkPage);
             DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
         }
+        else if (args.InvokedItemContainer == DevicesNavItem)
+        {
+            DispatcherQueue.TryEnqueue(UpdateToolsNavigationExpansion);
+        }
+        else if (args.InvokedItemContainer == DeviceReviewNavItem && DevicePage.Visibility == Visibility.Visible)
+        {
+            OpenDeviceReview();
+        }
         else if (args.InvokedItemContainer == ToolsNavItem)
         {
             if (RoomMapPage.Visibility == Visibility.Visible) ShowPage(ToolsPage);
@@ -267,6 +275,10 @@ public sealed partial class MainWindow : Window
             || (ToolsPage.Visibility == Visibility.Visible && IsNetworkDestination(ToolsPage.CurrentDestination));
         if (inline || !networkLocation)
             NetworkNavItem.IsExpanded = networkLocation && inline;
+        var devicesLocation = DevicesPage.Visibility == Visibility.Visible || DeviceReviewPage.Visibility == Visibility.Visible
+            || DevicePage.Visibility == Visibility.Visible && !_deviceDetailsFromRoomMap;
+        if (inline || !devicesLocation)
+            DevicesNavItem.IsExpanded = devicesLocation && inline;
         // Room map is a People & rooms subtab whichever page opened it.
         var peopleRoomsLocation = PeopleRoomsPage.Visibility == Visibility.Visible
             || PersonDetailPage.Visibility == Visibility.Visible
@@ -281,6 +293,7 @@ public sealed partial class MainWindow : Window
         "Network" => NetworkPage,
         "NetworkActivity" => NetworkActivityPage,
         "Devices" => DevicesPage,
+        "DeviceReview" => DeviceReviewPage,
         "PeopleRooms" => PeopleRoomsPage,
         "Tools" => ToolsPage,
         _ => OverviewPage
@@ -301,7 +314,7 @@ public sealed partial class MainWindow : Window
 
         foreach (var candidate in new UIElement[]
                  {
-                     OverviewPage, NetworkPage, NetworkActivityPage, DevicesPage, DevicePage, PeopleRoomsPage,
+                     OverviewPage, NetworkPage, NetworkActivityPage, DevicesPage, DeviceReviewPage, DevicePage, PeopleRoomsPage,
                      PersonDetailPage, RoomDetailPage, RoomMapPage, ToolsPage, SettingsPage
                  })
         {
@@ -309,6 +322,7 @@ public sealed partial class MainWindow : Window
         }
 
         if (page == ToolsPage) ToolsPage.Open();
+        if (page == DeviceReviewPage) UpdateOverview();
         if (page == RoomMapPage)
         {
             UpdateRoomMapPage();
@@ -348,6 +362,12 @@ public sealed partial class MainWindow : Window
 
     private void BackToDevicesButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_deviceDetailsFromReview)
+        {
+            _deviceDetailsFromReview = false;
+            OpenDeviceReview(DeviceReviewPage.SelectedIdentity);
+            return;
+        }
         if (_deviceDetailsFromRoomMap)
         {
             _deviceDetailsFromRoomMap = false;

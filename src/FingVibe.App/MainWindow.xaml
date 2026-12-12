@@ -405,6 +405,14 @@
                         <BitmapIcon UriSource="ms-appx:///Assets/PageIcons/devices-mono-48.png"
                                     Style="{ThemeResource SidebarDevicesIconStyle}" />
                     </NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="DeviceReviewNavItem" Content="Know your devices" Tag="DeviceReview">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                            </NavigationViewItem.Resources>
+                        </NavigationViewItem>
+                    </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="PeopleRoomsNavItem" Content="People &amp; rooms" Tag="PeopleRooms">
                     <NavigationViewItem.Resources>
@@ -500,6 +508,7 @@
                         BackRequested="NetworkActivityBackRequested" />
 
                 <!-- Devices -->
+                <views:DeviceReviewPageView x:Name="DeviceReviewPage" Visibility="Collapsed" />
                 <views:DevicesPageView x:Name="DevicesPage" Visibility="Collapsed"
                         FiltersChanged="DeviceFiltersChanged"
                         SortRequested="DeviceSortRequested"

@@ -247,6 +247,7 @@
         NetworkPageView = @("Devices", "Network", "NetworkActivity", "NetworkHealth", "ServiceStatus")
         NetworkActivityPageView = @("Devices", "NetworkActivity")
         DevicesPageView = @("Devices", "Settings", "DevicesEmpty")
+        DeviceReviewPageView = @("Devices", "DeviceReview")
         DeviceDetailsPageView = @("Devices", "DeviceDetails", "DeviceHistory")
         PeopleRoomsPageView = @("Devices", "DeviceDetails", "People", "PersonDetails", "Rooms", "RoomMap", "RoomDetails")
         PeoplePageView = @("Devices", "DeviceDetails", "People", "PersonDetails")

@@ -124,6 +124,7 @@ function Show-UiReviewCaptureScenario {
         "DeviceDetails" { "Devices" }
         "DeviceHistory" { "Devices" }
         "DevicesEmpty" { "Devices" }
+        "DeviceReview" { "Devices" }
         "SpeedTest" { "Tools" }
         "RouteMap" { "Tools" }
         "NetworkHealth" { "Network" }
@@ -141,7 +142,7 @@ function Show-UiReviewCaptureScenario {
         default { $Scenario }
     }
     # Expanded parent bounds include child rows, so reset before a coordinate click.
-    if ($menu -in @("Network", "Tools", "Settings")) {
+    if ($menu -in @("Network", "Tools", "Settings", "Devices")) {
         Show-UiReviewCaptureScenario -Scenario "Overview"
     }
     $menuId = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='$menu']"
@@ -153,6 +154,14 @@ function Show-UiReviewCaptureScenario {
         Start-Sleep -Milliseconds 100
     } while ([DateTime]::UtcNow -lt $deadline)
     if (-not $selected.value) { throw "Navigation did not select '$menu'." }
+
+    if ($Scenario -eq "DeviceReview") {
+        $review = Assert-VisibleUiReviewElement -Using xpath -Value "//ListItem[@Name='Know your devices']"
+        Invoke-WebDriverElement -ElementId $review
+        $null = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='DeviceReviewHeading']"
+        $null = Assert-VisibleUiReviewElement -Value "Device review queue"
+        return
+    }
 
     if ($menu -eq "Devices") {
         $searchId = Assert-VisibleUiReviewElement -Value "Search devices"

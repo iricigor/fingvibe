@@ -1,17 +1,24 @@
 {
   "schema": "fingvibe-pr-regression-v1",
   "issue": 738,
-  "category": "ui",
-  "changedBehavior": "The inventory persists explicit recognition per network and logical device. The device review projection separates recent sightings and recognition from assignments and gates completion on a recent complete scan.",
+  "category": "validation",
+  "changedBehavior": "The Devices sidebar opens a dedicated review queue and detail pane. Overview opens the same latest-scan group or selects one device. The inventory stores explicit recognition per network and logical device, separate from assignments.",
   "selectors": [
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios",
     "core-tests",
     "ui-regression-helpers",
-    "native-pr-matrix"
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-devices-presentation"
   ],
   "expectedAssertions": [
     "Named-only and unidentified devices still need review.",
     "Explicit recognition clears review without changing an assignment.",
     "SQLite upgrades and preserves network-scoped recognition through links, without recognizing newly detached devices.",
+    "Overview Review, Show more, and preview rows navigate to the dedicated Devices sidebar child without using Devices filters.",
+    "Marking a device recognized and clearing it change the latest-scan review count without creating an assignment.",
     "Earlier sightings use an inclusive 30-day window, and completion requires a complete scan no more than two hours old."
   ]
 }

@@ -196,7 +196,7 @@
                                                   AutomationProperties.AccessibilityView="Raw" />
                                     </Border>
                                     <TextBlock x:Name="UnlabeledCount" Grid.Column="1" Text="Not scanned" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="UnlabeledTitle" Grid.Column="2" Text="Devices without labels" FontSize="20" FontWeight="SemiBold"
+                                    <TextBlock x:Name="UnlabeledTitle" Grid.Column="2" Text="Unassigned devices" FontSize="20" FontWeight="SemiBold"
                                                VerticalAlignment="Center" TextWrapping="Wrap" />
                                 </Grid>
                                 <Grid ColumnSpacing="8">
@@ -222,6 +222,11 @@
                                         <DataTemplate x:DataType="local:OverviewUnlabeledPreview">
                                             <Border BorderThickness="0,1,0,0" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" Padding="0,1"
                                                     ToolTipService.ToolTip="{x:Bind AccessibleDescription}">
+                                                <Button Padding="0" MinWidth="0" MinHeight="0" BorderThickness="0"
+                                                        Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                        Tag="{x:Bind Identity}" AutomationProperties.Name="{x:Bind AccessibleDescription}"
+                                                        AutomationProperties.AutomationId="OverviewDeviceReviewRow"
+                                                        Click="ReviewUnlabeledDevice_Click">
                                                 <Grid ColumnSpacing="8" Loaded="UnlabeledRow_Loaded" Unloaded="UnlabeledRow_Unloaded">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
@@ -234,6 +239,7 @@
                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                AutomationProperties.Name="{x:Bind VendorAccessibleDescription}" />
                                                 </Grid>
+                                                </Button>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -241,7 +247,7 @@
                             </StackPanel>
                             <HyperlinkButton x:Name="ShowMoreUnlabeledButton" Grid.Row="2" Content="Show more..."
                                              Click="ReviewUnlabeled_Click" Padding="0,4" Visibility="Collapsed"
-                                             AutomationProperties.Name="Show more devices without labels" />
+                                             AutomationProperties.Name="Show more devices needing review" />
                         </Grid>
                     </Border>
                 </Grid>

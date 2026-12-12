@@ -19,7 +19,7 @@ public sealed partial class MainWindow
 
     private void DeviceRequested(object? sender, ScanResultRow row) => ShowDeviceDetails(row);
 
-    private void ShowDeviceDetails(ScanResultRow row, bool fromRoomMap = false)
+    private void ShowDeviceDetails(ScanResultRow row, bool fromRoomMap = false, bool fromReview = false)
     {
         _devicePortScanCancellation?.Cancel();
         if (_isScanning && !_initialResultsPublished)
@@ -31,7 +31,8 @@ public sealed partial class MainWindow
         // Reopening Device Details starts from the member shown in Devices.
         ResetDeviceTarget(row);
         _deviceDetailsFromRoomMap = fromRoomMap;
-        DevicePage.SetBackDestination(fromRoomMap);
+        _deviceDetailsFromReview = fromReview;
+        DevicePage.SetBackDestination(fromRoomMap, fromReview);
         DevicePage.NameInput = row.NameText;
         DevicePage.NameSaveLabel = "Save";
         DevicePage.NameStatus = _deviceNameOverridesUnavailable
@@ -47,7 +48,8 @@ public sealed partial class MainWindow
         UpdateDeviceHistory();
         UpdateClassificationDetails();
         UpdateDeviceAssignmentPickers();
-        MainNavigation.SelectedItem = DevicesNavItem;
+        if (fromReview) SyncNavigationSelection(DeviceReviewNavItem);
+        else MainNavigation.SelectedItem = DevicesNavItem;
         ShowPage(DevicePage);
         DevicePage.ResetScroll();
     }

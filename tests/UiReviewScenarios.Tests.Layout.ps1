@@ -502,11 +502,12 @@
         -not $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='PeopleRoomsNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='RoomMap' and @Content='Room map']") -or
         $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
         $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
-        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 3 -or
+        -not $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='DevicesNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='DeviceReview' and @Content='Know your devices']") -or
+        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 4 -or
         $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.PeopleRooms\)' -or
         $shellCode -notmatch 'PeopleRoomsNavItem\.IsExpanded = peopleRoomsLocation' -or
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
-        throw "Tools must expose its five native tools; Room map is a People & rooms subtab; contextual expansion is preserved."
+        throw "Tools must expose its five native tools; Room map and Know your devices must be under their respective parents."
     }
     # Sub-items are more compact than their parents (#776).
     foreach ($subItem in @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']"))) {
@@ -1437,7 +1438,7 @@
         throw "Only the $($backPages.Count) tool and detail pages may use the shared Back control (found $($backUses.Count)), and the retired Back styles and reference sizing must stay removed."
     }
     foreach ($runtime in @(
-        @{ Path = "Views\DeviceDetailsPageView.xaml.cs"; Button = "DeviceBackButton"; Pattern = 'DeviceBackButton\.Destination = roomMap \? "Room map" : "Devices"' },
+        @{ Path = "Views\DeviceDetailsPageView.xaml.cs"; Button = "DeviceBackButton"; Pattern = 'DeviceBackButton\.Destination = review \? "Know your devices" : roomMap \? "Room map" : "Devices"' },
         @{ Path = "Views\RoomDetailsPageView.xaml.cs"; Button = "RoomBackButton"; Pattern = 'RoomBackButton\.Destination = roomMap \? "Room map" : "People & rooms"' },
         @{ Path = "Views\RoomMapPageView.xaml.cs"; Button = "RoomMapBackButton"; Pattern = '(?s)RoomMapBackButton\.Destination = origin switch.*RoomMapOrigin\.Tools => "Tools".*_ => "Rooms"' }
     )) {

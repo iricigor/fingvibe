@@ -19,6 +19,7 @@ public sealed partial class MainWindow
 
     private void InitializeOverview()
     {
+        InitializeDeviceReview();
         _overviewClock.Tick += (_, _) => UpdateOverview();
         Closed += (_, _) => _overviewClock.Stop();
         _overviewClock.Start();
@@ -34,7 +35,7 @@ public sealed partial class MainWindow
         ShowOverviewDevices(_overviewLan.Responders);
 
     private void OverviewUnlabeledRequested(object sender, RoutedEventArgs e) =>
-        ShowOverviewDevices(_overviewLan.CanCelebrate ? _overviewLan.Responders : _overviewLan.Unlabeled);
+        OpenDeviceReview();
     private void OverviewRetainedRequested(object sender, RoutedEventArgs e) => ShowOverviewDevices(_overviewLan.Retained);
     private void OverviewDevicesRequested(object sender, RoutedEventArgs e)
     {
@@ -76,11 +77,13 @@ public sealed partial class MainWindow
                 : "Run your first scan to discover devices.";
 
         var networkId = network is null ? null : ResolveNetworkIdentity(network, out _);
+        var now = DateTimeOffset.UtcNow;
         _overviewLan = OverviewLanSummary.Create(_allResults, _currentScanSnapshot, _displayedScan,
-            networkId, network?.Cidr, DateTimeOffset.UtcNow,
+            networkId, network?.Cidr, now,
             !_inventoryReady || _inventoryUnavailable || !_peopleRoomsReady || _peopleRoomsUnavailable);
         if (_isScanning || !_overviewRunAllowsPositiveState || _snapshotError is not null)
-            _overviewLan = _overviewLan with { CanCelebrate = false };
+            _overviewLan = _overviewLan with { CanCelebrate = false, HasRecentCompleteScan = false };
+        UpdateDeviceReview(network, networkId, now, freshness);
         OverviewPage.ShowLan(_overviewLan, freshness, resultsContext, _peopleRooms, GetAssignedDeviceRows(),
             _peopleRoomsReady && !_peopleRoomsUnavailable);
         OverviewPage.ShowSpeedHistory(_completedSpeedTests, _speedHistoryError);

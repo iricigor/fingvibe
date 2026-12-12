@@ -1,0 +1,86 @@
+<UserControl
+    x:Class="FingVibe.App.Views.DeviceReviewPageView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FingVibe.App"
+    xmlns:views="using:FingVibe.App.Views"
+    AutomationProperties.AutomationId="DeviceReviewPage">
+    <ScrollViewer HorizontalScrollMode="Disabled">
+        <StackPanel Margin="{StaticResource ScannerPageContentMargin}" Spacing="8">
+            <Grid Style="{StaticResource PageHeaderRowStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <local:PageHeaderIcon Icon="devices" />
+                <TextBlock x:Name="DeviceReviewHeading" Grid.Column="1" Text="Know your devices"
+                           Style="{StaticResource PageHeaderTitleStyle}" TextWrapping="Wrap" />
+            </Grid>
+            <TextBlock x:Name="EvidenceText" TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="ProgressText" TextWrapping="Wrap" FontWeight="SemiBold" />
+            <TextBlock x:Name="ReviewStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <Grid x:Name="ReviewLayout" SizeChanged="ReviewLayout_SizeChanged" ColumnSpacing="12" RowSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="DetailColumn" Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="LatestReviewCount" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    <ListView x:Name="ReviewQueue" AutomationProperties.Name="Device review queue"
+                              MaxHeight="480" SelectionChanged="ReviewQueue_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="views:DeviceReviewEntry">
+                                <StackPanel Spacing="2" Margin="0,3">
+                                    <TextBlock Text="{x:Bind Group}" Visibility="{x:Bind SectionVisibility}"
+                                               FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind Label}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+                <Border x:Name="DetailsPane" Grid.Column="1" Padding="12" VerticalAlignment="Top"
+                        Style="{StaticResource ScannerSummaryCardStyle}" Visibility="Collapsed">
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Name="SelectedDeviceName" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="SelectedDeviceEvidence" TextWrapping="Wrap" />
+                        <TextBlock x:Name="IdentityNotice" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="This responder has no saved identity, so it cannot be recognized or assigned." />
+                        <StackPanel x:Name="AssignmentActions" Spacing="6">
+                            <Grid ColumnSpacing="8" RowSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <ComboBox x:Name="PersonPicker" AutomationProperties.Name="Person"
+                                          PlaceholderText="Choose a person" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
+                                <Button x:Name="AssignPersonButton" Grid.Column="1" Content="Assign person" Click="AssignPerson_Click" />
+                                <ComboBox x:Name="RoomPicker" Grid.Row="1" AutomationProperties.Name="Room"
+                                          PlaceholderText="Choose a room" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
+                                <Button x:Name="AssignRoomButton" Grid.Row="1" Grid.Column="1" Content="Assign room" Click="AssignRoom_Click" />
+                            </Grid>
+                            <TextBlock x:Name="AssignmentNotice" TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <Button x:Name="RecognizeButton" Content="Mark as recognized" Click="Recognize_Click" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <HyperlinkButton x:Name="ReviewDeviceDetailsButton" Content="Device details"
+                                             Click="OpenDetails_Click" Padding="0,4" />
+                            <HyperlinkButton x:Name="SkipButton" Content="Skip" Click="Skip_Click" Padding="0,4" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
