@@ -6,6 +6,11 @@
     xmlns:views="using:FingVibe.App.Views"
     AutomationProperties.AutomationId="DeviceReviewPage">
     <UserControl.Resources>
+        <Style x:Key="ReviewDeviceNameStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
         <Style x:Key="ReviewSectionIconStyle" TargetType="FontIcon">
             <Setter Property="FontSize" Value="16" />
             <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -176,32 +181,19 @@
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock x:Name="SelectedDeviceGroup" TextWrapping="Wrap" FontSize="12"
                                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                <Grid ColumnSpacing="6">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="SelectedDeviceName" FontSize="20" FontWeight="SemiBold"
-                                               TextWrapping="Wrap" VerticalAlignment="Center" />
-                                    <Button x:Name="ReviewRenameButton" Grid.Column="1" Padding="6" VerticalAlignment="Top"
-                                            AutomationProperties.Name="Rename device" ToolTipService.ToolTip="Rename device">
-                                        <FontIcon Glyph="&#xE70F;" FontSize="14" AutomationProperties.AccessibilityView="Raw" />
-                                        <Button.Flyout>
-                                            <Flyout x:Name="ReviewRenameFlyout" Opening="RenameFlyout_Opening" Opened="RenameFlyout_Opened">
-                                                <StackPanel Width="235" Spacing="8">
-                                                    <TextBox x:Name="ReviewNameInput" Header="Device name" />
-                                                    <TextBlock x:Name="ReviewRenameStatus" TextWrapping="Wrap"
-                                                               AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
-                                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <Button x:Name="ReviewNameSaveButton" Content="Save name" Click="SaveName_Click"
-                                                                Style="{StaticResource AccentButtonStyle}" />
-                                                        <Button x:Name="ReviewNameCancelButton" Content="Cancel" Click="CancelRename_Click" />
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </Flyout>
-                                        </Button.Flyout>
-                                    </Button>
-                                </Grid>
+                                <views:DeviceDetailValue x:Name="ReviewDeviceName" CopyLabel="Device name"
+                                                         ValueStyle="{StaticResource ReviewDeviceNameStyle}" ValueAutomationId="SelectedDeviceName"
+                                                         RenameAutomationId="ReviewRenameButton" RenameRequested="Rename_Click" />
+                                <StackPanel x:Name="ReviewNameEditor" Spacing="8" Visibility="Collapsed">
+                                    <TextBox x:Name="ReviewNameInput" Header="Device name" TextWrapping="Wrap" FontFamily="Segoe UI Emoji" />
+                                    <TextBlock x:Name="ReviewRenameStatus" TextWrapping="Wrap"
+                                               AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Name="ReviewNameSaveButton" Content="Save name" Click="SaveName_Click"
+                                                Style="{StaticResource AccentButtonStyle}" />
+                                        <Button x:Name="ReviewNameCancelButton" Content="Cancel" Click="CancelRename_Click" />
+                                    </StackPanel>
+                                </StackPanel>
                                 <TextBlock x:Name="SelectedDeviceVendor" TextWrapping="Wrap"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>

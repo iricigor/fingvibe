@@ -33,6 +33,8 @@ public sealed partial class DeviceReviewPageView : UserControl
     internal event Func<ScanResultRow, string, Task<bool>>? RenameRequested;
     internal event EventHandler<ScanResultRow>? DetailsRequested;
     internal string? SelectedIdentity => _selectedEntry?.Row.IdentityKey;
+    private bool CanRenameSelected => _canRename
+        && _selectedEntry?.Row is { UsageIdentity: not null, MacAddress: not null };
 
     internal void Show(string evidence, string progress, int? latestCount, DeviceReviewEntry[] entries,
         PeopleRoomsData peopleRooms, bool canEdit, bool canRename, bool resetSelection)
@@ -68,7 +70,7 @@ public sealed partial class DeviceReviewPageView : UserControl
                 LatestSection.IsExpanded = true;
                 EarlierSection.IsExpanded = false;
                 RecognizedSection.IsExpanded = false;
-                ReviewRenameFlyout.Hide();
+                CloseRenameEditor();
                 ShowError(string.Empty);
             }
 
@@ -94,6 +96,7 @@ public sealed partial class DeviceReviewPageView : UserControl
 
     internal void FocusEntry(string? identity)
     {
+        CloseRenameEditor();
         var entry = identity is null ? _selectedEntry
             : _entries.FirstOrDefault(item => item.Row.IdentityKey == identity);
         if (entry is not null)
@@ -121,7 +124,7 @@ public sealed partial class DeviceReviewPageView : UserControl
     private void SelectEntry(DeviceReviewEntry? entry, bool reveal = false)
     {
         if (entry?.Row.IdentityKey != SelectedIdentity)
-            ReviewRenameFlyout.Hide();
+            CloseRenameEditor();
         if (entry != _selectedEntry)
         {
             PersonPicker.SelectedItem = _people.FirstOrDefault(person => person.Id == entry?.Row.PersonId);
@@ -136,7 +139,7 @@ public sealed partial class DeviceReviewPageView : UserControl
         DetailsPane.Visibility = entry is null ? Visibility.Collapsed : Visibility.Visible;
         if (entry is not null)
         {
-            SelectedDeviceName.Text = entry.Label;
+            ReviewDeviceName.Value = entry.Label;
             SelectedDeviceGroup.Text = entry.Group switch
             {
                 DeviceReviewGroup.Latest => "Seen in last scan",
@@ -163,10 +166,9 @@ public sealed partial class DeviceReviewPageView : UserControl
     {
         var entry = _selectedEntry;
         var identifiable = entry?.Row.UsageIdentity is not null;
-        var canRename = _canRename && identifiable && entry?.Row.MacAddress is not null;
-        ReviewRenameButton.Visibility = identifiable ? Visibility.Visible : Visibility.Collapsed;
-        ReviewRenameButton.IsEnabled = canRename && !_busy;
-        ReviewNameInput.IsEnabled = ReviewNameSaveButton.IsEnabled = canRename && !_busy;
+        var canRename = CanRenameSelected && !_busy;
+        ReviewDeviceName.SetRenameEnabled(canRename);
+        ReviewNameInput.IsEnabled = ReviewNameSaveButton.IsEnabled = canRename;
         ReviewNameCancelButton.IsEnabled = !_busy;
         IdentityNotice.Visibility = entry is not null && !identifiable ? Visibility.Visible : Visibility.Collapsed;
         AssignmentActions.Visibility = identifiable ? Visibility.Visible : Visibility.Collapsed;
@@ -185,19 +187,26 @@ public sealed partial class DeviceReviewPageView : UserControl
         SkipButton.IsEnabled = !_busy && _entries.Any(item => !item.Recognized && item != entry);
     }
 
-    private void RenameFlyout_Opening(object? sender, object e)
+    private void Rename_Click(object sender, RoutedEventArgs e)
     {
-        ReviewNameInput.Text = _selectedEntry?.Label ?? string.Empty;
+        if (_busy || !CanRenameSelected || _selectedEntry is not { } entry) return;
+        ReviewNameInput.Text = entry.Label;
         ShowRenameError(string.Empty);
-    }
-
-    private void RenameFlyout_Opened(object? sender, object e)
-    {
+        ReviewNameEditor.Visibility = Visibility.Visible;
+        ReviewDeviceName.Visibility = Visibility.Collapsed;
         ReviewNameInput.Focus(FocusState.Programmatic);
         ReviewNameInput.SelectAll();
     }
 
-    private void CancelRename_Click(object sender, RoutedEventArgs e) => ReviewRenameFlyout.Hide();
+    private void CancelRename_Click(object sender, RoutedEventArgs e) => CloseRenameEditor(restoreFocus: true);
+
+    private void CloseRenameEditor(bool restoreFocus = false)
+    {
+        if (ReviewNameEditor.Visibility != Visibility.Visible) return;
+        ReviewNameEditor.Visibility = Visibility.Collapsed;
+        ReviewDeviceName.Visibility = Visibility.Visible;
+        if (restoreFocus) ReviewDeviceName.FocusRename();
+    }
 
     private async void SaveName_Click(object sender, RoutedEventArgs e)
     {
@@ -209,13 +218,18 @@ public sealed partial class DeviceReviewPageView : UserControl
             ReviewNameInput.Focus(FocusState.Programmatic);
             return;
         }
-        if (name == entry.Label || await SaveAsync(ReviewRenameButton.IsEnabled,
+        if (name == entry.Label || await SaveAsync(CanRenameSelected,
                 selected => rename(selected.Row, name), "Device name saved."))
-            ReviewRenameFlyout.Hide();
+            CloseRenameEditor(restoreFocus: true);
     }
 
     internal void ShowRenameError(string message)
     {
+        if (ReviewNameEditor.Visibility == Visibility.Collapsed && message.Length > 0)
+        {
+            ShowError(message);
+            return;
+        }
         ReviewRenameStatus.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ReviewRenameStatus.Text = message;
     }

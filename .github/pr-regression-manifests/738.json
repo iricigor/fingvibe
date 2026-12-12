@@ -19,7 +19,7 @@
     "SQLite upgrades and preserves network-scoped recognition through links, without recognizing newly detached devices.",
     "Overview Review, Show more, and preview rows navigate to the dedicated Devices sidebar child without using Devices filters.",
     "The review queue shows First seen and Vendor columns; collapsing a group preserves the detail selection, and opening an Overview row reveals its group.",
-    "Renaming a device from review updates its label in the detail card and Overview without reducing the review count; canceling leaves the name unchanged.",
+    "The review detail card exposes copy and rename actions on hover or keyboard focus. Editing the name in place updates Overview without reducing the review count; canceling leaves the name unchanged.",
     "Marking a device recognized and clearing it change the latest-scan review count without creating an assignment.",
     "Earlier sightings use an inclusive 30-day window, and completion requires a complete scan no more than two hours old."
   ]

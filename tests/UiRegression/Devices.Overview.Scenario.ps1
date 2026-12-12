@@ -154,7 +154,21 @@ Select-DevicePage OverviewNavItem
 (Find-DeviceElement OverviewDeviceReviewRow).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 $originalName = (Find-DeviceElement SelectedDeviceName).Current.Name
 (Find-DeviceElement ReviewRenameButton).SetFocus()
+$copyName = [System.Windows.Automation.PropertyCondition]::new(
+    [System.Windows.Automation.AutomationElement]::NameProperty, 'Copy Device name')
+$reviewPage = Find-DeviceElement DeviceReviewPage
+$copy = $reviewPage.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $copyName)
+if (-not $copy -or -not $copy.Current.IsKeyboardFocusable) {
+    throw 'The review name must offer the same keyboard-accessible copy action as Device Details.'
+}
 [DevicesReviewInput]::Tap(0x0D)
+$null = Find-DeviceElement ReviewNameInput
+$inputId = [System.Windows.Automation.PropertyCondition]::new(
+    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'ReviewNameInput')
+$inlineInput = $reviewPage.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $inputId)
+if (-not $inlineInput -or -not $inlineInput.Current.HasKeyboardFocus) {
+    throw 'The review rename editor must open inline and focus the name field.'
+}
 (Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Discard this name')
 (Find-DeviceElement ReviewNameCancelButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 if ((Find-DeviceElement SelectedDeviceName).Current.Name -ne $originalName) {
