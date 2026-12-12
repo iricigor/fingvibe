@@ -344,7 +344,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
                 && Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW_CHECKPOINT_HOLD") is { Length: > 0 } checkpointHold)
             {
                 await checkpoint(fixture.Results, ScanCheckpointState.Pending);
-                PresentScanProgress(new LanScanProgress(LanScanPhase.QuickConfirm, 0, 1), retainedResults);
+                if (callbacks is not null) await callbacks.QuickPhaseCompleted();
+                PresentScanProgress(new LanScanProgress(LanScanPhase.Background, 0, 1), retainedResults);
                 var deadline = DateTimeOffset.UtcNow.AddSeconds(30);
                 while (File.Exists(checkpointHold))
                 {
@@ -361,7 +362,10 @@ public sealed partial class MainWindow : IScanExecutionSteps
 
         await _scanner.ScanAsync(network, resultProgress, scanProgress, cancellationToken,
             checkpoint is null ? null : (results, state) => checkpoint(PrepareScannerResults(results), state),
-            KnownScanAddresses(network), callbacks?.QuickPhaseCompleted, callbacks?.Measurements);
+            KnownScanAddresses(network),
+            // Real UI-review loopback scans keep Scan LAN unavailable until completion, because native suites treat an
+            // enabled Scan LAN as a finished scan; the checkpoint-hold fixture above exercises the handoff instead.
+            IsUiReview ? null : callbacks?.QuickPhaseCompleted, callbacks?.Measurements);
         return PrepareScannerResults(resultProgress.Results);
     }
 

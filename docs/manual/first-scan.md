@@ -22,12 +22,13 @@ Only scan a network you own or have permission to inspect.
 
 1. Choose **Scan LAN** in the title bar.
 2. Watch the button-border progress and the stage text on Devices or Overview.
-3. Wait for the scan to finish, or choose **Stop scan** to stop it.
+3. Wait a few seconds for the quick phase, or choose **Stop scan** to stop it.
 4. Select a device row to inspect the result.
 
-Initial results become available before the background checks finish.
-You can browse and filter them while those checks continue.
-**Stop scan** remains available if you visit another page. Its tooltip includes
+Most devices appear within seconds, after the quick phase. **Scan LAN** then
+returns while background checks continue; you can browse and filter the results
+meanwhile. Starting another scan stops the background checks.
+During the quick phase, **Stop scan** remains available if you visit another page. Its tooltip includes
 the stage, elapsed time and protocol counters; its accessible name is **Cancel scan**.
 Narrow windows use icons with the full action names in accessible labels/tooltips.
 The border fills for the current stage's measured address count, not a time estimate.
@@ -41,36 +42,42 @@ high contrast keep the measured border progress without that moving highlight.
 
 ## What happens during a scan
 
-FingVibe first sends ping requests to usable addresses. A **ping** asks a device
-for a small response. It then uses fresh **ARP** checks for addresses that did
-not answer. ARP asks for an address match on the directly connected network.
+A scan has a quick phase and a background phase.
 
-If unconfirmed addresses remain, FingVibe waits ten seconds and tries ping
-again. It can wait another ten seconds before the final ping attempt.
-An address has at most three ping attempts and one fresh ARP check.
-Devices already confirmed are not retried.
+In the **quick phase**, FingVibe sends one ping request to every usable address.
+A **ping** asks a device for a small response. Devices that FingVibe has seen
+before but that did not answer get a fresh **ARP** check and one more ping.
+ARP asks for an address match on the directly connected network. The quick
+phase shows devices without their slower details; saved names and types stay
+visible meanwhile.
 
-The status names these steps in plain words. **Finding devices** is the first
-ping of every address. **Confirming remaining devices** covers the ARP check
-(shown as an address lookup), each ten-second wait, the **second try** and the
-**last try**. The status also shows how long the scan has been running, such as
-`0:42 elapsed`; it does not predict when the scan will finish. Point at the
-status or Stop scan to see the exact ARP or ping attempt and its counts.
+In the **background phase**, FingVibe collects device details such as names and
+open ports. It gives each address that has never had a device one ARP check.
+Devices seen before that are still missing may be asleep, so FingVibe tries them
+again about 15 seconds, 45 seconds and 2 minutes later. Until then they show
+**Checking…**. Devices already confirmed are not retried. Devices are marked
+Offline only when the background phase finishes.
 
-The later stages can take longer than the first results. A mostly silent
-network can take more than twenty extra seconds, plus probe and save time.
+The status names these steps in plain words. **Finding devices** covers the
+quick phase. **Checking in background** counts the background checks. The status
+also shows how long the scan has been running, such as `0:42 elapsed`; it does
+not predict when the scan will finish. Point at the status to see the exact
+ping or ARP counts.
+
+The background phase can take a few minutes when known devices stay silent.
 The selected network cannot silently change to a different network mid-scan.
 
 ## Read the result safely
 
 Validated mDNS/SSDP service-discovery replies from an address on the selected
-subnet can also confirm that device before the ping retries. An address merely
+subnet can also confirm that device during the quick phase. An address merely
 mentioned by another device is not a responder. These replies do not supply a
 ping response time.
 
 **Online** means a ping, fresh ARP or validated service-discovery response in the latest applicable scan evidence,
 including saved evidence. Unresolved devices keep their previous status during
-a new scan; check the evidence age rather than assuming continuous presence.
+a new scan and show **Checking…** during its background phase; check the
+evidence age rather than assuming continuous presence.
 An ARP-only response may have no ping response time; that is not an error.
 
 Some active devices do not answer either check. Firewalls, sleeping devices,
@@ -85,8 +92,9 @@ See [Device status](devices.md#device-status).
 
 Before the first saved checkpoint, cancellation or failure leaves the old
 displayed results unchanged. After a checkpoint, FingVibe keeps the saved
-observations but marks the scan incomplete. It does not mark missing devices
-Offline from an incomplete scan.
+observations but marks the scan incomplete. This also happens when a new scan,
+a scheduled scan or another network measurement stops the background phase.
+It does not mark missing devices Offline from an incomplete scan.
 
 Selecting another network does not turn old results into results for the new
 network. Check the displayed subnet and freshness message before interpreting

@@ -448,7 +448,8 @@ try {
     Assert-NoDiscovery
     Stop-DiscoveryApp
     $phase = Step-UiRegressionPhase $phase "discovery/checkpoint" $ScreenshotDirectory
-    # Initial checkpoints restore browsing but retain cancellation and defer discoveries until completion.
+    # The quick-phase checkpoint restores browsing and Scan LAN while background checks continue; discoveries
+    # wait until completion.
     $env:FINGVIBE_UI_REVIEW_CHECKPOINT_HOLD = $checkpointHold
     Set-Content -LiteralPath $checkpointHold -Value "pending retries"
     Set-DiscoveryResults @("0011223344AA")
@@ -456,15 +457,17 @@ try {
     $previousOnline = Get-DiscoveryOnlineCount
     (Find-DiscoveryControl ScanButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-DiscoveryState {
-        (Find-DiscoveryControl CancelButton).Current.HelpText -like "*Initial results shown*Confirming remaining devices: address lookup*"
+        $progress = Find-DiscoveryControl ScanProgressText -Optional
+        $progress -and $progress.Current.Name -like "*Initial results shown*Checking in background*"
     } "checkpointed initial results"
     $pendingOnline = Get-DiscoveryOnlineCount
     if ($pendingOnline -ne $previousOnline + 1) {
         throw "A checkpoint must promote its new responder without downgrading unresolved previous devices."
     }
     $pendingScanButton = Find-DiscoveryControl ScanButton -Optional
-    if (($pendingScanButton -and $pendingScanButton.Current.IsEnabled) -or
-        -not (Find-DiscoveryControl CancelButton).Current.IsEnabled) { throw "Pending retries must retain scan exclusion and cancellation." }
+    $pendingCancel = Find-DiscoveryControl CancelButton -Optional
+    if (-not $pendingScanButton -or -not $pendingScanButton.Current.IsEnabled -or
+        ($pendingCancel -and $pendingCancel.Current.IsEnabled)) { throw "Background checks must restore Scan LAN without a cancel action." }
     Assert-NoDiscovery
     $checkpoint = Get-Content -LiteralPath $snapshot -Raw | ConvertFrom-Json
     if ($checkpoint.state -ne 1) { throw "Initial checkpoint was not durably marked Pending." }
@@ -496,7 +499,8 @@ try {
     # A later final checkpoint updates the same scan without stealing focus from browsing.
     (Find-DiscoveryControl ScanButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     Wait-DiscoveryState {
-        (Find-DiscoveryControl CancelButton).Current.HelpText -like "*Initial results shown*Confirming remaining devices: address lookup*"
+        $progress = Find-DiscoveryControl ScanProgressText -Optional
+        $progress -and $progress.Current.Name -like "*Initial results shown*Checking in background*"
     } "second initial checkpoint"
     Wait-DiscoveryState {
         (Find-DiscoveryControl ResultsList).FindAll([System.Windows.Automation.TreeScope]::Children, $condition).Count -gt 0
