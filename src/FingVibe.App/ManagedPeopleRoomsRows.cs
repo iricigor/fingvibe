@@ -10,12 +10,18 @@ public sealed record ManagedPersonListRow(ManagedPerson Person, string DeviceCou
     public bool HasNoOverviewResponse => !HasOverviewResponse;
     public bool HasKnownNoOverviewResponse => OverviewDevices.Count > 0 && OverviewDevices.All(device => device.Responded == false);
     public string OverviewStatusGlyph => HasKnownNoOverviewResponse ? "\uE711" : "\uE897";
+    public string OverviewStatusText => OverviewResponseCount is null ? "Evidence unavailable"
+        : OverviewDevices.Count == 0 ? "No assigned devices"
+        : HasOverviewResponse ? $"{OverviewResponseCount:N0} responding"
+        : HasKnownNoOverviewResponse ? "No response" : "Unknown";
     public double OverviewOpacity => HasOverviewResponse ? 1 : 0.6;
     public string OverviewAccessibleName => OverviewResponseCount is { } count
         ? $"{Person.Name}: {count:N0} assigned devices responded in the latest applicable scan. Not human presence. "
             + (OverviewDevices.Count == 0 ? "No assigned devices." : string.Join(" ", OverviewDevices.Select(device => device.Description)))
         : $"{Person.Name}: response evidence unavailable.";
     public string ActionsLabel => $"Actions for {Person.Name}";
+    public string EditLabel => $"Edit {Person.Name}";
+    public string DeleteLabel => $"Delete {Person.Name}";
     public string IconGlyph => PeopleRoomsIcons.Resolve(PeopleRoomsIcons.People, Person.IconId).Glyph;
 }
 
@@ -31,6 +37,8 @@ public sealed record OverviewPersonDeviceIcon(AssignedDeviceListRow AssignedDevi
 public sealed record ManagedRoomListRow(ManagedRoom Room, string DeviceCountText, string RespondedCountText)
 {
     public string ActionsLabel => $"Actions for {Room.Name}";
+    public string EditLabel => $"Edit {Room.Name}";
+    public string DeleteLabel => $"Delete {Room.Name}";
     public string IconGlyph => PeopleRoomsIcons.Resolve(PeopleRoomsIcons.Rooms, Room.IconId).Glyph;
 }
 

@@ -44,10 +44,24 @@ function Open-EquipmentPerson([string] $Name = "Equipment person") {
     if (Find-Equipment "Back to people and rooms" -ByName) {
         (Show-Equipment "Back to people and rooms" -ByName).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
     }
-    $row = Wait-UiRegressionState -Description "Equipment person list row" -Condition { Find-Equipment $Name -ByName }
-    $walker = [Windows.Automation.TreeWalker]::ControlViewWalker
-    while ($row -and $row.Current.ControlType -ne [Windows.Automation.ControlType]::ListItem) { $row = $walker.GetParent($row) }
-    if (-not $row) { throw "Missing Person list item for '$Name'." }
+    $row = Wait-UiRegressionState -Description "Equipment person list row" -Condition {
+        $people = $script:root.FindFirst([Windows.Automation.TreeScope]::Descendants,
+            [Windows.Automation.AndCondition]::new(
+                [Windows.Automation.PropertyCondition]::new(
+                    [Windows.Automation.AutomationElement]::NameProperty, "People"),
+                [Windows.Automation.PropertyCondition]::new(
+                    [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::List)))
+        if (-not $people) { return $null }
+        $rows = $people.FindAll([Windows.Automation.TreeScope]::Descendants,
+            [Windows.Automation.PropertyCondition]::new(
+                [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem))
+        foreach ($candidate in $rows) {
+            if ($candidate.FindFirst([Windows.Automation.TreeScope]::Descendants,
+                [Windows.Automation.PropertyCondition]::new(
+                    [Windows.Automation.AutomationElement]::NameProperty, $Name))) { return $candidate }
+        }
+        return $null
+    }
     $row.SetFocus()
     [Windows.Forms.SendKeys]::SendWait("{ENTER}")
 }

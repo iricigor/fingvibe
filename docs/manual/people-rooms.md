@@ -3,6 +3,26 @@
 Use **People & rooms** to label who uses equipment and where it belongs.
 FingVibe does not automatically discover a device's owner or room.
 
+The **People** section has the same **Who is online** equipment strip as Overview,
+above the management table. A full-width green row means at least one assigned
+device responded in the latest applicable scan for the selected network and
+subnet. Device icons identify the equipment; dim icons indicate no response or
+unavailable evidence. **No response**, **Unknown**, **Evidence unavailable** and
+**No assigned devices** remain distinct. Scan age and incomplete-scan context
+describe the evidence; none of these states proves a person's presence or absence.
+Rooms show device totals without online status.
+
+The compact tables leave more entries visible. Hover a row or move keyboard
+focus into it to reveal the pencil **Edit** and trash **Delete** buttons on its
+right. Edit is twice the width of Delete, and both buttons have a small top and
+bottom margin within the compact row. The name becomes bold to identify the
+target; hovering or focusing Delete
+also underlines and colors the name and device count a deeper red in either
+theme (system colors in high contrast). Dark mode also deepens the target row's
+background and subdues its green response tint to keep the red readable.
+Delete still asks for confirmation.
+Touch interaction keeps the action buttons visible.
+
 ## Create a person or room
 
 1. Open **People & rooms**.
@@ -121,8 +141,8 @@ device with no local scan evidence. Online devices have no extra status icon.
 The existing colors remain, but status does not depend on color alone. Hover
 for the full name and status; screen readers also announce both.
 
-Open **People & rooms**, then choose **View room map** above the **Rooms**
-section, or choose **Room map** under **People & rooms** in the menu. You can
+Open **People & rooms**, then choose **View room map** just before **Add room**
+in the **Rooms** heading, or choose **Room map** under **People & rooms** in the menu. You can
 also open the same page from the **Room map** shortcut card in **Tools**. **Back** returns
 to the page where you opened the map and names it, even after you visit a room
 or device from the map.
@@ -218,9 +238,9 @@ Standard or close the dialog and enable Only online, then export again.
 ## Find, edit, or delete
 
 Use **Search people and rooms** to filter both sections at once. Open an entry to review its assigned
-equipment. Use its edit action to change the name, icon, or notes. Each row also
-has an always-visible **...** button (named **Actions for** the entry) that opens
-labeled **Edit** and **Delete** actions without opening the details page.
+equipment. Reveal its pencil **Edit** or trash **Delete** button by hovering
+the row or moving keyboard focus into it. These actions do not open the details page;
+Edit lets you change the name, icon, or notes.
 Delete always asks for confirmation first.
 
 Each section keeps its count and Add action visible when empty or when nothing
