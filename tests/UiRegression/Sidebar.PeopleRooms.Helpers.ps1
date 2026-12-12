@@ -277,6 +277,7 @@ function Test-RoomMapThemes {
 
 function Test-RoomMapScale {
     $savedInventory = $env:FINGVIBE_UI_REVIEW_INVENTORY
+    $roomMapFailure = $null
     $scaleDirectory = Join-Path $fixtureDirectory 'room-map-scale'
     $inventory = Join-Path $scaleDirectory 'inventory.json'
     $rooms = @()
@@ -518,11 +519,20 @@ function Test-RoomMapScale {
             throw
         }
     }
+    catch {
+        $roomMapFailure = $_
+        throw
+    }
     finally {
-        Stop-SidebarApp
-        $env:FINGVIBE_UI_REVIEW_INVENTORY = $savedInventory
-        Start-SidebarApp
-        Set-SidebarWindowWidth $expandedWidth
+        Invoke-UiRegressionCleanup -PrimaryFailed ($null -ne $roomMapFailure) -Steps @(
+            { Stop-SidebarApp },
+            {
+                $env:FINGVIBE_UI_REVIEW_INVENTORY = $savedInventory
+                if (-not $roomMapFailure) {
+                    Start-SidebarApp
+                    Set-SidebarWindowWidth $expandedWidth
+                }
+            })
     }
 }
 

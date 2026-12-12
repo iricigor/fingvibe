@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 837,
   "category": "validation",
-  "changedBehavior": "Prepare the 1.6 release identity, audited changelog and previous-feature installer checks, and repair the identified main native-validation failures. Release merge waits for PRs #833 and #835; CI's separate 0.0 identity is unchanged.",
+  "changedBehavior": "Prepare the 1.6 release identity, audited changelog and previous-feature installer checks. Repair main native-validation helpers by resolving relative picker paths, preserving primary export errors through cleanup, keyboard-invoking compact Network flyouts, committing Route map text without Escape rollback, and waiting for SQL Run readiness after editing. Release merge waits for PRs #833 and #835; CI's separate 0.0 identity is unchanged.",
   "selectors": [
     "core-tests",
     "pr-validation",
@@ -12,6 +12,7 @@
     "documentation-publish",
     "ui-regression-helpers",
     "ui-review-scenarios",
+    "sql-editor",
     "native-sidebar-scan-flows",
     "native-sidebar-presentation",
     "native-tools-sql-speed"
@@ -20,6 +21,9 @@
     "The release identity generates version 1.6.<run> and tag v1.6.<run> with matching Setup/ZIP names, and prepends docs\\release-notes-1.6.md while retaining generated notes.",
     "Installer lifecycle derives previous feature family 1.5 and checks upgrade, saved-data preservation and downgrade rejection.",
     "Release notes retain PR provenance after #727 and distinguish pending #833/#835 from verified delivery until integrated.",
-    "Affected native suites preserve their navigation, export, destination-suggestion and SQL editor assertions."
+    "Picker tests cover relative export paths and refuse wrong-folder saves; cleanup preserves the original export failure and restores fixture environment.",
+    "Compact Network child navigation uses actual foreground keyboard invocation; Route map retains exact destination text and Enter targets the edit.",
+    "SQL submission waits for a present, visible and enabled Run action after editing; a missing action remains a failure and never resubmits the query.",
+    "Affected native suites preserve their navigation, export, destination-suggestion and SQL editor assertions without increasing timeouts."
   ]
 }

@@ -1086,7 +1086,7 @@
             { "name": "Test-HeaderDecorations", "refactored": true },
             { "name": "Test-AppearanceSurfaceTint", "refactored": true },
             { "name": "Select-AppearanceTile", "refactored": true },
-            { "name": "Select-AppearancePickerPath", "refactored": true },
+            { "name": "Select-AppearancePickerPath", "refactored": true, "changedBy": "#837: resolve checkout-relative CI export paths before native folder navigation; retain exact address readiness, leaf-only submission and cancellation." },
             { "name": "Invoke-AppearanceImageBrowse", "refactored": true },
             { "name": "Test-AppearanceAssets", "refactored": true }
           ],
@@ -1337,7 +1337,7 @@
             { "name": "Test-RoomMapDetailsRoundTrip", "refactored": true, "introducedBy": "#557: room and device details return to the originating Room map focus and scroll state." },
             { "name": "Test-RoomMapAppearance", "refactored": true },
             { "name": "Test-RoomMapThemes", "refactored": true, "introducedBy": "#655: Room map light, dark and high-contrast captures moved from sidebar-presentation into the Room map group, keeping Test-RoomMapAppearance's assertions and captures." },
-            { "name": "Test-RoomMapScale", "refactored": true },
+            { "name": "Test-RoomMapScale", "refactored": true, "changedBy": "#837: preserve the primary export assertion when app cleanup also fails, restore the fixture environment and restart only after successful checks; retain map/export assertions and captures." },
             { "name": "Test-RoomMapExport", "refactored": true, "introducedBy": "#807: full-map privacy preview, save-picker cancellation and PNG dimensions/footer on the 100-device fixture." },
             { "name": "Get-SidebarAppearanceSelection", "refactored": true, "introducedBy": "#557: read the current Settings appearance choices so Room map theme checks restore them." },
             { "name": "Get-RoomMapConnectionProbe", "refactored": true },
@@ -1438,6 +1438,7 @@
         {
           "file": "Sidebar.Responsive.Scenario.ps1",
           "kind": "scenario",
+          "changedBy": "#837: open compact Network children through foreground keyboard invocation instead of property-only selection/expansion; retain both child keyboard activations, Back, overlay and screenshot assertions.",
           "originalRanges": [
             1298,
             1324

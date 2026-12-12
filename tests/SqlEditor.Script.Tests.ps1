@@ -8,7 +8,7 @@ foreach ($name in @(
         "Wait-SqlState", "Wait-SqlControl", "Select-SqlPage", "Select-SqlTools", "Assert-SqlResult", "Stop-SqlApp",
         "Test-SqlActionBounds", "Show-SqlSidebarControl", "Expand-SqlSchemaItem", "Send-SqlPickerKeys",
         "Wait-SqlKeyboardOutcome", "Find-SqlSettingsItem", "Select-SqlSettings",
-        "Test-SqlResultWidth", "Format-SqlBounds", "Assert-SqlResultWidth", "Assert-SqlActionLayout")) {
+        "Test-SqlResultWidth", "Format-SqlBounds", "Assert-SqlResultWidth", "Assert-SqlActionLayout", "Start-SqlQuery")) {
     $definition = $ast.Find({
         param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name
@@ -28,6 +28,43 @@ function Assert-Throws([scriptblock] $Action, [string] $Pattern) {
         return
     }
     throw "Expected failure matching '$Pattern'."
+}
+
+& {
+    $query = @{ Text = ''; Reads = 0; Invocations = 0; Missing = $false }
+    $value = [pscustomobject]@{}
+    $value | Add-Member ScriptMethod SetValue {
+        param($Text)
+        $query.Text = $Text
+        $query.Reads = 0
+    }
+    $edit = [pscustomobject]@{}
+    $edit | Add-Member ScriptMethod GetCurrentPattern { param($Pattern) return $value }
+    function Find-SqlControl([string] $Id, [switch] $Optional) {
+        if ($Id -eq 'SqlText') { return $edit }
+        Assert-Equal $Id RunButton 'Query submission must reacquire Run after changing the query'
+        if (-not $query.Text) { throw 'Read action row before editing the query.' }
+        $query.Reads++
+        if ($query.Missing -or $query.Reads -eq 1) { return $null }
+        [pscustomobject]@{ Current = @{
+            IsOffscreen = $query.Reads -eq 2
+            IsEnabled = $query.Reads -ge 4
+        } }
+    }
+    function Wait-SqlState([scriptblock] $Predicate, [string] $Description) {
+        foreach ($attempt in 1..4) { if (& $Predicate) { return } }
+        throw "Timed out waiting for $Description."
+    }
+    function Invoke-SqlControl([string] $Id) {
+        Assert-Equal $Id RunButton 'Only the Run action may submit the query'
+        Assert-Equal $query.Reads 4 'Do not invoke a missing, offscreen or disabled action row after TextChanged'
+        $query.Invocations++
+    }
+    Start-SqlQuery 'SELECT 1;'
+    Assert-Equal $query.Invocations 1 'The query must run exactly once after action layout is ready'
+    $query.Missing = $true
+    Assert-Throws { Start-SqlQuery 'SELECT 2;' } "*SQL control 'RunButton' readiness."
+    Assert-Equal $query.Invocations 1 'An action row that never returns must remain a failure, not retry the query'
 }
 
 $editor = [Windows.Rect]::new(24, 100, 600, 136)
