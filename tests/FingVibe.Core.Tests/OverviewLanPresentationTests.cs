@@ -44,20 +44,27 @@ public sealed class OverviewLanPresentationTests
             .Append(new("001122AA0009", null)).ToArray();
         var projected = Summarize(rows, current).PeopleRows(people, assigned);
         Assert.True(projected[0].HasOverviewResponse);
+        Assert.Equal("2 devices", projected[0].DeviceCountText);
+        Assert.Equal("1 responding", projected[0].OverviewStatusText);
         Assert.Equal(new bool?[] { true, false }, projected[0].OverviewDevices.Select(icon => icon.Responded));
         Assert.Equal(rows[0].IconGlyph, projected[0].OverviewDevices[0].Glyph);
         Assert.Equal(1, projected[0].OverviewDevices[0].Opacity);
         Assert.True(projected[0].OverviewDevices[1].Opacity < 1);
         Assert.Contains("no response in last scan", projected[0].OverviewDevices[1].Description);
         Assert.True(projected[1].HasKnownNoOverviewResponse);
+        Assert.Equal("No response", projected[1].OverviewStatusText);
         Assert.False(projected[2].HasKnownNoOverviewResponse);
         Assert.Null(Assert.Single(projected[2].OverviewDevices).Responded);
+        Assert.Equal("Unknown", projected[2].OverviewStatusText);
         Assert.False(projected[3].HasKnownNoOverviewResponse);
         Assert.Contains("No assigned devices", projected[3].OverviewAccessibleName);
+        Assert.Equal("No assigned devices", projected[3].OverviewStatusText);
         Assert.All(Summarize(rows, current, ScanDisplayStatus.Incomplete).PeopleRows(people, assigned),
             person => Assert.False(person.HasKnownNoOverviewResponse));
         Assert.All(Summarize(rows, null).PeopleRows(people, assigned).SelectMany(person => person.OverviewDevices),
             icon => Assert.Null(icon.Responded));
+        Assert.All(Summarize(rows, current, network: "office").PeopleRows(people, assigned),
+            person => Assert.Equal("Evidence unavailable", person.OverviewStatusText));
     }
 
     [Fact]

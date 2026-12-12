@@ -1,4 +1,48 @@
 # Sidebar feature helpers: Settings and preference readiness, scan flows and People/Rooms.
+& {
+    $equipmentAst = [Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $PSScriptRoot 'EquipmentActivity.Ui.Tests.ps1'), [ref]$null, [ref]$null)
+    $lookup = $equipmentAst.Find({
+        param($node)
+        $node -is [Management.Automation.Language.CommandAst] -and
+            $node.GetCommandName() -eq 'Wait-UiRegressionState' -and
+            $node.Extent.Text.Contains('"Equipment person list row"')
+    }, $true)
+    $conditionIndex = @($lookup.CommandElements.Extent.Text).IndexOf('-Condition')
+    $findRow = $lookup.CommandElements[$conditionIndex + 1].ScriptBlock.GetScriptBlock()
+    $stripName = [pscustomobject]@{ Current = @{ Name = 'Equipment person' } }
+    function Find-Equipment([string] $Id, [switch] $ByName) { return $stripName }
+    $row = [pscustomobject]@{ PersonName = 'Equipment person' }
+    $row | Add-Member ScriptMethod FindFirst {
+        param($Scope, $Match)
+        if ($Match.Value -ceq $this.PersonName) { return [pscustomobject]@{ Name = $this.PersonName } }
+    }
+    $people = [pscustomobject]@{ Rows = @($row) }
+    $people | Add-Member ScriptMethod FindAll {
+        param($Scope, $Match)
+        Assert-Regression ($Match.Value -eq [Windows.Automation.ControlType]::ListItem.Id) 'Equipment lookup must enumerate actual management rows.'
+        return $this.Rows
+    }
+    $previousRoot = $script:root
+    try {
+        $script:root = [pscustomobject]@{ People = $people }
+        $script:root | Add-Member ScriptMethod FindFirst {
+            param($Scope, $Match)
+            Assert-Regression ($Match -is [Windows.Automation.AndCondition]) 'A repeated summary-strip name must not satisfy equipment row lookup.'
+            $conditions = $Match.GetConditions()
+            Assert-Regression ($conditions.Count -eq 2 -and $conditions[0].Value -ceq 'People' -and
+                $conditions[1].Value -eq [Windows.Automation.ControlType]::List.Id) 'Equipment lookup must scope names to the People list.'
+            return $this.People
+        }
+        $Name = 'Equipment person'
+        Assert-Regression ((& $findRow) -eq $row) 'Equipment details must open the management row rather than the summary strip.'
+        $Name = 'Missing person'
+        Assert-Regression ($null -eq (& $findRow)) 'A different person must not satisfy equipment navigation.'
+        $script:root.People = $null
+        Assert-Regression ($null -eq (& $findRow)) 'Equipment navigation must wait until the People list exists.'
+    }
+    finally { $script:root = $previousRoot }
+}
 foreach ($textScale in @(1, 2, 3)) {
     foreach ($dpiScale in @(1, 1.5, 2)) {
         $header = 40 + 56 * $textScale

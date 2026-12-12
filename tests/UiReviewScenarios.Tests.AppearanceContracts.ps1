@@ -103,4 +103,26 @@
             }
         }
     }
+    [xml] $app = Get-Content (Join-Path $PSScriptRoot '..\src\FingVibe.App\App.xaml') -Raw
+    $darkDeleteBackground = $app.SelectSingleNode("//*[local-name()='ResourceDictionary' and @*[local-name()='Key']='Dark']/*[local-name()='SolidColorBrush' and @*[local-name()='Key']='PeopleRoomsDeleteBackgroundBrush']")
+    $darkRespondingBackground = '#' + ((1, 3, 5 | ForEach-Object {
+        $base = [Convert]::ToInt32($darkDeleteBackground.Color.Substring($_, 2), 16)
+        $tint = [Convert]::ToInt32('#6CCB5F'.Substring($_, 2), 16)
+        '{0:X2}' -f [int][Math]::Round($base * 0.90 + $tint * 0.10)
+    }) -join '')
+    foreach ($case in @(
+        @('Light', '#C42B1C', '#E0E2E5', 1),
+        @('Dark', '#F56B79', $darkDeleteBackground.Color, 0.8),
+        @('Dark', '#F56B79', $darkRespondingBackground, 0.8)
+    )) {
+        $brush = $app.SelectSingleNode("//*[local-name()='ResourceDictionary' and @*[local-name()='Key']='$($case[0])']/*[local-name()='SolidColorBrush' and @*[local-name()='Key']='PeopleRoomsDeleteForegroundBrush']")
+        $fg = Get-StatusBadgeLuminance $brush.Color
+        $bg = Get-StatusBadgeLuminance $case[2]
+        $contrast = ([Math]::Max($fg, $bg) + 0.05) / ([Math]::Min($fg, $bg) + 0.05)
+        if ($fg -ge (Get-StatusBadgeLuminance $case[1]) * $case[3] -or $contrast -lt 4.5) {
+            throw "$($case[0]) delete emphasis must be visibly darker and retain 4.5:1 contrast on plain and responding table surfaces."
+        }
+    }
+    $highContrastDelete = $app.SelectSingleNode("//*[local-name()='ResourceDictionary' and @*[local-name()='Key']='HighContrast']/*[local-name()='SolidColorBrush' and @*[local-name()='Key']='PeopleRoomsDeleteForegroundBrush']")
+    Assert-Equal $highContrastDelete.Color '{ThemeResource SystemColorWindowTextColor}' 'Delete emphasis preserves high-contrast system text'
 }

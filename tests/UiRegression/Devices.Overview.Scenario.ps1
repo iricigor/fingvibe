@@ -37,15 +37,28 @@ $moreCount = (Find-DeviceElement LatestReviewCount).Current.Name
 if ($moreCount -ne 'Seen in last scan: 80 need review') {
     throw 'Keyboard activation of Show more must open the same latest-scan review group.'
 }
-foreach ($id in @('LatestSection', 'EarlierSection', 'RecognizedSection')) {
-    $section = (Find-DeviceElement $id).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
-    $expected = if ($id -eq 'LatestSection') { 'Expanded' } else { 'Collapsed' }
-    if ($section.Current.ExpandCollapseState -ne $expected) {
-        throw "Unexpected initial expansion for $id."
-    }
+$latestSection = (Find-DeviceElement LatestSection).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+if ($latestSection.Current.ExpandCollapseState -ne 'Expanded') {
+    throw 'The latest section must start expanded.'
 }
 $null = Find-DeviceElement ReviewFirstSeenColumn
 $null = Find-DeviceElement ReviewVendorColumn
+$reviewScroll = (Find-DeviceElement DeviceReviewScroll).GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+$startPercent = $reviewScroll.Current.VerticalScrollPercent
+foreach ($id in @('EarlierSection', 'RecognizedSection')) {
+    $sectionId = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+    $section = Show-UiRegressionScrollTargets -Description "Review section '$id'" -GetWindow { $root } `
+        -GetViewport { Find-DeviceElement DeviceReviewScroll } -GetTargets {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $sectionId)
+        }
+    if ($section.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState -ne 'Collapsed') {
+        throw "Review section '$id' must start collapsed."
+    }
+}
+if ($reviewScroll.Current.VerticallyScrollable) {
+    $reviewScroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, $startPercent)
+}
 Select-DevicePage OverviewNavItem
 (Find-DeviceElement ReviewUnlabeledButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 if ((Find-DeviceElement LatestReviewCount).Current.Name -ne $moreCount) {
