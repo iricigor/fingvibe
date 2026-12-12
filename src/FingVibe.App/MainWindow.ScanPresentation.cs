@@ -19,8 +19,6 @@ public sealed partial class MainWindow
         _startupScanClock.Start();
         _startupScanReminderTimer.Tick += (_, _) => UpdateStartupScanReminder();
         Closed += (_, _) => StopStartupScanReminder();
-        ScanButton.IsEnabledChanged += (_, _) => UpdateScanActionIcon();
-        UpdateScanActionIcon();
     }
 
     private void StartStartupScanReminder(ScanSnapshot scan)
@@ -58,13 +56,6 @@ public sealed partial class MainWindow
         if (_startupScanReminderText is null) return;
         _startupScanReminderText = null;
         UpdateScanStatus();
-    }
-
-    // A fixed accent foreground cannot dim with the disabled label, so disabled actions use the inherited icon.
-    private void UpdateScanActionIcon()
-    {
-        ScanButtonAccentIcon.Visibility = ScanButton.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
-        ScanButtonIcon.Visibility = ScanButton.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void UpdateScanActionLayout()

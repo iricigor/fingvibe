@@ -1,0 +1,22 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 828,
+  "category": "ui",
+  "changedBehavior": "Scan LAN uses an opaque theme-aware accent split-button surface, contrasting inherited text and glyphs, a visible dropdown divider and aligned 32-DIP action heights without changing scan execution or artwork.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-scan-flows",
+    "native-sidebar-scan-presentation"
+  ],
+  "expectedAssertions": [
+    "Light and Dark normal, hover and pressed scan surfaces are opaque and have at least 4.5:1 foreground contrast.",
+    "Scan LAN and its dropdown share the native accent-button template and retain a visible internal divider.",
+    "Scan, Stop scan and dropdown retain aligned 32-DIP minimum heights; semibold labels and the invisible width sizer keep state transitions stable.",
+    "The refresh glyph inherits enabled and disabled foregrounds instead of disappearing against the accent surface.",
+    "High contrast uses system colors; compact layout, title-bar hit regions, startup reminders, cancellation and border progress remain intact."
+  ]
+}

@@ -49,6 +49,36 @@
         })
         return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2]
     }
+    [xml] $shell = Get-Content (Join-Path $PSScriptRoot '..\src\FingVibe.App\MainWindow.xaml') -Raw
+    $scanActions = $shell.SelectSingleNode("//*[@*[local-name()='Name']='ScanActions']")
+    foreach ($theme in @('Light', 'Dark')) {
+        $dictionary = $scanActions.SelectSingleNode(".//*[local-name()='ResourceDictionary' and @*[local-name()='Key']='$theme']")
+        $foreground = $dictionary.SelectSingleNode("*[local-name()='SolidColorBrush' and @*[local-name()='Key']='AccentButtonForeground']")
+        foreach ($state in @('', 'PointerOver', 'Pressed')) {
+            $background = $dictionary.SelectSingleNode("*[local-name()='SolidColorBrush' and @*[local-name()='Key']='AccentButtonBackground$state']")
+            if ($background.Color -notmatch '^#[0-9A-Fa-f]{6}$') {
+                throw "$theme scan $state surface must be opaque, independent of custom artwork."
+            }
+            $fg = Get-StatusBadgeLuminance $foreground.Color
+            $bg = Get-StatusBadgeLuminance $background.Color
+            $contrast = ([Math]::Max($fg, $bg) + 0.05) / ([Math]::Min($fg, $bg) + 0.05)
+            if ($contrast -lt 4.5) { throw "$theme scan $state contrast is $contrast; expected at least 4.5:1." }
+            if ($state) {
+                $alias = $dictionary.SelectSingleNode("*[local-name()='StaticResource' and @*[local-name()='Key']='AccentButtonForeground$state']")
+                Assert-Equal $alias.ResourceKey 'AccentButtonForeground' 'Hover and pressed text retain full-contrast foreground'
+            }
+        }
+        if ($dictionary.SelectSingleNode("*[@*[local-name()='Key']='AccentButtonBackground']").Color -eq
+            $dictionary.SelectSingleNode("*[@*[local-name()='Key']='AccentButtonBackgroundPointerOver']").Color) {
+            throw "$theme scan hover must visibly differ from the resting surface."
+        }
+    }
+    $contrastDictionary = $scanActions.SelectSingleNode(".//*[local-name()='ResourceDictionary' and @*[local-name()='Key']='HighContrast']")
+    foreach ($brush in $contrastDictionary.ChildNodes) {
+        if ($brush.Color -notmatch '^\{ThemeResource SystemColor') {
+            throw 'High-contrast scan surfaces and foregrounds must follow Windows system colors.'
+        }
+    }
     [xml] $devices = Get-Content (Join-Path $PSScriptRoot '..\src\FingVibe.App\Views\DevicesPageView.xaml') -Raw
     $statusCell = $devices.SelectSingleNode("//*[local-name()='Grid' and @*[local-name()='Name']='DeviceStatusCell']")
     $badges = @($statusCell.SelectNodes("*[local-name()='Border']"))
