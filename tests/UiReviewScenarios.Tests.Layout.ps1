@@ -508,11 +508,20 @@
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
         throw "Tools must expose its five native tools; Room map is a People & rooms subtab; contextual expansion is preserved."
     }
-    # Sub-items are more compact than their parents (#776).
+    $parentHeight = $navigation.SelectSingleNode("./*[local-name()='NavigationView.Resources']//*[@*[local-name()='Key']='NavigationViewItemOnLeftMinHeight']")
+    $parentMargin = $navigation.SelectSingleNode("./*[local-name()='NavigationView.Resources']//*[@*[local-name()='Key']='NavigationViewItemMargin']")
+    if ([double]$parentHeight.InnerText -ne 40 -or $parentMargin.InnerText -cne '4,2') {
+        throw "Sidebar parent rows must retain their 40-DIP minimum and existing margins."
+    }
     foreach ($subItem in @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']"))) {
         $height = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemOnLeftMinHeight']")
-        if (-not $height -or [double]$height.InnerText -ge 40) {
-            throw "Sidebar sub-item '$($subItem.GetAttribute('Content'))' must use a compact row height below the 40-DIP parents."
+        $buttonMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemButtonMargin']")
+        $itemMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemMargin']")
+        if (-not $height -or [double]$height.InnerText -ne 28 -or
+            -not $buttonMargin -or $buttonMargin.InnerText -cne '4,0' -or
+            -not $itemMargin -or $itemMargin.InnerText -cne '4,0' -or
+            $subItem.HasAttribute('Height')) {
+            throw "Sidebar sub-item '$($subItem.GetAttribute('Content'))' must use a 28-DIP minimum without vertical item/presenter margins or a fixed height."
         }
     }
     $networkItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkNavItem']")

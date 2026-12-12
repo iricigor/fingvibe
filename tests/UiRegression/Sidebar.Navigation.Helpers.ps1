@@ -221,6 +221,10 @@ function Test-SidebarToolSubtabs {
     foreach ($id in @("SqlEditorToolNavItem", "FingImportToolNavItem", "SpeedTestToolNavItem",
                       "DatabaseBackupsToolNavItem", "RouteMapToolNavItem")) {
         $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
+        if ([Math]::Abs($bounds.Height / $scale - 28) -gt 1 -or
+            ($previous -and [Math]::Abs(($bounds.Top - $previous.Bottom) / $scale) -gt 1)) {
+            throw "Tools child rows must render at 28 DIP with no excess vertical gaps ($id)."
+        }
         if ($bounds.Top -lt $tools.Top + 40 * $scale - $scale -or $bounds.Bottom -gt $tools.Bottom + $scale -or
             ($previous -and $bounds.Top -lt $previous.Bottom - $scale)) {
             throw "Tools subtabs must follow Tools in order, beneath it ($id)."
@@ -245,6 +249,10 @@ function Test-SidebarToolSubtabs {
         throw "Room map must not be a Tools subtab; it belongs to People & rooms."
     }
     Select-SidebarPage 'People & rooms' 'Search people and rooms'
+    $roomMapBounds = (Find-SidebarElement AutomationId RoomMapNavItem).Current.BoundingRectangle
+    if ([Math]::Abs($roomMapBounds.Height / $scale - 28) -gt 1) {
+        throw "Room map's child row must render at 28 DIP."
+    }
     (Find-SidebarElement AutomationId RoomMapNavItem).GetCurrentPattern(
         [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
     $null = Find-SidebarElement AutomationId RoomMapPage
@@ -256,6 +264,15 @@ function Test-SidebarToolSubtabs {
     $null = Find-SidebarElement Name 'Search people and rooms'
     $null = Wait-UiRegressionState -Description 'Room map returns to People & rooms' -Condition { & $selected PeopleRoomsNavItem }
     Select-SidebarPage Network "Public IP address"
+    $previous = $null
+    foreach ($id in @('NetworkHealthToolNavItem', 'NetworkActivityNavItem', 'ServiceStatusToolNavItem')) {
+        $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
+        if ([Math]::Abs($bounds.Height / $scale - 28) -gt 1 -or
+            ($previous -and [Math]::Abs(($bounds.Top - $previous.Bottom) / $scale) -gt 1)) {
+            throw "Network child rows must render at 28 DIP with no excess vertical gaps ($id)."
+        }
+        $previous = $bounds
+    }
     foreach ($entry in @(
         @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage"; Back = "Back to Network"; Return = "NetworkNavItem" },
         @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll"; Back = "Back to Network"; Return = "NetworkNavItem" },
