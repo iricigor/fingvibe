@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         var canEdit = _peopleRoomsReady && !_peopleRoomsUnavailable && _inventoryReady && !_inventoryUnavailable;
         var devices = GetAssignedDeviceRows();
         var hasCurrentScan = _currentScanSnapshot is not null || _allResults.Any(row => !row.IsFingOnly);
-        PeopleRoomsPage.ShowPeopleRooms(_peopleRooms, devices, hasCurrentScan, canEdit);
+        PeopleRoomsPage.ShowPeopleRooms(_peopleRooms, devices, canEdit);
         PersonDetailPage.Refresh(_peopleRooms, devices, hasCurrentScan, canEdit);
         RoomDetailPage.Refresh(_peopleRooms, devices, hasCurrentScan, canEdit);
         UpdateRoomMapPage();
@@ -292,7 +292,7 @@ public sealed partial class MainWindow
                 UpdateDeviceAssignmentPickers();
             }
 
-            SetPeopleRoomsStatus("People and rooms saved.");
+            SetPeopleRoomsStorageNotice("People and rooms saved.");
             return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException

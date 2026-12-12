@@ -101,7 +101,7 @@ internal sealed record OverviewLanSummary(
                         : responders.Contains(device.IdentityKey) ? true
                         : CanIdentifyNonresponders && retained.Contains(device.IdentityKey) ? false : null))
                 .ToArray();
-            return new ManagedPersonListRow(person, string.Empty, string.Empty)
+            return new ManagedPersonListRow(person, PeopleRoomsPresentation.DeviceCount(icons.Length), string.Empty)
             {
                 OverviewDevices = icons,
                 OverviewResponseCount = Unavailable is null ? icons.Count(icon => icon.Responded == true) : null

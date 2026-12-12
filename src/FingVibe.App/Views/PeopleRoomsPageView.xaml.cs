@@ -1,7 +1,10 @@
 using FingVibe.Core.Models;
+using Microsoft.UI.Input;
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace FingVibe.App.Views;
 
@@ -11,8 +14,26 @@ public sealed partial class PeopleRoomsPageView : UserControl
     private bool _canEdit;
     private IReadOnlyList<ManagedPersonListRow> _peopleRows = [];
     private IReadOnlyList<ManagedRoomListRow> _roomRows = [];
+    private readonly HashSet<Grid> _managedRows = [];
+    private readonly HashSet<Grid> _hoveredRows = [];
+    private readonly HashSet<Button> _hoveredDeletes = [];
+    private readonly HashSet<Border> _responseShades = [];
+    private bool _touchActions;
 
-    public PeopleRoomsPageView() => InitializeComponent();
+    public PeopleRoomsPageView()
+    {
+        InitializeComponent();
+        PeopleList.GotFocus += ManagedRow_FocusChanged;
+        PeopleList.LostFocus += ManagedRow_FocusChanged;
+        RoomsList.GotFocus += ManagedRow_FocusChanged;
+        RoomsList.LostFocus += ManagedRow_FocusChanged;
+        ActualThemeChanged += (_, _) => RefreshRowAppearance();
+        Loaded += (_, _) => _uiSettings.ColorValuesChanged += ColorsChanged;
+        Unloaded += (_, _) => _uiSettings.ColorValuesChanged -= ColorsChanged;
+    }
+
+    private void ColorsChanged(Windows.UI.ViewManagement.UISettings sender, object args) =>
+        DispatcherQueue.TryEnqueue(RefreshRowAppearance);
 
     private void PeopleRoomsLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -42,22 +63,36 @@ public sealed partial class PeopleRoomsPageView : UserControl
         set
         {
             var visibility = string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
-            foreach (var text in new[] { PeopleRoomsStatusText, PeopleStatusText, RoomsStatusText })
-            {
-                text.Text = value;
-                text.Visibility = visibility;
-            }
+            PeopleRoomsStatusText.Text = value;
+            PeopleRoomsStatusText.Visibility = visibility;
         }
     }
 
     internal void ShowPeopleRooms(PeopleRoomsData data, IReadOnlyList<AssignedDeviceListRow> devices,
-        bool hasCurrentScan, bool canEdit)
+        bool canEdit)
     {
         _canEdit = canEdit;
-        _peopleRows = PeopleRoomsPresentation.PeopleRows(data, devices, hasCurrentScan);
-        _roomRows = PeopleRoomsPresentation.RoomRows(data, devices, hasCurrentScan);
+        _roomRows = PeopleRoomsPresentation.RoomRows(data, devices, false);
         AddPersonButton.IsEnabled = canEdit;
         AddRoomButton.IsEnabled = canEdit;
+        ApplySearch();
+        RefreshRowAppearance();
+    }
+
+    internal void ShowPeopleEvidence(OverviewLanSummary summary, string freshness, string context,
+        PeopleRoomsData data, IReadOnlyList<AssignedDeviceListRow> devices)
+    {
+        PeopleEvidenceContext.Text = $"{freshness} · {summary.Unavailable ?? context}";
+        var rows = summary.PeopleRows(data, devices);
+        // Clock-only freshness updates must not replace rows containing keyboard focus.
+        if (_peopleRows.Count == rows.Count && _peopleRows.Zip(rows).All(pair =>
+            pair.First.Person == pair.Second.Person
+            && pair.First.DeviceCountText == pair.Second.DeviceCountText
+            && pair.First.OverviewAccessibleName == pair.Second.OverviewAccessibleName
+            && pair.First.OverviewDevices.Select(icon => (icon.AssignedDevice.IdentityKey, icon.Glyph, icon.FontFamily, icon.Description, icon.Responded))
+                .SequenceEqual(pair.Second.OverviewDevices.Select(icon => (icon.AssignedDevice.IdentityKey, icon.Glyph, icon.FontFamily, icon.Description, icon.Responded)))))
+            return;
+        _peopleRows = rows;
         ApplySearch();
     }
 
@@ -71,7 +106,10 @@ public sealed partial class PeopleRoomsPageView : UserControl
             row.Room.ShortName, row.Room.Name, query)).ToArray();
 
         PeopleList.ItemsSource = peopleRows;
+        PeopleStrip.ItemsSource = peopleRows;
         RoomsList.ItemsSource = roomRows;
+        PeopleEvidencePanel.Visibility = _peopleRows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        UpdatePeopleStripLayout();
 
         var hasPeopleRows = peopleRows.Length > 0;
         var hasRoomRows = roomRows.Length > 0;
@@ -102,8 +140,8 @@ public sealed partial class PeopleRoomsPageView : UserControl
 
     private void RoomsHeadingRow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        // The title, count and Add room share one row until it would crowd the title.
-        var inline = e.NewSize.Width >= 420 * _uiSettings.TextScaleFactor;
+        // Keep both room actions together below the heading when they would crowd its title.
+        var inline = e.NewSize.Width >= 580 * _uiSettings.TextScaleFactor;
         Grid.SetRow(RoomsActions, inline ? 0 : 1);
         Grid.SetColumn(RoomsActions, inline ? 3 : 0);
         Grid.SetColumnSpan(RoomsActions, inline ? 1 : 4);
@@ -126,36 +164,149 @@ public sealed partial class PeopleRoomsPageView : UserControl
         }
     }
 
-    private void PersonActionsButton_Click(object sender, RoutedEventArgs e)
+    private void PersonEditButton_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: Guid id } button)
+        if (_canEdit && sender is Button { Tag: Guid id }) EditRequested?.Invoke(this, id);
+    }
+
+    private void PersonDeleteButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_canEdit && sender is Button { Tag: Guid id }) DeleteRequested?.Invoke(this, id);
+    }
+
+    private void RoomEditButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_canEdit && sender is Button { Tag: Guid id }) EditRoomRequested?.Invoke(this, id);
+    }
+
+    private void RoomDeleteButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_canEdit && sender is Button { Tag: Guid id }) DeleteRoomRequested?.Invoke(this, id);
+    }
+
+    private void PersonTile_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is HyperlinkButton { Tag: ManagedPerson person }) PersonRequested?.Invoke(this, person);
+    }
+
+    private void PeopleStrip_SizeChanged(object sender, SizeChangedEventArgs e) => UpdatePeopleStripLayout();
+    private void PeopleTile_Loaded(object sender, RoutedEventArgs e) => UpdatePeopleStripLayout();
+
+    private void UpdatePeopleStripLayout()
+    {
+        if (PeopleStrip.ItemsPanelRoot is not WrapGrid panel || PeopleStrip.ActualWidth <= 0) return;
+        var count = PeopleStrip.Items.Count;
+        var columns = Math.Min(Math.Max(1, count), Math.Max(1, (int)(PeopleStrip.ActualWidth / (180 * _uiSettings.TextScaleFactor))));
+        panel.ItemWidth = Math.Floor(PeopleStrip.ActualWidth / columns);
+        // WrapGrid otherwise sizes every tile from the first person, who may have fewer icons or a shorter name.
+        var height = 0d;
+        foreach (var presenter in panel.Children.OfType<ContentPresenter>())
         {
-            var name = _peopleRows.FirstOrDefault(row => row.Person.Id == id)?.Person.Name ?? "this person";
-            ShowActionsMenu(button, name, () => EditRequested?.Invoke(this, id), () => DeleteRequested?.Invoke(this, id));
+            if (VisualTreeHelper.GetChildrenCount(presenter) == 0
+                || VisualTreeHelper.GetChild(presenter, 0) is not FrameworkElement tile) continue;
+            tile.Measure(new Windows.Foundation.Size(panel.ItemWidth, double.PositiveInfinity));
+            height = Math.Max(height, tile.DesiredSize.Height);
+        }
+        if (height > 0) panel.ItemHeight = height;
+    }
+
+    private void ManagedRow_Loaded(object sender, RoutedEventArgs e)
+    {
+        _managedRows.Add((Grid)sender);
+        RefreshRowAppearance();
+    }
+
+    private void ManagedRow_Unloaded(object sender, RoutedEventArgs e)
+    {
+        var row = (Grid)sender;
+        _managedRows.Remove(row);
+        _hoveredRows.Remove(row);
+        if (row.FindName("RowDeleteButton") is Button delete) _hoveredDeletes.Remove(delete);
+    }
+
+    private void ManagedRow_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _touchActions |= e.Pointer.PointerDeviceType == PointerDeviceType.Touch;
+        _hoveredRows.Add((Grid)sender);
+        RefreshRowAppearance();
+    }
+
+    private void ManagedRow_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _hoveredRows.Remove((Grid)sender);
+        RefreshRowAppearance();
+    }
+
+    private void ManagedRow_FocusChanged(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(RefreshRowAppearance);
+
+    private void DeleteButton_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        _hoveredDeletes.Add((Button)sender);
+        RefreshRowAppearance();
+    }
+
+    private void DeleteButton_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        _hoveredDeletes.Remove((Button)sender);
+        RefreshRowAppearance();
+    }
+
+    private void ResponseShade_Loaded(object sender, RoutedEventArgs e)
+    {
+        _responseShades.Add((Border)sender);
+        RefreshRowAppearance();
+    }
+
+    private void ResponseShade_Unloaded(object sender, RoutedEventArgs e) => _responseShades.Remove((Border)sender);
+
+    private void RefreshRowAppearance()
+    {
+        var highContrast = new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
+        foreach (var shade in _responseShades) shade.Opacity = highContrast ? 0 : 0.18;
+        var focused = XamlRoot is null ? null : FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
+        foreach (var row in _managedRows)
+        {
+            if (row.FindName("RowActions") is not StackPanel actions
+                || row.FindName("RowName") is not TextBlock name
+                || row.FindName("RowDeviceCount") is not TextBlock count
+                || row.FindName("RowDeleteButton") is not Button delete) continue;
+            var item = FindAncestor<ListViewItem>(row);
+            var active = _canEdit && (_touchActions || _hoveredRows.Contains(row) || IsWithin(focused, item));
+            actions.Opacity = active ? 1 : 0;
+            actions.IsHitTestVisible = active;
+            foreach (var button in actions.Children.OfType<Button>()) button.IsEnabled = _canEdit;
+            var deleting = active && (_hoveredDeletes.Contains(delete) || IsWithin(focused, delete));
+            name.FontWeight = active ? FontWeights.Bold : FontWeights.SemiBold;
+            count.FontWeight = deleting ? FontWeights.Bold : FontWeights.Normal;
+            if (deleting)
+            {
+                var brush = (Brush)Application.Current.Resources[highContrast ? "TextFillColorPrimaryBrush" : "SystemFillColorCriticalBrush"];
+                name.Foreground = count.Foreground = delete.Foreground = brush;
+                name.TextDecorations = count.TextDecorations = Windows.UI.Text.TextDecorations.Underline;
+            }
+            else
+            {
+                name.ClearValue(TextBlock.ForegroundProperty);
+                count.ClearValue(TextBlock.ForegroundProperty);
+                delete.ClearValue(Control.ForegroundProperty);
+                name.TextDecorations = count.TextDecorations = Windows.UI.Text.TextDecorations.None;
+            }
         }
     }
 
-    private void RoomActionsButton_Click(object sender, RoutedEventArgs e)
+    private static bool IsWithin(DependencyObject? child, DependencyObject? parent)
     {
-        if (sender is Button { Tag: Guid id } button)
-        {
-            var name = _roomRows.FirstOrDefault(row => row.Room.Id == id)?.Room.Name ?? "this room";
-            ShowActionsMenu(button, name, () => EditRoomRequested?.Invoke(this, id), () => DeleteRoomRequested?.Invoke(this, id));
-        }
+        if (parent is null) return false;
+        for (; child is not null; child = VisualTreeHelper.GetParent(child))
+            if (child == parent) return true;
+        return false;
     }
 
-    // Visible labels stay short; help text names the entry, and Delete still asks for confirmation.
-    private void ShowActionsMenu(Button button, string name, Action edit, Action delete)
+    private static T? FindAncestor<T>(DependencyObject child) where T : DependencyObject
     {
-        var menu = new MenuFlyout();
-        var editItem = new MenuFlyoutItem { Text = "Edit", Icon = new FontIcon { Glyph = "\uE70F" }, IsEnabled = _canEdit };
-        AutomationProperties.SetHelpText(editItem, $"Edit {name}");
-        editItem.Click += (_, _) => edit();
-        var deleteItem = new MenuFlyoutItem { Text = "Delete", Icon = new FontIcon { Glyph = "\uE74D" }, IsEnabled = _canEdit };
-        AutomationProperties.SetHelpText(deleteItem, $"Delete {name} after confirmation");
-        deleteItem.Click += (_, _) => delete();
-        menu.Items.Add(editItem);
-        menu.Items.Add(deleteItem);
-        menu.ShowAt(button);
+        for (var parent = VisualTreeHelper.GetParent(child); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+            if (parent is T match) return match;
+        return null;
     }
 }
