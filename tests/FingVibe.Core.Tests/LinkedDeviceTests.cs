@@ -25,6 +25,36 @@ public sealed class LinkedDeviceTests : IDisposable
     private static DeviceInventoryData Scan(DeviceInventoryData data, int minute, params ScanResult[] results) =>
         data.ObserveCompletedScan("home", new("192.0.2.0/24", Start.AddMinutes(minute), results));
 
+    [Fact]
+    public async Task RecognitionMigratesAndRoundTripsAcrossLinksWithoutRecognizingDetachedDevices()
+    {
+        var path = Path.Combine(_directory, "device-inventory.json");
+        var store = new DeviceInventoryStore(path);
+        var saved = await store.SaveAsync(Inventory(), Guid.Empty);
+        Execute(path, "DROP TABLE device_recognitions");
+
+        var reopened = new DeviceInventoryStore(path);
+        var loaded = (await reopened.LoadMetadataAsync())!;
+        Assert.Empty(loaded.Recognitions);
+        var first = LogicalDeviceId.Mac(A);
+        var second = LogicalDeviceId.Mac(B);
+        var recognized = loaded.SetRecognized("home", first, true)
+            .SetRecognized("home", second, true).SetRecognized("office", second, true);
+        var linked = recognized.LinkDevices(A, B, Choices(), Start);
+        var linkedId = LogicalDeviceId.Linked(Assert.Single(linked.LinkedDevices).Id);
+        saved = await reopened.SaveAsync(linked, saved.Revision);
+        var finalStore = new DeviceInventoryStore(path);
+        loaded = (await finalStore.LoadAsync())!;
+        Assert.Equal(new[] { new DeviceRecognition("home", linkedId), new DeviceRecognition("office", linkedId) },
+            loaded.Recognitions.OrderBy(item => item.NetworkId));
+
+        var detached = loaded.UnlinkDevice(B);
+        Assert.All(detached.Recognitions, item => Assert.Equal(first, item.Device));
+        await finalStore.SaveAsync(detached.SetRecognized("home", first, false), saved.Revision);
+        Assert.Equal(new DeviceRecognition("office", first),
+            Assert.Single((await new DeviceInventoryStore(path).LoadAsync())!.Recognitions));
+    }
+
     private static DeviceInventoryData Inventory()
     {
         var data = Scan(DeviceInventoryData.Empty, 0, Result(A, "192.0.2.10"), Result(B, "192.0.2.11"), Result(C, "192.0.2.12"));

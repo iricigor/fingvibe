@@ -13,7 +13,9 @@ internal sealed record DeviceReviewSummary(
     internal static DeviceReviewSummary Create(OverviewLanSummary lan, string networkId, string subnet,
         DateTimeOffset now, IReadOnlySet<string> recognizedOnNetwork)
     {
-        var responders = lan.Responders.Select(row => row.IdentityKey).ToHashSet(StringComparer.Ordinal);
+        var responders = lan.ApplicableScanTime is { } scanTime && scanTime <= now && now - scanTime <= ReviewWindow
+            ? lan.Responders.Select(row => row.IdentityKey).ToHashSet(StringComparer.Ordinal)
+            : new HashSet<string>(StringComparer.Ordinal);
         var latest = new List<ScanResultRow>();
         var earlier = new List<ScanResultRow>();
         var recognized = new List<ScanResultRow>();

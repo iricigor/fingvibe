@@ -42,6 +42,9 @@ public sealed partial class DeviceInventoryStore
         if (data.Devices is null || data.Names is null || data.Classifications is null || data.PeopleRooms is null)
             throw new InvalidDataException("The device inventory is incomplete.");
         _ = new PeopleRoomsData(data.PeopleRooms.People, data.PeopleRooms.Rooms, data.PeopleRooms.Assignments);
+        if (data.Recognitions is null || data.Recognitions.Any(item => item is null || !data.CanRecognize(item))
+            || data.Recognitions.Distinct().Count() != data.Recognitions.Count)
+            throw new InvalidDataException("The inventory contains invalid device recognition records.");
         if (data.DiscoveryBaselines is null || data.DiscoveryBaselines.Any(item =>
                 item is null || string.IsNullOrWhiteSpace(item.NetworkId) || !ValidSubnet(item.Subnet))
             || data.DiscoveryBaselines.Distinct().Count() != data.DiscoveryBaselines.Count)
