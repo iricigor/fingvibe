@@ -16,6 +16,10 @@ public interface IScanResultEnricher
         Task<ScanDiscovery> discoveryTask,
         CancellationToken cancellationToken,
         int? responseTtl = null);
+
+    // Quick-phase identity only: MAC and an already-loaded vendor, without network probes beyond the neighbor table.
+    Task<ScanEnrichment> IdentifyAsync(IPAddress address, PhysicalAddress? confirmedMac, CancellationToken cancellationToken) =>
+        Task.FromResult(new ScanEnrichment(null, confirmedMac, "Unknown", []));
 }
 
 public sealed record ScanDiscovery(

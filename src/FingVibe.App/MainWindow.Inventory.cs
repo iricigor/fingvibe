@@ -175,7 +175,12 @@ public sealed partial class MainWindow
             _allResults.Add(row);
             UpdateLatencyRange(row);
         }
-        foreach (var row in _allResults) row.SetSavedStatusFreshness(_startupFreshScan);
+        foreach (var row in _allResults)
+        {
+            row.SetSavedStatusFreshness(_startupFreshScan);
+            row.SetPendingConfirmation(_isScanning && _currentScanSnapshot is { State: ScanCheckpointState.Pending } pending
+                ? pending.Subnet : null);
+        }
         UpdateLastSeen();
         RefreshVisibleResults();
         DevicesPage.SelectedResult = _allResults.FirstOrDefault(row => row.IdentityKey == selectedKey);

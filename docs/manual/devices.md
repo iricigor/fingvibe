@@ -12,6 +12,7 @@ Unused IP addresses do not become device records.
 | Offline | A previously observed device did not respond in a later successful scan of the same identified network and subnet. |
 | Unknown | No suitable local scan status is available. Restart alone does not make a known status Unknown. |
 | Fing Only | The imported MAC address has never been observed in a local FingVibe scan. |
+| Checking… | Shown during a scan's background phase for a saved device on the scanned network that has not answered yet. Its saved Online or Offline status is unchanged and still used by the status filters. |
 
 **Offline is not proof of power-off.** A device may be sleeping, blocking probes,
 or outside the scan's reachable network. After restart, saved Online/Offline

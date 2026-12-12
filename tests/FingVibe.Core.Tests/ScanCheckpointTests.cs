@@ -34,6 +34,82 @@ public sealed class ScanCheckpointTests : IDisposable
             with { LatestScan = snapshot };
 
     [Fact]
+    public void QuickPresenceKeepsSavedDetailsAndUnconfirmedSavedDevicesShowChecking()
+    {
+        var enriched = Response(Known) with
+        {
+            DeviceName = "printer", OpenPorts = [new OpenPort(631, "IPP")],
+            Classification = new DeviceClassification(DeviceOperatingSystem.Unknown, DeviceType.Printer, "test", "test")
+        };
+        var before = DeviceInventoryData.Empty.ObserveCompletedScan(NetworkId,
+            new(Subnet, Start, [enriched, Response(Added, 2)]) { ScanId = Guid.NewGuid(), NetworkId = NetworkId });
+        var presence = new ScanResult(enriched.Address, HostStatus.Alive, 4, TimeSpan.FromMilliseconds(4),
+            MacAddress: enriched.MacAddress) { DetailsPending = true };
+
+        var pending = Observe(before, Checkpoint(Guid.NewGuid(), ScanCheckpointState.Pending, presence));
+
+        var observation = pending.Devices[Known].LatestObservation!;
+        Assert.Equal("printer", observation.Hostname);
+        Assert.Equal("Example", observation.Vendor);
+        Assert.Equal(DeviceType.Printer, observation.Classification.Type);
+        Assert.Equal(631, Assert.Single(observation.Ports).Port);
+        Assert.Equal(4, observation.Latency);
+        var rows = ScanResultRow.CreateInventoryRows(pending).ToDictionary(row => row.MacAddress!.ToString());
+        foreach (var row in rows.Values) row.SetPendingConfirmation(Subnet);
+        Assert.Equal("Online", rows[Known].StatusLabel);
+        Assert.False(rows[Known].IsPendingConfirmation);
+        Assert.Equal("Checking…", rows[Added].StatusLabel);
+        Assert.StartsWith("Checking… · previously Online; background checks continue", rows[Added].StatusContext);
+        Assert.Equal(InventoryDeviceStatus.Online, rows[Added].Status);
+        rows[Added].SetPendingConfirmation("198.51.100.0/24");
+        Assert.Equal("Online", rows[Added].StatusLabel);
+        rows[Added].SetPendingConfirmation(null);
+        Assert.False(rows[Added].IsPendingConfirmation);
+    }
+
+    [Fact]
+    public async Task ScanMeasurementsAreStoredPerScanReplacedOnResaveAndExpireAfterRetention()
+    {
+        var measurements = new ScanMeasurements(
+            new ScanMeasurementSettings(64, 700, 32, TimeSpan.FromSeconds(1), [TimeSpan.FromSeconds(15)]),
+            254, 48, TimeSpan.FromSeconds(5.5), TimeSpan.FromSeconds(80), true,
+            [new(ScanStep.QuickPing, 1, TimeSpan.Zero, TimeSpan.FromSeconds(3), 254, 30),
+                new(ScanStep.SleepRetry, 1, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(24), 16, 1)],
+            [new(IPAddress.Parse("192.0.2.1"), DetectionMethod.Icmp, 1, ScanStage.Quick, TimeSpan.FromMilliseconds(40), 3),
+                new(IPAddress.Parse("192.0.2.9"), DetectionMethod.Arp, 2, ScanStage.Slow, TimeSpan.FromSeconds(24), null)],
+            [IPAddress.Parse("192.0.2.7")]);
+        var store = new DeviceInventoryStore(Database);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            store.SaveScanMeasurementsAsync(Guid.NewGuid(), Subnet, "Manual", Start, measurements));
+        await store.SaveAsync(DeviceInventoryData.Empty.ObserveCompletedScan(NetworkId, new(Subnet, Start, [Response(Known)])),
+            Guid.Empty);
+
+        var old = Guid.NewGuid();
+        var current = Guid.NewGuid();
+        await store.SaveScanMeasurementsAsync(old, Subnet, "Scheduled", Start.AddDays(-91), measurements);
+        await store.SaveScanMeasurementsAsync(current, Subnet, "Manual", Start, measurements);
+        await store.SaveScanMeasurementsAsync(current, Subnet, "Manual", Start, measurements with { Completed = false });
+
+        using var connection = new SqliteConnection($"Data Source={Database};Pooling=False");
+        connection.Open();
+        long Scalar(string sql)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            return Convert.ToInt64(command.ExecuteScalar());
+        }
+        Assert.Equal(1, Scalar("SELECT COUNT(*) FROM scan_measurements"));
+        Assert.Equal(0, Scalar($"SELECT COUNT(*) FROM scan_detections WHERE scan_id='{old:D}'"));
+        Assert.Equal(0, Scalar($"SELECT completed FROM scan_measurements WHERE scan_id='{current:D}'"));
+        Assert.Equal(5500, Scalar($"SELECT quick_ms FROM scan_measurements WHERE scan_id='{current:D}'"));
+        Assert.Equal(2, Scalar($"SELECT COUNT(*) FROM scan_measurement_steps WHERE scan_id='{current:D}'"));
+        Assert.Equal(1, Scalar($"SELECT confirmed FROM scan_measurement_steps WHERE step='SleepRetry' AND round=1"));
+        Assert.Equal(2, Scalar($"SELECT attempt FROM scan_detections WHERE address='192.0.2.9' AND method='Arp' AND stage='Slow'"));
+        Assert.Equal(1, Scalar("SELECT COUNT(*) FROM scan_missed_known WHERE address='192.0.2.7'"));
+        Assert.Equal(Known, (await new DeviceInventoryStore(Database).LoadAsync())!.Devices.Keys.Single());
+    }
+
+    [Fact]
     public async Task PendingAndIncompleteCheckpointsRetainObservationsWithoutOfflineHistoryOrBaseline()
     {
         var store = new DeviceInventoryStore(Database);

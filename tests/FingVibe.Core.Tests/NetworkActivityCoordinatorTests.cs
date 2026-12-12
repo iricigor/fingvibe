@@ -38,6 +38,30 @@ public sealed class NetworkActivityCoordinatorTests
     }
 
     [Fact]
+    public async Task OnlyTheActiveLanScanLeaseBecomesPreemptibleAndAForegroundRequestStopsIt()
+    {
+        var coordinator = new NetworkActivityCoordinator();
+        using var cancellation = new CancellationTokenSource();
+        Assert.True(coordinator.TryAcquire(NetworkActivityKind.InternetSpeedTest, out var speedTest));
+        Assert.Throws<InvalidOperationException>(() => coordinator.AllowLanScanPreemption(speedTest!, cancellation));
+        speedTest!.Dispose();
+
+        var scan = await coordinator.AcquireAsync(NetworkActivityKind.LanScan);
+        Assert.Null(await coordinator.AcquireAsync(NetworkActivityKind.InternetSpeedTest));
+        coordinator.AllowLanScanPreemption(scan!, cancellation);
+        Assert.True(coordinator.IsPreemptible);
+
+        var request = coordinator.AcquireAsync(NetworkActivityKind.InternetSpeedTest);
+        Assert.True(cancellation.IsCancellationRequested);
+        Assert.False(request.IsCompleted);
+        scan!.Dispose();
+        using var granted = await request.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(NetworkActivityKind.InternetSpeedTest, coordinator.ActiveKind);
+        Assert.False(coordinator.IsPreemptible);
+        Assert.Throws<InvalidOperationException>(() => coordinator.AllowLanScanPreemption(scan, cancellation));
+    }
+
+    [Fact]
     public void DisposingAnOldLeaseCannotReleaseANewerActivity()
     {
         var coordinator = new NetworkActivityCoordinator();

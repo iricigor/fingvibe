@@ -1,0 +1,30 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 825,
+  "category": "ui",
+  "changedBehavior": "Scan LAN runs a quick phase (one ping of every address at 64 concurrency, service-discovery responders, then fresh ARP and one short retry only for previously seen misses) that checkpoints presence and re-enables Scan LAN, then a preemptible slow phase that adds device details, one ARP per never-seen miss and spaced retries for sleeping known devices before finalizing Offline. Saved devices not yet confirmed show Checking…, and each scan stores local measurements.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-sidebar-scan-flows",
+    "native-sidebar-scan-presentation",
+    "native-sidebar-preferences-scheduling",
+    "native-devices-presentation",
+    "native-details-identity",
+    "native-details-observations"
+  ],
+  "expectedAssertions": [
+    "Every usable address is pinged once in the quick phase; only previously seen misses receive quick fresh ARP and one retry after a one-second pause, and never-seen misses receive exactly one background ARP and no further retries.",
+    "Quick results are checkpointed as presence without slow details, keep saved names, vendors, types and ports, and Scan LAN becomes available before any enrichment or background ARP starts.",
+    "Known misses receive spaced ping and ARP retries at 15 seconds, 45 seconds and 2 minutes after the slow phase starts; Unreachable results, Offline, history and discovery alerts are produced once, only when the slow phase completes.",
+    "During the quick phase other measurements remain busy; afterwards a new manual or scheduled scan or another network measurement stops the slow phase, which keeps its last checkpoint as incomplete without a cancellation error.",
+    "Saved devices on the scanned subnet that this scan has not confirmed show Checking… with their previous status in the context text until the scan completes or stops.",
+    "Per-scan settings, step timings and counts, per-address detection method, attempt, stage and time, and missed known addresses are stored locally with 90-day retention, including for stopped scans; storage failures are reported.",
+    "Existing title-bar scan progress, cancellation during the quick phase, checkpoint durability, service-discovery admission and endpoint verification remain intact.",
+    "The UI-review checkpoint fixture hands off like a real quick phase: Scan LAN returns, Cancel scan disappears and the progress reads Initial results shown with Checking in background while discoveries wait for completion; real UI-review loopback scans keep Scan LAN unavailable until completion.",
+    "The scan action border shows one indicator: only the travelling highlight while animating; with reduced motion, high contrast or while stopping, only the static measured fill. The border is hidden once the quick phase restores Scan LAN."
+  ]
+}

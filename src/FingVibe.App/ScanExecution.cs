@@ -28,12 +28,21 @@ internal sealed record ScanRunOutcome(ScanRunStatus Status)
     public NetworkActivityKind? BlockingActivity { get; init; }
 
     public IReadOnlyList<DeviceDiscovery> Discoveries { get; init; } = [];
+
+    // The quick phase finished; a later stop only interrupted background confirmation.
+    public bool QuickPhaseCompleted { get; init; }
 }
 
 internal sealed record ScanSaveResult(IReadOnlyList<DeviceDiscovery> Discoveries, string? Error = null)
 {
     public bool CheckpointCommitted { get; init; }
 }
+
+// Scanner hooks supplied by ScanExecution: durable checkpoints, the quick-to-slow handoff and measurements.
+internal sealed record ScanCallbacks(
+    Func<IReadOnlyList<ScanResult>, ScanCheckpointState, Task> Checkpoint,
+    Func<Task> QuickPhaseCompleted,
+    ScanMeasurementRecorder Measurements);
 
 internal interface IScanExecutionSteps
 {
@@ -46,6 +55,15 @@ internal interface IScanExecutionSteps
     Task<IReadOnlyList<ScanResult>> ScanAsync(ScanRequest request,
         Func<IReadOnlyList<ScanResult>, ScanCheckpointState, Task> checkpoint,
         CancellationToken cancellationToken) => ScanAsync(request, cancellationToken);
+
+    Task<IReadOnlyList<ScanResult>> ScanAsync(ScanRequest request, ScanCallbacks callbacks,
+        CancellationToken cancellationToken) => ScanAsync(request, callbacks.Checkpoint, cancellationToken);
+
+    // Scan LAN becomes available again; the slow phase continues under a preemptible lease.
+    void QuickPhaseCompleted(ScanRequest request) { }
+
+    // Persists measurements for this logical scan, including stopped scans; reports its own storage errors.
+    Task SaveMeasurementsAsync(ScanRequest request, Guid scanId, ScanMeasurements measurements) => Task.CompletedTask;
 
     Task<ScanSaveResult> SaveCheckpointAsync(ScanRequest request, ScanSnapshot snapshot) =>
         snapshot.State == ScanCheckpointState.Complete
@@ -62,22 +80,30 @@ internal interface IScanExecutionSteps
     void EndScan(ScanRequest request, ScanRunOutcome outcome);
 }
 
-// The single LAN scan path for manual and scheduled requests. It holds the shared network-activity lease
-// for the whole scan, so conflicting measurements never overlap and busy requests are rejected, not queued.
+// The single LAN scan path for manual and scheduled requests. It holds the shared network-activity lease for the whole
+// scan, so conflicting measurements never overlap. During the quick phase busy requests are rejected, not queued; once
+// the quick phase completes, the slow phase yields its lease to any foreground request, including another scan.
 internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, IScanExecutionSteps steps)
 {
     private CancellationTokenSource? _runningCancellation;
     private TaskCompletionSource? _stopped;
+    private volatile bool _stopping;
 
+    // Window close: stops the running scan and refuses later runs, including one already waiting for the lease of a
+    // slow phase it preempted, so no scan starts after close has passed this point.
     public async Task StopAsync()
     {
-        var stopped = _stopped;
-        _runningCancellation?.Cancel();
-        if (stopped is not null) await stopped.Task;
+        _stopping = true;
+        while (_stopped is { } stopped)
+        {
+            _runningCancellation?.Cancel();
+            await stopped.Task;
+        }
     }
 
     public async Task<ScanRunOutcome> RunAsync(ScanRequest request, CancellationToken cancellationToken = default)
     {
+        if (_stopping) return new ScanRunOutcome(ScanRunStatus.Cancelled);
         IDisposable? lease;
         try
         {
@@ -93,6 +119,12 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
             return new ScanRunOutcome(ScanRunStatus.Busy) { BlockingActivity = coordinator.ActiveKind };
         }
 
+        if (_stopping)
+        {
+            lease.Dispose();
+            return new ScanRunOutcome(ScanRunStatus.Cancelled);
+        }
+
         using (lease)
         using (var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
         {
@@ -101,15 +133,18 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
             var outcome = new ScanRunOutcome(ScanRunStatus.Failed) { Message = "The scan stopped unexpectedly." };
             ScanSnapshot? committed = null;
             IReadOnlyList<DeviceDiscovery> discoveries = [];
+            var scanId = Guid.NewGuid();
+            var measurements = new ScanMeasurementRecorder();
+            var quickPhaseCompleted = false;
             try
             {
                 steps.BeginScan(request, cancellation);
                 var stopwatch = Stopwatch.StartNew();
                 var networkId = steps.CaptureNetworkIdentity(request.Network);
-                var scanId = Guid.NewGuid();
                 var checkpointScheduler = SynchronizationContext.Current is null
                     ? TaskScheduler.Default : TaskScheduler.FromCurrentSynchronizationContext();
-                var results = await steps.ScanAsync(request, CheckpointAsync, cancellation.Token);
+                var results = await steps.ScanAsync(request,
+                    new ScanCallbacks(CheckpointAsync, QuickPhaseCompletedAsync, measurements), cancellation.Token);
                 cancellation.Token.ThrowIfCancellationRequested();
 
                 if (committed?.State == ScanCheckpointState.Complete)
@@ -152,6 +187,14 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
                     committed = snapshot;
                     discoveries = savedCheckpoint.Discoveries;
                 }
+
+                Task QuickPhaseCompletedAsync() => Task.Factory.StartNew(() =>
+                {
+                    cancellation.Token.ThrowIfCancellationRequested();
+                    coordinator.AllowLanScanPreemption(lease, cancellation);
+                    quickPhaseCompleted = true;
+                    steps.QuickPhaseCompleted(request);
+                }, CancellationToken.None, TaskCreationOptions.DenyChildAttach, checkpointScheduler);
             }
             catch (OperationCanceledException)
             {
@@ -181,7 +224,17 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
                         outcome = new ScanRunOutcome(ScanRunStatus.SaveFailed) { Message = exception.Message };
                     }
                 }
-                try { steps.EndScan(request, outcome); }
+                outcome = outcome with { QuickPhaseCompleted = quickPhaseCompleted };
+                try
+                {
+                    // Measurements describe stopped scans too; the step reports its own storage errors.
+                    try
+                    {
+                        if (measurements.HasStarted)
+                            await steps.SaveMeasurementsAsync(request, scanId, measurements.Snapshot());
+                    }
+                    finally { steps.EndScan(request, outcome); }
+                }
                 finally
                 {
                     _runningCancellation = null;

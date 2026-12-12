@@ -370,8 +370,10 @@ function Test-ScanPresentation {
                             if ($difference -gt 60) { $painted++ }
                         }
                         $fraction = $painted / [double]$points.Count
-                        if ($fraction -lt $case[1] / 100.0 - 0.15 -or $fraction -gt $case[1] / 100.0 + 0.30) {
-                            throw "The rendered border must represent $($case[1]) percent plus at most the travelling highlight; measured $fraction."
+                        # One indicator: only the ~15% travelling highlight while animating, otherwise the static fill.
+                        $expected = if ($case[2]) { $case[1] / 100.0 } else { 0.15 }
+                        if ($fraction -lt $expected - 0.12 -or $fraction -gt $expected + 0.15) {
+                            throw "The rendered border must show only the travelling highlight while animating, or the static $($case[1]) percent fill without motion; measured $fraction."
                         }
                         Start-Sleep -Milliseconds 650
                         $nextPath = Join-Path $ScreenshotDirectory "scan-next-$theme-$($case[0])-$($case[1])-$($case[2]).png"

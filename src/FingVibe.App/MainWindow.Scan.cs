@@ -18,6 +18,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
     private readonly PeriodicScanScheduler _periodicScans;
     private CancellationTokenSource? _scanCancellation;
     private bool _isScanning;
+    // The quick phase finished: Scan LAN is available while the slow phase continues under a preemptible lease.
+    private bool _scanQuickPhaseDone;
     private bool _restoreScanActionFocus;
     private ScanTrigger _scanTrigger;
     private bool _scanCancelledByUser;
@@ -59,9 +61,10 @@ public sealed partial class MainWindow : IScanExecutionSteps
             ? $"These results are not for the selected scan target ({network?.Cidr ?? "none"})."
             : null;
         ScanFreshnessText.Text = context;
-        ScanButton.Visibility = _isScanning ? Visibility.Collapsed : Visibility.Visible;
-        ScanButton.IsEnabled = !_isScanning && network is not null;
-        ScanNetworkMenuButton.IsEnabled = !_isScanning;
+        var foregroundScan = _isScanning && !_scanQuickPhaseDone;
+        ScanButton.Visibility = foregroundScan ? Visibility.Collapsed : Visibility.Visible;
+        ScanButton.IsEnabled = !foregroundScan && network is not null;
+        ScanNetworkMenuButton.IsEnabled = !foregroundScan;
         CancelButtonLabel.Text = $"Stop scan · {(int)_scanElapsed.Elapsed.TotalMinutes}:{_scanElapsed.Elapsed.Seconds:00}";
         var scanHelp = _startupScanReminderText is { } reminder ? $"{context}\n{reminder}" : context;
         ToolTipService.SetToolTip(ScanButton, $"Scan LAN · {scanHelp}");
@@ -130,7 +133,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
 
         try
         {
-            if (_networkActivityCoordinator.ActiveKind is null or NetworkActivityKind.NetworkHealthMonitor)
+            if (_networkActivityCoordinator.ActiveKind is null or NetworkActivityKind.NetworkHealthMonitor
+                || _networkActivityCoordinator.IsPreemptible)
                 network = RefreshScanNetwork(network);
         }
         catch (Exception exception) when (exception is NetworkInformationException or InvalidOperationException)
@@ -159,7 +163,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
             return Task.FromResult(new ScanRunOutcome(ScanRunStatus.Unavailable) { Message = "No LAN is selected." });
         }
 
-        if (_networkActivityCoordinator.ActiveKind is null or NetworkActivityKind.NetworkHealthMonitor)
+        if (_networkActivityCoordinator.ActiveKind is null or NetworkActivityKind.NetworkHealthMonitor
+            || _networkActivityCoordinator.IsPreemptible)
         {
             try
             {
@@ -204,6 +209,7 @@ public sealed partial class MainWindow : IScanExecutionSteps
     {
         var focusScanAction = ScanButton.FocusState != FocusState.Unfocused;
         _isScanning = true;
+        _scanQuickPhaseDone = false;
         StopStartupScanReminder();
         _overviewRunAllowsPositiveState = false;
         _scanTrigger = request.Trigger;
@@ -246,8 +252,56 @@ public sealed partial class MainWindow : IScanExecutionSteps
         Func<IReadOnlyList<ScanResult>, ScanCheckpointState, Task> checkpoint, CancellationToken cancellationToken) =>
         ScanWithCheckpointsAsync(request, checkpoint, cancellationToken);
 
+    Task<IReadOnlyList<ScanResult>> IScanExecutionSteps.ScanAsync(ScanRequest request, ScanCallbacks callbacks,
+        CancellationToken cancellationToken) =>
+        ScanWithCheckpointsAsync(request, callbacks.Checkpoint, cancellationToken, callbacks);
+
+    void IScanExecutionSteps.QuickPhaseCompleted(ScanRequest request)
+    {
+        var restoreFocus = CancelButton.FocusState != FocusState.Unfocused;
+        _scanQuickPhaseDone = true;
+        NetworkPicker.IsEnabled = true;
+        CancelButton.IsEnabled = false;
+        CancelButton.Visibility = Visibility.Collapsed;
+        // The border measures foreground progress only; background status stays in the page stage text.
+        ScanProgressArea.Visibility = Visibility.Collapsed;
+        StopScanPulse();
+        UpdateScanStatus();
+        if (restoreFocus && ScanButton.Visibility == Visibility.Visible) ScanButton.Focus(FocusState.Programmatic);
+    }
+
+    async Task IScanExecutionSteps.SaveMeasurementsAsync(ScanRequest request, Guid scanId, ScanMeasurements measurements)
+    {
+        if (IsUiReview && string.IsNullOrEmpty(ReviewInventoryPath)) return;
+        try
+        {
+            await _inventoryStore.SaveScanMeasurementsAsync(scanId, request.Network.Cidr, request.Trigger.ToString(),
+                DateTimeOffset.UtcNow, measurements);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            or InvalidDataException or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            // A checkpoint or inventory error from the same storage failure stays the primary visible message.
+            _inventoryError ??= $"Scan measurements could not be saved: {exception.Message}";
+        }
+    }
+
+    // Addresses with saved observations on this subnet get the quick ARP/retry and spaced sleep retries.
+    private IReadOnlySet<System.Net.IPAddress> KnownScanAddresses(LanNetwork network)
+    {
+        var data = CurrentDeviceData;
+        var addresses = data.Devices.Values.SelectMany(device => device.Observations)
+            .Where(item => item.Subnet == network.Cidr).Select(item => item.Address)
+            .Concat(data.LatestScan is { } latest && latest.Subnet == network.Cidr
+                ? latest.Results.Where(result => result.Status == HostStatus.Alive).Select(result => result.AddressText)
+                : []);
+        return addresses.Select(text => System.Net.IPAddress.TryParse(text, out var address) ? address : null)
+            .OfType<System.Net.IPAddress>().ToHashSet();
+    }
+
     private async Task<IReadOnlyList<ScanResult>> ScanWithCheckpointsAsync(ScanRequest request,
-        Func<IReadOnlyList<ScanResult>, ScanCheckpointState, Task>? checkpoint, CancellationToken cancellationToken)
+        Func<IReadOnlyList<ScanResult>, ScanCheckpointState, Task>? checkpoint, CancellationToken cancellationToken,
+        ScanCallbacks? callbacks = null)
     {
         var network = request.Network;
         var total = SubnetCalculator.GetUsableHostCount(network.PrefixLength);
@@ -293,7 +347,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
                 && Environment.GetEnvironmentVariable("FINGVIBE_UI_REVIEW_CHECKPOINT_HOLD") is { Length: > 0 } checkpointHold)
             {
                 await checkpoint(fixture.Results, ScanCheckpointState.Pending);
-                PresentScanProgress(new LanScanProgress(LanScanPhase.Arp, 0, 1), retainedResults);
+                if (callbacks is not null) await callbacks.QuickPhaseCompleted();
+                PresentScanProgress(new LanScanProgress(LanScanPhase.Background, 0, 1), retainedResults);
                 var deadline = DateTimeOffset.UtcNow.AddSeconds(30);
                 while (File.Exists(checkpointHold))
                 {
@@ -309,7 +364,11 @@ public sealed partial class MainWindow : IScanExecutionSteps
         }
 
         await _scanner.ScanAsync(network, resultProgress, scanProgress, cancellationToken,
-            checkpoint is null ? null : (results, state) => checkpoint(PrepareScannerResults(results), state));
+            checkpoint is null ? null : (results, state) => checkpoint(PrepareScannerResults(results), state),
+            KnownScanAddresses(network),
+            // Real UI-review loopback scans keep Scan LAN unavailable until completion, because native suites treat an
+            // enabled Scan LAN as a finished scan; the checkpoint-hold fixture above exercises the handoff instead.
+            IsUiReview ? null : callbacks?.QuickPhaseCompleted, callbacks?.Measurements);
         return PrepareScannerResults(resultProgress.Results);
     }
 
@@ -345,7 +404,9 @@ public sealed partial class MainWindow : IScanExecutionSteps
             RetainInventoryEvidence();
         }
         var scheduled = request.Trigger == ScanTrigger.Scheduled;
-        if (outcome.Status == ScanRunStatus.Cancelled)
+        if (outcome.Status == ScanRunStatus.Cancelled && outcome.QuickPhaseCompleted)
+            _scanMessage = $"Background checks for {request.Network.Cidr} stopped · unconfirmed devices keep their saved status";
+        else if (outcome.Status == ScanRunStatus.Cancelled)
             _scanMessage = !scheduled
                 ? $"Scan of {request.Network.Cidr} cancelled{_retainedResultsMessage}"
                 : _scanCancelledByUser
@@ -361,6 +422,8 @@ public sealed partial class MainWindow : IScanExecutionSteps
         var restoreFocus = _restoreScanActionFocus || CancelButton.FocusState != FocusState.Unfocused;
         _restoreScanActionFocus = false;
         _isScanning = false;
+        _scanQuickPhaseDone = false;
+        foreach (var row in _allResults) row.SetPendingConfirmation(null);
         _scanDiscoveryBaseline = null;
         DevicesPage.SetInteractionsEnabled(true);
         UpdateEmptyState();
