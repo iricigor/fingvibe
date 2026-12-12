@@ -1136,6 +1136,7 @@
         @{ Path = "Views\NetworkPageView.xaml"; Icon = "network"; Title = "Network" },
         @{ Path = "Views\NetworkActivityPageView.xaml"; Icon = "network"; Title = "Activity"; Back = "Network"; Click = "BackButton_Click" },
         @{ Path = "Views\DevicesPageView.xaml"; Icon = "devices"; Title = "Devices"; TitleName = "DevicesHeading"; RowName = "DevicesHeaderRow"; Actions = "DevicesHeaderActions" },
+        @{ Path = "Views\DeviceReviewPageView.xaml"; Icon = "devices"; Title = "Know your devices"; TitleName = "DeviceReviewHeading" },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Icon = "people-rooms"; Title = "People & rooms"; RowName = "PeopleRoomsHeadingRow"; Actions = "PeopleRoomsSearchBox" },
         @{ Path = "Views\SettingsPageView.xaml"; Icon = "tools"; Title = "Settings" },
         @{ Path = "Tools\ToolsPage.xaml"; Icon = "tools"; Title = "Tools" },

@@ -5,17 +5,22 @@
     xmlns:local="using:FingVibe.App"
     xmlns:views="using:FingVibe.App.Views"
     AutomationProperties.AutomationId="DeviceReviewPage">
-    <ScrollViewer HorizontalScrollMode="Disabled">
-        <StackPanel Margin="{StaticResource ScannerPageContentMargin}" Spacing="8">
-            <Grid Style="{StaticResource PageHeaderRowStyle}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <local:PageHeaderIcon Icon="devices" />
-                <TextBlock x:Name="DeviceReviewHeading" Grid.Column="1" Text="Know your devices"
-                           Style="{StaticResource PageHeaderTitleStyle}" TextWrapping="Wrap" />
-            </Grid>
+    <Grid Margin="{StaticResource ScannerPageContentMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Style="{StaticResource PageHeaderRowStyle}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <local:PageHeaderIcon Icon="devices" />
+            <TextBlock x:Name="DeviceReviewHeading" Grid.Column="1" Text="Know your devices"
+                       Style="{StaticResource PageHeaderTitleStyle}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled">
+          <StackPanel Spacing="8">
             <TextBlock x:Name="EvidenceText" TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock x:Name="ProgressText" TextWrapping="Wrap" FontWeight="SemiBold" />
@@ -81,6 +86,7 @@
                     </StackPanel>
                 </Border>
             </Grid>
-        </StackPanel>
-    </ScrollViewer>
+          </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>
