@@ -37,6 +37,15 @@ $moreCount = (Find-DeviceElement LatestReviewCount).Current.Name
 if ($moreCount -ne 'Seen in last scan: 80 need review') {
     throw 'Keyboard activation of Show more must open the same latest-scan review group.'
 }
+foreach ($id in @('LatestSection', 'EarlierSection', 'RecognizedSection')) {
+    $section = (Find-DeviceElement $id).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    $expected = if ($id -eq 'LatestSection') { 'Expanded' } else { 'Collapsed' }
+    if ($section.Current.ExpandCollapseState -ne $expected) {
+        throw "Unexpected initial expansion for $id."
+    }
+}
+$null = Find-DeviceElement ReviewFirstSeenColumn
+$null = Find-DeviceElement ReviewVendorColumn
 Select-DevicePage OverviewNavItem
 (Find-DeviceElement ReviewUnlabeledButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 if ((Find-DeviceElement LatestReviewCount).Current.Name -ne $moreCount) {
@@ -49,6 +58,18 @@ $previewRow.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern
 $selectedReviewDevice = (Find-DeviceElement SelectedDeviceName).Current.Name
 if ([string]::IsNullOrWhiteSpace($selectedReviewDevice) -or -not $previewName.Contains($selectedReviewDevice)) {
     throw 'An Overview preview row must select that device in the review pane.'
+}
+$latestSection = (Find-DeviceElement LatestSection).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+$latestSection.Collapse()
+$null = Wait-UiRegressionState -Description 'Collapsing the latest queue preserves its selected details' -Condition {
+    $latestSection.Current.ExpandCollapseState -eq 'Collapsed' -and
+    (Find-DeviceElement SelectedDeviceName).Current.Name -eq $selectedReviewDevice
+}
+Select-DevicePage OverviewNavItem
+(Find-DeviceElement OverviewDeviceReviewRow).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Opening a preview re-expands its queue section' -Condition {
+    $section = (Find-DeviceElement LatestSection).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    $section.Current.ExpandCollapseState -eq 'Expanded'
 }
 (Find-DeviceElement ReviewDeviceDetailsButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 $reviewBack = Find-DeviceElement DeviceBackButton

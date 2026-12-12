@@ -4,10 +4,15 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace FingVibe.App.Views;
 
-internal sealed record DeviceReviewEntry(ScanResultRow Row, string Group, string Label, string Evidence, bool Recognized,
-    bool FirstInGroup)
+internal enum DeviceReviewGroup { Latest, Earlier, Recognized }
+
+internal sealed record DeviceReviewEntry(ScanResultRow Row, DeviceReviewGroup Group, string Label, string Address,
+    string FirstSeen, string Vendor, string LastSeen)
 {
-    public Visibility SectionVisibility => FirstInGroup ? Visibility.Visible : Visibility.Collapsed;
+    public bool Recognized => Group == DeviceReviewGroup.Recognized;
+    public string SecondaryAddress => Address == Label || Address == "Unknown" ? string.Empty : Address;
+    public Visibility SecondaryAddressVisibility => SecondaryAddress.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    public string AccessibleName => $"{Label}, IP address: {Address}, first seen: {FirstSeen}, vendor: {Vendor}";
 }
 
 public sealed partial class DeviceReviewPageView : UserControl
@@ -17,19 +22,22 @@ public sealed partial class DeviceReviewPageView : UserControl
     private IReadOnlyList<ManagedRoom> _rooms = [];
     private bool _canEdit;
     private bool _busy;
+    private bool _updatingSelection;
+    private DeviceReviewEntry? _selectedEntry;
 
     public DeviceReviewPageView() => InitializeComponent();
 
     internal event Func<ScanResultRow, bool, Guid, Task<bool>>? AssignmentRequested;
     internal event Func<ScanResultRow, bool, Task<bool>>? RecognitionRequested;
     internal event EventHandler<ScanResultRow>? DetailsRequested;
-    internal string? SelectedIdentity => (ReviewQueue.SelectedItem as DeviceReviewEntry)?.Row.IdentityKey;
+    internal string? SelectedIdentity => _selectedEntry?.Row.IdentityKey;
 
     internal void Show(string evidence, string progress, int? latestCount, DeviceReviewEntry[] entries,
         PeopleRoomsData peopleRooms, bool canEdit, bool resetSelection)
     {
         EvidenceText.Text = evidence;
         ProgressText.Text = progress;
+        ProgressCard.Visibility = progress.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         LatestReviewCount.Text = latestCount is { } count ? $"Seen in last scan: {count:N0} need review"
             : "No applicable scan";
         _canEdit = canEdit;
@@ -40,53 +48,118 @@ public sealed partial class DeviceReviewPageView : UserControl
 
         if (resetSelection || !_entries.SequenceEqual(entries))
         {
-            var previous = resetSelection ? null : SelectedIdentity;
+            var previous = resetSelection ? null : _selectedEntry;
             var chosenPerson = PersonPicker.SelectedItem as ManagedPerson;
             var chosenRoom = RoomPicker.SelectedItem as ManagedRoom;
-            var index = resetSelection ? 0 : Math.Max(0, ReviewQueue.SelectedIndex);
+            var index = previous is null ? 0 : Math.Max(0, Array.IndexOf(_entries, previous));
             _entries = entries;
-            ReviewQueue.ItemsSource = entries;
-            ReviewQueue.SelectedItem = entries.FirstOrDefault(entry => entry.Row.IdentityKey == previous)
+            _updatingSelection = true;
+            var earlierCount = PopulateQueue(EarlierQueue, DeviceReviewGroup.Earlier);
+            var recognizedCount = PopulateQueue(RecognizedQueue, DeviceReviewGroup.Recognized);
+            PopulateQueue(LatestQueue, DeviceReviewGroup.Latest);
+            EarlierReviewCount.Text = $"Seen earlier ({earlierCount:N0})";
+            RecognizedReviewCount.Text = $"Recognized, unassigned ({recognizedCount:N0})";
+            _updatingSelection = false;
+            if (resetSelection)
+            {
+                LatestSection.IsExpanded = true;
+                EarlierSection.IsExpanded = false;
+                RecognizedSection.IsExpanded = false;
+                ShowError(string.Empty);
+            }
+
+            var next = entries.FirstOrDefault(entry => entry.Row.IdentityKey == previous?.Row.IdentityKey)
                 ?? (entries.Length > 0 ? entries[Math.Min(index, entries.Length - 1)] : null);
-            if (previous is not null && previous == SelectedIdentity)
+            SelectEntry(next, reveal: next is not null && next.Group != previous?.Group);
+            if (previous is not null && previous.Row.IdentityKey == SelectedIdentity)
             {
                 if (chosenPerson is not null) PersonPicker.SelectedItem = _people.FirstOrDefault(person => person.Id == chosenPerson.Id);
                 if (chosenRoom is not null) RoomPicker.SelectedItem = _rooms.FirstOrDefault(room => room.Id == chosenRoom.Id);
             }
-            if (resetSelection) ReviewStatusText.Text = string.Empty;
         }
         UpdateActionState();
     }
 
+    private int PopulateQueue(ListView queue, DeviceReviewGroup group)
+    {
+        var items = _entries.Where(entry => entry.Group == group).ToArray();
+        queue.ItemsSource = items;
+        queue.Visibility = items.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        return items.Length;
+    }
+
     internal void FocusEntry(string? identity)
     {
-        var entry = identity is null ? ReviewQueue.SelectedItem as DeviceReviewEntry
+        var entry = identity is null ? _selectedEntry
             : _entries.FirstOrDefault(item => item.Row.IdentityKey == identity);
         if (entry is not null)
         {
-            ReviewQueue.SelectedItem = entry;
-            ReviewQueue.ScrollIntoView(entry);
+            SelectEntry(entry, reveal: true);
+            QueueFor(entry.Group).Queue.Focus(FocusState.Programmatic);
         }
-        ReviewQueue.Focus(FocusState.Programmatic);
+        else LatestSection.Focus(FocusState.Programmatic);
     }
 
     private void ReviewQueue_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        var entry = ReviewQueue.SelectedItem as DeviceReviewEntry;
+        if (!_updatingSelection && e.AddedItems.FirstOrDefault() is DeviceReviewEntry entry)
+            SelectEntry(entry);
+    }
+
+    private (Expander Section, ListView Queue) QueueFor(DeviceReviewGroup group) => group switch
+    {
+        DeviceReviewGroup.Latest => (LatestSection, LatestQueue),
+        DeviceReviewGroup.Earlier => (EarlierSection, EarlierQueue),
+        DeviceReviewGroup.Recognized => (RecognizedSection, RecognizedQueue),
+        _ => throw new ArgumentOutOfRangeException(nameof(group))
+    };
+
+    private void SelectEntry(DeviceReviewEntry? entry, bool reveal = false)
+    {
+        if (entry != _selectedEntry)
+        {
+            PersonPicker.SelectedItem = _people.FirstOrDefault(person => person.Id == entry?.Row.PersonId);
+            RoomPicker.SelectedItem = _rooms.FirstOrDefault(room => room.Id == entry?.Row.RoomId);
+        }
+        _selectedEntry = entry;
+        _updatingSelection = true;
+        LatestQueue.SelectedItem = entry?.Group == DeviceReviewGroup.Latest ? entry : null;
+        EarlierQueue.SelectedItem = entry?.Group == DeviceReviewGroup.Earlier ? entry : null;
+        RecognizedQueue.SelectedItem = entry?.Group == DeviceReviewGroup.Recognized ? entry : null;
+        _updatingSelection = false;
         DetailsPane.Visibility = entry is null ? Visibility.Collapsed : Visibility.Visible;
-        SelectedDeviceName.Text = entry?.Label ?? string.Empty;
-        SelectedDeviceEvidence.Text = entry?.Evidence ?? string.Empty;
-        PersonPicker.SelectedItem = _people.FirstOrDefault(person => person.Id == entry?.Row.PersonId);
-        RoomPicker.SelectedItem = _rooms.FirstOrDefault(room => room.Id == entry?.Row.RoomId);
+        if (entry is not null)
+        {
+            SelectedDeviceName.Text = entry.Label;
+            SelectedDeviceGroup.Text = entry.Group switch
+            {
+                DeviceReviewGroup.Latest => "Seen in last scan",
+                DeviceReviewGroup.Earlier => "Seen earlier",
+                _ => "Recognized, unassigned"
+            };
+            SelectedDeviceIcon.Glyph = entry.Row.IconGlyph;
+            SelectedDeviceIcon.FontFamily = DeviceIconFonts.Family(entry.Row.IconFontFamily);
+            SelectedDeviceVendor.Text = $"Vendor: {entry.Vendor}";
+            SelectedDeviceAddress.Text = $"IP address: {entry.Address}";
+            SelectedDeviceLastSeen.Text = $"Last seen: {entry.LastSeen}";
+            SelectedDeviceFirstSeen.Text = $"First seen: {entry.FirstSeen}";
+            if (reveal)
+            {
+                var (section, queue) = QueueFor(entry.Group);
+                section.IsExpanded = true;
+                queue.ScrollIntoView(entry);
+            }
+        }
         UpdateActionState();
     }
 
     private void UpdateActionState()
     {
-        var entry = ReviewQueue.SelectedItem as DeviceReviewEntry;
+        var entry = _selectedEntry;
         var identifiable = entry?.Row.UsageIdentity is not null;
         IdentityNotice.Visibility = entry is not null && !identifiable ? Visibility.Visible : Visibility.Collapsed;
         AssignmentActions.Visibility = identifiable ? Visibility.Visible : Visibility.Collapsed;
+        RecognizeButton.Visibility = AssignmentActions.Visibility;
         PersonPicker.IsEnabled = _canEdit && !_busy && _people.Count > 0;
         RoomPicker.IsEnabled = _canEdit && !_busy && _rooms.Count > 0;
         AssignPersonButton.IsEnabled = _canEdit && !_busy && _people.Count > 0;
@@ -103,54 +176,58 @@ public sealed partial class DeviceReviewPageView : UserControl
 
     private void ReviewLayout_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var stacked = e.NewSize.Width < 620;
-        DetailColumn.Width = new GridLength(stacked ? 0 : 1, GridUnitType.Star);
+        var stacked = e.NewSize.Width < 740;
+        DetailColumn.Width = new GridLength(stacked ? 0 : 2, GridUnitType.Star);
         Grid.SetRow(DetailsPane, stacked ? 1 : 0);
         Grid.SetColumn(DetailsPane, stacked ? 0 : 1);
-        ReviewQueue.MaxHeight = stacked ? 224 : 480;
+        LatestQueue.MaxHeight = EarlierQueue.MaxHeight = RecognizedQueue.MaxHeight = stacked ? 224 : 360;
     }
 
     private async void AssignPerson_Click(object sender, RoutedEventArgs e)
     {
         if (PersonPicker.SelectedItem is ManagedPerson person && AssignmentRequested is { } assign)
             await SaveAsync(entry => assign(entry.Row, true, person.Id), "Person assignment saved.");
-        else ReviewStatusText.Text = "Choose a person first.";
+        else ShowError("Choose a person first.");
     }
 
     private async void AssignRoom_Click(object sender, RoutedEventArgs e)
     {
         if (RoomPicker.SelectedItem is ManagedRoom room && AssignmentRequested is { } assign)
             await SaveAsync(entry => assign(entry.Row, false, room.Id), "Room assignment saved.");
-        else ReviewStatusText.Text = "Choose a room first.";
+        else ShowError("Choose a room first.");
     }
 
     private async void Recognize_Click(object sender, RoutedEventArgs e)
     {
         if (RecognitionRequested is { } save)
             await SaveAsync(entry => save(entry.Row, !entry.Recognized),
-                (ReviewQueue.SelectedItem as DeviceReviewEntry)?.Recognized == true ? "Recognition cleared." : "Marked as recognized.");
+                _selectedEntry?.Recognized == true ? "Recognition cleared." : "Marked as recognized.");
     }
 
     private async Task SaveAsync(Func<DeviceReviewEntry, Task<bool>> save, string success)
     {
-        if (_busy || !_canEdit || ReviewQueue.SelectedItem is not DeviceReviewEntry entry) return;
+        if (_busy || !_canEdit || _selectedEntry is not { } entry) return;
         _busy = true;
         UpdateActionState();
-        try { if (await save(entry)) ReviewStatusText.Text = success; }
+        try { if (await save(entry)) ShowError(success); }
         finally { _busy = false; UpdateActionState(); }
     }
 
-    internal void ShowError(string message) => ReviewStatusText.Text = message;
+    internal void ShowError(string message)
+    {
+        ReviewStatusText.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ReviewStatusText.Text = message;
+    }
 
     private void OpenDetails_Click(object sender, RoutedEventArgs e)
     {
-        if (!_busy && ReviewQueue.SelectedItem is DeviceReviewEntry entry) DetailsRequested?.Invoke(this, entry.Row);
+        if (!_busy && _selectedEntry is { } entry) DetailsRequested?.Invoke(this, entry.Row);
     }
 
     private void Skip_Click(object sender, RoutedEventArgs e)
     {
-        if (_entries.Length < 2) return;
-        var index = ReviewQueue.SelectedIndex;
+        if (_entries.Length < 2 || _selectedEntry is not { } selected) return;
+        var index = Array.IndexOf(_entries, selected);
         var pending = _entries.Skip(index + 1).Concat(_entries.Take(Math.Max(0, index)))
             .FirstOrDefault(entry => !entry.Recognized);
         if (pending is not null) FocusEntry(pending.Row.IdentityKey);

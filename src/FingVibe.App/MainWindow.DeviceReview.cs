@@ -51,27 +51,30 @@ public sealed partial class MainWindow
             var lastRows = review.SeenInLastScan.ToDictionary(row => row.IdentityKey, StringComparer.Ordinal);
             foreach (var item in review.LatestPreview)
             {
-                entries.Add(new(lastRows[item.Identity], "Seen in last scan", item.Name,
-                    $"Address: {item.Address} · Vendor: {item.Vendor} · First seen: {item.FirstSeen}",
-                    false, entries.Count == 0));
+                var row = lastRows[item.Identity];
+                var label = OverviewLanSummary.DeviceTitle(row.NameText, item.Address, row.VirtualDevice?.AutomaticName);
+                entries.Add(new(row, DeviceReviewGroup.Latest, label, item.Address,
+                    item.FirstSeen, item.Vendor, FormatLastSeen(_overviewLan.ApplicableScanTime)));
             }
-            AddRetained(review.SeenEarlier, "Seen earlier", false);
-            AddRetained(review.RecognizedUnassigned, "Recognized, unassigned", true);
+            AddRetained(review.SeenEarlier, DeviceReviewGroup.Earlier);
+            AddRetained(review.RecognizedUnassigned, DeviceReviewGroup.Recognized);
 
-            void AddRetained(IEnumerable<ScanResultRow> rows, string group, bool isRecognized)
+            void AddRetained(IEnumerable<ScanResultRow> rows, DeviceReviewGroup group)
             {
-                var first = true;
                 foreach (var row in rows.OrderBy(row => row.NameText, StringComparer.CurrentCultureIgnoreCase))
                 {
-                    var seen = _overviewLan.RetainedHistory[row.IdentityKey].LastSeen;
-                    var label = row.NameText is "-" or "" ? row.IdentityKey : row.NameText;
-                    var vendor = DeviceVendorPresentation.DisplayText(row.Result?.VendorName ?? "Unknown");
-                    entries.Add(new(row, group, label,
-                        $"{group} · Vendor: {vendor} · Last seen: {seen?.ToLocalTime().ToString("g") ?? "Unknown"}",
-                        isRecognized, first));
-                    first = false;
+                    var history = _overviewLan.RetainedHistory[row.IdentityKey];
+                    var connection = row.GetLastConnectionOnNetwork(target.NetworkId, target.Subnet);
+                    var label = OverviewLanSummary.DeviceTitle(row.NameText, connection?.Address ?? row.IdentityKey,
+                        row.VirtualDevice?.AutomaticName);
+                    var firstSeen = history.FirstSeen is { } first && first <= now
+                        ? $"{OverviewLanSummary.FormatFirstSeenAge(now - first)} ago" : "Unknown";
+                    entries.Add(new(row, group, label, connection?.Address ?? "Unknown", firstSeen,
+                        DeviceVendorPresentation.DisplayText(connection?.Vendor), FormatLastSeen(history.LastSeen)));
                 }
             }
+
+            static string FormatLastSeen(DateTimeOffset? seen) => seen?.ToLocalTime().ToString("g") ?? "Unknown";
 
             var progress = review.TotalCount == 0 ? "No devices in the review window."
                 : $"{review.AccountedForCount:N0} of {review.TotalCount:N0} accounted for · "

@@ -129,6 +129,12 @@ internal sealed record OverviewLanSummary(
 
     internal static string DeviceLabel(string? name, string address, string? automaticPrivateName = null)
     {
+        var title = DeviceTitle(name, address, automaticPrivateName);
+        return title == address ? address : $"{title} · {address}";
+    }
+
+    internal static string DeviceTitle(string? name, string address, string? automaticPrivateName = null)
+    {
         var trimmed = name?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed == "-" || trimmed == automaticPrivateName
             || System.Net.IPAddress.TryParse(trimmed, out _)
@@ -136,7 +142,7 @@ internal sealed record OverviewLanSummary(
             || (new string(trimmed.Where(char.IsAsciiHexDigit).ToArray()).Length == 12
                 && trimmed.All(character => char.IsAsciiHexDigit(character) || character is ':' or '-' or '.' or ' ')))
             return address;
-        return $"{trimmed} · {address}";
+        return trimmed;
     }
 
     internal static string FormatFirstSeenAge(TimeSpan age) => age.TotalDays >= 60

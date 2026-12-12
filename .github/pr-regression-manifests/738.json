@@ -18,6 +18,7 @@
     "Explicit recognition clears review without changing an assignment.",
     "SQLite upgrades and preserves network-scoped recognition through links, without recognizing newly detached devices.",
     "Overview Review, Show more, and preview rows navigate to the dedicated Devices sidebar child without using Devices filters.",
+    "The review queue shows First seen and Vendor columns; collapsing a group preserves the detail selection, and opening an Overview row reveals its group.",
     "Marking a device recognized and clearing it change the latest-scan review count without creating an assignment.",
     "Earlier sightings use an inclusive 30-day window, and completion requires a complete scan no more than two hours old."
   ]
