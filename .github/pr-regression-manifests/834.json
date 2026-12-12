@@ -1,0 +1,19 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 834,
+  "category": "ui",
+  "changedBehavior": "Sidebar child rows use a 28-DIP minimum and no vertical presenter margin; parent rows and navigation behavior remain unchanged. Final compatibility with the wrapped Devices child requires PR #833 to merge first.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-pr-matrix",
+    "native-sidebar-presentation"
+  ],
+  "expectedAssertions": [
+    "Single-line sidebar child rows render at 28 DIP with no excess gap between adjacent rows.",
+    "Parent rows retain their 40-DIP minimum and existing margins.",
+    "Child selection, focus, destinations and contextual expansion remain intact.",
+    "After PR #833 merges, its icon-bearing wrapped Devices child remains readable without a forced fixed height."
+  ]
+}
