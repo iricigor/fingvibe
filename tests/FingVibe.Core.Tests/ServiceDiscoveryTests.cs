@@ -166,15 +166,14 @@ public sealed class ServiceDiscoveryTests
         var progress = new ConcurrentQueue<LanScanProgress>();
         var scan = scanner.ScanAsync(network, new Collector<ScanResult>(results.Enqueue),
             new Collector<LanScanProgress>(progress.Enqueue));
-        for (var wait = 0; wait < 2; wait++)
-        {
-            var phase = wait == 0 ? LanScanPhase.RetryWait : LanScanPhase.FinalRetryWait;
-            await WaitUntilAsync(() => progress.Any(item => item.Phase == phase));
-            time.Advance(LanScannerService.RetryPause);
-        }
+        // No previously seen addresses: the scan completes without any pause or sleep retry.
         var summary = await scan.WaitAsync(TimeSpan.FromSeconds(10));
 
-        var alive = results.Where(result => result.Status == HostStatus.Alive).OrderBy(result => result.AddressText).ToArray();
+        // Quick presence is reported first; the latest report per address carries the slow-phase details.
+        var reports = results.Where(result => result.Status == HostStatus.Alive).ToArray();
+        Assert.All(reports.GroupBy(result => result.AddressText), group => Assert.True(group.First().DetailsPending));
+        var alive = reports.GroupBy(result => result.AddressText).Select(group => group.Last())
+            .OrderBy(result => result.AddressText).ToArray();
         Assert.Equal(["192.0.2.3", "192.0.2.4"], alive.Select(result => result.AddressText));
         Assert.Equal(2, summary.Alive);
         Assert.All(alive, result => Assert.Null(result.RoundtripTimeMilliseconds));

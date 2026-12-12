@@ -44,6 +44,14 @@ public sealed class IeeeVendorRegistry
         return lookup.Resolve(address) ?? "Unknown";
     }
 
+    // Uses only an already-loaded registry, so quick scan results never wait for registry files or downloads.
+    public string? TryResolveLoaded(PhysicalAddress? address)
+    {
+        if (address is null) return null;
+        if (MacAddressResolver.IsPrivateOrRandomized(address)) return "Private/Randomized";
+        return Volatile.Read(ref _lookup)?.Resolve(address);
+    }
+
     private async Task<VendorPrefixLookup> GetLookupAsync(CancellationToken cancellationToken)
     {
         if (_lookup is not null)

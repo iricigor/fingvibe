@@ -62,6 +62,15 @@ public sealed class ScanResultEnricher : IScanResultEnricher
         };
     }
 
+    public async Task<ScanEnrichment> IdentifyAsync(
+        IPAddress address, PhysicalAddress? confirmedMac, CancellationToken cancellationToken)
+    {
+        // A successful ping leaves a fresh neighbor entry; reading it is identity, never presence evidence.
+        var mac = confirmedMac ?? await Task.Run(() => _macAddressResolver.Resolve(address), cancellationToken)
+            .ConfigureAwait(false);
+        return new ScanEnrichment(null, mac, _vendorRegistry.TryResolveLoaded(mac) ?? "Unknown", []);
+    }
+
     internal static IReadOnlyList<ServiceAdvertisement> CollectAdvertisements(
         IReadOnlyList<SsdpDeviceInfo> ssdp, MdnsDeviceInfo? mdns)
     {

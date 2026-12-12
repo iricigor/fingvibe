@@ -19,11 +19,9 @@ internal static class ScanProgressPresentation
     internal static string Message(LanScanProgress progress) => progress.Phase switch
     {
         LanScanPhase.FirstPass => $"Finding devices: {progress.Completed:N0} of {progress.Total:N0} addresses checked",
-        LanScanPhase.Arp => $"Confirming remaining devices: address lookup, {Unanswered(progress)}",
-        LanScanPhase.RetryWait => "Confirming remaining devices: waiting 10 seconds before trying unanswered addresses again",
-        LanScanPhase.Retry => $"Confirming remaining devices: second try, {Unanswered(progress)}",
-        LanScanPhase.FinalRetryWait => "Confirming remaining devices: waiting 10 seconds before the last try",
-        LanScanPhase.FinalRetry => $"Confirming remaining devices: last try, {Unanswered(progress)}",
+        LanScanPhase.QuickConfirm =>
+            $"Finding devices: rechecking previously seen devices, {progress.Completed:N0} of {progress.Total:N0} checked",
+        LanScanPhase.Background => $"Checking in background: {progress.Completed:N0} of {progress.Total:N0} checks done",
         _ => throw new ArgumentOutOfRangeException(nameof(progress), progress.Phase, "Unknown LAN scan phase.")
     };
 
@@ -31,11 +29,10 @@ internal static class ScanProgressPresentation
     internal static string Detail(LanScanProgress progress) => progress.Phase switch
     {
         LanScanPhase.FirstPass => $"ICMP ping: {progress.Completed:N0}/{progress.Total:N0} addresses",
-        LanScanPhase.Arp => $"Background ARP: {progress.Completed:N0}/{progress.Total:N0} ping misses",
-        LanScanPhase.RetryWait => "Waiting 10 seconds before ICMP attempt 2",
-        LanScanPhase.Retry => $"ICMP attempt 2: {progress.Completed:N0}/{progress.Total:N0} remaining misses",
-        LanScanPhase.FinalRetryWait => "Waiting 10 seconds before ICMP attempt 3",
-        LanScanPhase.FinalRetry => $"ICMP attempt 3: {progress.Completed:N0}/{progress.Total:N0} remaining misses",
+        LanScanPhase.QuickConfirm =>
+            $"Fresh ARP and one ping retry: {progress.Completed:N0}/{progress.Total:N0} previously seen addresses",
+        LanScanPhase.Background =>
+            $"Device details, one ARP per never-seen address and spaced retries for sleeping devices: {progress.Completed:N0}/{progress.Total:N0}",
         _ => throw new ArgumentOutOfRangeException(nameof(progress), progress.Phase, "Unknown LAN scan phase.")
     };
 
@@ -44,7 +41,4 @@ internal static class ScanProgressPresentation
         var whole = elapsed < TimeSpan.Zero ? TimeSpan.Zero : elapsed;
         return $"{(int)whole.TotalMinutes}:{whole.Seconds:00} elapsed";
     }
-
-    private static string Unanswered(LanScanProgress progress) =>
-        $"{progress.Completed:N0} of {progress.Total:N0} unanswered addresses checked";
 }

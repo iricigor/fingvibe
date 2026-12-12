@@ -371,16 +371,21 @@ public sealed record DeviceInventoryData(
             var previous = observations.FirstOrDefault(item => item.NetworkId == networkId
                 && item.Subnet == snapshot.Subnet && item.Address == result.AddressText);
             if (previous is not null) observations.Remove(previous);
+            // Quick-phase presence keeps the saved details until this scan's enrichment replaces them.
+            var keep = result.DetailsPending && previous is not null;
             observations.Add(new DeviceObservation(networkId, snapshot.Subnet, result.AddressText,
-                result.DeviceName, result.VendorName, result.DetectedClassification, result.OpenPortItems,
+                keep ? previous!.Hostname : result.DeviceName,
+                keep && result.VendorName == "Unknown" ? previous!.Vendor : result.VendorName,
+                keep ? previous!.Classification : result.DetectedClassification,
+                keep ? previous!.Ports : result.OpenPortItems,
                 result.RoundtripTimeMilliseconds, result.ProbeDuration,
                 previous?.FirstSeen ?? snapshot.CompletedAt, snapshot.CompletedAt, snapshot.CompletedAt, true,
-                result.UdpObservations)
+                keep ? previous!.UdpObservations : result.UdpObservations)
             {
                 ReportedValues = complete
                     ? DeviceReportedValues.Retain(previous?.ReportedValues ?? [], result.ReportedValues, snapshot.CompletedAt)
                     : previous?.ReportedValues ?? [],
-                ServiceAdvertisements = result.ServiceAdvertisements
+                ServiceAdvertisements = keep ? previous!.ServiceAdvertisements : result.ServiceAdvertisements
             });
             devices[mac] = device with { Observations = observations };
         }

@@ -25,6 +25,8 @@ public sealed record ScanResult(
     public IReadOnlyList<ReportedDeviceValue> ReportedValues { get; init; } = [];
     // Current-scan mDNS/SSDP evidence; saved with the scan checkpoint and the device's latest observation.
     public IReadOnlyList<ServiceAdvertisement> ServiceAdvertisements { get; init; } = [];
+    // Quick-phase presence without names, ports or services yet; saved details are kept until enrichment.
+    public bool DetailsPending { get; init; }
     public DeviceClassification DetectedClassification => Classification ?? DeviceClassification.Unknown;
     public string AddressText => Address.ToString();
 
@@ -100,15 +102,15 @@ public readonly record struct ScanProgress(int Completed, int Total);
 
 public enum LanScanPhase
 {
+    // Quick phase: one ping of every address.
     FirstPass,
-    Retry,
-    Arp,
-    RetryWait,
-    FinalRetry,
-    FinalRetryWait
+    // Quick phase: fresh ARP and one short ping retry for previously seen addresses that did not answer.
+    QuickConfirm,
+    // Slow phase: device details, one ARP per never-seen miss and spaced retries for sleeping known devices.
+    Background
 }
 
-// Each phase counts its own addresses; ARP and retries cover only addresses still unconfirmed.
+// Quick steps count their own addresses. Background counts all of its planned checks together.
 public readonly record struct LanScanProgress(LanScanPhase Phase, int Completed, int Total);
 
 public readonly record struct ScanSummary(int Total, int Alive, int Unreachable);

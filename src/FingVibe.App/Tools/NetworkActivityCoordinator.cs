@@ -30,6 +30,33 @@ internal sealed class NetworkActivityCoordinator
         }
     }
 
+    public bool IsPreemptible
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _activeKind is not null && _preemptibleCancellation is not null;
+            }
+        }
+    }
+
+    // After a LAN scan's quick phase, its remaining slow phase yields to any foreground request.
+    public void AllowLanScanPreemption(IDisposable lease, CancellationTokenSource cancellation)
+    {
+        ArgumentNullException.ThrowIfNull(cancellation);
+        lock (_sync)
+        {
+            if (lease is not ActivityLease { Id: var id } || id != _activeId || _activeKind != NetworkActivityKind.LanScan)
+            {
+                throw new InvalidOperationException("Only the active LAN scan lease can become preemptible.");
+            }
+
+            _preemptibleCancellation ??= cancellation;
+            _preemptibleReleased ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        }
+    }
+
     public bool TryAcquire(NetworkActivityKind kind, out IDisposable? lease)
     {
         return TryAcquire(kind, null, out lease);
@@ -49,8 +76,8 @@ internal sealed class NetworkActivityCoordinator
         return TryAcquire(kind, cancellation, out lease);
     }
 
-    // A foreground operation cancels an active background monitor and waits for its lease to be released.
-    // Other foreground work keeps the existing immediate busy behavior; monitoring never overlaps it.
+    // A foreground operation cancels an active preemptible activity (background monitoring or a LAN scan's slow
+    // phase) and waits for its lease to be released. Other foreground work keeps the immediate busy behavior.
     public async Task<IDisposable?> AcquireAsync(NetworkActivityKind kind, CancellationToken cancellationToken = default)
     {
         if (kind == NetworkActivityKind.NetworkHealthMonitor)
@@ -144,6 +171,8 @@ internal sealed class NetworkActivityCoordinator
     private sealed class ActivityLease(NetworkActivityCoordinator owner, long id) : IDisposable
     {
         private NetworkActivityCoordinator? _owner = owner;
+
+        public long Id => id;
 
         public void Dispose() => Interlocked.Exchange(ref _owner, null)?.Release(id);
     }

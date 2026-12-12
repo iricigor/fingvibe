@@ -51,6 +51,7 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     private InventoryDevice? _inventoryDevice;
     private bool _historical;
     private bool _hasFreshSavedStatus;
+    private bool _pendingConfirmation;
     private bool _showLatency = true;
     private DeviceInventoryData? _sourceData;
     private readonly Dictionary<string, ScanResult> _connectionOverrides = new();
@@ -770,11 +771,25 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     public bool IsStatusMuted => IsHistorical && !_hasFreshSavedStatus;
     public bool IsCurrentScanResponse => IsOnline && !IsHistorical;
     public bool CanProbe => IsCurrentScanResponse && Result is not null;
-    public string StatusLabel => IsFingOnly ? "Fing Only" : IsOnline ? "Online" : IsOffline ? "Offline" : "Unknown";
+    public string StatusLabel => IsFingOnly ? "Fing Only" : IsPendingConfirmation ? "Checking…"
+        : IsOnline ? "Online" : IsOffline ? "Offline" : "Unknown";
+    // Saved device on the subnet being scanned that this scan has not confirmed yet; its saved status is unchanged.
+    public bool IsPendingConfirmation => _pendingConfirmation;
     public string StatusContext => IsFingOnly ? "Imported from Fing; never observed locally."
         : _inventoryDevice?.LatestObservation is { } observation
-            ? $"{StatusLabel} · {(IsCurrentScanResponse ? "response in latest scan" : _hasFreshSavedStatus ? "recent saved scan evidence" : "saved scan evidence")} · {observation.Subnet} · last seen {observation.LastSeen:g}"
+            ? $"{StatusLabel} · {(IsPendingConfirmation ? $"previously {(IsOnline ? "Online" : "Offline")}; background checks continue" : IsCurrentScanResponse ? "response in latest scan" : _hasFreshSavedStatus ? "recent saved scan evidence" : "saved scan evidence")} · {observation.Subnet} · last seen {observation.LastSeen:g}"
             : StatusLabel + (IsHistorical ? " · saved scan evidence" : string.Empty);
+
+    public void SetPendingConfirmation(string? scanningSubnet)
+    {
+        var observation = VirtualDevice?.LatestConnection.Observation ?? _inventoryDevice?.LatestObservation;
+        var pending = scanningSubnet is not null && IsHistorical && !IsFingOnly && observation?.Subnet == scanningSubnet;
+        if (_pendingConfirmation == pending) return;
+        _pendingConfirmation = pending;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPendingConfirmation)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusLabel)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusContext)));
+    }
 
     public void SetSavedStatusFreshness(ScanSnapshot? freshScan)
     {
