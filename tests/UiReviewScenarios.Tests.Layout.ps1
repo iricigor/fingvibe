@@ -389,6 +389,8 @@
         $setter = { param($property) $itemStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='$property']").GetAttribute("Value") }
         $actionStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='PeopleRoomsActionsButtonStyle']")
         $actionMinHeight = $actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='MinHeight']")
+        $actionMargin = $actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Margin']").GetAttribute("Value")
+        Assert-Equal $actionMargin "0,2,0,2" "$name Edit and Delete have 2-DIP top and bottom margins"
         $editStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='PeopleRoomsEditButtonStyle']")
         $deleteWidth = [double]$actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Width']").GetAttribute("Value")
         $editWidth = [double]$editStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Width']").GetAttribute("Value")
@@ -404,7 +406,7 @@
         }
         $verticalPadding = [double]$row.GetAttribute("Padding").Split(",")[1]
         if (-not $actionMinHeight -or [double]$row.GetAttribute("MinHeight") -gt 32 -or
-            [double]$actionMinHeight.GetAttribute("Value") + 2 * $verticalPadding -gt 32 -or
+            [double]$actionMinHeight.GetAttribute("Value") + 4 + 2 * $verticalPadding -gt 32 -or
             $row.HasAttribute("Height")) {
             throw "$name rows and their action buttons must fit the compact 32-DIP baseline without fixing height or clipping scaled text."
         }
@@ -441,6 +443,8 @@
         $peopleRoomsCode -notmatch 'highContrast \? "HighContrast" : ActualTheme\.ToString\(\)' -or
         $peopleRoomsCode -notmatch 'resources\["PeopleRoomsDeleteForegroundBrush"\]' -or
         $peopleRoomsCode -notmatch 'row\.Background = !highContrast && ActualTheme == ElementTheme\.Dark' -or
+        $peopleRoomsCode -notmatch '(?s)if \(!highContrast && ActualTheme == ElementTheme\.Dark\s*&& row\.FindName\("RowResponseShade"\) is Border responseShade\)\s*responseShade\.Opacity = 0\.10;' -or
+        $peopleRoomsCode -notmatch 'foreach \(var shade in _responseShades\) shade\.Opacity = highContrast \? 0 : 0\.18;' -or
         $peopleRoomsCode -notmatch '(?s)else\s*\{\s*row\.Background = \(Brush\)Resources\["PeopleRoomsRowBackgroundBrush"\]' -or
         $peopleRoomsCode -notmatch 'FocusManager\.GetFocusedElement' -or
         $peopleRoomsCode -match 'MenuFlyout') {

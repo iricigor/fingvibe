@@ -13,8 +13,9 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style x:Key="PeopleRoomsActionsButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-            <Setter Property="Padding" Value="8,4" />
-            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Margin" Value="0,2,0,2" />
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="Width" Value="32" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -286,7 +287,7 @@
                                         <ColumnDefinition Width="160" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.ColumnSpan="5" Margin="-12,-2"
+                                    <Border x:Name="RowResponseShade" Grid.ColumnSpan="5" Margin="-12,-2"
                                             Background="{ThemeResource SystemFillColorSuccessBrush}" Opacity="0.18"
                                             Visibility="{x:Bind HasOverviewResponse}" IsHitTestVisible="False"
                                             Loaded="ResponseShade_Loaded" Unloaded="ResponseShade_Unloaded" />

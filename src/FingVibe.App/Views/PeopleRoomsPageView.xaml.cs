@@ -288,6 +288,9 @@ public sealed partial class PeopleRoomsPageView : UserControl
                 row.Background = !highContrast && ActualTheme == ElementTheme.Dark
                     ? (Brush)resources["PeopleRoomsDeleteBackgroundBrush"]
                     : (Brush)Resources["PeopleRoomsRowBackgroundBrush"];
+                if (!highContrast && ActualTheme == ElementTheme.Dark
+                    && row.FindName("RowResponseShade") is Border responseShade)
+                    responseShade.Opacity = 0.10;
                 name.Foreground = count.Foreground = delete.Foreground = brush;
                 name.TextDecorations = count.TextDecorations = Windows.UI.Text.TextDecorations.Underline;
             }

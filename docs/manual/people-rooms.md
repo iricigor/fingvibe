@@ -14,11 +14,12 @@ Rooms show device totals without online status.
 
 The compact tables leave more entries visible. Hover a row or move keyboard
 focus into it to reveal the pencil **Edit** and trash **Delete** buttons on its
-right. Edit is twice the width of Delete. The name becomes bold to identify the
+right. Edit is twice the width of Delete, and both buttons have a small top and
+bottom margin within the compact row. The name becomes bold to identify the
 target; hovering or focusing Delete
 also underlines and colors the name and device count a deeper red in either
 theme (system colors in high contrast). Dark mode also deepens the target row's
-background to keep the red readable, retaining its green response tint.
+background and subdues its green response tint to keep the red readable.
 Delete still asks for confirmation.
 Touch interaction keeps the action buttons visible.
 
