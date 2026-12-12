@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FingVibe.App">
     <UserControl.Resources>
+        <SolidColorBrush x:Key="PeopleRoomsRowBackgroundBrush" Color="Transparent" />
         <!-- Rows stretch with no container inset so their columns line up with the header grid. -->
         <Style x:Key="PeopleRoomsListItemStyle" TargetType="ListViewItem">
             <Setter Property="MinHeight" Value="0" />
@@ -14,7 +15,12 @@
         <Style x:Key="PeopleRoomsActionsButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
             <Setter Property="Padding" Value="8,4" />
             <Setter Property="MinHeight" Value="28" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Width" Value="32" />
             <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="PeopleRoomsEditButtonStyle" TargetType="Button" BasedOn="{StaticResource PeopleRoomsActionsButtonStyle}">
+            <Setter Property="Width" Value="64" />
         </Style>
     </UserControl.Resources>
     <Grid x:Name="PeopleRoomsLayout" Margin="{StaticResource ScannerPageContentMargin}" ColumnSpacing="24"
@@ -95,7 +101,7 @@
                         <TextBlock Grid.Column="2" Text="Devices" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Opacity="0"
                                     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
-                            <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+                            <Button Style="{StaticResource PeopleRoomsEditButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
                                 <FontIcon Glyph="&#xE70F;" FontSize="14" />
                             </Button>
                             <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
@@ -107,7 +113,7 @@
                               ItemClick="RoomsList_ItemClick" AutomationProperties.Name="Rooms">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="local:ManagedRoomListRow">
-                                <Grid Padding="12,2" MinHeight="32" Background="Transparent"
+                                <Grid Padding="12,2" MinHeight="32" Background="{StaticResource PeopleRoomsRowBackgroundBrush}"
                                       Loaded="ManagedRow_Loaded" Unloaded="ManagedRow_Unloaded"
                                       PointerEntered="ManagedRow_PointerEntered" PointerExited="ManagedRow_PointerExited"
                                       GotFocus="ManagedRow_FocusChanged" LostFocus="ManagedRow_FocusChanged">
@@ -137,7 +143,7 @@
                                     </Grid>
                                     <TextBlock x:Name="RowDeviceCount" Grid.Column="2" Text="{x:Bind DeviceCountText}" VerticalAlignment="Center" />
                                     <StackPanel x:Name="RowActions" Grid.Column="3" Orientation="Horizontal" Spacing="4" Opacity="0" IsHitTestVisible="False">
-                                        <Button Tag="{x:Bind Room.Id}" Style="{StaticResource PeopleRoomsActionsButtonStyle}"
+                                        <Button Tag="{x:Bind Room.Id}" Style="{StaticResource PeopleRoomsEditButtonStyle}"
                                                 AutomationProperties.Name="{x:Bind EditLabel}" ToolTipService.ToolTip="{x:Bind EditLabel}"
                                                 Click="RoomEditButton_Click">
                                             <FontIcon Glyph="&#xE70F;" FontSize="14" />
@@ -257,7 +263,7 @@
                                    TextWrapping="Wrap" />
                         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Opacity="0"
                                     IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
-                            <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+                            <Button Style="{StaticResource PeopleRoomsEditButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
                                 <FontIcon Glyph="&#xE70F;" FontSize="14" />
                             </Button>
                             <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
@@ -269,7 +275,7 @@
                               ItemClick="PeopleList_ItemClick" AutomationProperties.Name="People">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="local:ManagedPersonListRow">
-                                <Grid Padding="12,2" MinHeight="32" Background="Transparent"
+                                <Grid Padding="12,2" MinHeight="32" Background="{StaticResource PeopleRoomsRowBackgroundBrush}"
                                       Loaded="ManagedRow_Loaded" Unloaded="ManagedRow_Unloaded"
                                       PointerEntered="ManagedRow_PointerEntered" PointerExited="ManagedRow_PointerExited"
                                       GotFocus="ManagedRow_FocusChanged" LostFocus="ManagedRow_FocusChanged">
@@ -306,7 +312,7 @@
                                     <TextBlock Grid.Column="3" Text="{x:Bind OverviewStatusText}" VerticalAlignment="Center" TextWrapping="Wrap"
                                                ToolTipService.ToolTip="{x:Bind OverviewAccessibleName}" />
                                     <StackPanel x:Name="RowActions" Grid.Column="4" Orientation="Horizontal" Spacing="4" Opacity="0" IsHitTestVisible="False">
-                                        <Button Tag="{x:Bind Person.Id}" Style="{StaticResource PeopleRoomsActionsButtonStyle}"
+                                        <Button Tag="{x:Bind Person.Id}" Style="{StaticResource PeopleRoomsEditButtonStyle}"
                                                 AutomationProperties.Name="{x:Bind EditLabel}" ToolTipService.ToolTip="{x:Bind EditLabel}"
                                                 Click="PersonEditButton_Click">
                                             <FontIcon Glyph="&#xE70F;" FontSize="14" />

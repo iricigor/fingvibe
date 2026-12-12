@@ -389,6 +389,19 @@
         $setter = { param($property) $itemStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='$property']").GetAttribute("Value") }
         $actionStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='PeopleRoomsActionsButtonStyle']")
         $actionMinHeight = $actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='MinHeight']")
+        $editStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='PeopleRoomsEditButtonStyle']")
+        $deleteWidth = [double]$actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Width']").GetAttribute("Value")
+        $editWidth = [double]$editStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Width']").GetAttribute("Value")
+        if ($deleteWidth -le 0 -or $editWidth -ne 2 * $deleteWidth -or
+            $editStyle.GetAttribute("BasedOn") -cne "{StaticResource PeopleRoomsActionsButtonStyle}") {
+            throw "$name Edit must be exactly twice Delete's width while sharing its compact height."
+        }
+        foreach ($actionPanel in @($rowAction, $headerAction)) {
+            $buttons = @($actionPanel.SelectNodes("./*[local-name()='Button']"))
+            Assert-Equal @($buttons | ForEach-Object { $_.GetAttribute("Style") }) `
+                @("{StaticResource PeopleRoomsEditButtonStyle}", "{StaticResource PeopleRoomsActionsButtonStyle}") `
+                "$name row and header reserve the same double-width Edit and single-width Delete"
+        }
         $verticalPadding = [double]$row.GetAttribute("Padding").Split(",")[1]
         if (-not $actionMinHeight -or [double]$row.GetAttribute("MinHeight") -gt 32 -or
             [double]$actionMinHeight.GetAttribute("Value") + 2 * $verticalPadding -gt 32 -or
@@ -427,6 +440,8 @@
         $peopleRoomsCode -notmatch 'name\.TextDecorations = count\.TextDecorations' -or
         $peopleRoomsCode -notmatch 'highContrast \? "HighContrast" : ActualTheme\.ToString\(\)' -or
         $peopleRoomsCode -notmatch 'resources\["PeopleRoomsDeleteForegroundBrush"\]' -or
+        $peopleRoomsCode -notmatch 'row\.Background = !highContrast && ActualTheme == ElementTheme\.Dark' -or
+        $peopleRoomsCode -notmatch '(?s)else\s*\{\s*row\.Background = \(Brush\)Resources\["PeopleRoomsRowBackgroundBrush"\]' -or
         $peopleRoomsCode -notmatch 'FocusManager\.GetFocusedElement' -or
         $peopleRoomsCode -match 'MenuFlyout') {
         throw "People & rooms must keep the agreed people evidence, focusable target-aware actions, single error notice and room-map header action without room status."

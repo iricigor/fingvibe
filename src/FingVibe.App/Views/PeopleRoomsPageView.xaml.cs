@@ -284,11 +284,16 @@ public sealed partial class PeopleRoomsPageView : UserControl
                 var theme = highContrast ? "HighContrast" : ActualTheme.ToString();
                 var resources = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[theme];
                 var brush = (Brush)resources["PeopleRoomsDeleteForegroundBrush"];
+                // Keep the deeper red readable over acrylic and the translucent responding-row tint.
+                row.Background = !highContrast && ActualTheme == ElementTheme.Dark
+                    ? (Brush)resources["PeopleRoomsDeleteBackgroundBrush"]
+                    : (Brush)Resources["PeopleRoomsRowBackgroundBrush"];
                 name.Foreground = count.Foreground = delete.Foreground = brush;
                 name.TextDecorations = count.TextDecorations = Windows.UI.Text.TextDecorations.Underline;
             }
             else
             {
+                row.Background = (Brush)Resources["PeopleRoomsRowBackgroundBrush"];
                 name.ClearValue(TextBlock.ForegroundProperty);
                 count.ClearValue(TextBlock.ForegroundProperty);
                 delete.ClearValue(Control.ForegroundProperty);

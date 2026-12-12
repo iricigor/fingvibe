@@ -13,6 +13,6 @@
     "Successful saves do not repopulate redundant People & rooms notices; storage failures remain visible.",
     "People share Overview responding, no-response and unknown evidence for the selected network.",
     "Rooms have no response indicators; room-map navigation precedes Add room.",
-    "Hover and keyboard focus reveal accessible Edit/Delete buttons, with darker theme-aware delete-target emphasis and compact, text-scaling-friendly rows."
+    "Hover and keyboard focus reveal accessible Edit/Delete buttons, with Edit twice Delete's width, visibly darker theme-aware delete-target emphasis and compact, text-scaling-friendly rows."
   ]
 }
