@@ -1210,45 +1210,51 @@ Only scan a network you own or have permission to inspect.</p>
 <ol>
 <li>Choose <strong>Scan LAN</strong> in the title bar.</li>
 <li>Watch the button-border progress and the stage text on Devices or Overview.</li>
-<li>Wait for the scan to finish, or choose <strong>Stop scan</strong> to stop it.</li>
+<li>Wait a few seconds for the quick phase, or choose <strong>Stop scan</strong> to stop it.</li>
 <li>Select a device row to inspect the result.</li>
 </ol>
-<p>Initial results become available before the background checks finish.
-You can browse and filter them while those checks continue.
-<strong>Stop scan</strong> remains available if you visit another page. Its tooltip includes
+<p>Most devices appear within seconds, after the quick phase. <strong>Scan LAN</strong> then
+returns while background checks continue; you can browse and filter the results
+meanwhile. Starting another scan stops the background checks.
+During the quick phase, <strong>Stop scan</strong> remains available if you visit another page. Its tooltip includes
 the stage, elapsed time and protocol counters; its accessible name is <strong>Cancel scan</strong>.
 Narrow windows use icons with the full action names in accessible labels/tooltips.
-The border fills for the current stage's measured address count, not a time estimate.
-A separate travelling highlight indicates activity; Windows reduced motion and
-high contrast keep the measured border progress without that moving highlight.</p>
+A highlight travelling around the button border shows the scan is working.
+With Windows reduced motion or high contrast, the border instead fills to show
+the current stage's measured address count, not a time estimate.</p>
 <p><a href="../../screenshots/manual/first-scan.png"><img alt="Devices after a completed loopback scan, with one responding review device" src="../../screenshots/manual/first-scan.png" /></a></p>
 <p><em>Safe loopback review scan, not a real LAN. The name and MAC are sample data.
 <a href="../screenshots/">Screenshot sources</a>.</em></p>
 <h2 id="what-happens-during-a-scan">What happens during a scan<a class="headerlink" href="#what-happens-during-a-scan" title="Permanent link">&para;</a></h2>
-<p>FingVibe first sends ping requests to usable addresses. A <strong>ping</strong> asks a device
-for a small response. It then uses fresh <strong>ARP</strong> checks for addresses that did
-not answer. ARP asks for an address match on the directly connected network.</p>
-<p>If unconfirmed addresses remain, FingVibe waits ten seconds and tries ping
-again. It can wait another ten seconds before the final ping attempt.
-An address has at most three ping attempts and one fresh ARP check.
-Devices already confirmed are not retried.</p>
-<p>The status names these steps in plain words. <strong>Finding devices</strong> is the first
-ping of every address. <strong>Confirming remaining devices</strong> covers the ARP check
-(shown as an address lookup), each ten-second wait, the <strong>second try</strong> and the
-<strong>last try</strong>. The status also shows how long the scan has been running, such as
-<code>0:42 elapsed</code>; it does not predict when the scan will finish. Point at the
-status or Stop scan to see the exact ARP or ping attempt and its counts.</p>
-<p>The later stages can take longer than the first results. A mostly silent
-network can take more than twenty extra seconds, plus probe and save time.
+<p>A scan has a quick phase and a background phase.</p>
+<p>In the <strong>quick phase</strong>, FingVibe sends one ping request to every usable address.
+A <strong>ping</strong> asks a device for a small response. Devices that FingVibe has seen
+before but that did not answer get a fresh <strong>ARP</strong> check and one more ping.
+ARP asks for an address match on the directly connected network. The quick
+phase shows devices without their slower details; saved names and types stay
+visible meanwhile.</p>
+<p>In the <strong>background phase</strong>, FingVibe collects device details such as names and
+open ports. It gives each address that has never had a device one ARP check.
+Devices seen before that are still missing may be asleep, so FingVibe tries them
+again about 15 seconds, 45 seconds and 2 minutes later. Until then they show
+<strong>Checking…</strong>. Devices already confirmed are not retried. Devices are marked
+Offline only when the background phase finishes.</p>
+<p>The status names these steps in plain words. <strong>Finding devices</strong> covers the
+quick phase. <strong>Checking in background</strong> counts the background checks. The status
+also shows how long the scan has been running, such as <code>0:42 elapsed</code>; it does
+not predict when the scan will finish. Point at the status to see the exact
+ping or ARP counts.</p>
+<p>The background phase can take a few minutes when known devices stay silent.
 The selected network cannot silently change to a different network mid-scan.</p>
 <h2 id="read-the-result-safely">Read the result safely<a class="headerlink" href="#read-the-result-safely" title="Permanent link">&para;</a></h2>
 <p>Validated mDNS/SSDP service-discovery replies from an address on the selected
-subnet can also confirm that device before the ping retries. An address merely
+subnet can also confirm that device during the quick phase. An address merely
 mentioned by another device is not a responder. These replies do not supply a
 ping response time.</p>
 <p><strong>Online</strong> means a ping, fresh ARP or validated service-discovery response in the latest applicable scan evidence,
 including saved evidence. Unresolved devices keep their previous status during
-a new scan; check the evidence age rather than assuming continuous presence.
+a new scan and show <strong>Checking…</strong> during its background phase; check the
+evidence age rather than assuming continuous presence.
 An ARP-only response may have no ping response time; that is not an error.</p>
 <p>Some active devices do not answer either check. Firewalls, sleeping devices,
 guest-network isolation, and network configuration can affect discovery.
@@ -1259,8 +1265,9 @@ See <a href="../devices/#device-status">Device status</a>.</p>
 <h2 id="cancel-fail-or-change-networks">Cancel, fail, or change networks<a class="headerlink" href="#cancel-fail-or-change-networks" title="Permanent link">&para;</a></h2>
 <p>Before the first saved checkpoint, cancellation or failure leaves the old
 displayed results unchanged. After a checkpoint, FingVibe keeps the saved
-observations but marks the scan incomplete. It does not mark missing devices
-Offline from an incomplete scan.</p>
+observations but marks the scan incomplete. This also happens when a new scan,
+a scheduled scan or another network measurement stops the background phase.
+It does not mark missing devices Offline from an incomplete scan.</p>
 <p>Selecting another network does not turn old results into results for the new
 network. Check the displayed subnet and freshness message before interpreting
 the list. Run a new scan when you need observations for the selected network.</p>
