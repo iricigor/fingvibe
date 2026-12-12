@@ -37,6 +37,7 @@
                 <SolidColorBrush x:Key="TitleBarForegroundBrush" Color="{ThemeResource TextFillColorPrimary}" />
                 <SolidColorBrush x:Key="TitleBarSecondaryBrush" Color="{ThemeResource TextFillColorSecondary}" />
                 <SolidColorBrush x:Key="ScanActionBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                <SolidColorBrush x:Key="ScanActionBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
                 <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent" />
                 <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{ThemeResource TextFillColorPrimary}" />
@@ -94,6 +95,10 @@
                 </Button>
                 <Grid x:Name="ScanActions" ColumnSpacing="0" CornerRadius="4"
                       Background="{StaticResource ScanActionBackgroundBrush}">
+                    <Grid.Resources>
+                        <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="ScanActionBorderBrush" />
+                        <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="ScanActionBorderBrush" />
+                    </Grid.Resources>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -107,7 +112,7 @@
                         </StackPanel>
                         <Button x:Name="ScanButton" IsEnabled="False" Click="ScanButton_Click"
                                 Background="{StaticResource ScanActionBackgroundBrush}"
-                                BorderBrush="{ThemeResource ScannerCardBorderBrush}" FontWeight="SemiBold"
+                                BorderBrush="{StaticResource ScanActionBorderBrush}" FontWeight="SemiBold"
                                 AutomationProperties.Name="Scan LAN" Padding="10,0" MinHeight="32"
                                 CornerRadius="4,0,0,4" BorderThickness="1,1,0,1" HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -118,7 +123,7 @@
                         </Button>
                         <Button x:Name="CancelButton" Click="CancelButton_Click" Visibility="Collapsed" IsEnabled="False"
                                 Background="{StaticResource ScanActionBackgroundBrush}"
-                                BorderBrush="{ThemeResource ScannerCardBorderBrush}"
+                                BorderBrush="{StaticResource ScanActionBorderBrush}"
                                 FontWeight="SemiBold" AutomationProperties.Name="Cancel scan" Padding="10,0" MinHeight="32"
                                 CornerRadius="4,0,0,4" BorderThickness="1,1,0,1" HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -161,7 +166,7 @@
                     </Grid>
                     <Button x:Name="ScanNetworkMenuButton" Grid.Column="1" Padding="7,0" MinWidth="26" MinHeight="32"
                             Background="{StaticResource ScanActionBackgroundBrush}" BorderThickness="1,1,1,1"
-                            BorderBrush="{ThemeResource ScannerCardBorderBrush}"
+                            BorderBrush="{StaticResource ScanActionBorderBrush}"
                             CornerRadius="0,4,4,0" AutomationProperties.Name="Scan network and freshness"
                             ToolTipService.ToolTip="Choose scan network and view freshness">
                         <FontIcon Glyph="&#xE70D;" FontSize="10" IsTextScaleFactorEnabled="False" />

@@ -588,9 +588,13 @@
     $scanMenu = $titleBar.SelectSingleNode(".//*[@*[local-name()='Name']='ScanNetworkMenuButton']")
     Assert-Equal $scanActions.GetAttribute('Background') '{StaticResource ScanActionBackgroundBrush}' 'Opaque app-owned underlay protects disabled and stop states from artwork'
     Assert-Equal $scanMenu.GetAttribute('BorderThickness') '1,1,1,1' 'Dropdown retains an internal left divider'
+    foreach ($state in @('PointerOver', 'Pressed')) {
+        $borderResource = $scanActions.SelectSingleNode(".//*[local-name()='StaticResource' and @*[local-name()='Key']='ButtonBorderBrush$state']")
+        Assert-Equal $borderResource.ResourceKey 'ScanActionBorderBrush' 'Hover and pressed retain the theme-tinted outline'
+    }
     foreach ($action in @($scan, $cancel, $scanMenu)) {
         Assert-Equal $action.GetAttribute('Background') '{StaticResource ScanActionBackgroundBrush}' 'Scan segments share the opaque app-owned control palette'
-        Assert-Equal $action.GetAttribute('BorderBrush') '{ThemeResource ScannerCardBorderBrush}' 'Scan outline and divider match the existing app borders'
+        Assert-Equal $action.GetAttribute('BorderBrush') '{StaticResource ScanActionBorderBrush}' 'Scan outline and divider share the selected theme tint'
         Assert-Equal $action.GetAttribute('MinHeight') '32' 'Split-button segments keep aligned minimum heights'
     }
     foreach ($action in @($scan, $cancel)) {
@@ -601,6 +605,12 @@
         $titleBar.SelectSingleNode(".//*[local-name()='SolidColorBrush' and @*[local-name()='Key']='ScanActionBackgroundBrush']").Color -ne
             '{ThemeResource SystemColorWindowColor}') {
         throw 'The scan surface must use an opaque selected control color and Windows system background in high contrast, not the translucent native control resource.'
+    }
+    if ($appearance -notmatch 'var accent = AppearancePalette.PrimaryColor\(_appearance\)' -or
+        $appearance -notmatch '(?s)Resources\["ScanActionBorderBrush"\]\)\.Color = highContrast \? foreground\s*: Color.FromArgb\(160, border.R, border.G, border.B\)' -or
+        $scan.GetAttribute('BorderThickness') -ne '1,1,0,1' -or
+        $cancel.GetAttribute('BorderThickness') -ne '1,1,0,1') {
+        throw 'The scan split-button must keep a light one-pixel theme-tinted outline and an opaque system foreground outline in high contrast.'
     }
     $sizer = $scan.ParentNode.SelectSingleNode("./*[@*[local-name()='Name']='ScanActionSizer']")
     if (-not $sizer -or $sizer.GetAttribute("Opacity") -cne "0" -or $sizer.GetAttribute("IsHitTestVisible") -cne "False" -or

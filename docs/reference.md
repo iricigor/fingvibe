@@ -1089,8 +1089,10 @@ fixtures from real user data, like the existing review snapshot override.
 A full-width identity row below the title bar shows the 48-DIP Connected home mark, **FingVibe** and **LAN scanner** at every navigation width. Faded network-architecture artwork (`Assets\Header\NetworkArchitecture.png`, owner-supplied and matted to transparency) continues behind the title bar at a fixed 1320-DIP width, preserving its original 132-DIP depth below the title bar. Independent composition masks fade the right edge and the first 8 DIPs below a 4-DIP top inset. Separated, downward-fading wedges on the left follow the selected appearance color, including custom colors, even when the header image is None. All decoration is non-interactive, hidden from UI Automation, and suppressed in Windows high contrast; below a 1000-DIP window width the image hides rather than shrinks. Pages sit on a rounded content surface (8-DIP top-left corner, the palette card color at 70% opacity) that lets the artwork show faintly through the page header, with every page's content starting 24 DIPs inside it.
 
 **Scan LAN** and its network dropdown form a 32-DIP split button with a visible
-divider and an opaque surface using the same neutral control colors and
-border as the rest of the app. Semibold text and the refresh icon share the same
+divider and an opaque surface using the same neutral control colors as the
+rest of the app. A light one-pixel outline follows the selected appearance
+color, including custom colors; high contrast uses the system foreground.
+Semibold text and the refresh icon share the same
 contrasting foreground through normal, hover and pressed states. The solid
 underlay also prevents custom artwork from bleeding through disabled and
 neutral **Stop scan** states. Windows high contrast uses system colors.
