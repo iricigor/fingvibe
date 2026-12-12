@@ -36,6 +36,8 @@
             <Grid.Resources>
                 <SolidColorBrush x:Key="TitleBarForegroundBrush" Color="{ThemeResource TextFillColorPrimary}" />
                 <SolidColorBrush x:Key="TitleBarSecondaryBrush" Color="{ThemeResource TextFillColorSecondary}" />
+                <SolidColorBrush x:Key="ScanActionBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                <SolidColorBrush x:Key="ScanActionBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent" />
                 <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent" />
                 <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="{ThemeResource TextFillColorPrimary}" />
@@ -91,7 +93,12 @@
                                  AutomationProperties.AccessibilityView="Raw" />
                     </Grid>
                 </Button>
-                <Grid x:Name="ScanActions" ColumnSpacing="0">
+                <Grid x:Name="ScanActions" ColumnSpacing="0" CornerRadius="4"
+                      Background="{StaticResource ScanActionBackgroundBrush}">
+                    <Grid.Resources>
+                        <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="ScanActionBorderBrush" />
+                        <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="ScanActionBorderBrush" />
+                    </Grid.Resources>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -101,25 +108,23 @@
                                     Opacity="0" IsHitTestVisible="False">
                             <FontIcon Glyph="&#xE71A;" FontSize="16" IsTextScaleFactorEnabled="False"
                                       AutomationProperties.AccessibilityView="Raw" />
-                            <TextBlock Text="Stop scan · 00:00" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock Text="Stop scan · 00:00" FontWeight="SemiBold" AutomationProperties.AccessibilityView="Raw" />
                         </StackPanel>
                         <Button x:Name="ScanButton" IsEnabled="False" Click="ScanButton_Click"
-                                AutomationProperties.Name="Scan LAN" Padding="10,0" MinHeight="28"
+                                Background="{StaticResource ScanActionBackgroundBrush}"
+                                BorderBrush="{StaticResource ScanActionBorderBrush}" FontWeight="SemiBold"
+                                AutomationProperties.Name="Scan LAN" Padding="10,0" MinHeight="32"
                                 CornerRadius="4,0,0,4" BorderThickness="1,1,0,1" HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Grid>
-                                    <FontIcon x:Name="ScanButtonIcon" Glyph="&#xE895;" FontSize="16"
-                                              IsTextScaleFactorEnabled="False" AutomationProperties.AccessibilityView="Raw" />
-                                    <FontIcon x:Name="ScanButtonAccentIcon" Glyph="&#xE895;" FontSize="16"
-                                              IsTextScaleFactorEnabled="False" Visibility="Collapsed"
-                                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                              AutomationProperties.AccessibilityView="Raw" />
-                                </Grid>
+                                <FontIcon x:Name="ScanButtonIcon" Glyph="&#xE895;" FontSize="16"
+                                          IsTextScaleFactorEnabled="False" AutomationProperties.AccessibilityView="Raw" />
                                 <TextBlock x:Name="ScanButtonLabel" Text="Scan LAN" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button x:Name="CancelButton" Click="CancelButton_Click" Visibility="Collapsed" IsEnabled="False"
-                                AutomationProperties.Name="Cancel scan" Padding="10,0" MinHeight="28"
+                                Background="{StaticResource ScanActionBackgroundBrush}"
+                                BorderBrush="{StaticResource ScanActionBorderBrush}"
+                                FontWeight="SemiBold" AutomationProperties.Name="Cancel scan" Padding="10,0" MinHeight="32"
                                 CornerRadius="4,0,0,4" BorderThickness="1,1,0,1" HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xE71A;" FontSize="16" IsTextScaleFactorEnabled="False"
@@ -159,7 +164,9 @@
                             </local:ScanBorderProgressBar>
                         </Grid>
                     </Grid>
-                    <Button x:Name="ScanNetworkMenuButton" Grid.Column="1" Padding="7,0" MinWidth="26" MinHeight="28"
+                    <Button x:Name="ScanNetworkMenuButton" Grid.Column="1" Padding="7,0" MinWidth="26" MinHeight="32"
+                            Background="{StaticResource ScanActionBackgroundBrush}" BorderThickness="1,1,1,1"
+                            BorderBrush="{StaticResource ScanActionBorderBrush}"
                             CornerRadius="0,4,4,0" AutomationProperties.Name="Scan network and freshness"
                             ToolTipService.ToolTip="Choose scan network and view freshness">
                         <FontIcon Glyph="&#xE70D;" FontSize="10" IsTextScaleFactorEnabled="False" />
