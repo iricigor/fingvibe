@@ -3,6 +3,21 @@
 Use **People & rooms** to label who uses equipment and where it belongs.
 FingVibe does not automatically discover a device's owner or room.
 
+The **People** section has the same **Who is online** equipment strip as Overview,
+above the management table. A full-width green row means at least one assigned
+device responded in the latest applicable scan for the selected network and
+subnet. Device icons identify the equipment; dim icons indicate no response or
+unavailable evidence. **No response**, **Unknown**, **Evidence unavailable** and
+**No assigned devices** remain distinct. Scan age and incomplete-scan context
+describe the evidence; none of these states proves a person's presence or absence.
+Rooms show device totals without online status.
+
+Hover a row or move keyboard focus into it to reveal the pencil **Edit** and
+trash **Delete** buttons on its right. The name becomes bold to identify the
+target; hovering or focusing Delete also underlines and colors the name and
+device count red (system colors in high contrast). Delete still asks for
+confirmation. Touch interaction keeps the action buttons visible.
+
 ## Create a person or room
 
 1. Open **People & rooms**.
@@ -121,8 +136,8 @@ device with no local scan evidence. Online devices have no extra status icon.
 The existing colors remain, but status does not depend on color alone. Hover
 for the full name and status; screen readers also announce both.
 
-Open **People & rooms**, then choose **View room map** above the **Rooms**
-section, or choose **Room map** under **People & rooms** in the menu. You can
+Open **People & rooms**, then choose **View room map** just before **Add room**
+in the **Rooms** heading, or choose **Room map** under **People & rooms** in the menu. You can
 also open the same page from the **Room map** shortcut card in **Tools**. **Back** returns
 to the page where you opened the map and names it, even after you visit a room
 or device from the map.

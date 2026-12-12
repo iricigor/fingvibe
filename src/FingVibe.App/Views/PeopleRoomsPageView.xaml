@@ -11,9 +11,8 @@
             <Setter Property="Margin" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
-        <!-- A stable, always-visible ellipsis that opens labeled Edit and Delete actions. -->
         <Style x:Key="PeopleRoomsActionsButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Padding" Value="8,6" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Resources>
@@ -45,18 +44,10 @@
                       local:PageScrollBehavior.IsEnabled="True"
                       AutomationProperties.AutomationId="PeopleRoomsPage">
         <StackPanel Spacing="12">
-            <TextBlock Text="Manage people and manually assigned device locations; response counts describe the last scan, not presence."
-                       TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-
             <TextBlock x:Name="PeopleRoomsStatusText" Visibility="Collapsed"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
-            <!-- Rooms lead (#776); the Room map link sits just above them. -->
-            <HyperlinkButton x:Name="ViewRoomMapButton" Content="View room map"
-                             AutomationProperties.AutomationId="ViewRoomMapButton"
-                             AutomationProperties.Name="View room map"
-                             Click="RoomMapButton_Click" />
             <Border x:Name="RoomsTableBorder" Style="{StaticResource ScannerSummaryCardStyle}" Padding="0">
                 <StackPanel>
                     <Border Style="{StaticResource CardHeadingBandStyle}" Margin="0" Padding="12,10">
@@ -79,42 +70,50 @@
                         <!-- Room-wide actions share the heading; they wrap beneath it when the row cannot hold them. -->
                         <StackPanel x:Name="RoomsActions" Grid.Column="3" Orientation="Horizontal" Spacing="8"
                                     VerticalAlignment="Center">
+                            <Button x:Name="ViewRoomMapButton" AutomationProperties.AutomationId="ViewRoomMapButton"
+                                    AutomationProperties.Name="View room map" Click="RoomMapButton_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE80F;" FontSize="14" AutomationProperties.AccessibilityView="Raw" />
+                                    <TextBlock Text="View room map" />
+                                </StackPanel>
+                            </Button>
                             <Button x:Name="AddRoomButton" Content="Add room"
                                     VerticalAlignment="Center" Click="AddRoomButton_Click" />
                         </StackPanel>
                     </Grid>
                     </Border>
-                    <TextBlock x:Name="RoomsStatusText" Visibility="Collapsed" Margin="12,0,12,8" TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <Grid x:Name="RoomsColumnHeaders" Padding="12,8" Background="{ThemeResource ScannerHeaderBackgroundBrush}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="96" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="130" />
-                            <ColumnDefinition Width="160" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Short name" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="2" Text="Devices" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="Responding devices" FontWeight="SemiBold" VerticalAlignment="Center"
-                                   TextWrapping="Wrap" />
-                        <!-- Reserves the row actions button width, including text scaling, so the headers share row columns. -->
-                        <Button Grid.Column="4" Style="{StaticResource PeopleRoomsActionsButtonStyle}" Opacity="0"
-                                IsHitTestVisible="False" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
-                            <FontIcon Glyph="&#xE712;" FontSize="16" />
-                        </Button>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Opacity="0"
+                                    IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                            <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+                                <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                            </Button>
+                            <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                            </Button>
+                        </StackPanel>
                     </Grid>
                     <ListView x:Name="RoomsList" ItemContainerStyle="{StaticResource PeopleRoomsListItemStyle}" IsItemClickEnabled="True"
                               ItemClick="RoomsList_ItemClick" AutomationProperties.Name="Rooms">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="local:ManagedRoomListRow">
-                                <Grid Padding="12,4" MinHeight="36">
+                                <Grid Padding="12,4" MinHeight="40" Background="Transparent"
+                                      Loaded="ManagedRow_Loaded" Unloaded="ManagedRow_Unloaded"
+                                      PointerEntered="ManagedRow_PointerEntered" PointerExited="ManagedRow_PointerExited"
+                                      GotFocus="ManagedRow_FocusChanged" LostFocus="ManagedRow_FocusChanged">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="96" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="130" />
-                                        <ColumnDefinition Width="160" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Border Background="{ThemeResource PeopleRoomsBadgeBackgroundBrush}" CornerRadius="999"
@@ -132,18 +131,23 @@
                                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                   VerticalAlignment="Center"
                                                   AutomationProperties.AccessibilityView="Raw" />
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Room.Name}" TextTrimming="CharacterEllipsis"
-                                                   VerticalAlignment="Center" />
+                                        <TextBlock x:Name="RowName" Grid.Column="1" Text="{x:Bind Room.Name}" TextTrimming="CharacterEllipsis"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" />
                                     </Grid>
-                                    <TextBlock Grid.Column="2" Text="{x:Bind DeviceCountText}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="3" Text="{x:Bind RespondedCountText}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="4" Tag="{x:Bind Room.Id}"
-                                            Style="{StaticResource PeopleRoomsActionsButtonStyle}"
-                                            AutomationProperties.Name="{x:Bind ActionsLabel}"
-                                            ToolTipService.ToolTip="More actions"
-                                            Click="RoomActionsButton_Click">
-                                        <FontIcon Glyph="&#xE712;" FontSize="16" />
-                                    </Button>
+                                    <TextBlock x:Name="RowDeviceCount" Grid.Column="2" Text="{x:Bind DeviceCountText}" VerticalAlignment="Center" />
+                                    <StackPanel x:Name="RowActions" Grid.Column="3" Orientation="Horizontal" Spacing="4" Opacity="0" IsHitTestVisible="False">
+                                        <Button Tag="{x:Bind Room.Id}" Style="{StaticResource PeopleRoomsActionsButtonStyle}"
+                                                AutomationProperties.Name="{x:Bind EditLabel}" ToolTipService.ToolTip="{x:Bind EditLabel}"
+                                                Click="RoomEditButton_Click">
+                                            <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                        </Button>
+                                        <Button x:Name="RowDeleteButton" Tag="{x:Bind Room.Id}" Style="{StaticResource PeopleRoomsActionsButtonStyle}"
+                                                AutomationProperties.Name="{x:Bind DeleteLabel}" ToolTipService.ToolTip="{x:Bind DeleteLabel}"
+                                                PointerEntered="DeleteButton_PointerEntered" PointerExited="DeleteButton_PointerExited"
+                                                Click="RoomDeleteButton_Click">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
@@ -177,8 +181,66 @@
                                 VerticalAlignment="Center" Click="AddPersonButton_Click" />
                     </Grid>
                     </Border>
-                    <TextBlock x:Name="PeopleStatusText" Visibility="Collapsed" Margin="12,0,12,8" TextWrapping="Wrap"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <StackPanel x:Name="PeopleEvidencePanel" Margin="12,10" Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="Who is online · Last scan" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="Assigned equipment responses, not human presence." FontSize="12"
+                                       TextWrapping="Wrap" HorizontalAlignment="Right" TextAlignment="Right"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </Grid>
+                        <TextBlock x:Name="PeopleEvidenceContext" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <ItemsControl x:Name="PeopleStrip" SizeChanged="PeopleStrip_SizeChanged">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapGrid Orientation="Horizontal" ItemWidth="180" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="local:ManagedPersonListRow">
+                                    <HyperlinkButton Tag="{x:Bind Person}" Click="PersonTile_Click" Padding="6,4" Loaded="PeopleTile_Loaded"
+                                                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                     AutomationProperties.Name="{x:Bind OverviewAccessibleName}" ToolTipService.ToolTip="{x:Bind OverviewAccessibleName}">
+                                        <Grid ColumnSpacing="8" Padding="6,2">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <Border x:Name="TileResponseShade" Grid.ColumnSpan="3" CornerRadius="6" Margin="-6,-2"
+                                                    Background="{ThemeResource SystemFillColorSuccessBrush}" Opacity="0.18"
+                                                    Visibility="{x:Bind HasOverviewResponse}" IsHitTestVisible="False"
+                                                    Loaded="ResponseShade_Loaded" Unloaded="ResponseShade_Unloaded" />
+                                            <Border CornerRadius="14" Padding="6" VerticalAlignment="Center"
+                                                    Background="{ThemeResource PeopleRoomsBadgeBackgroundBrush}">
+                                                <TextBlock Text="{x:Bind Person.ShortName}" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{ThemeResource PeopleRoomsBadgeForegroundBrush}" />
+                                            </Border>
+                                            <local:PersonIcon Grid.Column="1" IconId="{x:Bind Person.IconId}" FontSize="20"
+                                                              VerticalAlignment="Center" Opacity="{x:Bind OverviewOpacity}" />
+                                            <StackPanel Grid.Column="2" Spacing="2">
+                                                <TextBlock Text="{x:Bind Person.Name}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <FontIcon Glyph="&#xE73E;" FontSize="12" Visibility="{x:Bind HasOverviewResponse}"
+                                                              Foreground="{ThemeResource SystemFillColorSuccessBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                                    <FontIcon Glyph="{x:Bind OverviewStatusGlyph}" FontSize="12" Visibility="{x:Bind HasNoOverviewResponse}"
+                                                              Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+                                                    <ItemsControl ItemsSource="{x:Bind OverviewDevices}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><WrapGrid Orientation="Horizontal" ItemWidth="22" ItemHeight="20" /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="local:OverviewPersonDeviceIcon">
+                                                                <FontIcon Glyph="{x:Bind Glyph}" FontFamily="{x:Bind local:DeviceIconFonts.Family(FontFamily)}"
+                                                                          FontSize="16" Width="20" Height="20" Opacity="{x:Bind Opacity}"
+                                                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                                          ToolTipService.ToolTip="{x:Bind Description}" AutomationProperties.Name="{x:Bind Description}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </HyperlinkButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <Grid x:Name="PeopleColumnHeaders" Padding="12,8" Background="{ThemeResource ScannerHeaderBackgroundBrush}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="96" />
@@ -190,19 +252,26 @@
                         <TextBlock Text="Short name" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Text="Name" FontWeight="SemiBold" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="2" Text="Devices" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="Responding devices" FontWeight="SemiBold" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="3" Text="Online in last scan" FontWeight="SemiBold" VerticalAlignment="Center"
                                    TextWrapping="Wrap" />
-                        <!-- Reserves the row actions button width, including text scaling, so the headers share row columns. -->
-                        <Button Grid.Column="4" Style="{StaticResource PeopleRoomsActionsButtonStyle}" Opacity="0"
-                                IsHitTestVisible="False" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
-                            <FontIcon Glyph="&#xE712;" FontSize="16" />
-                        </Button>
+                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" Opacity="0"
+                                    IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                            <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+                                <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                            </Button>
+                            <Button Style="{StaticResource PeopleRoomsActionsButtonStyle}" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                            </Button>
+                        </StackPanel>
                     </Grid>
                     <ListView x:Name="PeopleList" ItemContainerStyle="{StaticResource PeopleRoomsListItemStyle}" IsItemClickEnabled="True"
                               ItemClick="PeopleList_ItemClick" AutomationProperties.Name="People">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="local:ManagedPersonListRow">
-                                <Grid Padding="12,4" MinHeight="36">
+                                <Grid Padding="12,4" MinHeight="40" Background="Transparent"
+                                      Loaded="ManagedRow_Loaded" Unloaded="ManagedRow_Unloaded"
+                                      PointerEntered="ManagedRow_PointerEntered" PointerExited="ManagedRow_PointerExited"
+                                      GotFocus="ManagedRow_FocusChanged" LostFocus="ManagedRow_FocusChanged">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="96" />
                                         <ColumnDefinition Width="*" />
@@ -210,6 +279,10 @@
                                         <ColumnDefinition Width="160" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
+                                    <Border Grid.ColumnSpan="5" Margin="-12,-4"
+                                            Background="{ThemeResource SystemFillColorSuccessBrush}" Opacity="0.18"
+                                            Visibility="{x:Bind HasOverviewResponse}" IsHitTestVisible="False"
+                                            Loaded="ResponseShade_Loaded" Unloaded="ResponseShade_Unloaded" />
                                     <Border Background="{ThemeResource PeopleRoomsBadgeBackgroundBrush}" CornerRadius="999"
                                             Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind Person.ShortName}" FontWeight="SemiBold"
@@ -225,18 +298,25 @@
                                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                                   VerticalAlignment="Center"
                                                   AutomationProperties.AccessibilityView="Raw" />
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Person.Name}" TextTrimming="CharacterEllipsis"
-                                                   VerticalAlignment="Center" />
+                                        <TextBlock x:Name="RowName" Grid.Column="1" Text="{x:Bind Person.Name}" TextTrimming="CharacterEllipsis"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" />
                                     </Grid>
-                                    <TextBlock Grid.Column="2" Text="{x:Bind DeviceCountText}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="3" Text="{x:Bind RespondedCountText}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="4" Tag="{x:Bind Person.Id}"
-                                            Style="{StaticResource PeopleRoomsActionsButtonStyle}"
-                                            AutomationProperties.Name="{x:Bind ActionsLabel}"
-                                            ToolTipService.ToolTip="More actions"
-                                            Click="PersonActionsButton_Click">
-                                        <FontIcon Glyph="&#xE712;" FontSize="16" />
-                                    </Button>
+                                    <TextBlock x:Name="RowDeviceCount" Grid.Column="2" Text="{x:Bind DeviceCountText}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="3" Text="{x:Bind OverviewStatusText}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                               ToolTipService.ToolTip="{x:Bind OverviewAccessibleName}" />
+                                    <StackPanel x:Name="RowActions" Grid.Column="4" Orientation="Horizontal" Spacing="4" Opacity="0" IsHitTestVisible="False">
+                                        <Button Tag="{x:Bind Person.Id}" Style="{StaticResource PeopleRoomsActionsButtonStyle}"
+                                                AutomationProperties.Name="{x:Bind EditLabel}" ToolTipService.ToolTip="{x:Bind EditLabel}"
+                                                Click="PersonEditButton_Click">
+                                            <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                        </Button>
+                                        <Button x:Name="RowDeleteButton" Tag="{x:Bind Person.Id}" Style="{StaticResource PeopleRoomsActionsButtonStyle}"
+                                                AutomationProperties.Name="{x:Bind DeleteLabel}" ToolTipService.ToolTip="{x:Bind DeleteLabel}"
+                                                PointerEntered="DeleteButton_PointerEntered" PointerExited="DeleteButton_PointerExited"
+                                                Click="PersonDeleteButton_Click">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
