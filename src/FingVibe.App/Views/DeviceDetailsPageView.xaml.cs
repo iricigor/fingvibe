@@ -15,7 +15,6 @@ public sealed partial class DeviceDetailsPageView : UserControl
     internal static bool CompletedObservationsEnabled => true;
 
     private bool _updatingAssignments;
-    private bool _backToRoomMap;
     private bool _updatingAddresses;
     private bool _editingClassification;
     private bool _classificationEnabled;
@@ -80,13 +79,10 @@ public sealed partial class DeviceDetailsPageView : UserControl
     internal string ClassificationNotice { set => DeviceClassificationNoticeText.Text = value; }
     internal string AssignmentStatus { set => DeviceAssignmentStatusText.Text = value; }
 
-    internal void SetBackDestination(bool roomMap)
+    internal void SetBackDestination(bool roomMap, bool review)
     {
-        if (roomMap == _backToRoomMap) return;
-        _backToRoomMap = roomMap;
-        // The shared Back control derives "Back to Room map" / "Back to devices" for its name and tooltip.
-        DeviceBackButton.AccessibleDestination = roomMap ? null : "devices";
-        DeviceBackButton.Destination = roomMap ? "Room map" : "Devices";
+        DeviceBackButton.AccessibleDestination = roomMap || review ? null : "devices";
+        DeviceBackButton.Destination = review ? "Know your devices" : roomMap ? "Room map" : "Devices";
     }
 
     internal void ShowDevice(ScanResultRow row)

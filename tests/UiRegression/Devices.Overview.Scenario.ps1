@@ -19,7 +19,7 @@ foreach ($width in @(1280, 640, 1280)) {
     $more = Find-DeviceElement ShowMoreUnlabeledButton
     $review = Find-DeviceElement ReviewUnlabeledButton
     if (-not $more.Current.IsKeyboardFocusable -or -not $more.Current.IsEnabled -or
-        $more.Current.Name -ne 'Show more devices without labels' -or
+        $more.Current.Name -ne 'Show more devices needing review' -or
         (Find-DeviceElement UnlabeledCount).Current.Name -ne '80') {
         throw 'The overflowing Overview preview must retain its total and accessible full-list action.'
     }
@@ -32,18 +32,76 @@ foreach ($width in @(1280, 640, 1280)) {
 }
 $more.SetFocus()
 [DevicesReviewInput]::Tap(0x0D)
-$null = Find-DeviceElement ResultsList
-$moreCount = (Find-DeviceElement ResultCountText).Current.Name
-if ($moreCount -notlike '*Overview counted set*') {
-    throw 'Keyboard activation of Show more must open the Overview counted set.'
+$null = Find-DeviceElement DeviceReviewHeading
+$moreCount = (Find-DeviceElement LatestReviewCount).Current.Name
+if ($moreCount -ne 'Seen in last scan: 80 need review') {
+    throw 'Keyboard activation of Show more must open the same latest-scan review group.'
 }
-(Find-DeviceElement ClearFiltersLink).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$latestSection = (Find-DeviceElement LatestSection).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+if ($latestSection.Current.ExpandCollapseState -ne 'Expanded') {
+    throw 'The latest section must start expanded.'
+}
+$null = Find-DeviceElement ReviewFirstSeenColumn
+$null = Find-DeviceElement ReviewVendorColumn
+$reviewScroll = (Find-DeviceElement DeviceReviewScroll).GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+$startPercent = $reviewScroll.Current.VerticalScrollPercent
+foreach ($id in @('EarlierSection', 'RecognizedSection')) {
+    $sectionId = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+    $section = Show-UiRegressionScrollTargets -Description "Review section '$id'" -GetWindow { $root } `
+        -GetViewport { Find-DeviceElement DeviceReviewScroll } -GetTargets {
+            $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $sectionId)
+        }
+    if ($section.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Current.ExpandCollapseState -ne 'Collapsed') {
+        throw "Review section '$id' must start collapsed."
+    }
+}
+if ($reviewScroll.Current.VerticallyScrollable) {
+    $reviewScroll.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, $startPercent)
+}
 Select-DevicePage OverviewNavItem
 (Find-DeviceElement ReviewUnlabeledButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-if ((Find-DeviceElement ResultCountText).Current.Name -ne $moreCount) {
-    throw 'Review and Show more must open the same counted Devices set.'
+if ((Find-DeviceElement LatestReviewCount).Current.Name -ne $moreCount) {
+    throw 'Review and Show more must open the same latest-scan group.'
 }
-(Find-DeviceElement ClearFiltersLink).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+Select-DevicePage OverviewNavItem
+$previewRow = Find-DeviceElement OverviewDeviceReviewRow
+$previewName = $previewRow.Current.Name
+$previewRow.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$selectedReviewDevice = (Find-DeviceElement SelectedDeviceName).Current.Name
+if ([string]::IsNullOrWhiteSpace($selectedReviewDevice) -or -not $previewName.Contains($selectedReviewDevice)) {
+    throw 'An Overview preview row must select that device in the review pane.'
+}
+$latestSection = (Find-DeviceElement LatestSection).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+$latestSection.Collapse()
+$null = Wait-UiRegressionState -Description 'Collapsing the latest queue preserves its selected details' -Condition {
+    $latestSection.Current.ExpandCollapseState -eq 'Collapsed' -and
+    (Find-DeviceElement SelectedDeviceName).Current.Name -eq $selectedReviewDevice
+}
+Select-DevicePage OverviewNavItem
+(Find-DeviceElement OverviewDeviceReviewRow).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Opening a preview re-expands its queue section' -Condition {
+    $section = (Find-DeviceElement LatestSection).GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    $section.Current.ExpandCollapseState -eq 'Expanded'
+}
+(Find-DeviceElement ReviewDeviceDetailsButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$reviewBack = Find-DeviceElement DeviceBackButton
+if ($reviewBack.Current.Name -ne 'Back to Know your devices') {
+    throw 'Device Details must name the review page as its Back destination.'
+}
+$reviewBack.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+if ((Find-DeviceElement SelectedDeviceName).Current.Name -ne $selectedReviewDevice) {
+    throw 'Back from Device Details must restore the selected review device.'
+}
+(Find-DeviceElement RecognizeButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Recognition clears a latest-scan review item' -Condition {
+    (Find-DeviceElement LatestReviewCount).Current.Name -eq 'Seen in last scan: 79 need review' -and
+    (Find-DeviceElement RecognizeButton).Current.Name -eq 'Clear recognition'
+}
+(Find-DeviceElement RecognizeButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Clearing recognition restores review membership' -Condition {
+    (Find-DeviceElement LatestReviewCount).Current.Name -eq $moreCount
+}
 Select-DevicePage DevicesNavItem
 $null = Find-DeviceElement ScanButton
 $networkMenu = Find-DeviceElement ScanNetworkMenuButton
@@ -105,4 +163,54 @@ if ((Find-DeviceElement DeviceTypeIcon).Current.Name -ne "Virtual device - infer
     throw "Device details must use the same accessible virtual-device icon as the list."
 }
 $null = Save-DeviceCapture "devices-virtual-device-details"
+Select-DevicePage OverviewNavItem
+(Find-DeviceElement OverviewDeviceReviewRow).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$originalName = (Find-DeviceElement SelectedDeviceName).Current.Name
+(Find-DeviceElement ReviewRenameButton).SetFocus()
+$copyName = [System.Windows.Automation.PropertyCondition]::new(
+    [System.Windows.Automation.AutomationElement]::NameProperty, 'Copy Device name')
+$reviewPage = Find-DeviceElement DeviceReviewScroll
+$copy = $reviewPage.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $copyName)
+if (-not $copy -or -not $copy.Current.IsKeyboardFocusable) {
+    throw 'The review name must offer the same keyboard-accessible copy action as Device Details.'
+}
+[DevicesReviewInput]::Tap(0x0D)
+$null = Find-DeviceElement ReviewNameInput
+$inputId = [System.Windows.Automation.PropertyCondition]::new(
+    [System.Windows.Automation.AutomationElement]::AutomationIdProperty, 'ReviewNameInput')
+$inlineInput = $reviewPage.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $inputId)
+if (-not $inlineInput -or -not $inlineInput.Current.HasKeyboardFocus) {
+    throw 'The review rename editor must open inline and focus the name field.'
+}
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Discard this name')
+(Find-DeviceElement ReviewNameCancelButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+if ((Find-DeviceElement SelectedDeviceName).Current.Name -ne $originalName) {
+    throw 'Canceling a review rename must leave the selected device name unchanged.'
+}
+(Find-DeviceElement ReviewRenameButton).SetFocus()
+[DevicesReviewInput]::Tap(0x0D)
+$newName = 'Review renamed fixture device'
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue(' ')
+(Find-DeviceElement ReviewNameSaveButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+if ((Find-DeviceElement ReviewRenameStatus).Current.Name -ne 'A device name cannot be empty.') {
+    throw 'A blank review name must show a validation error without closing the editor.'
+}
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($newName)
+(Find-DeviceElement ReviewNameSaveButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Renaming updates the selected name but not its review status' -Condition {
+    (Find-DeviceElement SelectedDeviceName).Current.Name -eq $newName -and
+    (Find-DeviceElement LatestReviewCount).Current.Name -eq $moreCount
+}
+Select-DevicePage OverviewNavItem
+if ((Find-DeviceElement OverviewDeviceReviewRow).Current.Name -notlike "*$newName*" -or
+    (Find-DeviceElement UnlabeledCount).Current.Name -ne '80') {
+    throw 'Overview must show the saved device name without removing it from review.'
+}
+(Find-DeviceElement OverviewDeviceReviewRow).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+(Find-DeviceElement ReviewRenameButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+(Find-DeviceElement ReviewNameInput).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($originalName)
+(Find-DeviceElement ReviewNameSaveButton).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$null = Wait-UiRegressionState -Description 'Restoring the fixture name for the appearance checks' -Condition {
+    (Find-DeviceElement SelectedDeviceName).Current.Name -eq $originalName
+}
 Select-DevicePage DevicesNavItem

@@ -368,39 +368,92 @@
         $name = $section.Name
         $card = $peopleRoomsDocument.SelectSingleNode("//*[@*[local-name()='Name']='${name}TableBorder']")
         $empty = $card.SelectSingleNode(".//*[@*[local-name()='Name']='${name}EmptyState']")
-        $status = $card.SelectSingleNode(".//*[@*[local-name()='Name']='${name}StatusText']")
         $headers = $card.SelectSingleNode(".//*[@*[local-name()='Name']='${name}ColumnHeaders']")
         $addButtons = @($peopleRoomsDocument.SelectNodes("//*[@Click='$($section.Add)_Click']"))
-        if (-not $empty -or -not $status -or -not $headers -or
+        if (-not $empty -or -not $headers -or
             $addButtons.Count -ne 1 -or $addButtons[0].GetAttribute("x:Name") -cne $section.Add -or
-            $status.GetAttribute("TextWrapping") -cne "Wrap" -or
             $peopleRoomsCode -match "\b${name}TableBorder\.Visibility\s*=" -or
             $peopleRoomsCode -notmatch "${name}ColumnHeaders\.Visibility\s*=\s*${name}List\.Visibility\s*=") {
-            throw "$name must retain its status, count and single guarded Add action when its rows are empty or unavailable."
+            throw "$name must retain its count and single guarded Add action when its rows are empty or unavailable."
         }
         # #551: header and row grids are measured separately, so they must share columns and container insets.
         $list = $card.SelectSingleNode(".//*[local-name()='ListView' and @*[local-name()='Name']='${name}List']")
         $row = $list.SelectSingleNode(".//*[local-name()='DataTemplate']/*[local-name()='Grid']")
         $headerColumns = @($headers.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*") | ForEach-Object { $_.GetAttribute("Width") }) -join ","
         $rowColumns = @($row.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*") | ForEach-Object { $_.GetAttribute("Width") }) -join ","
-        $rowAction = $row.SelectSingleNode("./*[local-name()='Button' and @*[local-name()='Grid.Column']='4']")
-        $headerAction = $headers.SelectSingleNode("./*[local-name()='Button' and @*[local-name()='Grid.Column']='4']")
+        $actionColumn = if ($name -eq "Rooms") { "3" } else { "4" }
+        $rowAction = $row.SelectSingleNode("./*[local-name()='StackPanel' and @*[local-name()='Name']='RowActions']")
+        $headerAction = $headers.SelectSingleNode("./*[local-name()='StackPanel' and @*[local-name()='Grid.Column']='$actionColumn']")
         $styleKey = [regex]::Match($list.GetAttribute("ItemContainerStyle"), '^\{StaticResource (\S+)\}$').Groups[1].Value
         $itemStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='$styleKey']")
         $setter = { param($property) $itemStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='$property']").GetAttribute("Value") }
+        $actionStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='PeopleRoomsActionsButtonStyle']")
+        $actionMinHeight = $actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='MinHeight']")
+        $actionMargin = $actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Margin']").GetAttribute("Value")
+        Assert-Equal $actionMargin "0,2,0,2" "$name Edit and Delete have 2-DIP top and bottom margins"
+        $editStyle = $peopleRoomsDocument.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='PeopleRoomsEditButtonStyle']")
+        $deleteWidth = [double]$actionStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Width']").GetAttribute("Value")
+        $editWidth = [double]$editStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='Width']").GetAttribute("Value")
+        if ($deleteWidth -le 0 -or $editWidth -ne 2 * $deleteWidth -or
+            $editStyle.GetAttribute("BasedOn") -cne "{StaticResource PeopleRoomsActionsButtonStyle}") {
+            throw "$name Edit must be exactly twice Delete's width while sharing its compact height."
+        }
+        foreach ($actionPanel in @($rowAction, $headerAction)) {
+            $buttons = @($actionPanel.SelectNodes("./*[local-name()='Button']"))
+            Assert-Equal @($buttons | ForEach-Object { $_.GetAttribute("Style") }) `
+                @("{StaticResource PeopleRoomsEditButtonStyle}", "{StaticResource PeopleRoomsActionsButtonStyle}") `
+                "$name row and header reserve the same double-width Edit and single-width Delete"
+        }
+        $verticalPadding = [double]$row.GetAttribute("Padding").Split(",")[1]
+        if (-not $actionMinHeight -or [double]$row.GetAttribute("MinHeight") -gt 32 -or
+            [double]$actionMinHeight.GetAttribute("Value") + 4 + 2 * $verticalPadding -gt 32 -or
+            $row.HasAttribute("Height")) {
+            throw "$name rows and their action buttons must fit the compact 32-DIP baseline without fixing height or clipping scaled text."
+        }
         if ($headerColumns -cne $rowColumns -or $headers.GetAttribute("Padding").Split(",")[0] -cne $row.GetAttribute("Padding").Split(",")[0] -or
-            -not $rowAction -or -not $headerAction -or $headerAction.GetAttribute("Content") -cne $rowAction.GetAttribute("Content") -or
-            $headerAction.GetAttribute("Opacity") -cne "0" -or $headerAction.GetAttribute("IsTabStop") -cne "False" -or
+            -not $rowAction -or -not $headerAction -or $rowAction.GetAttribute("Grid.Column") -cne $actionColumn -or
+            $headerAction.GetAttribute("Opacity") -cne "0" -or
             $headerAction.GetAttribute("AutomationProperties.AccessibilityView") -cne "Raw" -or
+            $rowAction.SelectNodes("./*[local-name()='Button']").Count -ne 2 -or
+            $headerAction.SelectNodes("./*[local-name()='Button' and @IsTabStop='False']").Count -ne 2 -or
+            $rowAction.GetAttribute("Opacity") -cne "0" -or $rowAction.GetAttribute("IsHitTestVisible") -cne "False" -or
+            $row.GetAttribute("PointerEntered") -cne "ManagedRow_PointerEntered" -or
+            $row.GetAttribute("GotFocus") -cne "ManagedRow_FocusChanged" -or
             -not $itemStyle -or (& $setter HorizontalContentAlignment) -cne "Stretch" -or
             (& $setter Padding) -cne "0" -or (& $setter Margin) -cne "0") {
-            throw "$name headers must share the row columns, a hidden More-width action column and an uninset stretched row container."
+            throw "$name headers must share row columns and reserve two hover/focus action buttons in an uninset stretched row container."
         }
+    }
+    $roomActions = $peopleRoomsDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomsActions']")
+    $roomButtons = @($roomActions.SelectNodes("./*[local-name()='Button']"))
+    $pageStatus = $peopleRoomsDocument.SelectSingleNode("//*[@*[local-name()='Name']='PeopleRoomsStatusText']")
+    $roomTable = $peopleRoomsDocument.SelectSingleNode("//*[@*[local-name()='Name']='RoomsTableBorder']")
+    $peopleTable = $peopleRoomsDocument.SelectSingleNode("//*[@*[local-name()='Name']='PeopleTableBorder']")
+    if ($roomButtons.Count -ne 2 -or $roomButtons[0].GetAttribute("x:Name") -cne "ViewRoomMapButton" -or
+        $roomButtons[1].GetAttribute("x:Name") -cne "AddRoomButton" -or
+        $roomTable.OuterXml -match 'RespondedCountText|HasOverviewResponse|Responding devices' -or
+        $peopleTable.OuterXml -notmatch 'Who is online' -or $peopleTable.OuterXml -notmatch 'OverviewStatusText' -or
+        $peopleTable.OuterXml -notmatch 'PeopleStrip' -or
+        $peopleRoomsDocument.SelectNodes("//*[@*[local-name()='Name']='PeopleStatusText' or @*[local-name()='Name']='RoomsStatusText']").Count -ne 0 -or
+        -not $pageStatus -or $pageStatus.GetAttribute("TextWrapping") -cne "Wrap" -or
+        $peopleRoomsCode -notmatch 'actions\.Opacity = active \? 1 : 0' -or
+        $peopleRoomsCode -notmatch '_hoveredDeletes\.Contains\(delete\).*IsWithin\(focused, delete\)' -or
+        $peopleRoomsCode -notmatch 'name\.Foreground = count\.Foreground = delete\.Foreground' -or
+        $peopleRoomsCode -notmatch 'name\.TextDecorations = count\.TextDecorations' -or
+        $peopleRoomsCode -notmatch 'highContrast \? "HighContrast" : ActualTheme\.ToString\(\)' -or
+        $peopleRoomsCode -notmatch 'resources\["PeopleRoomsDeleteForegroundBrush"\]' -or
+        $peopleRoomsCode -notmatch 'row\.Background = !highContrast && ActualTheme == ElementTheme\.Dark' -or
+        $peopleRoomsCode -notmatch '(?s)if \(!highContrast && ActualTheme == ElementTheme\.Dark\s*&& row\.FindName\("RowResponseShade"\) is Border responseShade\)\s*responseShade\.Opacity = 0\.10;' -or
+        $peopleRoomsCode -notmatch 'foreach \(var shade in _responseShades\) shade\.Opacity = highContrast \? 0 : 0\.18;' -or
+        $peopleRoomsCode -notmatch '(?s)else\s*\{\s*row\.Background = \(Brush\)Resources\["PeopleRoomsRowBackgroundBrush"\]' -or
+        $peopleRoomsCode -notmatch 'FocusManager\.GetFocusedElement' -or
+        $peopleRoomsCode -match 'MenuFlyout') {
+        throw "People & rooms must keep the agreed people evidence, focusable target-aware actions, single error notice and room-map header action without room status."
     }
     $peopleRoomsStatusSetter = [regex]::Match($peopleRoomsCode, 'internal string Status\s*\{[\s\S]*?\n    \}').Value
     $mainWindowCode = (Get-ChildItem -LiteralPath $appDirectory -Filter "MainWindow*.cs" | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
     if ($peopleRoomsStatusSetter -notmatch 'Visibility\.Collapsed' -or
-        $mainWindowCode -match 'SetPeopleRoomsStatus\("People and rooms are saved (locally|with the local device inventory)\.' -or
+        $mainWindowCode -match 'SetPeopleRoomsStatus\("People and rooms (saved|are saved (locally|with the local device inventory))\.' -or
         $mainWindowCode -notmatch 'PeopleRoomsPage\.Status = string\.Empty;') {
         throw "People & rooms must omit the storage notice and collapse empty status lines while keeping save and error feedback."
     }
@@ -494,6 +547,7 @@
     $ribbonArea = $shellDocument.SelectSingleNode("//*[@*[local-name()='Name']='BuildRibbonArea']")
     $navigation = $shellDocument.SelectSingleNode("//*[@*[local-name()='Name']='MainNavigation']")
     $toolsItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='ToolsNavItem']")
+    $deviceReviewItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='DevicesNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='DeviceReview' and @Content='Know your devices']")
     $toolSubtabs = @($toolsItem.SelectNodes("./*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem']") |
         ForEach-Object { "$($_.GetAttribute('Content'))=$($_.GetAttribute('Tag'))" })
     $shellCode = Get-Content (Join-Path $appDirectory "MainWindow.xaml.cs") -Raw
@@ -502,11 +556,16 @@
         -not $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='PeopleRoomsNavItem']/*[local-name()='NavigationViewItem.MenuItems']/*[local-name()='NavigationViewItem' and @Tag='RoomMap' and @Content='Room map']") -or
         $toolsItem.ParentNode.LocalName -cne "NavigationView.MenuItems" -or
         $navigation.SelectSingleNode("./*[local-name()='NavigationView.FooterMenuItems']") -or
-        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 3 -or
+        -not $deviceReviewItem -or
+        @($navigation.SelectNodes(".//*[local-name()='NavigationViewItem.MenuItems']")).Count -ne 4 -or
         $shellCode -notmatch 'OpenRoomMap\(RoomMapOrigin\.PeopleRooms\)' -or
         $shellCode -notmatch 'PeopleRoomsNavItem\.IsExpanded = peopleRoomsLocation' -or
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
-        throw "Tools must expose its five native tools; Room map is a People & rooms subtab; contextual expansion is preserved."
+        throw "Tools must expose its five native tools; Room map and Know your devices must be under their respective parents."
+    }
+    if (-not $deviceReviewItem.SelectSingleNode("./*[local-name()='NavigationViewItem.Icon']/*[local-name()='FontIcon' and @Glyph]") -or
+        -not $deviceReviewItem.SelectSingleNode("./*[local-name()='NavigationViewItem.ContentTemplate']//*[local-name()='TextBlock' and @TextWrapping='Wrap']")) {
+        throw "The Know your devices sub-item must use a real icon and let its full label wrap in a narrow pane."
     }
     $parentHeight = $navigation.SelectSingleNode("./*[local-name()='NavigationView.Resources']//*[@*[local-name()='Key']='NavigationViewItemOnLeftMinHeight']")
     $parentMargin = $navigation.SelectSingleNode("./*[local-name()='NavigationView.Resources']//*[@*[local-name()='Key']='NavigationViewItemMargin']")
@@ -886,7 +945,6 @@
         }
     }
     foreach ($link in @(
-        @{ Path = "Views\PeopleRoomsPageView.xaml"; Id = "ViewRoomMapButton" },
         @{ Path = "Views\DeviceDetailsPageView.xaml"; Id = "DeviceViewHistory" }
     )) {
         $linkDocument = [System.Xml.XmlDocument]::new()
@@ -1144,6 +1202,7 @@
         @{ Path = "Views\NetworkPageView.xaml"; Icon = "network"; Title = "Network" },
         @{ Path = "Views\NetworkActivityPageView.xaml"; Icon = "network"; Title = "Activity"; Back = "Network"; Click = "BackButton_Click" },
         @{ Path = "Views\DevicesPageView.xaml"; Icon = "devices"; Title = "Devices"; TitleName = "DevicesHeading"; RowName = "DevicesHeaderRow"; Actions = "DevicesHeaderActions" },
+        @{ Path = "Views\DeviceReviewPageView.xaml"; Icon = "devices"; Title = "Know your devices"; TitleName = "DeviceReviewHeading" },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Icon = "people-rooms"; Title = "People & rooms"; RowName = "PeopleRoomsHeadingRow"; Actions = "PeopleRoomsSearchBox" },
         @{ Path = "Views\SettingsPageView.xaml"; Icon = "tools"; Title = "Settings" },
         @{ Path = "Tools\ToolsPage.xaml"; Icon = "tools"; Title = "Tools" },
@@ -1446,7 +1505,7 @@
         throw "Only the $($backPages.Count) tool and detail pages may use the shared Back control (found $($backUses.Count)), and the retired Back styles and reference sizing must stay removed."
     }
     foreach ($runtime in @(
-        @{ Path = "Views\DeviceDetailsPageView.xaml.cs"; Button = "DeviceBackButton"; Pattern = 'DeviceBackButton\.Destination = roomMap \? "Room map" : "Devices"' },
+        @{ Path = "Views\DeviceDetailsPageView.xaml.cs"; Button = "DeviceBackButton"; Pattern = 'DeviceBackButton\.Destination = review \? "Know your devices" : roomMap \? "Room map" : "Devices"' },
         @{ Path = "Views\RoomDetailsPageView.xaml.cs"; Button = "RoomBackButton"; Pattern = 'RoomBackButton\.Destination = roomMap \? "Room map" : "People & rooms"' },
         @{ Path = "Views\RoomMapPageView.xaml.cs"; Button = "RoomMapBackButton"; Pattern = '(?s)RoomMapBackButton\.Destination = origin switch.*RoomMapOrigin\.Tools => "Tools".*_ => "Rooms"' }
     )) {

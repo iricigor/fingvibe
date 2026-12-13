@@ -86,10 +86,19 @@ function Set-PeopleRoomsText([string] $Name, [string] $Value) {
 }
 
 function Open-PeopleRoomsDetails([string] $Name, [string] $PageId) {
-    $element = Find-PeopleRoomsElement Name $Name $PageId
+    $null = Find-PeopleRoomsElement Name $Name $PageId
     $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
-    while ($element -and $element.Current.ControlType -ne [System.Windows.Automation.ControlType]::ListItem) {
-        $element = $walker.GetParent($element)
+    $element = $null
+    # The summary strip repeats person names; details tests must activate the management row.
+    $matches = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::NameProperty, $Name))
+    foreach ($match in $matches) {
+        $candidate = $match
+        while ($candidate -and $candidate.Current.ControlType -ne [System.Windows.Automation.ControlType]::ListItem) {
+            $candidate = $walker.GetParent($candidate)
+        }
+        if ($candidate) { $element = $candidate; break }
     }
     if (-not $element) { throw "No list item owns '$Name'." }
     $element.SetFocus()
@@ -1436,8 +1445,16 @@ function Test-PeopleRoomsFlows {
         if ($category -eq 'Person') { Select-PersonEmojiForReview $short }
         else { Select-RoomIconForReview $short }
         Invoke-PeopleRoomsElement Name Save
-        Invoke-PeopleRoomsElement Name "Actions for $name" $pageId
-        Invoke-PeopleRoomsElement Name Edit
+        $notices = @($root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+            [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::NameProperty, 'People and rooms saved.')) |
+            Where-Object { Test-UiRegressionElementVisible $_ })
+        if ($notices.Count -ne 0) { throw 'Saving must not reintroduce repetitive People & rooms notices.' }
+        # Finding a focusable row action focuses it, revealing the previously hidden action area.
+        Invoke-PeopleRoomsElement Name "Delete $name" $pageId
+        $null = Find-PeopleRoomsElement Name Delete PeopleRoomsDialog
+        Invoke-PeopleRoomsElement Name Cancel
+        Invoke-PeopleRoomsElement Name "Edit $name" $pageId
         if ($category -eq 'Person') {
             $null = Find-SidebarElement Name 'Person icon: Manager, Woman 2'
         }
@@ -1560,8 +1577,7 @@ function Test-PeopleRoomsPersistenceErrors {
         Start-SidebarApp
         Select-SidebarPage 'People & rooms' 'Search people and rooms'
         $null = Find-PeopleRoomsElement Name 'Retained draft' PeopleRoomsPage
-        Invoke-PeopleRoomsElement Name 'Actions for Retained draft' PeopleRoomsPage
-        Invoke-PeopleRoomsElement Name Edit
+        Invoke-PeopleRoomsElement Name 'Edit Retained draft' PeopleRoomsPage
         $null = Find-SidebarElement Name 'Person icon: Manager, Woman 2'
         Invoke-PeopleRoomsElement Name Cancel
         Invoke-PeopleRoomsElement AutomationId AddRoomButton PeopleRoomsPage
@@ -1572,8 +1588,7 @@ function Test-PeopleRoomsPersistenceErrors {
         Stop-SidebarApp
         Start-SidebarApp
         Select-SidebarPage 'People & rooms' 'Search people and rooms'
-        Invoke-PeopleRoomsElement Name 'Actions for Persisted custom room' PeopleRoomsPage
-        Invoke-PeopleRoomsElement Name Edit
+        Invoke-PeopleRoomsElement Name 'Edit Persisted custom room' PeopleRoomsPage
         $null = Find-SidebarElement Name 'Room icon: Bed, suggested room: Master bedroom'
         $fullName = (Find-PeopleRoomsElement Name 'Full name').GetCurrentPattern(
             [System.Windows.Automation.ValuePattern]::Pattern).Current.Value
@@ -1583,11 +1598,8 @@ function Test-PeopleRoomsPersistenceErrors {
         Set-Content -LiteralPath $database -Value 'not a SQLite database' -Encoding ASCII
         Start-SidebarApp
         Select-SidebarPage 'People & rooms' 'Search people and rooms'
-        $null = Wait-UiRegressionState -Description 'unavailable People status' -Condition {
-            (Find-PeopleRoomsElement AutomationId PeopleStatusText PeopleRoomsPage).Current.Name -like 'Saved inventory could not be loaded.*'
-        }
-        if ((Find-PeopleRoomsElement AutomationId RoomsStatusText PeopleRoomsPage).Current.Name -notlike 'Saved inventory could not be loaded.*') {
-            throw 'Unavailable inventory must retain the Rooms error status even without rows.'
+        $null = Wait-UiRegressionState -Description 'unavailable People & rooms status' -Condition {
+            (Find-PeopleRoomsElement AutomationId PeopleRoomsStatusText PeopleRoomsPage).Current.Name -like 'Saved inventory could not be loaded.*'
         }
         if ((Find-PeopleRoomsElement AutomationId AddPersonButton PeopleRoomsPage).Current.IsEnabled) {
             throw 'Unavailable inventory enabled People changes.'

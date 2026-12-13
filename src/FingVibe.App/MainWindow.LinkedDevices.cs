@@ -34,7 +34,7 @@ public sealed partial class MainWindow
         var linkedRow = _allResults.FirstOrDefault(item => item.IdentityKey == linked.Id.ToString("D"))
             ?? ScanResultRow.ForLinkedDevice(linked, CurrentDeviceData);
         ApplyPeopleRoomAssignments(linkedRow);
-        ShowDeviceDetails(linkedRow, _deviceDetailsFromRoomMap);
+        ShowDeviceDetails(linkedRow, _deviceDetailsFromRoomMap, _deviceDetailsFromReview);
         DevicePage.RevealMatchSuggestions();
     }
 
@@ -70,7 +70,7 @@ public sealed partial class MainWindow
                     ? ScanResultRow.ForDevice(device, CurrentDeviceData) : null);
         if (remainingRow is null) return;
         ApplyPeopleRoomAssignments(remainingRow);
-        ShowDeviceDetails(remainingRow, _deviceDetailsFromRoomMap);
+        ShowDeviceDetails(remainingRow, _deviceDetailsFromRoomMap, _deviceDetailsFromReview);
         DevicePage.RevealMatchSuggestions();
     }
 

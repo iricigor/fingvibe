@@ -434,7 +434,7 @@ try {
     $elements["Scan LAN"] = Wait-UiReviewScan
 
     if ($runSmoke -and $Mode -in @("Current", "Full")) {
-        # Count-specific Overview review replaces stale filters and retains the counted logical set.
+        # Count-specific Overview review opens the dedicated queue independently of Devices filters.
         $null = Invoke-WebDriverRequest -Method Post `
             -Endpoint "/session/$sessionId/element/$search/value" `
             -Body @{ value = @("fingvibe-no-matching-host") }
@@ -442,12 +442,11 @@ try {
         Invoke-WebDriverElement -ElementId $overview
         $review = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='ReviewUnlabeledButton']"
         Invoke-WebDriverElement -ElementId $review
-        $count = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='ResultCountText']"
+        $count = Assert-VisibleUiReviewElement -Using xpath -Value "//*[@AutomationId='LatestReviewCount']"
         $countText = Invoke-WebDriverRequest -Method Get -Endpoint "/session/$sessionId/element/$count/text"
-        if ($countText.value -notlike "*Overview counted set*") { throw "Overview review must visibly retain the counted set." }
-        $null = Assert-VisibleUiReviewElement -Value "Clear all Devices filters"
-        $searchValue = Invoke-WebDriverRequest -Method Get -Endpoint "/session/$sessionId/element/$search/text"
-        if ($searchValue.value) { throw "Summary navigation did not clear the stale text filter." }
+        if ($countText.value -notlike "Seen in last scan: * need review") {
+            throw "Overview review must open the latest-scan group in Know your devices."
+        }
 
         Invoke-WebDriverElement -ElementId $overview
         $onlineCard = Assert-VisibleUiReviewElement -Value "See responding devices"

@@ -87,6 +87,8 @@ public sealed record InventoryDevice(
         : LatestObservation!.Present ? InventoryDeviceStatus.Online : InventoryDeviceStatus.Offline;
 }
 
+public sealed record DeviceRecognition(string NetworkId, LogicalDeviceId Device);
+
 public sealed record DeviceInventoryData(
     Guid Revision,
     IReadOnlyDictionary<string, InventoryDevice> Devices,
@@ -98,6 +100,7 @@ public sealed record DeviceInventoryData(
     public IReadOnlyList<DeviceDiscoveryBaseline> DiscoveryBaselines { get; init; } = [];
     public IReadOnlyList<DeclinedDeviceMatch> DeclinedMatches { get; init; } = [];
     public IReadOnlyList<LinkedDevice> LinkedDevices { get; init; } = [];
+    public IReadOnlyList<DeviceRecognition> Recognitions { get; init; } = [];
     [JsonIgnore]
     public ScanSnapshot? LatestScan { get; init; }
     internal IReadOnlyList<ScanEvidenceWrite> PendingScanEvidence { get; init; } = [];
@@ -107,6 +110,27 @@ public sealed record DeviceInventoryData(
         new Dictionary<string, DeviceClassificationOverride>(), new PeopleRoomsData());
 
     public LinkedDevice? FindLinkedDevice(string mac) => LinkedDevices.FirstOrDefault(device => device.HasMember(mac));
+
+    internal bool CanRecognize(DeviceRecognition recognition) =>
+        !string.IsNullOrWhiteSpace(recognition.NetworkId) && recognition.Device is { } device && device.Kind switch
+        {
+            "mac" => device.Id is not null && Devices.ContainsKey(device.Id) && FindLinkedDevice(device.Id) is null,
+            "linked" => LinkedDevices.Any(item => item.Id.ToString("D") == device.Id),
+            "virtual" => VirtualDevices.Any(item => item.Id.ToString("D") == device.Id
+                && item.NetworkId == recognition.NetworkId),
+            _ => false
+        };
+
+    public DeviceInventoryData SetRecognized(string networkId, LogicalDeviceId device, bool recognized)
+    {
+        var entry = new DeviceRecognition(networkId, device);
+        if (!CanRecognize(entry))
+            throw new ArgumentException("Recognition requires a saved logical device on an identified network.");
+        if (Recognitions.Contains(entry) == recognized)
+            return this;
+        return this with { Recognitions = recognized ? [.. Recognitions, entry]
+            : Recognitions.Where(item => item != entry).ToArray() };
+    }
 
     public string? GetNotes(LogicalDeviceId identity) => identity.Kind switch
     {
@@ -188,8 +212,12 @@ public sealed record DeviceInventoryData(
         };
         if (!linked.IsValid(this)) throw new ArgumentException("The linked device values are invalid.", nameof(choices));
         var retired = absorbed?.Id;
+        var firstIdentity = open is null ? LogicalDeviceId.Mac(first) : LogicalDeviceId.Linked(open.Id);
+        var secondIdentity = other is null ? LogicalDeviceId.Mac(second) : LogicalDeviceId.Linked(other.Id);
         return this with
         {
+            Recognitions = Recognitions.Select(item => item.Device == firstIdentity || item.Device == secondIdentity
+                ? item with { Device = LogicalDeviceId.Linked(linked.Id) } : item).Distinct().ToArray(),
             LinkedDevices = survivor is null ? [.. LinkedDevices, linked]
                 : LinkedDevices.Where(device => device.Id != retired)
                     .Select(device => device.Id == survivor.Id ? linked : device).ToArray()
@@ -266,6 +294,8 @@ public sealed record DeviceInventoryData(
             Classifications = classifications,
             PeopleRooms = peopleRooms,
             DeclinedMatches = declinedMatches,
+            Recognitions = Recognitions.Select(item => item.Device == LogicalDeviceId.Linked(linked.Id)
+                ? item with { Device = LogicalDeviceId.Mac(remaining) } : item).ToArray(),
             LinkedDevices = LinkedDevices.Where(device => device.Id != linked.Id).ToArray()
         };
     }
