@@ -166,17 +166,28 @@
         function Get-RouteRequest { return 7 }
         function Get-RouteDestinationEdit { return $edit }
         function Get-RouteSuggestionItems { if ($routeState.Suggestions) { return 'stale suggestion' } }
-        function Find-RouteElement { param($Property, $Value) return 'Trace button' }
+        $traceButton = [pscustomobject]@{}
+        $traceButton | Add-Member ScriptMethod SetFocus {
+            $edit.Current.HasKeyboardFocus = $false
+            $routeState.Focused = $false
+            $routeState.Suggestions = $false
+            $routeState.Committed = $true
+        }
+        function Find-RouteElement { param($Property, $Value) return $traceButton }
         function Send-RouteTestKeys([string] $Keys) {
             if (-not $routeState.Focused) { throw 'The route editor must receive focus before changing its text.' }
             switch ($Keys) {
                 '^a' { $value.Current.Value = ''; $routeState.Committed = $false }
-                '{ESC}' { $routeState.Suggestions = $false; $routeState.Committed = $true }
+                '{ESC}' {
+                    $value.Current.Value = $value.Current.Value.TrimEnd('s')
+                    throw 'Escape can restore a stale AutoSuggestBox snapshot and lose the final keystroke.'
+                }
                 default { $value.Current.Value = $Keys; $routeState.Suggestions = $true }
             }
         }
         function Send-RouteTestEnter {
             if (-not $routeState.Committed) { throw 'Enter would choose a stale suggestion.' }
+            if (-not $edit.Current.HasKeyboardFocus) { throw 'Enter must target the destination edit, not Trace.' }
             $routeState.Entered++
         }
         function Invoke-RouteElement($Element) {

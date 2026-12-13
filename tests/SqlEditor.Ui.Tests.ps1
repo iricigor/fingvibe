@@ -90,6 +90,8 @@ function Select-SqlSettings {
 function Start-SqlQuery([string] $Sql) {
     (Find-SqlControl SqlText).GetCurrentPattern(
         [System.Windows.Automation.ValuePattern]::Pattern).SetValue($Sql)
+    # Reacquire the action after editing; WinUI can temporarily omit its peer during layout.
+    Wait-SqlControl RunButton -Visible -Enabled
     Invoke-SqlControl RunButton
 }
 

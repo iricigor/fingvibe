@@ -148,13 +148,16 @@ function Start-RouteTrace([string] $Destination, [switch] $UseEnter) {
     $null = Wait-UiRegressionState {
         (Get-RouteDestinationEdit).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $Destination
     } 'destination edit value'
-    # Commit the edit and clear any selection retained by the previous suggestion popup before Enter.
-    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    # Escape restores AutoSuggestBox's asynchronous input snapshot, which can lag behind the edit.
+    # Moving focus commits the exact text without reverting its final keystrokes.
+    (Find-RouteElement AutomationId RouteMapTraceButton).SetFocus()
     $null = Wait-UiRegressionState {
         @(Get-RouteSuggestionItems).Count -eq 0 -and
             (Get-RouteDestinationEdit).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $Destination
     } 'dismissed destination suggestions with the requested text retained'
     if ($UseEnter) {
+        (Get-RouteDestinationEdit).SetFocus()
+        $null = Wait-UiRegressionState { (Get-RouteDestinationEdit).Current.HasKeyboardFocus } 'destination keyboard focus for Enter'
         [SidebarReviewKeyboard]::Tap(0x0D)
     }
     else {

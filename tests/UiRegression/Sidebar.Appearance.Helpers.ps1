@@ -247,6 +247,8 @@ function Select-AppearanceTile([string] $Gallery, [string] $Name) {
 function Select-AppearancePickerPath($Dialog, [string] $Path) {
     $handle = [IntPtr]$Dialog.Current.NativeWindowHandle
     if ($Path) {
+        # CI capture directories are checkout-relative, not relative to the picker's current folder.
+        $Path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
         $folder = [IO.Path]::GetDirectoryName($Path)
         [AppearanceReviewPicker]::Choose($handle, "$folder\")
         $null = Wait-UiRegressionState -Description 'native picker fixture folder' -Condition {

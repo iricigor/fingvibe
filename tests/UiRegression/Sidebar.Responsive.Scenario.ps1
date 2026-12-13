@@ -6,9 +6,13 @@ foreach ($entry in @(
     @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll" }
 )) {
     $network = Find-SidebarElement AutomationId NetworkNavItem
-    $network.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Focus-SidebarWindow
+    $network.SetFocus()
+    $null = Wait-UiRegressionState -Description 'compact Network keyboard focus' -Condition {
+        (Find-SidebarElement AutomationId NetworkNavItem).Current.HasKeyboardFocus
+    }
+    [SidebarReviewKeyboard]::Tap(0x0D)
     $null = Find-SidebarElement AutomationId NetworkPage
-    $network.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     $null = Find-SidebarElement AutomationId NetworkActivityNavItem
     $null = Find-SidebarElement AutomationId NetworkHealthToolNavItem
     (Find-SidebarElement AutomationId $entry.Id).SetFocus()

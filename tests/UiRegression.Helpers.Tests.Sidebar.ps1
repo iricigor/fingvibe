@@ -70,7 +70,7 @@ public static class AppearanceReviewPicker
     public static void Choose(IntPtr dialog, string path) { Paths.Add(path); }
 }
 '@
-foreach ($pickerCase in @('save', 'cancel', 'wrong-folder')) {
+foreach ($pickerCase in @('save', 'relative-save', 'cancel', 'wrong-folder')) {
     & {
         $appearanceAst = [Management.Automation.Language.Parser]::ParseFile(
             (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Appearance.Helpers.ps1'), [ref]$null, [ref]$null)
@@ -82,6 +82,10 @@ foreach ($pickerCase in @('save', 'cancel', 'wrong-folder')) {
         . ([scriptblock]::Create($selectPath.Extent.Text))
         [AppearanceReviewPicker]::Paths.Clear()
         $pickerState = @{ Reads = 0 }
+        $exportPath = if ($pickerCase -eq 'relative-save') { 'artifacts\native\sidebar\Room map.png' }
+            else { 'C:\export artifacts\Room map.png' }
+        $expectedPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($exportPath)
+        $expectedFolder = [IO.Path]::GetDirectoryName($expectedPath)
         $pickerDialog = [pscustomobject]@{ Current = @{ NativeWindowHandle = 42 } }
         $pickerDialog | Add-Member ScriptMethod FindFirst {
             param($Scope, $Match)
@@ -94,7 +98,7 @@ foreach ($pickerCase in @('save', 'cancel', 'wrong-folder')) {
                 'Picker navigation must distinguish the address toolbar from the filename edit sharing ID 1001.'
             $pickerState.Reads++
             $address = if ($pickerState.Reads -lt 3 -or $pickerCase -eq 'wrong-folder') { 'C:\old folder' }
-                else { 'C:\export artifacts' }
+                else { $expectedFolder }
             return [pscustomobject]@{ Current = @{ Name = "Address: $address" } }
         }
         function Wait-UiRegressionState([scriptblock] $Condition, [string] $Description) {
@@ -119,13 +123,46 @@ foreach ($pickerCase in @('save', 'cancel', 'wrong-folder')) {
                 'Failed folder navigation must not save into the previous folder.'
         }
         else {
-            Select-AppearancePickerPath $pickerDialog 'C:\export artifacts\Room map.png'
+            Select-AppearancePickerPath $pickerDialog $exportPath
             Assert-Regression ([AppearanceReviewPicker]::Paths.Count -eq 2 -and
-                [AppearanceReviewPicker]::Paths[0] -eq 'C:\export artifacts\' -and
+                [AppearanceReviewPicker]::Paths[0] -eq "$expectedFolder\" -and
                 [AppearanceReviewPicker]::Paths[1] -eq 'Room map.png' -and $pickerState.Reads -eq 3) `
                 'Native pickers must navigate to the destination before submitting only the leaf file name.'
         }
     }
+}
+& {
+    $peopleRoomsAst = [Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $PSScriptRoot 'UiRegression\Sidebar.PeopleRooms.Helpers.ps1'), [ref]$null, [ref]$null)
+    $scaleFunction = $peopleRoomsAst.Find({
+        param($node)
+        $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-RoomMapScale'
+    }, $true)
+    $cleanup = $scaleFunction.Find({
+        param($node)
+        $node -is [Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Invoke-UiRegressionCleanup'
+    }, $true)
+    $state = @{ Restarts = 0; FailClose = $true }
+    function Stop-SidebarApp { if ($state.FailClose) { throw 'forced cleanup required' } }
+    function Start-SidebarApp { $state.Restarts++ }
+    function Set-SidebarWindowWidth {}
+    $savedInventory = $env:FINGVIBE_UI_REVIEW_INVENTORY
+    try {
+        $env:FINGVIBE_UI_REVIEW_INVENTORY = 'room-map-fixture'
+        $roomMapFailure = 'native picker fixture folder'
+        Assert-RegressionFailure {
+            try { throw $roomMapFailure }
+            finally { Invoke-Expression $cleanup.Extent.Text }
+        } 'native picker fixture folder'
+        Assert-Regression ($env:FINGVIBE_UI_REVIEW_INVENTORY -eq $savedInventory -and $state.Restarts -eq 0) `
+            'Export failure must survive failed close, restore the fixture environment and not launch another app.'
+        $roomMapFailure = $null
+        Assert-RegressionFailure { Invoke-Expression $cleanup.Extent.Text } 'forced cleanup required'
+        $state.FailClose = $false
+        Invoke-Expression $cleanup.Extent.Text
+        Assert-Regression ($state.Restarts -eq 2) 'Normal completion must restore the original app even when close fails.'
+    }
+    finally { $env:FINGVIBE_UI_REVIEW_INVENTORY = $savedInventory }
 }
 & {
     $settingsAst = [Management.Automation.Language.Parser]::ParseFile(
@@ -545,6 +582,46 @@ foreach ($iconCase in @('collapsed', 'expanded', 'oversized', 'undersized')) {
     Assert-RegressionFailure { Select-SidebarPage Tools ToolsLanding AutomationId } '*Timed out*selected navigation*'
     $peerState.Failure = 'unexpected'
     Assert-RegressionFailure { Select-SidebarPage Tools ToolsLanding AutomationId } '*Unexpected selection failure*'
+}
+& {
+    $responsiveAst = [Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Responsive.Scenario.ps1'), [ref]$null, [ref]$null)
+    $networkLoop = $responsiveAst.Find({
+        param($node)
+        $node -is [Management.Automation.Language.ForEachStatementAst] -and $node.Variable.VariablePath.UserPath -eq 'entry'
+    }, $true)
+    $state = @{ Foreground = $false; Focus = ''; Open = $false; Children = 0 }
+    $network = [pscustomobject]@{ Current = @{ HasKeyboardFocus = $false } }
+    $network | Add-Member ScriptMethod SetFocus {
+        Assert-Regression $state.Foreground 'Compact navigation must own foreground before sending input.'
+        $state.Focus = 'Network'
+        $this.Current.HasKeyboardFocus = $true
+    }
+    $network | Add-Member ScriptMethod GetCurrentPattern {
+        param($Pattern)
+        throw 'Property selection/expansion does not invoke the compact NavigationView flyout.'
+    }
+    $child = [pscustomobject]@{}
+    $child | Add-Member ScriptMethod SetFocus { $state.Focus = 'Child' }
+    $back = [pscustomobject]@{}
+    $back | Add-Member ScriptMethod Invoke { $state.Open = $false }
+    $back | Add-Member ScriptMethod GetCurrentPattern { param($Pattern) return $this }
+    function Focus-SidebarWindow { $state.Foreground = $true }
+    function Invoke-TestNetworkEnter {
+        if ($state.Focus -eq 'Network') { $state.Open = $true }
+        else { $state.Children++ }
+    }
+    function Find-SidebarElement($Property, $Value) {
+        if ($Value -eq 'NetworkNavItem') { return $network }
+        if ($Value -in @('NetworkActivityNavItem', 'NetworkHealthToolNavItem')) {
+            Assert-Regression $state.Open 'Compact Network children must be reached through the actual native flyout.'
+            return $child
+        }
+        if ($Value -eq 'Back to Network') { return $back }
+        return $true
+    }
+    Invoke-Expression ($networkLoop.Extent.Text.Replace('[SidebarReviewKeyboard]::Tap(0x0D)', 'Invoke-TestNetworkEnter'))
+    Assert-Regression ($state.Children -eq 2) 'Both compact Network children must still be keyboard-activated.'
 }
 foreach ($leakingDivider in @($false, $true)) {
     & {
