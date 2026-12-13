@@ -405,6 +405,24 @@
                         <BitmapIcon UriSource="ms-appx:///Assets/PageIcons/devices-mono-48.png"
                                     Style="{ThemeResource SidebarDevicesIconStyle}" />
                     </NavigationViewItem.Icon>
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem x:Name="DeviceReviewNavItem" Content="Know your devices" Tag="DeviceReview"
+                                            HorizontalContentAlignment="Stretch">
+                            <NavigationViewItem.Resources>
+                                <x:Double x:Key="NavigationViewItemOnLeftMinHeight">32</x:Double>
+                                <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">4,-1,0,-1</Thickness>
+                            </NavigationViewItem.Resources>
+                            <NavigationViewItem.Icon>
+                                <FontIcon Glyph="&#xE8FD;" AutomationProperties.AccessibilityView="Raw" />
+                            </NavigationViewItem.Icon>
+                            <NavigationViewItem.ContentTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </NavigationViewItem.ContentTemplate>
+                        </NavigationViewItem>
+                    </NavigationViewItem.MenuItems>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="PeopleRoomsNavItem" Content="People &amp; rooms" Tag="PeopleRooms">
                     <NavigationViewItem.Resources>
@@ -500,6 +518,7 @@
                         BackRequested="NetworkActivityBackRequested" />
 
                 <!-- Devices -->
+                <views:DeviceReviewPageView x:Name="DeviceReviewPage" Visibility="Collapsed" />
                 <views:DevicesPageView x:Name="DevicesPage" Visibility="Collapsed"
                         FiltersChanged="DeviceFiltersChanged"
                         SortRequested="DeviceSortRequested"

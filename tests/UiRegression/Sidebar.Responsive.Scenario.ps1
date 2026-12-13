@@ -19,7 +19,13 @@ foreach ($entry in @(
     $null = Find-SidebarElement AutomationId NetworkPage
 }
 Select-SidebarPage Devices "Search devices"
-(Find-SidebarElement AutomationId DevicesNavItem).SetFocus()
+$devicesItem = Find-SidebarElement AutomationId DevicesNavItem
+$devicesExpansion = $devicesItem.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+if ($devicesExpansion.Current.ExpandCollapseState -eq 'Expanded') { $devicesExpansion.Collapse() }
+$null = Wait-UiRegressionState -Description 'Devices submenu collapsed for top-level keyboard navigation' -Condition {
+    $devicesExpansion.Current.ExpandCollapseState -eq 'Collapsed'
+}
+$devicesItem.SetFocus()
 [SidebarReviewKeyboard]::Tap(0x28)
 [SidebarReviewKeyboard]::Tap(0x0D)
 $null = Find-SidebarElement Name "Search people and rooms"

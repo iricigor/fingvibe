@@ -141,6 +141,15 @@ public sealed class ScanResultRow : INotifyPropertyChanged
     public IReadOnlyList<DeviceScanObservation> ScanHistory => _linkedMembers.Count > 0
         ? new LinkedScanHistory(_linkedMembers.Select(member => member.ScanHistory))
         : VirtualDevice?.ScanHistory ?? _inventoryDevice?.ScanHistory ?? [];
+    internal DeviceObservation? GetLastConnectionOnNetwork(string networkId, string subnet)
+    {
+        var observations = _linkedMembers.Count > 0 ? _linkedMembers.SelectMany(member => member.Observations)
+            : VirtualDevice is { } device ? device.History.Select(item => item.Observation)
+            : _inventoryDevice?.Observations ?? [];
+        return observations.Where(item => item.NetworkId == networkId && item.Subnet == subnet)
+            .MaxBy(item => item.LastSeen);
+    }
+
     public DeviceHistorySummary GetHistorySummary(string? networkId, string? subnet)
     {
         if (_linkedMembers.Count == 0)

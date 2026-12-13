@@ -1,0 +1,250 @@
+<UserControl
+    x:Class="FingVibe.App.Views.DeviceReviewPageView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FingVibe.App"
+    xmlns:views="using:FingVibe.App.Views">
+    <UserControl.Resources>
+        <Style x:Key="ReviewDeviceNameStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="ReviewSectionIconStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+        </Style>
+        <Style x:Key="ReviewColumnText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <DataTemplate x:Key="ReviewColumnHeaders">
+            <Grid ColumnSpacing="8" Padding="12,4,12,8"
+                  BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Device" Style="{StaticResource ReviewColumnText}" />
+                <TextBlock x:Name="ReviewFirstSeenColumn" Grid.Column="1" Text="First seen"
+                           Style="{StaticResource ReviewColumnText}" />
+                <TextBlock x:Name="ReviewVendorColumn" Grid.Column="2" Text="Vendor"
+                           Style="{StaticResource ReviewColumnText}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="ReviewItemTemplate" x:DataType="views:DeviceReviewEntry">
+            <Grid ColumnSpacing="8" Padding="12,6"
+                  BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="{x:Bind Row.IconGlyph}" FontFamily="{x:Bind local:DeviceIconFonts.Family(Row.IconFontFamily)}"
+                              FontSize="18" Width="20" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                              AutomationProperties.AccessibilityView="Raw" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind Label}" TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{x:Bind Label}" />
+                        <TextBlock Text="{x:Bind SecondaryAddress}" Visibility="{x:Bind SecondaryAddressVisibility}"
+                                   Style="{StaticResource ReviewColumnText}" ToolTipService.ToolTip="{x:Bind Address}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Grid.Column="1" Text="{x:Bind FirstSeen}" Style="{StaticResource ReviewColumnText}"
+                           ToolTipService.ToolTip="{x:Bind FirstSeen}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Vendor}" Style="{StaticResource ReviewColumnText}"
+                           ToolTipService.ToolTip="{x:Bind Vendor}" />
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="ReviewListStyle" TargetType="ListView">
+            <Setter Property="Header" Value="Device columns" />
+            <Setter Property="HeaderTemplate" Value="{StaticResource ReviewColumnHeaders}" />
+            <Setter Property="ItemTemplate" Value="{StaticResource ReviewItemTemplate}" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="{StaticResource ScannerPageContentMargin}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Style="{StaticResource PageHeaderRowStyle}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <local:PageHeaderIcon Icon="devices" />
+            <TextBlock x:Name="DeviceReviewHeading" Grid.Column="1" Text="Know your devices"
+                       Style="{StaticResource PageHeaderTitleStyle}" />
+        </Grid>
+        <ScrollViewer x:Name="DeviceReviewScroll" Grid.Row="1" HorizontalScrollMode="Disabled">
+          <StackPanel Spacing="8">
+            <TextBlock x:Name="EvidenceText" TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Name="ReviewStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                       Visibility="Collapsed" />
+            <Grid x:Name="ReviewLayout" SizeChanged="ReviewLayout_SizeChanged" ColumnSpacing="12" RowSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition x:Name="DetailColumn" Width="2*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Spacing="8">
+                    <Border x:Name="ProgressCard" Style="{StaticResource ScannerSummaryCardStyle}" Padding="12">
+                        <TextBlock x:Name="ProgressText" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    </Border>
+                    <Expander x:Name="LatestSection" IsExpanded="True" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch" AutomationProperties.Name="Seen in last scan">
+                        <Expander.Header>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE72C;" Style="{StaticResource ReviewSectionIconStyle}" />
+                                <TextBlock x:Name="LatestReviewCount" Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold" />
+                            </Grid>
+                        </Expander.Header>
+                        <ListView x:Name="LatestQueue" Style="{StaticResource ReviewListStyle}"
+                                  AutomationProperties.Name="Devices seen in last scan" MaxHeight="360"
+                                  SelectionChanged="ReviewQueue_SelectionChanged" />
+                    </Expander>
+                    <Expander x:Name="EarlierSection" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                              AutomationProperties.Name="Seen earlier">
+                        <Expander.Header>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE81C;" Style="{StaticResource ReviewSectionIconStyle}" />
+                                <TextBlock x:Name="EarlierReviewCount" Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold" />
+                            </Grid>
+                        </Expander.Header>
+                        <ListView x:Name="EarlierQueue" Style="{StaticResource ReviewListStyle}"
+                                  AutomationProperties.Name="Devices seen earlier" MaxHeight="360"
+                                  SelectionChanged="ReviewQueue_SelectionChanged" />
+                    </Expander>
+                    <Expander x:Name="RecognizedSection" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                              AutomationProperties.Name="Recognized, unassigned">
+                        <Expander.Header>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon Glyph="&#xE73E;" Style="{StaticResource ReviewSectionIconStyle}" />
+                                <TextBlock x:Name="RecognizedReviewCount" Grid.Column="1" TextWrapping="Wrap" FontWeight="SemiBold" />
+                            </Grid>
+                        </Expander.Header>
+                        <ListView x:Name="RecognizedQueue" Style="{StaticResource ReviewListStyle}"
+                                  AutomationProperties.Name="Recognized, unassigned devices" MaxHeight="360"
+                                  SelectionChanged="ReviewQueue_SelectionChanged" />
+                    </Expander>
+                </StackPanel>
+                <Border x:Name="DetailsPane" Grid.Column="1" Padding="16" VerticalAlignment="Top"
+                        Style="{StaticResource ScannerSummaryCardStyle}" Visibility="Collapsed">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="56" Height="56" CornerRadius="12" VerticalAlignment="Top"
+                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                <FontIcon x:Name="SelectedDeviceIcon" FontSize="28"
+                                          Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                          AutomationProperties.AccessibilityView="Raw" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock x:Name="SelectedDeviceGroup" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <views:DeviceDetailValue x:Name="ReviewDeviceName" CopyLabel="Device name"
+                                                         ValueStyle="{StaticResource ReviewDeviceNameStyle}" ValueAutomationId="SelectedDeviceName"
+                                                         RenameAutomationId="ReviewRenameButton" RenameRequested="Rename_Click" />
+                                <StackPanel x:Name="ReviewNameEditor" Spacing="8" Visibility="Collapsed">
+                                    <TextBox x:Name="ReviewNameInput" Header="Device name" TextWrapping="Wrap" FontFamily="Segoe UI Emoji" />
+                                    <TextBlock x:Name="ReviewRenameStatus" TextWrapping="Wrap"
+                                               AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Name="ReviewNameSaveButton" Content="Save name" Click="SaveName_Click"
+                                                Style="{StaticResource AccentButtonStyle}" />
+                                        <Button x:Name="ReviewNameCancelButton" Content="Cancel" Click="CancelRename_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock x:Name="SelectedDeviceVendor" TextWrapping="Wrap"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Spacing="4" Margin="0,0,0,2">
+                            <TextBlock x:Name="SelectedDeviceAddress" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SelectedDeviceLastSeen" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SelectedDeviceFirstSeen" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                        <TextBlock x:Name="IdentityNotice" TextWrapping="Wrap"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="This responder has no saved identity, so it cannot be renamed, recognized, or assigned." />
+                        <StackPanel x:Name="AssignmentActions" Spacing="10">
+                            <Grid ColumnSpacing="8" RowSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <ComboBox x:Name="PersonPicker" Header="Person"
+                                          PlaceholderText="Choose a person" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
+                                <Button x:Name="AssignPersonButton" Grid.Column="1" Content="Assign person"
+                                        VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Click="AssignPerson_Click" />
+                                <ComboBox x:Name="RoomPicker" Grid.Row="1" Header="Room"
+                                          PlaceholderText="Choose a room" DisplayMemberPath="Name" HorizontalAlignment="Stretch" />
+                                <Button x:Name="AssignRoomButton" Grid.Row="1" Grid.Column="1" Content="Assign room"
+                                        VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Click="AssignRoom_Click" />
+                            </Grid>
+                            <TextBlock x:Name="AssignmentNotice" TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                              BorderThickness="0,1,0,0" Padding="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="RecognizeButton" Content="Mark as recognized" Click="Recognize_Click"
+                                    HorizontalAlignment="Stretch" Style="{StaticResource AccentButtonStyle}" />
+                            <Button x:Name="SkipButton" Grid.Column="1" Content="Skip" Click="Skip_Click" />
+                        </Grid>
+                        <HyperlinkButton x:Name="ReviewDeviceDetailsButton" Content="Device details"
+                                         Click="OpenDetails_Click" Padding="0,4" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

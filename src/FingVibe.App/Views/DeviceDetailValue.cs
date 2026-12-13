@@ -42,6 +42,7 @@ public sealed class DeviceDetailValue : Grid
     };
     private bool _pointerOver;
     private bool _linkedValue;
+    private bool _renameEnabled = true;
 
     public DeviceDetailValue()
     {
@@ -68,7 +69,7 @@ public sealed class DeviceDetailValue : Grid
         _rename.LostFocus += (_, _) => UpdateCopyOpacity();
         Loaded += (_, _) =>
         {
-            _rename.Visibility = RenameRequested is null ? Visibility.Collapsed : Visibility.Visible;
+            UpdateRenameVisibility();
             Refresh();
         };
         content.Children.Add(_valueRow);
@@ -91,10 +92,22 @@ public sealed class DeviceDetailValue : Grid
     /// <summary>A page-header title (#670) styles its value with the shared page-title style.</summary>
     public Style? ValueStyle { get => (Style?)GetValue(ValueStyleProperty); set => SetValue(ValueStyleProperty, value); }
     public string ValueAutomationId { set => AutomationProperties.SetAutomationId(_value, value); }
+    public string RenameAutomationId { set => AutomationProperties.SetAutomationId(_rename, value); }
     public string CopyLabel { get; set; } = "";
     public event RoutedEventHandler? RenameRequested;
     internal void FocusRename() => _rename.Focus(FocusState.Programmatic);
     internal event RoutedEventHandler? BrowserRequested;
+
+    internal void SetRenameEnabled(bool enabled)
+    {
+        if (_renameEnabled == enabled) return;
+        _renameEnabled = enabled;
+        UpdateRenameVisibility();
+        ConstrainValue();
+    }
+
+    private void UpdateRenameVisibility() =>
+        _rename.Visibility = _renameEnabled && RenameRequested is not null ? Visibility.Visible : Visibility.Collapsed;
 
     internal void SetBrowserAction(bool linkedValue, string label, string tooltip)
     {

@@ -85,10 +85,63 @@ public sealed class OverviewLanPresentationTests
     }
 
     [Fact]
+    public void ReviewSeparatesRecentSightingsAndRecognitionAndKeepsMaclessRespondersUnresolved()
+    {
+        var named = Response("001122AA0001", 1);
+        var earlier = Response("001122AA0002", 2);
+        var expired = Response("001122AA0003", 3);
+        var unknown = new ScanResult(IPAddress.Parse("192.0.2.9"), HostStatus.Alive, 1, TimeSpan.Zero);
+        var current = Snapshot(named, unknown);
+        var inventory = DeviceInventoryData.Empty
+            .ObserveCompletedScan("home", Snapshot(expired) with { CompletedAt = Now.AddDays(-30).AddSeconds(-1) })
+            .ObserveCompletedScan("home", Snapshot(earlier) with { CompletedAt = Now.AddDays(-30) })
+            .ObserveCompletedScan("home", current);
+        var rows = ScanResultRow.CreateInventoryRows(inventory).Append(new ScanResultRow(unknown, 24)).ToArray();
+        var namedRow = rows.Single(row => Equals(row.MacAddress, named.MacAddress));
+        var earlierRow = rows.Single(row => Equals(row.MacAddress, earlier.MacAddress));
+        var unknownRow = rows.Single(row => row.MacAddress is null);
+        namedRow.SetCustomName("Study computer");
+
+        var lan = Summarize(rows, current);
+        var initial = DeviceReviewSummary.Create(lan, Now, new HashSet<string>());
+        Assert.Contains(namedRow, initial.SeenInLastScan);
+        Assert.Same(earlierRow, Assert.Single(initial.SeenEarlier));
+        Assert.Equal(3, initial.TotalCount);
+        Assert.Equal(initial.SeenInLastScan.Select(row => row.IdentityKey).Order(),
+            initial.LatestPreview.Select(item => item.Identity).Order());
+
+        var recognized = new HashSet<string> { namedRow.IdentityKey, earlierRow.IdentityKey, unknownRow.IdentityKey };
+        var review = DeviceReviewSummary.Create(lan, Now, recognized);
+        Assert.Same(unknownRow, Assert.Single(review.SeenInLastScan));
+        Assert.Equal(unknownRow.IdentityKey, Assert.Single(review.LatestPreview).Identity);
+        Assert.Empty(review.SeenEarlier);
+        Assert.Equal(2, review.RecognizedUnassigned.Count);
+        Assert.Equal(2, review.AccountedForCount);
+        Assert.False(review.AllAccountedFor);
+    }
+
+    [Fact]
+    public void ReviewCompletionRequiresRecentCompleteEvidence()
+    {
+        var scan = Snapshot(Response("001122AA0001", 1));
+        var rows = ScanResultRow.CreateInventoryRows(DeviceInventoryData.Empty.ObserveCompletedScan("home", scan)).ToArray();
+        var recognized = new HashSet<string> { Assert.Single(rows).IdentityKey };
+        bool IsComplete(DateTimeOffset now, ScanDisplayStatus status) =>
+            DeviceReviewSummary.Create(Summarize(rows, scan, status, now: now), now, recognized).AllAccountedFor;
+
+        Assert.True(IsComplete(Now.AddHours(2), ScanDisplayStatus.Completed));
+        Assert.False(IsComplete(Now.AddHours(2).AddSeconds(1), ScanDisplayStatus.Completed));
+        Assert.False(IsComplete(Now, ScanDisplayStatus.Incomplete));
+    }
+
+    [Fact]
     public void DeviceLabelsAppendScopedIpAndOmitGeneratedPrivateNames()
     {
         Assert.Equal("Living room TV · 192.0.2.9", OverviewLanSummary.DeviceLabel("Living room TV", "192.0.2.9"));
         Assert.Equal("linux · 192.0.2.9", OverviewLanSummary.DeviceLabel("linux", "192.0.2.9"));
+        Assert.Equal("Private D0-C9-07 -2 · 192.0.2.9",
+            OverviewLanSummary.DeviceLabel("Private D0-C9-07 -2", "192.0.2.9", "Private D0-C9-07 -2",
+                customName: "Private D0-C9-07 -2"));
         Assert.Equal("192.0.2.9", OverviewLanSummary.DeviceLabel("Private D0-C9-07 -2", "192.0.2.9", "Private D0-C9-07 -2"));
         foreach (var name in new[] { "-", "Unknown", "raspberrypi.local", "192.0.2.1", "00-11-22-AA-00-01", "" })
             Assert.Equal("192.0.2.9", OverviewLanSummary.DeviceLabel(name, "192.0.2.9"));

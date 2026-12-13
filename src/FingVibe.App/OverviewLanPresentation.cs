@@ -8,9 +8,22 @@ internal sealed record OverviewLanSummary(
 {
     internal int RetainedOnline { get; init; }
     internal bool CanIdentifyNonresponders { get; init; }
+    internal bool HasRecentCompleteScan { get; init; }
+    internal DateTimeOffset? ApplicableScanTime { get; init; }
     internal int RetainedOffline { get; init; }
     internal int RetainedUnknown => Retained.Count - RetainedOnline - RetainedOffline;
     internal IReadOnlyList<OverviewUnlabeledPreview> UnlabeledPreview { get; init; } = [];
+    internal IReadOnlyDictionary<string, DeviceHistorySummary> RetainedHistory { get; init; } =
+        new Dictionary<string, DeviceHistorySummary>(StringComparer.Ordinal);
+
+    internal OverviewLanSummary WithUnavailableReview(string message) => this with
+    {
+        Unlabeled = [],
+        UnlabeledPreview = [],
+        CanCelebrate = false,
+        Unavailable = message
+    };
+
     internal static OverviewLanSummary Create(IEnumerable<ScanResultRow> rows, ScanSnapshot? snapshot,
         OverviewScanContext? context, string? networkId, string? subnet, DateTimeOffset now,
         bool storageUnavailable)
@@ -53,38 +66,43 @@ internal sealed record OverviewLanSummary(
         }
         var logical = rows.DistinctBy(row => row.IdentityKey).Where(row => !row.IsFingOnly).ToArray();
         var responders = logical.Where(row => Responses(row).Any()).ToArray();
+        var history = logical.ToDictionary(row => row.IdentityKey, row => row.GetHistorySummary(networkId, subnet),
+            StringComparer.Ordinal);
         var retained = logical.Where(row => responders.Contains(row)
-            || row.GetHistorySummary(networkId, subnet).LastSeen is not null).ToArray();
-        var unlabeled = responders.Where(row => row.PersonId is null && row.RoomId is null).ToArray();
+            || history[row.IdentityKey].LastSeen is not null).ToArray();
+        var unlabeled = responders.Where(row => row.UsageIdentity is null || row.PersonId is null && row.RoomId is null).ToArray();
         var suitable = applicable && snapshot!.State == ScanCheckpointState.Complete
             && context!.Status == ScanDisplayStatus.Completed && now - snapshot.CompletedAt <= TimeSpan.FromHours(2)
             && snapshot.CompletedAt <= now;
         return new(retained, responders, unlabeled, suitable && responders.Length > 0 && unlabeled.Length == 0,
             applicable ? null : "No applicable scan for the selected network and subnet.")
         {
+            HasRecentCompleteScan = suitable,
+            ApplicableScanTime = applicable ? snapshot!.CompletedAt : null,
+            RetainedHistory = history,
             CanIdentifyNonresponders = applicable && snapshot!.State == ScanCheckpointState.Complete
                 && context!.Status == ScanDisplayStatus.Completed && snapshot.CompletedAt <= now,
             UnlabeledPreview = unlabeled.Select(row =>
             {
                 var response = Responses(row).OrderBy(result => result.AddressText != row.AddressText)
                     .ThenBy(result => result.AddressText, StringComparer.Ordinal).First();
-                var first = row.GetHistorySummary(networkId, subnet).FirstSeen;
+                var first = history[row.IdentityKey].FirstSeen;
                 var age = first is null || first > now ? "Unknown"
                     : $"{FormatFirstSeenAge(now - first.Value)} ago";
                 var mac = row.MacAddress?.GetAddressBytes();
                 var vendor = mac is { Length: > 0 } && (mac[0] & 2) != 0
                     ? "Randomized MAC" : DeviceVendorPresentation.DisplayText(row.Result?.VendorName ?? "Unknown");
                 return new OverviewUnlabeledPreview(DeviceLabel(row.NameText, response.AddressText,
-                    row.VirtualDevice?.AutomaticName), age, vendor,
+                    row.VirtualDevice?.AutomaticName, row.CustomName), age, vendor,
                     response.AddressText, mac is { Length: > 0 } && (mac[0] & 2) != 0
                         ? "Locally administered MAC; this does not prove random generation or rotation."
                         : DeviceVendorPresentation.Description(row.Result?.VendorName ?? "Unknown"))
-                    { FirstSeenAt = first <= now ? first : null };
+                    { FirstSeenAt = first <= now ? first : null, Identity = row.IdentityKey };
             }).OrderByDescending(row => row.FirstSeenAt).ThenBy(row => row.Address, StringComparer.Ordinal).ToArray(),
             RetainedOnline = retained.Count(row => responders.Contains(row)
-                || row.GetHistorySummary(networkId, subnet).Latest?.Present == true),
+                || history[row.IdentityKey].Latest?.Present == true),
             RetainedOffline = retained.Count(row => !responders.Contains(row)
-                && row.GetHistorySummary(networkId, subnet).Latest?.Present == false)
+                && history[row.IdentityKey].Latest?.Present == false)
         };
     }
 
@@ -109,7 +127,13 @@ internal sealed record OverviewLanSummary(
         }).ToArray();
     }
 
-    internal static string DeviceLabel(string? name, string address, string? automaticPrivateName = null)
+    internal static string DeviceLabel(string? name, string address, string? automaticPrivateName = null, string? customName = null)
+    {
+        var title = customName ?? DeviceTitle(name, address, automaticPrivateName);
+        return title == address ? address : $"{title} · {address}";
+    }
+
+    internal static string DeviceTitle(string? name, string address, string? automaticPrivateName = null)
     {
         var trimmed = name?.Trim();
         if (string.IsNullOrEmpty(trimmed) || trimmed == "-" || trimmed == automaticPrivateName
@@ -118,7 +142,7 @@ internal sealed record OverviewLanSummary(
             || (new string(trimmed.Where(char.IsAsciiHexDigit).ToArray()).Length == 12
                 && trimmed.All(character => char.IsAsciiHexDigit(character) || character is ':' or '-' or '.' or ' ')))
             return address;
-        return $"{trimmed} · {address}";
+        return trimmed;
     }
 
     internal static string FormatFirstSeenAge(TimeSpan age) => age.TotalDays >= 60
@@ -131,6 +155,7 @@ internal sealed record OverviewLanSummary(
 internal sealed record OverviewUnlabeledPreview(string Name, string FirstSeen, string Vendor, string Address, string VendorDescription)
 {
     public DateTimeOffset? FirstSeenAt { get; init; }
+    public string Identity { get; init; } = string.Empty;
     public string AccessibleDescription => $"Device: {Name}. Online in last scan. First seen: {FirstSeen}. Vendor: {Vendor}. Address: {Address}. {VendorDescription}";
     public string FirstSeenDescription => $"First seen: {FirstSeen}";
     public string DeviceDescription => $"Device: {Name}. Address: {Address}. Online in last scan.";
