@@ -20,7 +20,7 @@ public sealed class LanScannerServiceTests
 
     private static readonly string[] Addresses = Enumerable.Range(1, 6).Select(host => $"192.0.2.{host}").ToArray();
 
-    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 6, 8, 0, 0, TimeSpan.Zero));
+    private readonly ObservedTime _time = new(new DateTimeOffset(2026, 11, 6, 8, 0, 0, TimeSpan.Zero));
     private readonly ScriptedIcmp _icmp = new();
     private readonly RecordingEnricher _enricher = new();
     private readonly Recorder<ScanResult> _results = new();
@@ -177,7 +177,7 @@ public sealed class LanScannerServiceTests
         var scan = Scanner().ScanAsync(Network, _results, _progress, checkpoint: checkpoints.Save, knownAddresses: Known(2));
 
         await _progress.WaitForAsync(item => item.Phase == LanScanPhase.QuickConfirm);
-        _time.Advance(LanScannerService.QuickRetryPause);
+        await AdvancePastQuickRetryPauseAsync();
         Assert.Equal(new LanScanProgress(LanScanPhase.Background, 0, 8),
             await _progress.WaitForAsync(item => item.Phase == LanScanPhase.Background));
         await WaitUntilAsync(() => _arpCalls.Count == 5);
@@ -216,7 +216,7 @@ public sealed class LanScannerServiceTests
         var scan = Scanner().ScanAsync(Network, _results, _progress, cancellation.Token, checkpoints.Save, Known(2));
 
         await _progress.WaitForAsync(item => item.Phase == LanScanPhase.QuickConfirm);
-        _time.Advance(LanScannerService.QuickRetryPause);
+        await AdvancePastQuickRetryPauseAsync();
         await _progress.WaitForAsync(item => item.Phase == LanScanPhase.Background);
         cancellation.Cancel();
         _time.Advance(TimeSpan.FromMinutes(5));
@@ -460,7 +460,7 @@ public sealed class LanScannerServiceTests
         Assert.False(coordinator.IsPreemptible);
         Assert.Equal(ScanRunStatus.Busy, (await execution.RunAsync(new ScanRequest(ScanTrigger.Scheduled, Network))).Status);
 
-        _time.Advance(LanScannerService.QuickRetryPause);
+        await AdvancePastQuickRetryPauseAsync();
         await steps.Handoffs.WaitForAsync(_ => true);
         Assert.True(coordinator.IsPreemptible);
         var second = execution.RunAsync(new ScanRequest(ScanTrigger.Scheduled, Network));
@@ -489,7 +489,7 @@ public sealed class LanScannerServiceTests
         var execution = new ScanExecution(coordinator, steps);
         var first = execution.RunAsync(new ScanRequest(ScanTrigger.Manual, Network));
         await steps.Progress.WaitForAsync(item => item.Phase == LanScanPhase.QuickConfirm);
-        _time.Advance(LanScannerService.QuickRetryPause);
+        await AdvancePastQuickRetryPauseAsync();
         await steps.Handoffs.WaitForAsync(_ => true);
 
         var waiting = execution.RunAsync(new ScanRequest(ScanTrigger.Manual, Network));
@@ -562,6 +562,25 @@ public sealed class LanScannerServiceTests
             var host = address.GetAddressBytes()[3];
             return Task.FromResult(new ScanEnrichment(
                 $"device-{host}", PhysicalAddress.Parse($"0011223344{host:X2}"), "Example", []));
+        }
+    }
+
+    // The scanner reports the quick-confirm phase before it arms the retry pause; advancing earlier would never fire it.
+    private async Task AdvancePastQuickRetryPauseAsync()
+    {
+        await _time.Timers.WaitForAsync(due => due == LanScannerService.QuickRetryPause);
+        _time.Advance(LanScannerService.QuickRetryPause);
+    }
+
+    private sealed class ObservedTime(DateTimeOffset start) : FakeTimeProvider(start)
+    {
+        public Recorder<TimeSpan> Timers { get; } = new();
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = base.CreateTimer(callback, state, dueTime, period);
+            Timers.Report(dueTime);
+            return timer;
         }
     }
 

@@ -113,7 +113,9 @@ internal sealed class NetworkActivityCoordinator
 
             if (!preempt.IsCancellationRequested)
             {
-                preempt.Cancel();
+                // The owner may release its lease and dispose the source after it was read above; it is then done.
+                try { preempt.Cancel(); }
+                catch (ObjectDisposedException) { }
             }
             await released.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
