@@ -221,6 +221,10 @@ function Test-SidebarToolSubtabs {
     foreach ($id in @("SqlEditorToolNavItem", "FingImportToolNavItem", "SpeedTestToolNavItem",
                       "DatabaseBackupsToolNavItem", "RouteMapToolNavItem")) {
         $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
+        if ([Math]::Abs($bounds.Height / $scale - 28) -gt 1 -or
+            ($previous -and [Math]::Abs(($bounds.Top - $previous.Bottom) / $scale) -gt 1)) {
+            throw "Tools child rows must render at 28 DIP with no excess vertical gaps ($id)."
+        }
         if ($bounds.Top -lt $tools.Top + 40 * $scale - $scale -or $bounds.Bottom -gt $tools.Bottom + $scale -or
             ($previous -and $bounds.Top -lt $previous.Bottom - $scale)) {
             throw "Tools subtabs must follow Tools in order, beneath it ($id)."
@@ -245,6 +249,10 @@ function Test-SidebarToolSubtabs {
         throw "Room map must not be a Tools subtab; it belongs to People & rooms."
     }
     Select-SidebarPage 'People & rooms' 'Search people and rooms'
+    $roomMapBounds = (Find-SidebarElement AutomationId RoomMapNavItem).Current.BoundingRectangle
+    if ([Math]::Abs($roomMapBounds.Height / $scale - 28) -gt 1) {
+        throw "Room map's child row must render at 28 DIP."
+    }
     (Find-SidebarElement AutomationId RoomMapNavItem).GetCurrentPattern(
         [System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
     $null = Find-SidebarElement AutomationId RoomMapPage
@@ -256,6 +264,15 @@ function Test-SidebarToolSubtabs {
     $null = Find-SidebarElement Name 'Search people and rooms'
     $null = Wait-UiRegressionState -Description 'Room map returns to People & rooms' -Condition { & $selected PeopleRoomsNavItem }
     Select-SidebarPage Network "Public IP address"
+    $previous = $null
+    foreach ($id in @('NetworkHealthToolNavItem', 'NetworkActivityNavItem', 'ServiceStatusToolNavItem')) {
+        $bounds = (Find-SidebarElement AutomationId $id).Current.BoundingRectangle
+        if ([Math]::Abs($bounds.Height / $scale - 28) -gt 1 -or
+            ($previous -and [Math]::Abs(($bounds.Top - $previous.Bottom) / $scale) -gt 1)) {
+            throw "Network child rows must render at 28 DIP with no excess vertical gaps ($id)."
+        }
+        $previous = $bounds
+    }
     foreach ($entry in @(
         @{ Id = "NetworkActivityNavItem"; Page = "NetworkActivityPage"; Back = "Back to Network"; Return = "NetworkNavItem" },
         @{ Id = "NetworkHealthToolNavItem"; Page = "NetworkHealthScroll"; Back = "Back to Network"; Return = "NetworkNavItem" },
@@ -275,6 +292,10 @@ function Test-SidebarToolSubtabs {
         $null = Wait-UiRegressionState -Description "Network child $($entry.Id) Back" -Condition { & $selected $entry.Return }
     }
     Select-SidebarPage Devices "Search devices"
+    $deviceReviewBounds = (Find-SidebarElement AutomationId DeviceReviewNavItem).Current.BoundingRectangle
+    if ([Math]::Abs($deviceReviewBounds.Height / $scale - 28) -gt 1) {
+        throw "Know your devices must use the compact 28-DIP child row when its label fits."
+    }
     $null = Wait-UiRegressionState -Description 'Tools subtabs hidden after leaving Tools' -Condition {
         -not (Find-SidebarElement AutomationId SqlEditorToolNavItem -Optional)
     }
@@ -430,6 +451,13 @@ function Test-SidebarResizing {
     Assert-SidebarPaneWidth 320
     Resize-SidebarPane @(160)
     Assert-SidebarPaneWidth 160
+    Select-SidebarPage Devices "Search devices"
+    $deviceReview = Find-SidebarElement AutomationId DeviceReviewNavItem
+    $deviceReviewBounds = $deviceReview.Current.BoundingRectangle
+    if ($deviceReview.Current.Name -ne 'Know your devices' -or $deviceReviewBounds.Height / $scale -le 29) {
+        throw "Know your devices must grow to show its wrapped label in a narrow pane."
+    }
+    Select-SidebarPage Network "Public IP address"
     $brand = Find-SidebarElement AutomationId AppIdentityName
     if ($brand.Current.Name -ne "FingVibe" -or $brand.Current.BoundingRectangle.Height / $scale -gt 48) {
         throw "The FingVibe identity must stay on one line regardless of the navigation width."
