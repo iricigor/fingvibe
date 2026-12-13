@@ -47,6 +47,12 @@
             if ($Value -eq "//ListItem[@Name='Health']") { return "control-Network health" }
             if ($Value -eq "//ListItem[@Name='Activity']") { return "control-Network activity item" }
             if ($Value -eq "//ListItem[@Name='Service status']") { return "control-Service status item" }
+            if ($Value -eq "//ListItem[@Name='Know your devices']") {
+                if ($script:currentPage -ne "Devices") { throw "Devices must be open before its review child." }
+                return "control-Device review item"
+            }
+            if ($Value -eq "//*[@AutomationId='DeviceReviewHeading']") { return "control-Device review heading" }
+            if ($Value -eq "//*[@AutomationId='LatestQueue']") { return "control-Device review queue" }
             if ($Value -match "^//ListItem\[@Name='(.+)'\]$") {
                 if ($Matches[1] -notin @("Overview", "Network", "Devices", "People & rooms", "Tools", "Settings")) {
                     throw "Unexpected navigation item '$($Matches[1])'."
@@ -93,6 +99,7 @@
         elseif ($ElementId -eq "control-Network health") { $script:currentPage = "NetworkHealth" }
         elseif ($ElementId -eq "control-Network activity item") { $script:currentPage = "NetworkActivity" }
         elseif ($ElementId -eq "control-Service status item") { $script:currentPage = "ServiceStatus" }
+        elseif ($ElementId -eq "control-Device review item") { $script:currentPage = "DeviceReview" }
         elseif ($ElementId -eq "control-Import from Fing") { $script:currentPage = "FingImport" }
         elseif ($ElementId -eq "control-SQL editor") { $script:currentPage = "SqlEditor" }
         elseif ($ElementId -eq "control-Database backups") { $script:currentPage = "DatabaseBackups" }
@@ -117,6 +124,9 @@
                 $visible = switch ($id) {
                     "control-Scan LAN" { $true }
                     "control-Search devices" { $script:currentPage -eq "Devices" }
+                    "control-Device review item" { $script:currentPage -eq "Devices" }
+                    "control-Device review heading" { $script:currentPage -eq "DeviceReview" }
+                    "control-Device review queue" { $script:currentPage -eq "DeviceReview" }
                     "control-Online" { $script:currentPage -eq "Devices" -and -not $script:empty }
                     "online-row" { $script:currentPage -eq "Devices" -and -not $script:empty }
                     "person-row" { $script:currentPage -eq "People & rooms" }

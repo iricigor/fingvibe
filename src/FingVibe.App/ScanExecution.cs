@@ -85,19 +85,35 @@ internal interface IScanExecutionSteps
 // the quick phase completes, the slow phase yields its lease to any foreground request, including another scan.
 internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, IScanExecutionSteps steps)
 {
+    // Guards the stop flag and the running scan's registration, so close cannot slip between a run's stop check and
+    // its registration, and never cancels a source the finished run has already disposed.
+    private readonly object _sync = new();
     private CancellationTokenSource? _runningCancellation;
     private TaskCompletionSource? _stopped;
     private volatile bool _stopping;
 
     // Window close: stops the running scan and refuses later runs, including one already waiting for the lease of a
     // slow phase it preempted, so no scan starts after close has passed this point.
-    public async Task StopAsync()
+    public Task StopAsync()
     {
-        _stopping = true;
-        while (_stopped is { } stopped)
+        lock (_sync)
         {
+            _stopping = true;
+            var stopped = _stopped?.Task ?? Task.CompletedTask;
             _runningCancellation?.Cancel();
-            await stopped.Task;
+            return stopped;
+        }
+    }
+
+    private (CancellationTokenSource Cancellation, TaskCompletionSource Stopped)? TryRegisterRun(
+        CancellationToken cancellationToken)
+    {
+        lock (_sync)
+        {
+            if (_stopping) return null;
+            _runningCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            return (_runningCancellation, _stopped);
         }
     }
 
@@ -119,17 +135,17 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
             return new ScanRunOutcome(ScanRunStatus.Busy) { BlockingActivity = coordinator.ActiveKind };
         }
 
-        if (_stopping)
+        if (TryRegisterRun(cancellationToken) is not var (cancellation, stoppedSignal))
         {
             lease.Dispose();
             return new ScanRunOutcome(ScanRunStatus.Cancelled);
         }
 
+        // The lease is released before the cancellation source is disposed, so a foreground request preempting this
+        // scan never cancels a disposed source.
+        using (cancellation)
         using (lease)
-        using (var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
         {
-            _runningCancellation = cancellation;
-            _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
             var outcome = new ScanRunOutcome(ScanRunStatus.Failed) { Message = "The scan stopped unexpectedly." };
             ScanSnapshot? committed = null;
             IReadOnlyList<DeviceDiscovery> discoveries = [];
@@ -237,9 +253,12 @@ internal sealed class ScanExecution(NetworkActivityCoordinator coordinator, ISca
                 }
                 finally
                 {
-                    _runningCancellation = null;
-                    _stopped.TrySetResult();
-                    _stopped = null;
+                    lock (_sync)
+                    {
+                        _runningCancellation = null;
+                        _stopped = null;
+                    }
+                    stoppedSignal.TrySetResult();
                 }
             }
 

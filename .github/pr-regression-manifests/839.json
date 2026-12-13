@@ -1,0 +1,17 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 839,
+  "category": "ui",
+  "changedBehavior": "Window close atomically stops the running LAN scan and refuses any scan that acquired its lease but had not yet registered; close and preempting requests never cancel a disposed scan cancellation source. Scanner tests advance fake time only after the quick-retry pause is armed.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "native-sidebar-scan-flows"
+  ],
+  "expectedAssertions": [
+    "Closing during a preempted slow phase cancels the running scan and the waiting scan, ends exactly one scan, records one measurement set and releases the network activity lease.",
+    "Close never throws ObjectDisposedException, and a foreground request preempting a just-finished slow phase does not fail.",
+    "Quick-phase handoff, slow-phase preemption by a new scan and scan cancellation keep their existing behavior."
+  ]
+}

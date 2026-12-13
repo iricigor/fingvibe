@@ -28,6 +28,7 @@ public sealed partial class OverviewPageView : UserControl
     public event RoutedEventHandler? OnlineDevicesRequested;
     public event RoutedEventHandler? RetainedDevicesRequested;
     public event RoutedEventHandler? UnlabeledRequested;
+    internal event EventHandler<string>? UnlabeledDeviceRequested;
     public event RoutedEventHandler? DevicesRequested;
     public event RoutedEventHandler? PeopleRequested;
     public event RoutedEventHandler? RoomMapRequested;
@@ -93,18 +94,20 @@ public sealed partial class OverviewPageView : UserControl
         LanOfflineShare.Width = new GridLength(summary.RetainedOffline, GridUnitType.Star);
         LanUnknownShare.Width = new GridLength(summary.RetainedUnknown, GridUnitType.Star);
         ToolTipService.SetToolTip(RetainedStatusText, "Retained status describes each device's latest recorded scan, not continuous live presence.");
-        UnlabeledTitle.Text = summary.CanCelebrate ? "All responding devices labeled" : "Devices without labels";
+        UnlabeledTitle.Text = summary.CanCelebrate ? "All accounted for" : "Unassigned devices";
         UnlabeledIcon.Glyph = summary.CanCelebrate ? "\uE73E" : "\uE8EC";
-        UnlabeledCount.Text = summary.Unavailable is null ? summary.Unlabeled.Count.ToString("N0") : "Unavailable";
-        var unidentified = summary.Responders.Count(row => row.MacAddress is null);
+        UnlabeledCount.Text = summary.Unavailable is not null ? "Unavailable"
+            : summary.Unlabeled.Count == 0 && !summary.CanCelebrate ? "—" : summary.Unlabeled.Count.ToString("N0");
+        var unidentified = summary.Unlabeled.Count(row => row.UsageIdentity is null);
         UnlabeledExplanation.Text = summary.Unavailable ?? (summary.CanCelebrate
-            ? $"All {summary.Responders.Count:N0} responding devices have a person or room assigned."
-            : "Online in last scan · No person or room assigned."
-                + (summary.Unlabeled.Count == 0 ? " No current complete scan confirms an all-done state." : string.Empty));
+            ? "Devices seen in the last 30 days are assigned or recognized."
+            : summary.Unlabeled.Count > 0
+                ? "Seen in the last scan · Not assigned or recognized."
+                : "No devices from the last scan need review. A recent complete scan with responders and no unresolved devices is needed to confirm completion.");
         if (unidentified > 0)
-            UnlabeledExplanation.Text += $" {unidentified:N0} responders have MAC unavailable; they cannot receive saved assignments.";
-        ReviewUnlabeledButton.Content = summary.CanCelebrate ? "View assignments" : $"Review {summary.Unlabeled.Count:N0} devices";
-        ReviewUnlabeledButton.IsEnabled = summary.Unavailable is null && (summary.Unlabeled.Count > 0 || summary.CanCelebrate);
+            UnlabeledExplanation.Text += $" {unidentified:N0} responders cannot be assigned or recognized because their MAC is unavailable.";
+        ReviewUnlabeledButton.Content = summary.Unlabeled.Count > 0 ? $"Review {summary.Unlabeled.Count:N0} devices" : "Open device review";
+        ReviewUnlabeledButton.IsEnabled = summary.Unavailable is null;
         _unlabeledRows = summary.UnlabeledPreview;
         UnlabeledTableHeader.Visibility = summary.UnlabeledPreview.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowMoreUnlabeledButton.IsEnabled = ReviewUnlabeledButton.IsEnabled;
@@ -386,6 +389,10 @@ public sealed partial class OverviewPageView : UserControl
     private void OnlineDevicesCard_Click(object sender, RoutedEventArgs e) => OnlineDevicesRequested?.Invoke(this, e);
     private void RetainedDevices_Click(object sender, RoutedEventArgs e) => RetainedDevicesRequested?.Invoke(this, e);
     private void ReviewUnlabeled_Click(object sender, RoutedEventArgs e) => UnlabeledRequested?.Invoke(this, e);
+    private void ReviewUnlabeledDevice_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string identity }) UnlabeledDeviceRequested?.Invoke(this, identity);
+    }
     private void Devices_Click(object sender, RoutedEventArgs e) => DevicesRequested?.Invoke(this, e);
     private void People_Click(object sender, RoutedEventArgs e) => PeopleRequested?.Invoke(this, e);
     private void RoomMap_Click(object sender, RoutedEventArgs e) => RoomMapRequested?.Invoke(this, e);

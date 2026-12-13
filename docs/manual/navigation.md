@@ -71,13 +71,10 @@ responses. No response does not prove equipment is powered off.
 If saved scan history cannot be read, Overview reports the error and marks its
 LAN evidence unavailable rather than displaying partial counts or an all-done state.
 
-**Devices without labels** counts responders with **neither Person nor Room**
-assigned. Either assignment suffices. Review opens exactly that logical set in
-Devices, clearing older filters; select **Clear filters** to return to all
-inventory. MAC-unavailable responders are included explicitly but cannot receive
-saved assignments. **All responding devices labeled** appears only after a
-complete applicable scan with responders, no older than two hours—not after
-empty, partial, failed or mismatched evidence. It is not a safety verdict.
+**Unassigned devices** counts last-scan responders with neither a person nor a
+room assignment that you haven't marked **Recognized**. A custom name alone
+doesn't clear review. Responders without a MAC still need review but cannot
+receive saved assignments or recognition.
 Unlabeled devices appear in a compact table with **Device**, **First seen**
 and **Vendor** columns. **Online in last scan** is shown once above the table.
 Device shows a meaningful name followed by its IP from the selected network's
@@ -91,9 +88,24 @@ Long cells use an ellipsis; hover over a row to read its full details.
 The preview is limited to the combined height of the network summary and LAN
 statistics cards, including when the cards stack in narrow windows. Only complete
 rows that fit are shown. When more devices remain, **Show more...** at the bottom
-opens the same filtered Devices list as **Review N devices**; it does not expand
-the card. The count always includes all unlabeled responders.
+opens **Devices → Know your devices**, just like **Review N devices**; it does
+not expand the card. Select a preview row to open that device in the detail
+pane. The count matches **Seen in last scan** in the review queue.
 This is last-scan evidence, not continuous live presence.
+
+**Know your devices** reviews the selected network's devices seen in the last
+30 days. Expand a queue section to see the **Device**, **First seen**, and
+**Vendor** columns. Choose a row to see its address and sightings in the
+detail pane. Hover over the name or tab to its actions to copy it or, for a
+device with a saved identity, edit it in place. Renaming does not change its
+review status. You can also assign a person or room, mark it as recognized
+without an assignment, or skip it without changing anything. Collapsing a
+section keeps the current device selected.
+**Recognized, unassigned** is separate from devices that still need review;
+select **Clear recognition** there to put a device back in the queue.
+**All accounted for** requires a complete applicable scan with responders no
+older than two hours and no unresolved devices in the review window. It does
+not verify identity or network safety.
 
 **Who is online** uses saved person icons, short-name badges and names. Counts
 describe their assigned equipment responding in this scan, **not human

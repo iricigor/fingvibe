@@ -1,5 +1,6 @@
 $UiReviewScenarios = [ordered]@{
     Devices = @{ Label = "Devices - online results"; FileName = "fingvibe-ui-review.png"; Page = "DevicesPage" }
+    DeviceReview = @{ Label = "Know your devices - review queue and details"; FileName = "fingvibe-device-review.png"; Page = "DeviceReviewPage" }
     Overview = @{ Label = "Overview - connection and LAN"; FileName = "fingvibe-overview.png"; Page = "OverviewPage" }
     Network = @{ Label = "Network - network details"; FileName = "fingvibe-network.png"; Page = "NetworkPage" }
     NetworkActivity = @{ Label = "Activity - network device history"; FileName = "fingvibe-network-activity.png"; Page = "NetworkActivityPage" }
@@ -118,6 +119,7 @@ function Get-UiReviewCapturePlan {
                     NetworkPageView = @("Network", "NetworkActivity", "NetworkHealth", "ServiceStatus")
                     NetworkActivityPageView = @("NetworkActivity")
                     DevicesPageView = @("Devices", "DevicesEmpty", "Settings")
+                    DeviceReviewPageView = @("DeviceReview")
                     DeviceDetailsPageView = @("DeviceDetails", "DeviceHistory")
                     DeviceClassificationPicker = @("DeviceDetails", "Devices", "RoomMap")
                     PeopleRoomsPageView = @("People", "Rooms", "PersonDetails", "RoomDetails", "DeviceDetails", "RoomMap")
@@ -136,6 +138,9 @@ function Get-UiReviewCapturePlan {
                     throw "View '$path' has no selection rule. Extend the scenario catalog, selection, navigation, and tests."
                 }
                 Add-Scenarios $viewScenarios[$view] "$path changed page layout or behavior."
+            }
+            elseif ($path -match '^src/FingVibe.App/(MainWindow\.DeviceReview|DeviceReviewPresentation)\.cs$') {
+                Add-Scenarios @("Overview", "DeviceReview") "$path changed review navigation or evidence."
             }
             elseif ($path -match '^src/FingVibe.App/(MainWindow.UsageCategories.cs|UsageCategoryPresentation.cs|Views/DeviceDetailsPageView.Usage.cs)$' -or
                 $path -eq 'src/FingVibe.Core/Models/DeviceUsageCategory.cs' -or $path -eq 'tests/UsageCategory.Ui.Tests.ps1') {
