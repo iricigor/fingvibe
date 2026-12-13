@@ -292,6 +292,10 @@ function Test-SidebarToolSubtabs {
         $null = Wait-UiRegressionState -Description "Network child $($entry.Id) Back" -Condition { & $selected $entry.Return }
     }
     Select-SidebarPage Devices "Search devices"
+    $deviceReviewBounds = (Find-SidebarElement AutomationId DeviceReviewNavItem).Current.BoundingRectangle
+    if ([Math]::Abs($deviceReviewBounds.Height / $scale - 28) -gt 1) {
+        throw "Know your devices must use the compact 28-DIP child row when its label fits."
+    }
     $null = Wait-UiRegressionState -Description 'Tools subtabs hidden after leaving Tools' -Condition {
         -not (Find-SidebarElement AutomationId SqlEditorToolNavItem -Optional)
     }
@@ -447,6 +451,13 @@ function Test-SidebarResizing {
     Assert-SidebarPaneWidth 320
     Resize-SidebarPane @(160)
     Assert-SidebarPaneWidth 160
+    Select-SidebarPage Devices "Search devices"
+    $deviceReview = Find-SidebarElement AutomationId DeviceReviewNavItem
+    $deviceReviewBounds = $deviceReview.Current.BoundingRectangle
+    if ($deviceReview.Current.Name -ne 'Know your devices' -or $deviceReviewBounds.Height / $scale -le 29) {
+        throw "Know your devices must grow to show its wrapped label in a narrow pane."
+    }
+    Select-SidebarPage Network "Public IP address"
     $brand = Find-SidebarElement AutomationId AppIdentityName
     if ($brand.Current.Name -ne "FingVibe" -or $brand.Current.BoundingRectangle.Height / $scale -gt 48) {
         throw "The FingVibe identity must stay on one line regardless of the navigation width."

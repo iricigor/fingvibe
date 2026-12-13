@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 834,
   "category": "ui",
-  "changedBehavior": "Sidebar child rows use a 28-DIP minimum and no vertical presenter margin; parent rows and navigation behavior remain unchanged. Final compatibility with the wrapped Devices child requires PR #833 to merge first.",
+  "changedBehavior": "Sidebar child rows, including Devices -> Know your devices, use a 28-DIP minimum, no vertical presenter margin and labels shifted 12 DIP left; parent rows and navigation behavior remain unchanged, and the wrapped Know your devices label can grow.",
   "selectors": [
     "core-tests",
     "ui-regression-helpers",
@@ -14,6 +14,6 @@
     "Single-line sidebar child rows render at 28 DIP with no excess gap between adjacent rows.",
     "Parent rows retain their 40-DIP minimum and existing margins.",
     "Child selection, focus, destinations and contextual expansion remain intact.",
-    "After PR #833 merges, its icon-bearing wrapped Devices child remains readable without a forced fixed height."
+    "The Know your devices child has no blank icon column, aligns with other child labels, uses 28 DIP when its label fits and grows when its label wraps in a narrow pane."
   ]
 }

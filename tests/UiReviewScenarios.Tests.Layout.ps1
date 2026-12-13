@@ -563,9 +563,9 @@
         $shellCode -notmatch 'ToolsNavItem\.IsExpanded = IsToolsLocation') {
         throw "Tools must expose its five native tools; Room map and Know your devices must be under their respective parents."
     }
-    if (-not $deviceReviewItem.SelectSingleNode("./*[local-name()='NavigationViewItem.Icon']/*[local-name()='FontIcon' and @Glyph]") -or
+    if ($deviceReviewItem.SelectSingleNode("./*[local-name()='NavigationViewItem.Icon']") -or
         -not $deviceReviewItem.SelectSingleNode("./*[local-name()='NavigationViewItem.ContentTemplate']//*[local-name()='TextBlock' and @TextWrapping='Wrap']")) {
-        throw "The Know your devices sub-item must use a real icon and let its full label wrap in a narrow pane."
+        throw "The Know your devices sub-item must align with other sub-item labels and let its full label wrap in a narrow pane."
     }
     $parentHeight = $navigation.SelectSingleNode("./*[local-name()='NavigationView.Resources']//*[@*[local-name()='Key']='NavigationViewItemOnLeftMinHeight']")
     $parentMargin = $navigation.SelectSingleNode("./*[local-name()='NavigationView.Resources']//*[@*[local-name()='Key']='NavigationViewItemMargin']")
@@ -576,11 +576,13 @@
         $height = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemOnLeftMinHeight']")
         $buttonMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemButtonMargin']")
         $itemMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemMargin']")
+        $contentMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemContentPresenterMargin']")
         if (-not $height -or [double]$height.InnerText -ne 28 -or
             -not $buttonMargin -or $buttonMargin.InnerText -cne '4,0' -or
             -not $itemMargin -or $itemMargin.InnerText -cne '4,0' -or
+            -not $contentMargin -or $contentMargin.InnerText -notmatch '^-8,-1,' -or
             $subItem.HasAttribute('Height')) {
-            throw "Sidebar sub-item '$($subItem.GetAttribute('Content'))' must use a 28-DIP minimum without vertical item/presenter margins or a fixed height."
+            throw "Sidebar sub-item '$($subItem.GetAttribute('Content'))' must use a 28-DIP minimum, a left-shifted label and no vertical item/presenter margins or fixed height."
         }
     }
     $networkItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkNavItem']")
