@@ -7,6 +7,11 @@ announcement, permission to use a service, or an approved integration plan.
 
 ## Recommendation
 
+**Abandoned / deferred ([DI-009](deferred-ideas.md#di-009-additional-free-speed-test-provider), 2026-12-14).**
+After reviewing the CESNET investigation and the 10-provider global survey below,
+the user chose to abandon pursuing an additional free speed-test provider and
+resolve [#843](https://github.com/iricigor/fingvibe/issues/843).
+
 1. **CESNET: No-go for shipping as an additional provider on the evidence available.**
    CESNET publishes a LibreSpeed-based client with download and upload
    implementations, but that is not a supported third-party service contract.

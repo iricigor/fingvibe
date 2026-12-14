@@ -12,6 +12,7 @@ Keep confirmed abandoned ideas here to avoid repeating investigations. Each entr
 - [DI-006: Residual codebase optimization and restructuring](#di-006-residual-codebase-optimization-and-restructuring)
 - [DI-007: Full-suite FlaUI/UIA3 comparison](#di-007-full-suite-flauiuia3-comparison)
 - [DI-008: Active default-password testing](#di-008-active-default-password-testing)
+- [DI-009: Additional free speed-test provider](#di-009-additional-free-speed-test-provider)
 
 ## Entry template
 
@@ -128,3 +129,15 @@ The current mDNS listener uses UDP 5353 with an ephemeral-port fallback; SSDP us
 **Revisit only if:** The user explicitly chooses to reconsider with per-device informed consent, a single attempt per device, a small vendor-specific list and a separate risk review.
 
 **Context:** [#736](https://github.com/iricigor/fingvibe/issues/736). Recorded from the network security score discussion related to [#642](https://github.com/iricigor/fingvibe/issues/642). This does not reject the non-intrusive alternative: advisory tips by device type and an unscored, self-reported checklist with no login attempts. Recording this decision does not authorize any security-score feature.
+
+### DI-009: Additional free speed-test provider
+
+**Status:** Deferred | **Date:** 2026-12-14
+
+**Idea:** Add a genuinely free third-party speed-test provider alongside Cloudflare, starting with CESNET's LibreSpeed deployment and then surveying 10 global free providers (Measurement Lab NDT7, LibreSpeed public network, OpenSpeedTest, Ookla Speedtest, Netflix Fast.com, nPerf, SpeedOf.Me, TestMy.net, SpeedSmart, and Meter.net).
+
+**Stopped because:** The user chose to abandon pursuing an additional free provider after reviewing the investigation. CESNET and 9 of the 10 global candidates lack free third-party desktop-app permission or impose incompatible terms, paid API fees, or ad-supported iframe-only limits. Measurement Lab (M-Lab) NDT7 is the only global candidate with explicit written permission for free third-party app integration, and it publishes every measurement together with the user's public IP address indefinitely in a public CC0 dataset with no opt-out.
+
+**Revisit only if:** A genuinely free provider offers explicit third-party desktop-app permission with acceptable privacy and telemetry terms, or the user explicitly chooses to reconsider M-Lab NDT7's public CC0 IP-publication trade-off or obtain written permission from another operator.
+
+**Context:** [#843](https://github.com/iricigor/fingvibe/issues/843) and [additional-provider investigation](speed-test-provider-investigation.md). This decision does not change or abandon the shipped Cloudflare speed test (`@cloudflare/speedtest` 1.15.0) or [DI-001](#di-001-azure-hosted-speed-test-downloads). No live bandwidth tests were run and no provider integration was implemented.

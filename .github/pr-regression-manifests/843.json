@@ -2,7 +2,7 @@
   "schema": "fingvibe-pr-regression-v1",
   "issue": 843,
   "category": "documentation",
-  "changedBehavior": "Document the CESNET and 10-provider global additional-provider eligibility investigation without changing the shipped Cloudflare provider or running live measurements.",
+  "changedBehavior": "Document the CESNET and 10-provider global additional-provider eligibility investigation and record its deferral as DI-009 without changing the shipped Cloudflare provider or running live measurements.",
   "selectors": [
     "documentation-tests",
     "documentation-publish"
