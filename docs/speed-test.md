@@ -55,6 +55,10 @@ are contributor reference material.
 
 ## Deferred Azure preparation (contributors only)
 
+For the separate CESNET/LibreSpeed eligibility review and its current no-go,
+see the [additional-provider investigation](speed-test-provider-investigation.md).
+It does not replace Cloudflare or authorize a live test or integration.
+
 Azure download measurement is not implemented or approved for resumption.
 [DI-001](deferred-ideas.md#di-001-azure-hosted-speed-test-downloads) records why it
 stopped: an enforceable spending cap has not been established. Reconsider only
