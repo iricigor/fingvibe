@@ -1,0 +1,15 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 731,
+  "category": "documentation",
+  "changedBehavior": "The deferred-ideas register records the owner's rejection of optional SSID detection, the Room map second-hop overlay and an in-app Restore action, without claiming their implementation.",
+  "selectors": [
+    "documentation-tests",
+    "documentation-publish"
+  ],
+  "expectedAssertions": [
+    "The generated documentation validates links and anchors, including the DI-009 through DI-011 table-of-contents entries.",
+    "The new entries distinguish rejected proposals from delivered behavior, preserve existing recovery and diagnostics, and require explicit owner reconsideration.",
+    "Documentation publication preserves the existing UI-review archive."
+  ]
+}
