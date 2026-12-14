@@ -55,7 +55,7 @@ are contributor reference material.
 
 ## Deferred Azure preparation (contributors only)
 
-For the separate CESNET/LibreSpeed eligibility review and its current no-go,
+For the separate CESNET/LibreSpeed and 10-provider global eligibility review,
 see the [additional-provider investigation](speed-test-provider-investigation.md).
 It does not replace Cloudflare or authorize a live test or integration.
 
