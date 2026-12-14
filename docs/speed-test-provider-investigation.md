@@ -8,7 +8,7 @@ announcement, permission to use a service, or an approved integration plan.
 ## Recommendation
 
 **No-go for shipping CESNET as an additional provider on the evidence available.**
-CESNET publishes a functioning-looking LibreSpeed-based client with download
+CESNET publishes a LibreSpeed-based client with download
 and upload implementations, but that is not a supported third-party service
 contract. The reviewed operator material does not establish permission for
 FingVibe's distributed-app use, guaranteed free access at that scale, numeric
@@ -59,9 +59,26 @@ aggregation. A future adapter must define its statistic rather than relying
 on matching field names.
 
 FingVibe's existing [Cloudflare contract](speed-test.md#engine-and-privacy)
-uses its pinned official browser engine, Cloudflare endpoints, explicit
+uses its pinned official browser engine (1.15.0), Cloudflare endpoints, explicit
 manual start/data-use disclosure, result reporting and a validated local
-bridge. Cloudflare and CESNET would measure paths to different destinations,
+bridge. The pinned engine's documentation [S6] and bundled host establish
+these additional differences:
+
+| Metric | Existing Cloudflare engine | CESNET client source |
+| --- | --- | --- |
+| Bandwidth | Increasing request sizes; browser resource timing and default 90th-percentile reduction; bridge values in bits/s. | Concurrent XHR payload-byte totals over elapsed time after grace periods; decimal Mbps with compensation `1.0`. A later bridge would need explicit multiplication by 1,000,000, not 1,048,576. |
+| HTTP latency | Default 50th percentile of unloaded latency samples; positive final summary required by the app. | Individual worker samples, with the page accumulating polled values for its displayed average. Not a drop-in replacement for the median. |
+| Jitter | Engine defines mean distance between consecutive latency measurements; not currently a separate native final-result field. | Standard deviation of ping samples. Do not equate the two or silently add a metric to the native result/history contract. |
+| Completion | App accepts only current-run positive finite download, upload and latency, then persists a completed download record. | Worker reports string fields, including empty values or `Fail`, plus test states. Parsing a numeric-looking field or reaching a terminal state is insufficient to establish a successful complete result. |
+
+Repository implementation references are the
+[bundled host](../src/FingVibe.App/Assets/SpeedTest/speedtest-host.js),
+[connection allowlist](../src/FingVibe.App/Assets/SpeedTest/index.html) and
+[history store](../src/FingVibe.Core/Storage/SpeedTestHistoryStore.cs).
+The history record currently has time, download bits/s, computer and route
+context, but no provider/method identifier.
+
+Cloudflare and CESNET would measure paths to different destinations,
 with different sampling and aggregation. Neither result is a universal link
 capacity or an ISP service guarantee; apparent disagreement alone establishes
 no defect or winner. Proximity can change latency and transit/peering
@@ -146,9 +163,17 @@ documentation exists.
 - **S4 - Privacy link from S1:**
   <https://www.cesnet.cz/sdruzeni/dokumenty/oou/>, redirecting to
   <https://www.cesnet.cz/pravni-informace>.
-  The linked general processing PDF was not reviewed; it is not substituted
-  for an operator-confirmed speedtest-specific contract.
+  The linked
+  [general processing PDF](https://www.cesnet.cz/gimg/default/1/7/6/6/1766-Zpracovani-osobnich-udaju-ve-sdruzeni-CESNET.pdf)
+  returned an Anubis browser-verification HTML page rather than a PDF during
+  direct retrieval. Its contents therefore remain unreviewed; no challenge
+  was bypassed and no claims are attributed to that document. This access
+  limitation is not evidence that the document lacks speedtest information.
 - **S5 - LibreSpeed upstream README/license declaration and documentation:**
   [README](https://github.com/librespeed/speedtest/blob/172e15bf45c3fd00b20825c1f084c44701fd7aa0/README.md)
   and [documentation](https://github.com/librespeed/speedtest/blob/172e15bf45c3fd00b20825c1f084c44701fd7aa0/doc.md).
   Pinned upstream evidence is not a version claim about CESNET's fork.
+- **S6 - Cloudflare engine documentation at the 1.15.0 tag's revision:**
+  [README](https://github.com/cloudflare/speedtest/blob/11129643c757f97e3948421c7a3cab9da3dd6643/README.md).
+  Cross-checked the bundled engine's percentile defaults and the app's host
+  bridge rather than treating current upstream `main` as the shipped version.
