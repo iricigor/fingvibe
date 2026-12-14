@@ -12,7 +12,10 @@ Keep confirmed abandoned ideas here to avoid repeating investigations. Each entr
 - [DI-006: Residual codebase optimization and restructuring](#di-006-residual-codebase-optimization-and-restructuring)
 - [DI-007: Full-suite FlaUI/UIA3 comparison](#di-007-full-suite-flauiuia3-comparison)
 - [DI-008: Active default-password testing](#di-008-active-default-password-testing)
-- [DI-009: Additional free speed-test provider](#di-009-additional-free-speed-test-provider)
+- [DI-009: Optional connected Wi-Fi name detection](#di-009-optional-connected-wi-fi-name-detection)
+- [DI-010: Room map second-hop overlay](#di-010-room-map-second-hop-overlay)
+- [DI-011: In-app backup Restore action](#di-011-in-app-backup-restore-action)
+- [DI-012: Additional free speed-test provider](#di-012-additional-free-speed-test-provider)
 
 ## Entry template
 
@@ -130,7 +133,43 @@ The current mDNS listener uses UDP 5353 with an ephemeral-port fallback; SSDP us
 
 **Context:** [#736](https://github.com/iricigor/fingvibe/issues/736). Recorded from the network security score discussion related to [#642](https://github.com/iricigor/fingvibe/issues/642). This does not reject the non-intrusive alternative: advisory tips by device type and an unscored, self-reported checklist with no login attempts. Recording this decision does not authorize any security-score feature.
 
-### DI-009: Additional free speed-test provider
+### DI-009: Optional connected Wi-Fi name detection
+
+**Status:** Rejected | **Date:** 2026-12-14
+
+**Idea:** Optionally detect and display the connected Wi-Fi name (SSID), separately from the adapter name.
+
+**Stopped because:** The owner chose not to implement this proposal when resolving the remaining new-feature collection. It was not implemented; this is a scope decision, not a technical impossibility or a claim that adapter names are SSIDs.
+
+**Revisit only if:** The owner explicitly reopens the idea with agreed Windows API/privacy behavior and network-identity rules. SSID or subnet alone must not redefine network identity.
+
+**Context:** [#731 item 3](https://github.com/iricigor/fingvibe/issues/731), originally from [#664 section 01](https://github.com/iricigor/fingvibe/issues/664). User-defined friendly network names were separately declined on 2026-12-11. Neither proposal is planned for the 2.1 backlog by this entry.
+
+### DI-010: Room map second-hop overlay
+
+**Status:** Rejected | **Date:** 2026-12-14
+
+**Idea:** Show an optional second-hop diagnostic overlay on Room map.
+
+**Stopped because:** The owner chose not to implement this proposal when resolving the remaining new-feature collection. A second-hop responder depends on destination, time and routing, so it would not establish stable physical topology. No such overlay was implemented.
+
+**Revisit only if:** The owner explicitly reopens a separately scoped, clearly labeled diagnostic overlay with its uncertainty and routing limitations preserved.
+
+**Context:** [#731 item 9](https://github.com/iricigor/fingvibe/issues/731), originally from [#664 section 11](https://github.com/iricigor/fingvibe/issues/664). Existing Room map layout, identified-gateway behavior and separate route diagnostics are not rejected or changed. This is not planned 2.1 work.
+
+### DI-011: In-app backup Restore action
+
+**Status:** Rejected | **Date:** 2026-12-14
+
+**Idea:** Add a Restore button/action for database backups inside FingVibe.
+
+**Stopped because:** The owner chose not to implement this proposal when resolving the remaining new-feature collection. The original review requested documentation of the existing recovery path, not a Restore button. No in-app restore action was implemented.
+
+**Revisit only if:** The owner explicitly reopens the idea with separate data-loss, confirmation, validation, failure-recovery and running-instance handling requirements.
+
+**Context:** [#731 item 10](https://github.com/iricigor/fingvibe/issues/731), originally recorded alongside [#664 section 13](https://github.com/iricigor/fingvibe/issues/664). Existing backups and the documented manual recovery path remain unchanged. This is not planned 2.1 work.
+
+### DI-012: Additional free speed-test provider
 
 **Status:** Deferred | **Date:** 2026-12-14
 
