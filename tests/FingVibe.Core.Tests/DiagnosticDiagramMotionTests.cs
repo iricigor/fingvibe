@@ -81,6 +81,21 @@ public sealed class DiagnosticDiagramMotionTests
     }
 
     [Fact]
+    public void DiagramNotesShareOneRowAndCaptionStyling()
+    {
+        var document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "NetworkHealthPage.xaml"));
+        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var playback = document.Descendants().Single(element => (string?)element.Attribute(xaml + "Name") == "DiagramPlaybackText");
+        var disclaimer = document.Descendants().Single(element => (string?)element.Attribute("Text") == "Logical checks\u2014not a physical network map.");
+        Assert.Same(playback.Parent, disclaimer.Parent);
+        Assert.Equal("Grid", playback.Parent!.Name.LocalName);
+        Assert.Equal("1", (string?)disclaimer.Attribute("Grid.Column"));
+        Assert.Equal((string?)playback.Attribute("Grid.Row"), (string?)disclaimer.Attribute("Grid.Row"));
+        Assert.Equal((string?)playback.Attribute("FontSize"), (string?)disclaimer.Attribute("FontSize"));
+        Assert.Equal((string?)playback.Attribute("Foreground"), (string?)disclaimer.Attribute("Foreground"));
+    }
+
+    [Fact]
     public void PeerRouteGoesUpTheRouterBranchNotToDecorativePeers()
     {
         var end = DiagnosticDiagramMotion.Position(DiagnosticCheckpoint.LanPeer, 1);

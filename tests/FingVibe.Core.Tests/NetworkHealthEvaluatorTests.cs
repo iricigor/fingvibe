@@ -81,6 +81,7 @@ public sealed class NetworkHealthEvaluatorTests
         Assert.Equal(NetworkHealthVerdict.Verifying, high.Verdict);
         Assert.Contains("3 x normal 60 ms", Assert.Single(high.Symptoms).Description);
         Assert.Equal(NetworkHealthEvaluator.IssueInterval, evaluator.NextInterval);
+        Assert.InRange(evaluator.NextInterval.TotalSeconds, 5, 10);
 
         // The suspicious median was not learned: 181 ms still exceeds 3 x the unchanged 60 ms baseline.
         Assert.Equal(NetworkHealthVerdict.Problem, evaluator.Evaluate(Check(cloudflare: Ms(181)), Context, false)!.Verdict);
@@ -108,6 +109,11 @@ public sealed class NetworkHealthEvaluatorTests
         var blocked = evaluator.Evaluate(Check(googleDns: DiagnosticState.Unanswered), Context, false)!;
         Assert.Equal(NetworkHealthVerdict.Learning, blocked.Verdict);
         Assert.Contains(blocked.Notes, note => note.StartsWith("Google DNS did not answer; public resolvers may be blocked"));
+        Assert.InRange(evaluator.NextInterval.TotalSeconds, 5, 10);
+        evaluator.Evaluate(Check(cancelled: true), Context, false);
+        Assert.InRange(evaluator.NextInterval.TotalSeconds, 5, 10);
+        evaluator.Evaluate(Check(), Context, false);
+        Assert.Equal(NetworkHealthEvaluator.NormalInterval, evaluator.NextInterval);
 
         var windows = evaluator.Evaluate(Check(windowsDns: DiagnosticState.Error), Context, false)!;
         Assert.Equal(NetworkHealthSymptomKind.WindowsDnsFailed, Assert.Single(windows.Symptoms).Kind);
@@ -125,6 +131,7 @@ public sealed class NetworkHealthEvaluatorTests
         var problem = evaluator.Evaluate(Check(gateway: Ms(30)), Context, false)!;
         Assert.Equal((NetworkHealthVerdict.Problem, 0), (problem.Verdict, problem.RecoveryChecks));
         Assert.Equal(NetworkHealthEvaluator.IssueInterval, evaluator.NextInterval);
+        Assert.InRange(evaluator.NextInterval.TotalSeconds, 5, 10);
     }
 
     [Fact]

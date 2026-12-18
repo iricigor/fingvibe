@@ -129,7 +129,7 @@ internal sealed class NetworkMonitorScheduler(
                 last = await AttemptAsync(stop);
                 lastObservation = last.Observation ?? lastObservation;
                 stop.ThrowIfCancellationRequested();
-                // Health verdicts shorten the cadence to 30 seconds while verifying or tracking a problem.
+                // Health verdicts shorten the cadence while verifying or tracking a problem.
                 var step = nextInterval?.Invoke() ?? Interval;
                 nextCheckAt += step;
                 if (nextCheckAt <= _time.GetUtcNow())

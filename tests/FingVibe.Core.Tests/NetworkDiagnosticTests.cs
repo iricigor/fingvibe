@@ -338,6 +338,42 @@ public sealed class NetworkDiagnosticTests
     private static DiagnosticObservation Find(NetworkDiagnosticReport report, DiagnosticCheckpoint checkpoint) =>
         Assert.Single(report.Observations, item => item.Checkpoint == checkpoint);
 
+    [Fact]
+    public async Task RetryUpdatesOnlyFailedCheckpointsWithoutSelectingAnotherPeerOrRepeatingTheTrace()
+    {
+        var peer = IPAddress.Parse("192.168.1.30");
+        var original = await new NetworkDiagnosticService(new FakeProbes { PeerState = DiagnosticState.Unanswered })
+            .RunAsync(Network, null, null, CancellationToken.None, peerCandidates: [peer]);
+        original = original with
+        {
+            Observations = original.Observations.Select(item => item.Checkpoint == DiagnosticCheckpoint.ConfiguredDns
+                ? item with { State = DiagnosticState.Error } : item).ToArray()
+        };
+        var probes = new FakeProbes { Hop2Address = IPAddress.Parse("100.79.10.1") };
+        var refreshed = await new NetworkDiagnosticService(probes).RetryFailedAsync(original, CancellationToken.None);
+        Assert.Equal(DiagnosticState.Responded, Find(refreshed, DiagnosticCheckpoint.LanPeer).State);
+        Assert.Equal(peer.ToString(), Find(refreshed, DiagnosticCheckpoint.LanPeer).Target);
+        Assert.Equal(DiagnosticState.Responded, Find(refreshed, DiagnosticCheckpoint.Hop2).State);
+        Assert.Equal(DiagnosticState.Responded, Find(refreshed, DiagnosticCheckpoint.ConfiguredDns).State);
+        Assert.Equal(2, probes.PingCalls);
+        Assert.Single(probes.DnsCalls);
+        Assert.Same(original.Hops, refreshed.Hops);
+        Assert.Same(Find(original, DiagnosticCheckpoint.Gateway), Find(refreshed, DiagnosticCheckpoint.Gateway));
+    }
+
+    [Fact]
+    public async Task CancellingRetryDoesNotPublishPartialRecovery()
+    {
+        var original = Report((DiagnosticCheckpoint.Gateway, DiagnosticState.Unanswered));
+        var probes = new FakeProbes { Block = true };
+        using var cancellation = new CancellationTokenSource();
+        var run = new NetworkDiagnosticService(probes).RetryFailedAsync(original, cancellation.Token);
+        await probes.Started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+        Assert.Equal(DiagnosticState.Unanswered, Find(original, DiagnosticCheckpoint.Gateway).State);
+    }
+
     private sealed class InlineProgress : IProgress<DiagnosticObservation>
     {
         public List<DiagnosticObservation> Items { get; } = [];

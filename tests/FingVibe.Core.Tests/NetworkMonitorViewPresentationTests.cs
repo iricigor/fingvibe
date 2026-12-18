@@ -75,7 +75,7 @@ public sealed class NetworkMonitorViewPresentationTests
         Assert.Equal("Last raw check: today 09:21:59. Not current: no newer result has been delivered.", views[5].LastCheck);
         Assert.StartsWith("No check has completed for over three minutes", views[5].Detail);
         Assert.StartsWith("No problems found. Learning normal latency: 7 of 20 healthy checks", views[6].Detail);
-        Assert.StartsWith("High latency: Cloudflare 1.1.1.1 210 ms median (limit 150 ms). Checking again every 30 seconds", views[8].Detail);
+        Assert.StartsWith("High latency: Cloudflare 1.1.1.1 210 ms median (limit 150 ms). Checking again every 8 seconds", views[8].Detail);
         Assert.Contains("Recovery: 2 of 5 consecutive healthy checks.", views[9].Detail);
         Assert.Equal("Network monitoring: Problem confirmed. Last raw check: today 09:24:30. Opens Network health.", views[9].IndicatorName);
         Assert.StartsWith("FingVibe does not judge the selected LAN", views[10].Detail);
@@ -95,5 +95,65 @@ public sealed class NetworkMonitorViewPresentationTests
             new("Cloudflare DNS", "Resolved, 15 ms"),
             new("Google DNS", "Error: Timed out after 2 seconds")
         ], rows);
+    }
+
+    [Theory]
+    [InlineData(NetworkHealthVerdict.Verifying, DiagnosticSummaryKind.Warning)]
+    [InlineData(NetworkHealthVerdict.Problem, DiagnosticSummaryKind.Problem)]
+    public void DiagramKeepsLatencyAndRecoveryVerdictsEvenWhenPingsRespond(
+        NetworkHealthVerdict verdict, DiagnosticSummaryKind expected)
+    {
+        var observation = NetworkMonitorReviewFixture.Create(Network, Now, problem: true);
+        var view = View(NetworkMonitorState.Waiting, observation, health: Health(verdict, Now, recovery: 2));
+        Assert.Equal(expected, view.DiagramSummary.Kind);
+        Assert.Equal(view.Title, view.DiagramSummary.Status);
+        Assert.Equal(view.Detail, view.DiagramSummary.Explanation);
+        Assert.Contains("High latency", view.DiagramAttention(DiagnosticCheckpoint.CloudflarePing)?.Description);
+        Assert.Null(view.DiagramAttention(DiagnosticCheckpoint.Gateway));
+        Assert.Equal(DiagnosticState.Responded, Assert.Single(view.DiagramObservations(),
+            item => item.Checkpoint == DiagnosticCheckpoint.CloudflarePing).State);
+        var recovered = View(NetworkMonitorState.Waiting, observation, health: Health(NetworkHealthVerdict.Healthy, Now));
+        Assert.Null(recovered.DiagramAttention(DiagnosticCheckpoint.CloudflarePing));
+        Assert.Equal(DiagnosticSummaryKind.Good, recovered.DiagramSummary.Kind);
+    }
+
+    [Fact]
+    public void DiagramPreservesPartialPingFailuresAndEachDnsOutcome()
+    {
+        var view = View(NetworkMonitorState.Waiting, NetworkMonitorReviewFixture.Create(Network, Now));
+        var diagram = view.DiagramObservations();
+        var google = Assert.Single(diagram, item => item.Checkpoint == DiagnosticCheckpoint.GooglePing);
+        Assert.Equal(DiagnosticState.Unanswered, google.State);
+        Assert.Contains("4/5", google.Detail);
+        Assert.Equal(DiagnosticState.Responded, Assert.Single(diagram,
+            item => item.Checkpoint == DiagnosticCheckpoint.ConfiguredDns).State);
+        Assert.Equal(DiagnosticState.Error, Assert.Single(diagram,
+            item => item.Checkpoint == DiagnosticCheckpoint.GoogleDns).State);
+    }
+
+    [Fact]
+    public void InterruptedMonitorCheckDoesNotHideTheConfirmedProblemDuringManualDiagnostics()
+    {
+        var observation = NetworkMonitorReviewFixture.Create(Network, Now) with { Cancelled = true };
+        var view = View(NetworkMonitorState.Waiting, observation, health: Health(NetworkHealthVerdict.Problem, Now));
+        Assert.True(view.HasCurrentEvidence);
+        Assert.Equal(DiagnosticSummaryKind.Problem, view.DiagramSummary.Kind);
+        Assert.NotNull(view.DiagramAttention(DiagnosticCheckpoint.CloudflarePing));
+        Assert.Empty(view.DiagramObservations());
+    }
+
+    [Theory]
+    [InlineData(NetworkMonitorState.Off, false)]
+    [InlineData(NetworkMonitorState.Paused, false)]
+    [InlineData(NetworkMonitorState.Waiting, true)]
+    [InlineData(NetworkMonitorState.Checking, true)]
+    public void DiagramUsesOnlyCurrentCompletedMonitoringEvidence(NetworkMonitorState state, bool current)
+    {
+        var observation = NetworkMonitorReviewFixture.Create(Network, Now);
+        var view = View(state, observation);
+        Assert.Equal(current, view.HasCurrentEvidence);
+        Assert.Equal(current, view.DiagramObservations().Count > 0);
+        Assert.Empty(View(state, observation with { Cancelled = true }).DiagramObservations());
+        Assert.Empty(View(state, observation with { CompletedAt = Now.AddMinutes(-4) }).DiagramObservations());
     }
 }

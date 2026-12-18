@@ -75,11 +75,18 @@
                     </Border>
                     <TextBlock x:Name="ProgressText" Text="Ready. No checks have run." TextWrapping="Wrap"
                                AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock x:Name="DiagramPlaybackText" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="Logical checks—not a physical network map." TextWrapping="Wrap"
-                               ToolTipService.ToolTip="Motion illustrates diagnostic checks, not actual packets or timing."
-                               AutomationProperties.HelpText="Motion illustrates diagnostic checks, not actual packets or timing." />
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="DiagramPlaybackText" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="Logical checks—not a physical network map." TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   ToolTipService.ToolTip="Motion illustrates diagnostic checks, not actual packets or timing."
+                                   AutomationProperties.HelpText="Motion illustrates diagnostic checks, not actual packets or timing." />
+                    </Grid>
                     <ScrollViewer x:Name="DiagramScroll" HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
                         <Canvas x:Name="DiagramCanvas" Width="942" Height="270" Margin="0,8" HorizontalAlignment="Left" Background="Transparent">
                             <Canvas.Resources>
