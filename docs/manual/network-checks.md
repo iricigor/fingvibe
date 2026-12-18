@@ -16,13 +16,26 @@ to **Incident history**. This is the same saved setting as **Monitor network
 health** under **Settings > Background activity**
 ([Scheduled scans and monitoring](scheduled-scans.md)).
 
-The diagram and its manual-run summary come first, followed by **Last run
+The diagram and status summary come first, followed by **Last run
 results**, **Traceroute** and **Incident history**. Expand these sections for
 details. **Background monitoring** shows the current verdict and last check;
 expand **Latest monitoring check** for raw observations or **About background
 checks** for an explanation. Adapter and optional WAN controls are under
 **Diagnostic setup**. Interpretation and privacy notes are grouped under
 **About these diagnostics**.
+
+For the same selected network, the diagram uses the latest current monitoring
+results and the same verdict as the header. High latency and pending recovery
+stay highlighted even when a ping responds; one successful manual run cannot
+clear a confirmed monitoring incident. Failed raw monitoring checks also
+shorten its cadence to eight seconds without themselves proving an outage.
+Manual-only checkpoints remain from the
+last diagnostic run. Unanswered or errored manual checkpoints are retried eight
+seconds after a check completes while this page stays open, without repeating
+the traceroute or selecting another peer. **Stop retries**, Cancel, navigation,
+context changes and closing the window stop those retries. Other network work
+delays a retry rather than overlapping it; background monitoring remains
+controlled by its own switch.
 
 The mouse wheel scrolls the page over the diagram and page heading too. In
 narrow windows, the diagram's horizontal scrollbar reveals the remaining path.
@@ -42,7 +55,7 @@ at the top of this page and in the Network page's **Network health** section.
 | **Monitoring on - no result yet** | Accent outline | Waiting for the first completed check. |
 | **Learning - no problems found** | Green outline | No problem found while FingVibe learns normal latency. |
 | **Healthy** | Filled green | No problem found against learned normal latency. |
-| **Possible problem - verifying** | Amber outline | One suspicious check; FingVibe checks again within 30 seconds. |
+| **Possible problem - verifying** | Amber outline | One suspicious check; FingVibe checks again on an eight-second cadence. |
 | **Problem confirmed** | Filled red | The same symptom appeared in two consecutive checks. |
 | **Uncertain - multiple network routes** | Dashed amber outline | Windows may route checks through another adapter or VPN. |
 | **Monitoring on - last result not current** | Filled grey | No check has completed for over three minutes. |
@@ -62,7 +75,7 @@ FingVibe judges each completed check with these fixed rules:
   failure. Windows results may come from its cache.
 - **Confirmation and recovery:** a problem is confirmed after two consecutive
   suspicious checks for the same symptom and target. While verifying or tracking
-  a problem, checks run every 30 seconds. A problem clears after five consecutive
+  a problem, checks run every eight seconds. A problem clears after five consecutive
   healthy checks; an unhealthy check restarts that count. Cancelled, skipped and
   paused checks neither count nor restart it.
 - **Context:** changing the selected network starts learning afresh. With more
@@ -85,7 +98,7 @@ off or paused are marked as not current.
 When monitoring confirms a problem, FingVibe saves it as an incident in the
 **Incident history** section below the network path, newest first. Each network keeps at most one
 active incident: further symptoms are added to it rather than creating a new
-incident every 30 seconds. After recovery is confirmed, a new problem becomes a
+incident on every check. After recovery is confirmed, a new problem becomes a
 new incident. Each entry shows its symptoms, when the problem was first observed
 and confirmed, the network, and one of these states:
 

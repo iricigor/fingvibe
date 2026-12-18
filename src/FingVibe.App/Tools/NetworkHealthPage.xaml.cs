@@ -25,6 +25,11 @@ public sealed partial class NetworkHealthPage : UserControl
     private readonly AccessibilitySettings _accessibility = new();
     private readonly UISettings _uiSettings = new();
     private readonly Dictionary<DiagnosticCheckpoint, DiagnosticObservation> _observations = [];
+    private readonly Dictionary<DiagnosticCheckpoint, DiagnosticObservation> _diagramObservations = [];
+    private readonly DispatcherTimer _retryTimer = new() { Interval = NetworkHealthEvaluator.IssueInterval };
+    private NetworkMonitorView? _monitorView;
+    private NetworkMonitorView? _diagramMonitor;
+    private bool _retryStopped;
     private readonly DiagnosticContextState _contextState = new();
     private readonly AsyncSurfaceSession _runSurface = new();
     private Func<LanNetwork, Guid?, IReadOnlyList<IPAddress>>? _peerCandidates;
@@ -54,6 +59,7 @@ public sealed partial class NetworkHealthPage : UserControl
         _runSurface.StateChanged += (_, _) => AutomationProperties.SetItemStatus(NetworkHealthScroll, _runSurface.Status);
         AutomationProperties.SetItemStatus(NetworkHealthScroll, _runSurface.Status);
         _diagramTimer.Tick += DiagramTimer_Tick;
+        _retryTimer.Tick += RetryTimer_Tick;
         Loaded += (_, _) =>
         {
             _uiSettings.ColorValuesChanged += ColorsChanged;
@@ -68,6 +74,7 @@ public sealed partial class NetworkHealthPage : UserControl
                 _uiSettings.AnimationsEnabledChanged -= AnimationSettingsChanged;
             NetworkInformation.NetworkStatusChanged -= NetworkChanged;
             _contextState.Invalidate();
+            _retryTimer.Stop();
             _runSurface.Cancel();
             StopDiagramAnimation();
             _cancellation?.Cancel();
@@ -85,6 +92,7 @@ public sealed partial class NetworkHealthPage : UserControl
 
     internal void ShowNetworkMonitor(NetworkMonitorView view)
     {
+        _monitorView = view;
         NetworkMonitorDots.Apply(HealthStateDot, view.Kind);
         HealthStateText.Text = view.Title;
         HealthStateDetailText.Text = view.Detail;
@@ -107,6 +115,7 @@ public sealed partial class NetworkHealthPage : UserControl
             _updatingMonitoring = false;
         }
         UpdateHeaderLayout();
+        Render();
     }
 
     internal void ShowIncidentHistory(IReadOnlyList<NetworkIncidentRow> rows,
@@ -230,6 +239,7 @@ public sealed partial class NetworkHealthPage : UserControl
         if (_runTask is { } run) await run;
         if (!_open) return;
         RefreshNetworks(_shellNetwork);
+        _retryTimer.Start();
         FocusAfterOpen(RunButton);
     }
 
@@ -249,6 +259,7 @@ public sealed partial class NetworkHealthPage : UserControl
     public async Task StopForNavigationAsync()
     {
         _open = false;
+        _retryTimer.Stop();
         _contextState.Invalidate();
         _runSurface.Cancel();
         StopDiagramAnimation();
@@ -411,6 +422,7 @@ public sealed partial class NetworkHealthPage : UserControl
         _runSurface.Cancel();
         StopDiagramAnimation();
         _report = null;
+        _retryStopped = false;
         _observations.Clear();
         IPAddress? wan = null;
         try { wan = RouterWanAddress.Parse(WanInput.Text); }
@@ -480,6 +492,7 @@ public sealed partial class NetworkHealthPage : UserControl
         var request = _runSurface.Start(_network?.DisplayLabel ?? "No active LAN")
             ?? throw new InvalidOperationException("The diagnostic session is closed.");
         _cancellation = CancellationTokenSource.CreateLinkedTokenSource(request.CancellationToken);
+        _retryTimer.Stop();
         BeginDiagramAnimation();
         SetRunning(true);
         _runTask = RunAsync(wan, lease, _cancellation, request);
@@ -559,6 +572,7 @@ public sealed partial class NetworkHealthPage : UserControl
                     Render();
                     NetworkHealthScroll.UpdateLayout();
                 });
+                if (_open && !_retryStopped) _retryTimer.Start();
             }
         }
     }
@@ -581,6 +595,8 @@ public sealed partial class NetworkHealthPage : UserControl
 
     private void CancelButton_Click(object sender, RoutedEventArgs e)
     {
+        _retryStopped = true;
+        _retryTimer.Stop();
         StopDiagramAnimation();
         if (_cancellation is null) return;
         _cancellation?.Cancel();
@@ -632,6 +648,19 @@ public sealed partial class NetworkHealthPage : UserControl
     private void Render()
     {
         if (SummaryBanner is null) return;
+        _diagramMonitor = _monitorView is { HasCurrentEvidence: true, Observation: { } latest }
+            && DiagnosticContextState.Matches(_network, _networkId, _shellNetwork, _networkId)
+            && Equals(_network?.GatewayAddress, latest.Gateway)
+            && (IsUiReview || latest.NetworkId == _networkId?.ToString("D"))
+                ? _monitorView : null;
+        _diagramObservations.Clear();
+        foreach (var observation in _observations.Values)
+            _diagramObservations[observation.Checkpoint] = observation;
+        if (_diagramMonitor is { } monitor)
+            foreach (var observation in monitor.DiagramObservations())
+                _diagramObservations[observation.Checkpoint] = observation;
+        foreach (var observation in _diagramObservations.Values)
+            ObserveDiagram(observation);
         _diagramPorts.Clear();
         RenderDiagnosticsTable();
         Node(PcNode, "This PC", "\uE7F4", DiagnosticCheckpoint.Loopback, DiagnosticCheckpoint.LocalAddress);
@@ -640,9 +669,9 @@ public sealed partial class NetworkHealthPage : UserControl
         Node(HopNode, "Upstream hop 2", "\uE968", DiagnosticCheckpoint.Hop2);
         Node(CloudflareNode, "Cloudflare", "\uEC06", DiagnosticCheckpoint.CloudflarePing, DiagnosticCheckpoint.CloudflareDns);
         Node(GoogleNode, "Google", "\uEC06", DiagnosticCheckpoint.GooglePing, DiagnosticCheckpoint.GoogleDns);
-        var summary = _cancellation is not null
+        var summary = _diagramMonitor?.DiagramSummary ?? (_cancellation is not null
             ? new DiagnosticSummary(DiagnosticSummaryKind.Neutral, "Running / partial evidence", "Checks are in progress. Wait for completion before interpreting results, or cancel to stop.")
-            : NetworkDiagnosticInterpreter.Summarize(_network, _report);
+            : NetworkDiagnosticInterpreter.Summarize(_network, _report));
         SummaryTitle.Text = summary.Status;
         SummaryExplanation.Text = summary.Explanation;
         SummaryBanner.Background = StatusBrush(summary.Kind);
@@ -654,13 +683,14 @@ public sealed partial class NetworkHealthPage : UserControl
     private void PeerNode()
     {
         PeerCheckpoint.Children.Clear();
-        if (!_observations.TryGetValue(DiagnosticCheckpoint.LanPeer, out var observation)) return;
+        if (!_diagramObservations.TryGetValue(DiagnosticCheckpoint.LanPeer, out var observation)) return;
         var foreground = PortForeground();
         var marker = new Microsoft.UI.Xaml.Shapes.Ellipse
         {
             Width = 14, Height = 14, StrokeThickness = 2, Stroke = foreground,
-            Fill = observation.State == DiagnosticState.Responded
-                ? _accessibility.HighContrast ? foreground : StatusBrush(DiagnosticSummaryKind.Good) : null,
+            Fill = observation.State is DiagnosticState.Responded or DiagnosticState.Unanswered or DiagnosticState.Error
+                ? _accessibility.HighContrast ? foreground : StatusBrush(observation.State == DiagnosticState.Responded
+                    ? DiagnosticSummaryKind.Good : DiagnosticSummaryKind.Problem) : null,
             VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 3, 0, 0)
         };
         AutomationProperties.SetAutomationId(marker, "DiagramPortLanPeer");
@@ -751,9 +781,11 @@ public sealed partial class NetworkHealthPage : UserControl
         for (var index = 0; index < checkpoints.Length; index++)
         {
             var checkpoint = checkpoints[index];
-            if (!_observations.TryGetValue(checkpoint, out var observation)) continue;
+            if (!_diagramObservations.TryGetValue(checkpoint, out var observation)) continue;
+            var attention = _diagramMonitor?.DiagramAttention(checkpoint);
             var kind = observation.State == DiagnosticState.Responded ? DiagnosticSummaryKind.Good
                 : observation.State is DiagnosticState.Unanswered or DiagnosticState.Error ? DiagnosticSummaryKind.Problem : DiagnosticSummaryKind.Neutral;
+            if (attention is not null) kind = DiagnosticSummaryKind.Warning;
             var address = NetworkDiagnosticFormatter.CheckpointAddress(observation);
             var marker = new Microsoft.UI.Xaml.Shapes.Ellipse
             {
@@ -763,7 +795,10 @@ public sealed partial class NetworkHealthPage : UserControl
                     : _accessibility.HighContrast ? portForeground : StatusBrush(kind),
                 VerticalAlignment = VerticalAlignment.Center
             };
-            AutomationProperties.SetName(marker, $"{Label(checkpoint)} port: {observation.State}");
+            var state = attention is null ? observation.State.ToString()
+                : _diagramMonitor?.Health?.RecoveryChecks > 0 ? "Recovery pending"
+                : attention.Kind == NetworkHealthSymptomKind.HighLatency ? "High latency" : "Needs attention";
+            AutomationProperties.SetName(marker, $"{Label(checkpoint)} port: {state}");
             AutomationProperties.SetAutomationId(marker, $"DiagramPort{checkpoint}");
             _diagramPorts[checkpoint] = marker;
             var left = index == 0;
@@ -781,14 +816,15 @@ public sealed partial class NetworkHealthPage : UserControl
             device.Children.Add(addressText);
             var description = new TextBlock
             {
-                Text = $"{PortLabel(checkpoint)}\n{observation.State}",
+                Text = $"{PortLabel(checkpoint)}\n{state}",
                 TextWrapping = TextWrapping.Wrap, FontSize = 11,
                 TextAlignment = left && !firstLabel ? TextAlignment.Right : TextAlignment.Left
             };
             AutomationProperties.SetAutomationId(description, $"DiagramCheckpoint{checkpoint}");
-            ToolTipService.SetToolTip(marker, NetworkDiagnosticFormatter.Describe(observation));
-            ToolTipService.SetToolTip(addressText, NetworkDiagnosticFormatter.Describe(observation));
-            AutomationProperties.SetName(description, $"{Label(checkpoint)}: {address}; {observation.State}");
+            var detail = NetworkDiagnosticFormatter.Describe(observation) + (attention is null ? "" : $" {attention.Description}");
+            ToolTipService.SetToolTip(marker, detail);
+            ToolTipService.SetToolTip(addressText, detail);
+            AutomationProperties.SetName(description, $"{Label(checkpoint)}: {address}; {state}");
             Grid.SetRow(description, 1);
             Grid.SetColumn(description, addressColumn);
             device.Children.Add(description);

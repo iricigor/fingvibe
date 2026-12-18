@@ -74,7 +74,9 @@ public sealed partial class NetworkHealthPage
             PauseDiagramAnimation();
             return;
         }
-        var playbackText = _cancellation is null
+        var playbackText = _diagramMonitor is not null
+            ? "Illustrative replay - latest monitoring results; motion sends no traffic."
+            : _cancellation is null
             ? "Illustrative replay until stopped - recorded results; no network traffic."
             : "Illustrative checks - random destinations, not actual packet timing.";
         if (DiagramPlaybackText.Text != playbackText) DiagramPlaybackText.Text = playbackText;
@@ -99,6 +101,7 @@ public sealed partial class NetworkHealthPage
         var state = motion.State;
         Brush brush = _accessibility.HighContrast
             ? new SolidColorBrush(_uiSettings.GetColorValue(UIColorType.Foreground))
+            : _diagramMonitor?.DiagramAttention(checkpoint) is not null ? StatusBrush(DiagnosticSummaryKind.Warning)
             : state == DiagnosticState.Responded ? StatusBrush(DiagnosticSummaryKind.Good)
             : state is DiagnosticState.Unanswered or DiagnosticState.Error ? StatusBrush(DiagnosticSummaryKind.Problem)
             : (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
@@ -156,8 +159,10 @@ public sealed partial class NetworkHealthPage
     private void UpdateAnimationCancelButton()
     {
         var replay = _cancellation is null && _diagramMotion.HasWork;
-        CancelRunButton.IsEnabled = _cancellation is not null || replay;
-        CancelRunButton.Content = replay ? "Stop replay" : "Cancel";
-        AutomationProperties.SetName(CancelRunButton, replay ? "Stop diagnostic animation" : "Cancel network diagnostics");
+        var retry = _cancellation is null && HasPendingRetries;
+        CancelRunButton.IsEnabled = _cancellation is not null || replay || retry;
+        CancelRunButton.Content = retry ? "Stop retries" : replay ? "Stop replay" : "Cancel";
+        AutomationProperties.SetName(CancelRunButton, retry ? "Stop automatic diagnostic retries"
+            : replay ? "Stop diagnostic animation" : "Cancel network diagnostics");
     }
 }

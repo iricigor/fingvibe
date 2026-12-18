@@ -28,6 +28,53 @@ internal sealed record NetworkMonitorView(
     string LastCheck,
     IReadOnlyList<NetworkMonitorRawRow> Rows)
 {
+    public NetworkMonitorObservation? Observation { get; init; }
+    public NetworkHealthAssessment? Health { get; init; }
+
+    public bool HasCurrentEvidence => (Observation is { Cancelled: false } || Health is not null)
+        && Kind is not (NetworkMonitorIndicatorKind.Off or NetworkMonitorIndicatorKind.Paused
+            or NetworkMonitorIndicatorKind.Stale or NetworkMonitorIndicatorKind.NoResult);
+
+    public DiagnosticSummary DiagramSummary => new(Kind switch
+    {
+        NetworkMonitorIndicatorKind.Problem => DiagnosticSummaryKind.Problem,
+        NetworkMonitorIndicatorKind.Verifying or NetworkMonitorIndicatorKind.Uncertain => DiagnosticSummaryKind.Warning,
+        NetworkMonitorIndicatorKind.Healthy or NetworkMonitorIndicatorKind.Learning => DiagnosticSummaryKind.Good,
+        _ => DiagnosticSummaryKind.Neutral
+    }, Title, Detail);
+
+    public NetworkHealthSymptom? DiagramAttention(DiagnosticCheckpoint checkpoint)
+    {
+        if (!HasCurrentEvidence || Kind is not (NetworkMonitorIndicatorKind.Verifying or NetworkMonitorIndicatorKind.Problem))
+            return null;
+        var target = checkpoint switch
+        {
+            DiagnosticCheckpoint.Gateway => NetworkMonitorTarget.Gateway,
+            DiagnosticCheckpoint.CloudflarePing => NetworkMonitorTarget.Cloudflare,
+            DiagnosticCheckpoint.GooglePing => NetworkMonitorTarget.Google,
+            _ => (NetworkMonitorTarget?)null
+        };
+        return Health?.Symptoms.FirstOrDefault(symptom => target is not null ? symptom.Target == target
+            : checkpoint == DiagnosticCheckpoint.LocalAddress && symptom.Kind == NetworkHealthSymptomKind.WindowsDnsFailed);
+    }
+
+    public IReadOnlyList<DiagnosticObservation> DiagramObservations()
+    {
+        if (!HasCurrentEvidence || Observation is not { Cancelled: false } observation) return [];
+        var results = new List<DiagnosticObservation>();
+        foreach (var group in observation.PingSamples.GroupBy(sample => sample.Target))
+        {
+            var samples = group.Select(sample => sample.Observation).ToArray();
+            var result = samples.FirstOrDefault(sample => sample.State == DiagnosticState.Error)
+                ?? samples.FirstOrDefault(sample => sample.State == DiagnosticState.Unanswered)
+                ?? samples[^1];
+            var responded = samples.Count(sample => sample.State == DiagnosticState.Responded);
+            results.Add(result with { Detail = $"{responded}/{samples.Length} ping responses. {result.Detail}" });
+        }
+        results.AddRange(observation.DnsObservations.Select(item => item.Observation));
+        return results;
+    }
+
     public string IndicatorName => $"Network monitoring: {Title}. {LastCheck} Opens Network health.";
 
     public string Summary => Kind switch
@@ -105,7 +152,11 @@ internal static class NetworkMonitorViewPresentation
                 JoinSentences([VerdictText(health), .. health.Notes, snapshot.Detail]),
             _ => JoinSentences(snapshot.Detail, RawNote)
         };
-        return new(kind, title, detail, LastCheck(observation, snapshot.State, stale, now, timeZone, culture), Rows(observation));
+        return new(kind, title, detail, LastCheck(observation, snapshot.State, stale, now, timeZone, culture), Rows(observation))
+        {
+            Observation = observation,
+            Health = health
+        };
     }
 
     private static string VerdictText(NetworkHealthAssessment health)
@@ -119,10 +170,10 @@ internal static class NetworkMonitorViewPresentation
                 $"{NetworkHealthEvaluator.ExternalThresholdMilliseconds:0} ms internet) apply.",
             NetworkHealthVerdict.Healthy => "No problems found against the learned normal latency and the fixed limits.",
             NetworkHealthVerdict.Verifying =>
-                $"{symptoms} Checking again every 30 seconds; a second suspicious check in a row confirms a problem.",
+                $"{symptoms} Checking again every {NetworkHealthEvaluator.IssueInterval.TotalSeconds:0} seconds; a second suspicious check in a row confirms a problem.",
             NetworkHealthVerdict.Problem =>
                 $"{symptoms} Recovery: {health.RecoveryChecks} of {NetworkHealthEvaluator.RecoveryCheckCount} consecutive " +
-                "healthy checks. Checking every 30 seconds.",
+                $"healthy checks. Checking every {NetworkHealthEvaluator.IssueInterval.TotalSeconds:0} seconds.",
             _ => "FingVibe does not judge the selected LAN while Windows may route the checks elsewhere."
         };
     }

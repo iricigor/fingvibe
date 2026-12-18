@@ -33,8 +33,8 @@ monitoring does not enable scheduled LAN scans, and enabling scheduled scans
 does not enable monitoring.
 
 The first monitoring cycle waits 60 seconds. Every subsequent cycle is due
-on the same minute cadence, or every 30 seconds while FingVibe verifies or
-tracks a suspected problem. Each cycle sends five ICMP requests to the selected
+on the same minute cadence, or every eight seconds while FingVibe retries a
+failed check, verifies or tracks a suspected problem. Each cycle sends five ICMP requests to the selected
 network's gateway, `1.1.1.1`, and `8.8.8.8`, with starts for each target spaced
 one second apart and the normal 1.5-second probe timeout. It then resolves
 `example.com` through Windows DNS (including its cache), Cloudflare DNS, and

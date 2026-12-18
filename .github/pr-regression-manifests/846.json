@@ -1,0 +1,21 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 846,
+  "category": "ui",
+  "changedBehavior": "Network health shares current monitoring evidence between its header, diagram and summary, highlights latency and pending recovery, retries failed checks on an eight-second cadence, and aligns the diagram notes with matching caption styling.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-pr-matrix",
+    "native-tools-utilities"
+  ],
+  "expectedAssertions": [
+    "Diagram replay and logical-map notes share one row, font size and foreground.",
+    "A current confirmed or verifying monitoring verdict remains visible in the diagram summary even when individual pings respond or a later monitor check is cancelled.",
+    "The diagram preserves independent ping and DNS outcomes and highlights latency and recovery symptoms.",
+    "Failed checks select a retry cadence between five and ten seconds without changing confirmation or recovery counts.",
+    "Manual retries update only failed checkpoints, retain the selected peer and saved traceroute, and reject cancelled results.",
+    "Manual retry lifecycle respects cancellation, navigation, network context changes and network-activity coordination."
+  ]
+}

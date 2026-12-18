@@ -66,6 +66,34 @@ public sealed class NetworkDiagnosticService(INetworkDiagnosticProbes probes, Ra
         new(checkpoint, target ?? "Not available", target is null ? DiagnosticState.Unavailable : DiagnosticState.Untested,
             target is null ? "Configuration unavailable or optional address not supplied." : "Not tested.");
 
+    public async Task<NetworkDiagnosticReport> RetryFailedAsync(
+        NetworkDiagnosticReport report, CancellationToken cancellationToken)
+    {
+        var observations = await Task.WhenAll(report.Observations.Select(async previous =>
+        {
+            if (previous.State is not (DiagnosticState.Unanswered or DiagnosticState.Error)) return previous;
+            cancellationToken.ThrowIfCancellationRequested();
+            var checkpoint = previous.Checkpoint;
+            var result = checkpoint switch
+            {
+                DiagnosticCheckpoint.ConfiguredDns =>
+                    await probes.ResolveAsync(checkpoint, null, cancellationToken).ConfigureAwait(false),
+                DiagnosticCheckpoint.CloudflareDns =>
+                    await probes.ResolveAsync(checkpoint, Cloudflare, cancellationToken).ConfigureAwait(false),
+                DiagnosticCheckpoint.GoogleDns =>
+                    await probes.ResolveAsync(checkpoint, Google, cancellationToken).ConfigureAwait(false),
+                _ => await probes.PingAsync(checkpoint, IPAddress.Parse(previous.Target),
+                    checkpoint == DiagnosticCheckpoint.Hop2 ? 2 : 128, cancellationToken).ConfigureAwait(false)
+            };
+            return checkpoint == DiagnosticCheckpoint.LanPeer
+                ? result with { Detail = result.Detail + " One peer does not represent every LAN device; no response may mean sleep, ICMP filtering, or client isolation." }
+                : result;
+        })).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        // The saved traceroute is historical; retries update checkpoints without repeating the full trace.
+        return report with { Observations = observations };
+    }
+
     public async Task<NetworkDiagnosticReport> RunAsync(
         LanNetwork? network, IPAddress? wan, IProgress<DiagnosticObservation>? progress, CancellationToken cancellationToken,
         IProgress<TraceHop>? traceProgress = null, IReadOnlyList<IPAddress>? peerCandidates = null)

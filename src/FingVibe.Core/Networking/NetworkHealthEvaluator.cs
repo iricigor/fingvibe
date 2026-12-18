@@ -46,7 +46,7 @@ public sealed class NetworkHealthEvaluator
     public const double ExternalThresholdMilliseconds = 150;
     public const int UnansweredThreshold = 2;
     public static readonly TimeSpan NormalInterval = TimeSpan.FromMinutes(1);
-    public static readonly TimeSpan IssueInterval = TimeSpan.FromSeconds(30);
+    public static readonly TimeSpan IssueInterval = TimeSpan.FromSeconds(8);
 
     private readonly object _sync = new();
     private readonly Dictionary<NetworkMonitorTarget, TargetState> _targets = [];
@@ -55,19 +55,20 @@ public sealed class NetworkHealthEvaluator
     private string? _context;
     private int _recovery;
     private NetworkHealthAssessment? _current;
+    private bool _hasFailedChecks;
 
     public NetworkHealthAssessment? Current
     {
         get { lock (_sync) return _current; }
     }
 
-    /// <summary>Checks every 30 seconds while verifying or tracking a problem, otherwise every minute.</summary>
+    /// <summary>Retries failed checks or suspected problems every eight seconds, otherwise every minute.</summary>
     public TimeSpan NextInterval
     {
         get
         {
             lock (_sync)
-                return _current?.Verdict is NetworkHealthVerdict.Verifying or NetworkHealthVerdict.Problem
+                return _hasFailedChecks || _current?.Verdict is NetworkHealthVerdict.Verifying or NetworkHealthVerdict.Problem
                     ? IssueInterval : NormalInterval;
         }
     }
@@ -123,6 +124,10 @@ public sealed class NetworkHealthEvaluator
                 _context = contextKey;
             }
             if (observation.Cancelled) return _current;
+            _hasFailedChecks = observation.PingSamples.Any(sample =>
+                    sample.Observation.State is DiagnosticState.Unanswered or DiagnosticState.Error)
+                || observation.DnsObservations.Any(item =>
+                    item.Observation.State is DiagnosticState.Unanswered or DiagnosticState.Error);
 
             var notes = new List<string>();
             var suspicious = new Dictionary<SymptomKey, NetworkHealthSymptom>();
@@ -245,6 +250,7 @@ public sealed class NetworkHealthEvaluator
         _problems.Clear();
         _recovery = 0;
         _current = null;
+        _hasFailedChecks = false;
         _context = null;
     }
 

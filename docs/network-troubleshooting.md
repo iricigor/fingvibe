@@ -12,7 +12,9 @@ Both change the same saved setting.
 While FingVibe is open, monitoring pings the router, `1.1.1.1` and `8.8.8.8` and
 tests DNS every minute. It can judge completed connectivity checks,
 save confirmed incidents and collect one bounded deeper check per incident.
-**Run diagnostics** is separate: it tests every hop once, when you ask.
+**Run diagnostics** is separate: it tests every hop when you ask, then retries
+unanswered or errored checkpoints every eight seconds while this page stays open.
+Retries retain the selected peer and do not repeat the full traceroute.
 Opening this page does not itself start diagnostic probes. See the
 [current monitoring, incident and service-status guide](manual/network-checks.md).
 Run is blocked while a LAN scan,
@@ -26,7 +28,9 @@ verification fails, the page stops active work and reports the error while
 retaining existing results as potentially stale.
 **Network path and status** leads with the diagram, **Run diagnostics**,
 **Cancel**, and run progress in its heading row. Its compact summary keeps the
-manual result and explanation together. **Last run results** (a results
+current verdict and explanation together. When monitoring has current evidence
+for this network, its results and verdict also drive the diagram; high latency
+and pending recovery stay highlighted even when a ping responds. **Last run results** (a results
 table grouped by hop), **Traceroute**, and **Incident history** follow as collapsed
 sections whose headers show the latest status; select a header to expand it.
 Next, **Background monitoring** groups the switch, current explanation and last
@@ -140,7 +144,7 @@ Left/right logical ports show loopback/LAN IP on the PC,
 LAN/WAN IP on the router, and IP ping/DNS on each provider. Hop 2 is only
 an observed responder; its ownership and relationship to the home router
 are unknown. The globe omits later route details. This is **not discovered
-physical topology**, real packet tracking, or continuous monitoring.
+physical topology** or real packet tracking.
 Cloudflare sits above Google; Google's lower checkpoints align with the PC,
 router, and hop checkpoints rather than extending below the rest of the path.
 
@@ -184,11 +188,16 @@ inventing a response. Decorative LAN peers remain static; only the selected peer
 participates in the recorded-checkpoint illustration.
 Animation does not delay network probes or the **Checks complete** status.
 After checks finish it continues **until stopped**, replaying recorded outcomes
-without sending traffic or retaining the network-activity lease. A separate
-illustration label identifies recorded-result playback after checks finish. **Stop replay**
-stops only the illustration and leaves completed results intact; **Run diagnostics**
-can start a fresh run without waiting for replay. Results have no expiry timer:
-they remain after stopping replay until an intentional reset, such as a new run,
+without itself sending traffic or retaining the network-activity lease. The
+illustration label identifies recorded-result playback or current monitoring
+evidence. Both it and the logical-map disclaimer share one row and caption styling.
+Independent of animation, unanswered or errored manual checkpoints retry eight
+seconds after completion; the latest current monitoring results refresh the
+monitored ports. High latency and pending recovery use amber ports and text.
+**Stop retries** stops manual retries and replay; **Stop replay** appears when
+only the illustration remains. Neither turns off opt-in background monitoring.
+**Run diagnostics** can start a fresh run without waiting for replay.
+Manual results remain after stopping retries until an intentional reset, such as a new run,
 WAN edit, adapter refresh/change, genuine context change, or reopening the page.
 Cancel, navigation, a genuine context change, unload, and close clear animation
 immediately. Windows' animation preference disables motion, and high contrast uses system colors.
