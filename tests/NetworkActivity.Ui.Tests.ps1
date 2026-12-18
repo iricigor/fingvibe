@@ -227,16 +227,20 @@ try {
     $null = Wait-NetworkActivity $malformed.Request
     Assert-NetworkPeers
     Assert-NetworkCell NetworkActivityCell-5-6 "*1 distinct devices*"
-    foreach ($hours in @(3, 4, 1)) {
+    foreach ($hours in @(3, 4, 1, 2)) {
         $before = (Get-UiRegressionSurfaceState -GetElement { Find-NetworkActivity NetworkActivityScroll } -Description Network).Request
         (Show-NetworkActivity NetworkActivityHours).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue($hours)
         $null = Wait-NetworkActivity $before
+        $null = Show-NetworkActivity "Hours per cell: $hours" -ByName
         Assert-NetworkCell "NetworkActivityCell-5-$((24 / $hours) - 1)" "*-24:00*"
         Assert-NetworkGap "NetworkActivityCell-5-$((24 / $hours) - 1)"
         if ($hours -eq 4) {
             Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "network-four-hours.png")
         }
     }
+    $before = (Get-UiRegressionSurfaceState -GetElement { Find-NetworkActivity NetworkActivityScroll } -Description Network).Request
+    (Show-NetworkActivity NetworkActivityHours).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue(1)
+    $null = Wait-NetworkActivity $before
     foreach ($theme in @("Standard Light", "Standard Dark")) {
         $before = (Get-UiRegressionSurfaceState -GetElement { Find-NetworkActivity NetworkActivityScroll } -Description Network).Request
         $settings = $script:root.FindFirst([Windows.Automation.TreeScope]::Descendants,

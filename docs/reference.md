@@ -862,6 +862,10 @@ Person details shows **Equipment activity** above Assigned devices, preserving
 Edit, Delete, Assign, Unassign and device navigation. The 7/30-date and weekday
 views reuse Network's distinct-device counts, exact daily-count means, local
 calendar/DST rules, 1-4 hour groups, numeric legend and keyboard-accessible cells.
+All three Activity pages label the interval **Hours per cell: N**. Person's
+visible **Period** selector and interval slider form one group before the scope,
+date and contributor explanations, with Period first in keyboard order.
+The controls stack at narrow widths using a text-scale-aware breakpoint.
 Current assignments apply to historical evidence, not reconstructed ownership.
 Cell details name responding and unavailable equipment, and weekday details
 retain exact numerator/denominator and excluded dates. The assigned list shows
@@ -896,7 +900,9 @@ desktop. The focused `EquipmentActivity.Ui` module runs in `details-summary`
 when PersonDetails is selected, retaining existing summary coverage. It covers
 all periods and groupings, contributor details, category source, loading and
 cancellation, no equipment/no history, error/Retry, light/dark/narrow layouts
-and retained action reachability on disposable CI desktops. Shared renderer
+and retained action reachability on disposable CI desktops. Control-group
+checks cover visible labels, accessible names, forward/reverse Tab order,
+wide/narrow reflow and effective 125%/200% Windows text scaling. Shared renderer
 high-contrast checks remain in Device Activity; Sidebar retains the full
 People/Rooms editing/assignment flows. Desktop-free helper regressions cover
 Person control lookups across asynchronous waits and completed-observation

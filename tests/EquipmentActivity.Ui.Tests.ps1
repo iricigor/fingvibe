@@ -98,6 +98,41 @@ function Choose-EquipmentPeriod([string] $Choice) {
     Set-UiReviewAppearanceChoice -Root $script:root -Picker EquipmentActivityPeriod -Choice $Choice
     $null = Wait-Equipment $before
 }
+function Assert-EquipmentControls([switch] $Stacked) {
+    $hours = [int](Find-Equipment EquipmentActivityHours).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).Current.Value
+    $null = Show-UiRegressionScrollTargets -Description "Equipment period and interval group" `
+        -GetViewport { Find-Equipment PersonDetailPage } -GetWindow { $script:root } -GetTargets {
+            Find-Equipment EquipmentActivityPeriod
+            Find-Equipment EquipmentActivityHours
+            Find-Equipment Period -ByName
+            Find-Equipment "Hours per cell: $hours" -ByName
+        }
+    $period = Find-Equipment EquipmentActivityPeriod
+    $slider = Find-Equipment EquipmentActivityHours
+    $label = Find-Equipment "Hours per cell: $hours" -ByName
+    if ($period.Current.Name -cne "Equipment activity period" -or
+        $slider.Current.Name -cne "Equipment activity group hours") {
+        throw "Equipment controls lost their accessible names."
+    }
+    $periodBounds = $period.Current.BoundingRectangle
+    $labelBounds = $label.Current.BoundingRectangle
+    if ($Stacked) {
+        if ($periodBounds.Bottom -gt $labelBounds.Top -or [Math]::Abs($periodBounds.Left - $labelBounds.Left) -gt 2) {
+            throw "Narrow/enlarged equipment controls must stack Period before Hours per cell without overlap."
+        }
+    } elseif ($periodBounds.Right -gt $labelBounds.Left) {
+        throw "Wide equipment controls must place Period to the left of Hours per cell."
+    }
+    $period.SetFocus()
+    [Windows.Forms.SendKeys]::SendWait("{TAB}")
+    $null = Wait-UiRegressionState -Description "Equipment Tab order: period to interval" -Condition {
+        (Find-Equipment EquipmentActivityHours).Current.HasKeyboardFocus
+    }
+    [Windows.Forms.SendKeys]::SendWait("+{TAB}")
+    $null = Wait-UiRegressionState -Description "Equipment reverse Tab order: interval to period" -Condition {
+        (Find-Equipment EquipmentActivityPeriod).Current.HasKeyboardFocus
+    }
+}
 function Hold-Equipment {
     $before = (Get-UiRegressionSurfaceState -GetElement { Find-Equipment EquipmentActivityScroll } -Description Equipment).Request
     $existing = @([IO.Directory]::GetFiles($fixture, "equipment-hold.*.started"))
@@ -141,6 +176,8 @@ try {
     Start-EquipmentApp
     $null = Wait-Equipment
     Assert-EquipmentPeers
+    Assert-EquipmentControls
+    Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "equipment-controls-wide.png")
     if ((Find-Equipment EquipmentIndicator).Current.Name -ne "Equipment online" -or
         (Find-Equipment EquipmentIndicatorContext).Current.Name -notlike "*1 of 2*ui-review-network*Older scan*") {
         throw "Latest selected-network equipment response count/age is incorrect."
@@ -228,10 +265,12 @@ try {
         throw "Retry after restoring malformed equipment evidence did not recover its indicator."
     }
     Assert-EquipmentCell EquipmentActivityCell-5-6 "*1 distinct devices; exact daily count*Responded: Linked network pair*"
+    $null = Show-Equipment "Hours per cell: 2" -ByName
     foreach ($hours in @(3, 4, 1)) {
         $before = (Get-UiRegressionSurfaceState -GetElement { Find-Equipment EquipmentActivityScroll } -Description Equipment).Request
         (Show-Equipment EquipmentActivityHours).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue($hours)
         $null = Wait-Equipment $before
+        $null = Show-Equipment "Hours per cell: $hours" -ByName
         Assert-EquipmentCell "EquipmentActivityCell-5-$((24 / $hours) - 1)" "*-24:00*"
         $null = Assert-ActivityGridGlyph (Show-Equipment "EquipmentActivityCell-5-$((24 / $hours) - 1)") "?"
         if ($hours -eq 4) {
@@ -253,6 +292,7 @@ try {
         Set-UiReviewTheme -Root $script:root -Theme $theme
         Open-EquipmentPerson
         $null = Wait-Equipment
+        Assert-EquipmentControls
         Assert-EquipmentCell EquipmentActivityCell-5-12 "*1 distinct devices*"
         $null = Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-5-12) "1"
         $null = Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-5-15) "?"
@@ -262,8 +302,8 @@ try {
     $null = [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero,
         $bounds.Left, $bounds.Top, 640, $bounds.Height, 0x0044)
     Start-Sleep -Milliseconds 300
-    $null = Show-Equipment EquipmentActivityPeriod
-    $null = Show-Equipment EquipmentActivityHours
+    Assert-EquipmentControls -Stacked
+    Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "equipment-controls-narrow.png")
     Assert-EquipmentCell EquipmentActivityCell-5-23 "*-24:00*"
     if (-not (Find-Equipment EquipmentActivityScroll).GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern).Current.HorizontallyScrollable) {
         throw "Narrow equipment cells must remain horizontally reachable."
@@ -274,6 +314,7 @@ try {
     Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "equipment-narrow.png")
     $normalGlyphHeight = (Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-5-12) "1").Current.BoundingRectangle.Height
     Invoke-ActivityGridHighContrast -Check {
+        Assert-EquipmentControls -Stacked
         $null = Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-5-12) "1"
         $null = Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-5-13) "0"
         $null = Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-5-15) "?"
@@ -287,16 +328,27 @@ try {
     Stop-UiRegressionApp -Process $script:process
     if (-not (Test-Path -LiteralPath "$($request.Path).cancelled")) { throw "Closing failed to cancel equipment activity." }
     Remove-Item -LiteralPath $hold
-    Invoke-ActivityGridLargeText -AppPath $AppPath -Start {
-        Start-EquipmentApp
-        $null = Wait-Equipment
-    } -Stop { Stop-UiRegressionApp -Process $script:process } -Check {
-        Choose-EquipmentPeriod "30 days by weekday"
-        $largeGlyph = Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-2-10) "1?"
-        if ($largeGlyph.Current.BoundingRectangle.Height -le $normalGlyphHeight * 1.5) {
-            throw "Equipment activity text did not actually enlarge with Windows text scale."
+    foreach ($textScale in @(125, 200)) {
+        Invoke-ActivityGridLargeText -AppPath $AppPath -TextScale $textScale -Start {
+            Start-EquipmentApp
+            $null = Wait-Equipment
+        } -Stop { Stop-UiRegressionApp -Process $script:process } -Check {
+            $bounds = Get-UiReviewWindowBounds $script:process.MainWindowHandle
+            $null = [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero,
+                $bounds.Left, $bounds.Top, 1280, $bounds.Height, 0x0044)
+            Assert-EquipmentControls -Stacked:($textScale -eq 200)
+            Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "equipment-controls-$textScale-wide.png")
+            $null = [UiReviewNativeWindow]::SetWindowPos($script:process.MainWindowHandle, [IntPtr]::Zero,
+                $bounds.Left, $bounds.Top, 640, $bounds.Height, 0x0044)
+            Assert-EquipmentControls -Stacked
+            Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "equipment-controls-$textScale-narrow.png")
+            Choose-EquipmentPeriod "30 days by weekday"
+            $largeGlyph = Assert-ActivityGridGlyph (Show-Equipment EquipmentActivityCell-2-10) "1?"
+            if ($largeGlyph.Current.BoundingRectangle.Height -le $normalGlyphHeight * $(if ($textScale -eq 200) { 1.5 } else { 1.1 })) {
+                throw "Equipment activity text did not actually enlarge with Windows text scale."
+            }
+            Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "equipment-$textScale-text-weekdays.png")
         }
-        Save-UiRegressionScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "equipment-large-text-weekdays.png")
     }
     $empty = Join-Path $fixture "empty"
     $null = New-Item -ItemType Directory -Path $empty

@@ -6,13 +6,16 @@
   "selectors": [
     "core-tests",
     "ui-regression-helpers",
+    "ui-review-scenarios",
     "native-pr-matrix",
     "device-activity",
     "equipment-activity",
     "network-activity",
     "native-details-activity",
     "native-details-summary",
-    "native-network-activity"
+    "native-network-activity",
+    "documentation-tests",
+    "documentation-publish"
   ],
   "expectedAssertions": [
     "All three Activity pages show Hours per cell with the selected value from 1 through 4.",
