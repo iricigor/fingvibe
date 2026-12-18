@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 852,
+  "category": "ui",
+  "changedBehavior": "Sidebar sub-items use a compact 4x12 rounded capsule selection indicator and start their labels 10 DIP after the indented row origin so the indicator never overlaps the label; parent rows keep the native indicator and layout.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-pr-matrix",
+    "native-sidebar-presentation"
+  ],
+  "expectedAssertions": [
+    "Selected sidebar sub-items show a rounded capsule indicator fully left of the label.",
+    "Sub-item rows keep the 28-DIP minimum without vertical margins, and Know your devices still wraps in a narrow pane.",
+    "Parent rows retain their 40-DIP minimum, margins and native indicator; child selection, destinations and contextual expansion remain intact."
+  ]
+}

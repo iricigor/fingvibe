@@ -357,7 +357,9 @@
                 </Grid>
             </NavigationView.PaneHeader>
             <!-- Family icons use a 24-DIP icon box with 48 px masks; BitmapIcon point-samples, so 2x art stays crisp.
-                 The override is per item so Settings keeps the native 16-DIP glyph. -->
+                 The override is per item so Settings keeps the native 16-DIP glyph.
+                 Sub-items use a compact capsule selection indicator; the indicator starts at the indented row
+                 origin, so their label margin must clear it. -->
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Name="OverviewNavItem" Content="Overview" Tag="Overview">
                     <NavigationViewItem.Resources>
@@ -382,7 +384,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                         <NavigationViewItem x:Name="NetworkActivityNavItem" Content="Activity" Tag="NetworkActivity">
@@ -390,7 +395,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                         <NavigationViewItem x:Name="ServiceStatusToolNavItem" Content="Service status" Tag="Tool:ServiceStatus">
@@ -398,7 +406,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                     </NavigationViewItem.MenuItems>
@@ -418,7 +429,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,0,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,0,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                             <NavigationViewItem.ContentTemplate>
                                 <DataTemplate>
@@ -442,7 +456,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                     </NavigationViewItem.MenuItems>
@@ -462,7 +479,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                         <NavigationViewItem x:Name="FingImportToolNavItem" Content="Import from Fing" Tag="Tool:FingImport">
@@ -470,7 +490,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                         <NavigationViewItem x:Name="SpeedTestToolNavItem" Content="Speed test" Tag="Tool:SpeedTest">
@@ -478,7 +501,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                         <NavigationViewItem x:Name="DatabaseBackupsToolNavItem" Content="Database backups" Tag="Tool:DatabaseBackups">
@@ -486,7 +512,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                         <NavigationViewItem x:Name="RouteMapToolNavItem" Content="Route map" Tag="Tool:RouteMap">
@@ -494,7 +523,10 @@
                                 <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
                                 <Thickness x:Key="NavigationViewItemButtonMargin">4,0</Thickness>
                                 <Thickness x:Key="NavigationViewItemMargin">4,0</Thickness>
-                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">-8,-1,8,-1</Thickness>
+                                <Thickness x:Key="NavigationViewItemContentPresenterMargin">10,-1,8,-1</Thickness>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorWidth">4</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorHeight">12</x:Double>
+                                <x:Double x:Key="NavigationViewSelectionIndicatorRadius">2</x:Double>
                             </NavigationViewItem.Resources>
                         </NavigationViewItem>
                     </NavigationViewItem.MenuItems>

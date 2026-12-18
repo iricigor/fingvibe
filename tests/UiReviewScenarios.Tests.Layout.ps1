@@ -577,12 +577,20 @@
         $buttonMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemButtonMargin']")
         $itemMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemMargin']")
         $contentMargin = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewItemContentPresenterMargin']")
+        $indicatorWidth = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewSelectionIndicatorWidth']")
+        $indicatorHeight = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewSelectionIndicatorHeight']")
+        $indicatorRadius = $subItem.SelectSingleNode(".//*[@*[local-name()='Key']='NavigationViewSelectionIndicatorRadius']")
+        $labelOffset = if ($contentMargin -and $contentMargin.InnerText -match '^(-?\d+(?:\.\d+)?),-1,') { [double]$Matches[1] } else { $null }
         if (-not $height -or [double]$height.InnerText -ne 28 -or
             -not $buttonMargin -or $buttonMargin.InnerText -cne '4,0' -or
             -not $itemMargin -or $itemMargin.InnerText -cne '4,0' -or
-            -not $contentMargin -or $contentMargin.InnerText -notmatch '^-8,-1,' -or
+            $null -eq $labelOffset -or
+            -not $indicatorWidth -or -not $indicatorHeight -or -not $indicatorRadius -or
+            [double]$indicatorRadius.InnerText * 2 -lt [double]$indicatorWidth.InnerText -or
+            [double]$indicatorHeight.InnerText -ge 28 -or
+            $labelOffset -lt [double]$indicatorWidth.InnerText + 4 -or
             $subItem.HasAttribute('Height')) {
-            throw "Sidebar sub-item '$($subItem.GetAttribute('Content'))' must use a 28-DIP minimum, a left-shifted label and no vertical item/presenter margins or fixed height."
+            throw "Sidebar sub-item '$($subItem.GetAttribute('Content'))' must use a 28-DIP minimum, a rounded capsule selection indicator with its label clear of it, and no vertical item/presenter margins or fixed height."
         }
     }
     $networkItem = $navigation.SelectSingleNode(".//*[@*[local-name()='Name']='NetworkNavItem']")
