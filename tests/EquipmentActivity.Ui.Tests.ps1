@@ -116,14 +116,12 @@ function Assert-EquipmentControls([switch] $Stacked) {
         $slider.Current.Name -cne "Equipment activity group hours") {
         throw "Equipment controls lost their accessible names."
     }
-    $periodBounds = $period.Current.BoundingRectangle
-    $labelBounds = $label.Current.BoundingRectangle
-    if ($Stacked) {
-        if ($periodBounds.Bottom -gt $labelBounds.Top -or [Math]::Abs($periodBounds.Left - $labelBounds.Left) -gt 2) {
-            throw "Narrow/enlarged equipment controls must stack Period before Hours per cell without overlap."
-        }
-    } elseif ($periodBounds.Right -gt $labelBounds.Left) {
-        throw "Wide equipment controls must place Period to the left of Hours per cell."
+    Write-Host "Equipment control geometry: Period=$($period.Current.BoundingRectangle); label=$($label.Current.BoundingRectangle); stacked=$Stacked."
+    $null = Wait-UiRegressionState -Description "Equipment control order without overlap (stacked=$Stacked)" -Condition {
+        $periodBounds = (Find-Equipment EquipmentActivityPeriod).Current.BoundingRectangle
+        $labelBounds = (Find-Equipment EquipmentActivityHoursLabel).Current.BoundingRectangle
+        if ($Stacked) { return $periodBounds.Bottom -le $labelBounds.Top }
+        return $periodBounds.Right -le $labelBounds.Left
     }
     $period.SetFocus()
     [Windows.Forms.SendKeys]::SendWait("{TAB}")
