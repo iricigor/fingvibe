@@ -1,0 +1,23 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 854,
+  "category": "ui",
+  "changedBehavior": "Device and Person Activity use Network's Hours per cell wording. Person's visible Period selector and interval slider form one responsive control group before the scope, date and contributor explanations.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "device-activity",
+    "equipment-activity",
+    "network-activity",
+    "native-details-activity",
+    "native-details-summary",
+    "native-network-activity"
+  ],
+  "expectedAssertions": [
+    "All three Activity pages show Hours per cell with the selected value from 1 through 4.",
+    "Person's Period header and existing accessible names are retained; the selector precedes the slider in visible and keyboard order.",
+    "Person's controls reflow without overlap or clipping at narrow widths and enlarged text; explanatory text follows the control group.",
+    "Existing period choices, ranges, defaults, automatic reloads, evidence states and page-specific Refresh or Retry behavior are preserved."
+  ]
+}

@@ -623,7 +623,7 @@
                             <ComboBoxItem Content="30 days by weekday" />
                         </ComboBox>
                     <StackPanel Spacing="4">
-                        <TextBlock x:Name="ActivityHoursLabel" Text="Hours per square: 1" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ActivityHoursLabel" Text="Hours per cell: 1" TextWrapping="Wrap" />
                         <Slider x:Name="ActivityHours" Minimum="1" Maximum="4" Value="1" StepFrequency="1"
                                 TickFrequency="1" TickPlacement="BottomRight" SnapsTo="Ticks" MinWidth="0"
                                 HorizontalAlignment="Stretch" ValueChanged="ActivityHours_ValueChanged"
