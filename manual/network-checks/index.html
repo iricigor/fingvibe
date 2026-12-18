@@ -1289,13 +1289,25 @@ explains what monitoring does: while FingVibe is open it pings the router,
 to <strong>Incident history</strong>. This is the same saved setting as <strong>Monitor network
 health</strong> under <strong>Settings &gt; Background activity</strong>
 (<a href="../scheduled-scans/">Scheduled scans and monitoring</a>).</p>
-<p>The diagram and its manual-run summary come first, followed by <strong>Last run
+<p>The diagram and status summary come first, followed by <strong>Last run
 results</strong>, <strong>Traceroute</strong> and <strong>Incident history</strong>. Expand these sections for
 details. <strong>Background monitoring</strong> shows the current verdict and last check;
 expand <strong>Latest monitoring check</strong> for raw observations or <strong>About background
 checks</strong> for an explanation. Adapter and optional WAN controls are under
 <strong>Diagnostic setup</strong>. Interpretation and privacy notes are grouped under
 <strong>About these diagnostics</strong>.</p>
+<p>For the same selected network, the diagram uses the latest current monitoring
+results and the same verdict as the header. High latency and pending recovery
+stay highlighted even when a ping responds; one successful manual run cannot
+clear a confirmed monitoring incident. Failed raw monitoring checks also
+shorten its cadence to eight seconds without themselves proving an outage.
+Manual-only checkpoints remain from the
+last diagnostic run. Unanswered or errored manual checkpoints are retried eight
+seconds after a check completes while this page stays open, without repeating
+the traceroute or selecting another peer. <strong>Stop retries</strong>, Cancel, navigation,
+context changes and closing the window stop those retries. Other network work
+delays a retry rather than overlapping it; background monitoring remains
+controlled by its own switch.</p>
 <p>The mouse wheel scrolls the page over the diagram and page heading too. In
 narrow windows, the diagram's horizontal scrollbar reveals the remaining path.</p>
 <h2 id="monitoring-state-and-health-verdicts">Monitoring state and health verdicts<a class="headerlink" href="#monitoring-state-and-health-verdicts" title="Permanent link">&para;</a></h2>
@@ -1341,7 +1353,7 @@ at the top of this page and in the Network page's <strong>Network health</strong
 <tr>
 <td><strong>Possible problem - verifying</strong></td>
 <td>Amber outline</td>
-<td>One suspicious check; FingVibe checks again within 30 seconds.</td>
+<td>One suspicious check; FingVibe checks again on an eight-second cadence.</td>
 </tr>
 <tr>
 <td><strong>Problem confirmed</strong></td>
@@ -1375,7 +1387,7 @@ at the top of this page and in the Network page's <strong>Network health</strong
   failure. Windows results may come from its cache.</li>
 <li><strong>Confirmation and recovery:</strong> a problem is confirmed after two consecutive
   suspicious checks for the same symptom and target. While verifying or tracking
-  a problem, checks run every 30 seconds. A problem clears after five consecutive
+  a problem, checks run every eight seconds. A problem clears after five consecutive
   healthy checks; an unhealthy check restarts that count. Cancelled, skipped and
   paused checks neither count nor restart it.</li>
 <li><strong>Context:</strong> changing the selected network starts learning afresh. With more
@@ -1395,7 +1407,7 @@ off or paused are marked as not current.</p>
 <p>When monitoring confirms a problem, FingVibe saves it as an incident in the
 <strong>Incident history</strong> section below the network path, newest first. Each network keeps at most one
 active incident: further symptoms are added to it rather than creating a new
-incident every 30 seconds. After recovery is confirmed, a new problem becomes a
+incident on every check. After recovery is confirmed, a new problem becomes a
 new incident. Each entry shows its symptoms, when the problem was first observed
 and confirmed, the network, and one of these states:</p>
 <ul>
