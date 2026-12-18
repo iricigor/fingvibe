@@ -95,7 +95,7 @@ public sealed partial class PersonDetailsPageView
         if (request is null) return;
         ClearActivity();
         EquipmentActivityWindow.Text = selection;
-        EquipmentActivityHoursLabel.Text = $"Group hours: {hours} {(hours == 1 ? "hour" : "hours")} per cell";
+        EquipmentActivityHoursLabel.Text = $"Hours per cell: {hours}";
         EquipmentActivityError.IsOpen = false;
         EquipmentActivityRefresh.Content = "Refresh activity";
         EquipmentActivityStatus.Text = _activityUnavailable ?? "Loading completed scan evidence...";
@@ -197,11 +197,12 @@ public sealed partial class PersonDetailsPageView
     private void EquipmentHours_Changed(object sender, RangeBaseValueChangedEventArgs e) => _ = LoadActivityAsync();
     private void EquipmentRefresh_Click(object sender, RoutedEventArgs e) => _ = LoadActivityAsync();
 
-    private void EquipmentHeader_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void EquipmentControls_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var narrow = e.NewSize.Width < 640;
-        Grid.SetRow(EquipmentActivityPeriod, narrow ? 1 : 0);
-        Grid.SetColumn(EquipmentActivityPeriod, narrow ? 0 : 1);
+        var narrow = e.NewSize.Width < 640 * _activityColors.TextScaleFactor;
         Grid.SetColumnSpan(EquipmentActivityPeriod, narrow ? 2 : 1);
+        Grid.SetRow(EquipmentActivityInterval, narrow ? 1 : 0);
+        Grid.SetColumn(EquipmentActivityInterval, narrow ? 0 : 1);
+        Grid.SetColumnSpan(EquipmentActivityInterval, narrow ? 2 : 1);
     }
 }

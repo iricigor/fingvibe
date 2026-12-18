@@ -321,6 +321,10 @@ try {
         [Windows.Forms.SendKeys]::SendWait("{HOME}" + ("{RIGHT}" * ($hours - 1)))
         # One hour is already selected on the first pass, so that keystroke starts no new request.
         $null = Wait-ActivityState "Last 7 days, $hours-hour cells" $(if ($hours -eq 1) { 0 } else { $before })
+        $label = Show-Activity ActivityHoursLabel
+        if ($label.Current.Name -cne "Hours per cell: $hours") {
+            throw "Incorrect Device interval label: '$($label.Current.Name)'."
+        }
         $columns = 24 / $hours
         $last = Find-Activity "ActivityCell-6-$($columns - 1)"
         if ($last.Current.Name -notlike "*-24:00*" -or (Find-Activity "ActivityCell-6-$columns" -Optional)) {

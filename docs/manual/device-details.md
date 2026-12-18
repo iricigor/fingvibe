@@ -363,7 +363,7 @@ Historical aggregates remain marked; expand **Details** for exact timestamps,
 scope and the latest recorded run. Saved evidence is not live status.
 
 History reloads Activity on entry and relevant data/date/hour changes, without
-a normal Refresh button. Failures offer **Retry**. Period and **Hours per square**
+a normal Refresh button. Failures offer **Retry**. Period and **Hours per cell**
 retain the requested window even with sparse history. Coverage counts dates with
 eligible evidence; populated-square counts are not scan counts or continuous uptime.
 Green/R means responded; amber/minus means scanned with no response, not absence.

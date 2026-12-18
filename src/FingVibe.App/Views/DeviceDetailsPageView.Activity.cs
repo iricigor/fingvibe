@@ -113,7 +113,7 @@ public sealed partial class DeviceDetailsPageView
         var hours = (int)ActivityHours.Value;
         var weekdays = ActivityPeriod.SelectedIndex == 2;
         var days = ActivityPeriod.SelectedIndex == 0 ? 7 : 30;
-        ActivityHoursLabel.Text = $"Hours per square: {hours}";
+        ActivityHoursLabel.Text = $"Hours per cell: {hours}";
         ActivityError.IsOpen = false;
         ActivityRefresh.Visibility = Visibility.Collapsed;
         ActivityStatus.Text = _activityUnavailable ?? "Loading completed scan evidence...";

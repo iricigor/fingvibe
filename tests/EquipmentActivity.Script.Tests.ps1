@@ -8,6 +8,33 @@ foreach ($required in @('$env:GITHUB_ACTIONS -ne "true"', 'Wait-UiRegressionSurf
     'Stop-UiRegressionApp', 'Complete-UiRegressionPhase', 'EquipmentActivityCell-29-23', 'BEGIN EXCLUSIVE', 'cancelled')) {
     if (-not $ui.Contains($required)) { throw "Missing Equipment native contract: $required" }
 }
+foreach ($surface in @(
+    @{ Page = "DeviceDetailsPageView"; Prefix = "Activity"; Code = "Activity.cs" },
+    @{ Page = "PersonDetailsPageView"; Prefix = "EquipmentActivity"; Code = "Activity.cs" },
+    @{ Page = "NetworkActivityPageView"; Prefix = "NetworkActivity"; Code = "xaml.cs" }
+)) {
+    $path = Join-Path $PSScriptRoot "..\src\FingVibe.App\Views\$($surface.Page)"
+    [xml]$page = Get-Content "$path.xaml" -Raw
+    $label = $page.SelectSingleNode("//*[@*[local-name()='Name']='$($surface.Prefix)HoursLabel']")
+    $code = Get-Content "$path.$($surface.Code)" -Raw
+    if ($label.GetAttribute("Text") -cne "Hours per cell: 1" -or
+        -not $code.Contains($surface.Prefix + 'HoursLabel.Text = $"Hours per cell: {hours}";')) {
+        throw "$($surface.Page) must use Hours per cell for both the initial and selected interval."
+    }
+}
+[xml]$personPage = Get-Content (Join-Path $PSScriptRoot "..\src\FingVibe.App\Views\PersonDetailsPageView.xaml") -Raw
+$controls = $personPage.SelectSingleNode("//*[@*[local-name()='Name']='EquipmentActivityControls']")
+$period = $personPage.SelectSingleNode("//*[@*[local-name()='Name']='EquipmentActivityPeriod']")
+$interval = $personPage.SelectSingleNode("//*[@*[local-name()='Name']='EquipmentActivityInterval']")
+$fields = @($controls.SelectNodes("./*[not(contains(local-name(), '.'))]"))
+if ($fields.Count -ne 2 -or $fields[0] -ne $period -or $fields[1] -ne $interval -or
+    $period.GetAttribute("Header") -cne "Period" -or
+    $period.GetAttribute("AutomationProperties.Name") -cne "Equipment activity period" -or
+    $controls.NextSibling.GetAttribute("Text") -notlike "Activity of assigned devices,*" -or
+    $controls.NextSibling.NextSibling.GetAttribute("Name", "http://schemas.microsoft.com/winfx/2006/xaml") -cne "EquipmentActivityWindow" -or
+    $interval.SelectSingleNode("./*[local-name()='Slider']").GetAttribute("MinWidth") -cne "0") {
+    throw "Person's labeled period and shrinkable interval controls must precede the scope/date explanations in keyboard order."
+}
 $bin = Join-Path $PSScriptRoot "FingVibe.Core.Tests\bin\Release\net10.0"
 $null = [Runtime.InteropServices.NativeLibrary]::Load((Join-Path $bin "runtimes\win-x64\native\e_sqlite3.dll"))
 foreach ($name in @("FingVibe.Core.dll", "SQLitePCLRaw.core.dll", "SQLitePCLRaw.provider.e_sqlite3.dll",

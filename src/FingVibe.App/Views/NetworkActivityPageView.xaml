@@ -65,7 +65,7 @@
                                       SelectionChanged="ActivitySelection_Changed" />
                             <StackPanel Spacing="0" VerticalAlignment="Top">
                                 <TextBlock x:Name="NetworkActivityHoursLabel" Text="Hours per cell: 1" TextWrapping="Wrap"
-                                           Margin="0,0,0,4" />
+                                           Margin="0,0,0,4" AutomationProperties.AutomationId="NetworkActivityHoursLabel" />
                                 <Slider x:Name="NetworkActivityHours" Minimum="1" Maximum="4" Value="1" StepFrequency="1"
                                         TickFrequency="1" TickPlacement="BottomRight" SnapsTo="Ticks" MinWidth="0"
                                         HorizontalAlignment="Stretch" ValueChanged="ActivityHours_Changed"

@@ -133,6 +133,12 @@ no member responds, all eligible members must have a recorded nonresponse
 before the equipment is counted as not responding. Missing member evidence stays
 unknown rather than proving absence.
 
+In a person's **Equipment activity** card, **Period** and **Hours per cell**
+appear together before the scope, date and contributor explanations. Choose
+Last 7 days, Last 30 days or 30 days by weekday and 1-4 hours per cell; changes
+reload automatically. The controls stack when the window or enlarged text
+needs more room. These are assigned-device observations, not a person's presence.
+
 ## View the Room map
 
 Device names use up to two lines in either filter mode. Below the device-type

@@ -27,7 +27,7 @@ The [Devices Last seen column](devices.md#last-seen) uses the same scope.
 ## Activity and scan observations
 
 Select **History** to load Activity automatically. Choose a period and 1-4
-**Hours per square**. Scans on N of 7/30 days counts dates with eligible evidence;
+**Hours per cell**. Scans on N of 7/30 days counts dates with eligible evidence;
 gaps stay unknown even when less than a full window is available.
 Green/R indicates a response, amber/minus a scan with no response, a muted `?` no
 scan data, and dim dots later today. Select a square for details, or navigate

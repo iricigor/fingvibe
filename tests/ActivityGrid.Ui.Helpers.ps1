@@ -65,8 +65,9 @@ function Invoke-ActivityGridHighContrast([scriptblock] $Check) {
 }
 
 # The app reads the Windows text scale at startup, so call this with the app closed; it starts the
-# app at 200 percent text and closes it again before restoring the setting.
-function Invoke-ActivityGridLargeText([string] $AppPath, [scriptblock] $Start, [scriptblock] $Stop, [scriptblock] $Check) {
+# app at the requested text scale and closes it again before restoring the setting.
+function Invoke-ActivityGridLargeText([string] $AppPath, [scriptblock] $Start, [scriptblock] $Stop, [scriptblock] $Check,
+    [ValidateSet(125, 200)][int] $TextScale = 200) {
     Initialize-ActivityGridAppearance
     Add-Type -Path (Join-Path (Split-Path $AppPath) "WinRT.Runtime.dll")
     Add-Type -Path (Join-Path (Split-Path $AppPath) "Microsoft.Windows.SDK.NET.dll")
@@ -77,10 +78,10 @@ function Invoke-ActivityGridLargeText([string] $AppPath, [scriptblock] $Start, [
     $originalKind = if ($null -ne $originalValue) { $key.GetValueKind("TextScaleFactor") } else { $null }
     $failed = $true
     try {
-        $key.SetValue("TextScaleFactor", 200, [Microsoft.Win32.RegistryValueKind]::DWord)
+        $key.SetValue("TextScaleFactor", $TextScale, [Microsoft.Win32.RegistryValueKind]::DWord)
         [ActivityGridReviewAppearance]::NotifyTextScale()
-        $null = Wait-UiRegressionState -Description "Activity effective 200 percent text scale" -Condition {
-            [Math]::Abs($settings.TextScaleFactor - 2) -lt .01
+        $null = Wait-UiRegressionState -Description "Activity effective $TextScale percent text scale" -Condition {
+            [Math]::Abs($settings.TextScaleFactor - $TextScale / 100) -lt .01
         }
         $null = & $Start
         $null = & $Check
