@@ -104,12 +104,14 @@ function Assert-EquipmentControls([switch] $Stacked) {
         -GetViewport { Find-Equipment PersonDetailPage } -GetWindow { $script:root } -GetTargets {
             Find-Equipment EquipmentActivityPeriod
             Find-Equipment EquipmentActivityHours
-            Find-Equipment Period -ByName
-            Find-Equipment "Hours per cell: $hours" -ByName
+            Find-Equipment EquipmentActivityHoursLabel
         }
     $period = Find-Equipment EquipmentActivityPeriod
     $slider = Find-Equipment EquipmentActivityHours
-    $label = Find-Equipment "Hours per cell: $hours" -ByName
+    $label = Find-Equipment EquipmentActivityHoursLabel
+    if ($label.Current.Name -cne "Hours per cell: $hours") {
+        throw "Incorrect Equipment interval label: '$($label.Current.Name)'."
+    }
     if ($period.Current.Name -cne "Equipment activity period" -or
         $slider.Current.Name -cne "Equipment activity group hours") {
         throw "Equipment controls lost their accessible names."
@@ -265,12 +267,16 @@ try {
         throw "Retry after restoring malformed equipment evidence did not recover its indicator."
     }
     Assert-EquipmentCell EquipmentActivityCell-5-6 "*1 distinct devices; exact daily count*Responded: Linked network pair*"
-    $null = Show-Equipment "Hours per cell: 2" -ByName
+    $label = Show-Equipment EquipmentActivityHoursLabel
+    if ($label.Current.Name -cne "Hours per cell: 2") { throw "Incorrect Equipment two-hour label: '$($label.Current.Name)'." }
     foreach ($hours in @(3, 4, 1)) {
         $before = (Get-UiRegressionSurfaceState -GetElement { Find-Equipment EquipmentActivityScroll } -Description Equipment).Request
         (Show-Equipment EquipmentActivityHours).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue($hours)
         $null = Wait-Equipment $before
-        $null = Show-Equipment "Hours per cell: $hours" -ByName
+        $label = Show-Equipment EquipmentActivityHoursLabel
+        if ($label.Current.Name -cne "Hours per cell: $hours") {
+            throw "Incorrect Equipment interval label: '$($label.Current.Name)'."
+        }
         Assert-EquipmentCell "EquipmentActivityCell-5-$((24 / $hours) - 1)" "*-24:00*"
         $null = Assert-ActivityGridGlyph (Show-Equipment "EquipmentActivityCell-5-$((24 / $hours) - 1)") "?"
         if ($hours -eq 4) {

@@ -231,7 +231,10 @@ try {
         $before = (Get-UiRegressionSurfaceState -GetElement { Find-NetworkActivity NetworkActivityScroll } -Description Network).Request
         (Show-NetworkActivity NetworkActivityHours).GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).SetValue($hours)
         $null = Wait-NetworkActivity $before
-        $null = Show-NetworkActivity "Hours per cell: $hours" -ByName
+        $label = Show-NetworkActivity NetworkActivityHoursLabel
+        if ($label.Current.Name -cne "Hours per cell: $hours") {
+            throw "Incorrect Network interval label: '$($label.Current.Name)'."
+        }
         Assert-NetworkCell "NetworkActivityCell-5-$((24 / $hours) - 1)" "*-24:00*"
         Assert-NetworkGap "NetworkActivityCell-5-$((24 / $hours) - 1)"
         if ($hours -eq 4) {
