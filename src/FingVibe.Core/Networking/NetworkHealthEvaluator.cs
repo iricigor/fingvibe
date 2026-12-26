@@ -112,7 +112,7 @@ public sealed class NetworkHealthEvaluator
     }
 
     /// <param name="contextKey">Selected adapter/network identity; a change starts fresh baselines and streaks.</param>
-    /// <param name="ambiguousRoute">More than one active route (VPN/multiple adapters): report uncertain, judge nothing.</param>
+    /// <param name="ambiguousRoute">Competing gateway routes on different or unconfirmed LANs: report uncertain, judge nothing.</param>
     public NetworkHealthAssessment? Evaluate(NetworkMonitorObservation observation, string contextKey, bool ambiguousRoute)
     {
         ArgumentNullException.ThrowIfNull(observation);
@@ -190,7 +190,8 @@ public sealed class NetworkHealthEvaluator
 
             if (ambiguousRoute)
             {
-                notes.Insert(0, "More than one active network route is available, so Windows may send checks through another adapter or VPN.");
+                notes.Insert(0, "More than one active network route is available on different or unconfirmed LANs, " +
+                    "so Windows may send checks through another adapter or VPN.");
                 return _current = new(NetworkHealthVerdict.Uncertain, observation.CompletedAt, [.. suspicious.Values],
                     _recovery, BaselineChecks(), notes);
             }

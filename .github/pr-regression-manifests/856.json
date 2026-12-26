@@ -1,0 +1,21 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 856,
+  "category": "ui",
+  "changedBehavior": "Adapters sharing the selected LAN's subnet, prefix length and known gateway allow normal health assessment; competing routes retain uncertainty with clearer probe-attribution wording.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "ui-review-scenarios",
+    "native-pr-matrix",
+    "native-sidebar-scan-flows",
+    "documentation-tests",
+    "documentation-publish"
+  ],
+  "expectedAssertions": [
+    "Ethernet and Wi-Fi on the same subnet, prefix and gateway permit learning, healthy verdicts and problem confirmation.",
+    "Different or unknown gateway routes remain uncertain; local-only adapters and duplicate addresses do not compete.",
+    "The uncertain summary explains that green checkpoints indicate replies, not proof of the selected Windows connection.",
+    "Existing monitor cancellation, staleness, incident tracking and native Network health navigation remain intact."
+  ]
+}

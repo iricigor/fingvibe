@@ -69,7 +69,7 @@ public sealed class NetworkMonitorViewPresentationTests
             "No problems found with your connection.",
             "Checking a possible connection problem before confirming it.",
             "A connection problem needs attention; open network health for details.",
-            "Multiple network routes prevent a reliable health assessment."
+            "Checks may use another connection, so the selected LAN's health is unconfirmed."
         ], views.Select(view => view.Summary).ToArray());
         Assert.Equal("Last raw check: today 09:24:30. Not current: monitoring is paused.", views[1].LastCheck);
         Assert.Equal("Last raw check: today 09:21:59. Not current: no newer result has been delivered.", views[5].LastCheck);
@@ -78,9 +78,47 @@ public sealed class NetworkMonitorViewPresentationTests
         Assert.StartsWith("High latency: Cloudflare 1.1.1.1 210 ms median (limit 150 ms). Checking again every 8 seconds", views[8].Detail);
         Assert.Contains("Recovery: 2 of 5 consecutive healthy checks.", views[9].Detail);
         Assert.Equal("Network monitoring: Problem confirmed. Last raw check: today 09:24:30. Opens Network health.", views[9].IndicatorName);
-        Assert.StartsWith("FingVibe does not judge the selected LAN", views[10].Detail);
+        Assert.StartsWith("This is a routing limitation, not a confirmed connection problem.", views[10].Detail);
         Assert.Contains("Status.", views[9].Detail);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AmbiguousRoutesExplainGreenCheckpointsWithoutClaimingHealthyOrFailed(bool allResponded)
+    {
+        var observation = NetworkMonitorReviewFixture.Create(Network, Now);
+        if (allResponded)
+        {
+            observation = observation with
+            {
+                PingSamples = observation.PingSamples.Select(sample => sample with
+                {
+                    Observation = sample.Observation with { State = DiagnosticState.Responded, RoundtripMilliseconds = 3 }
+                }).ToArray(),
+                DnsObservations = observation.DnsObservations.Select(sample => sample with
+                {
+                    Observation = sample.Observation with { State = DiagnosticState.Responded, RoundtripMilliseconds = 9 }
+                }).ToArray()
+            };
+        }
+        var health = new NetworkHealthEvaluator().Evaluate(observation, "selected-lan", ambiguousRoute: true);
+        var view = View(NetworkMonitorState.Waiting, observation, "Next check around 09:26.", health);
+
+        Assert.Equal(NetworkMonitorIndicatorKind.Uncertain, view.Kind);
+        Assert.Equal("Selected LAN health unconfirmed", view.Title);
+        Assert.Contains("not a confirmed connection problem", view.Detail);
+        Assert.Contains("Green checkpoints mean those probes received replies", view.Detail);
+        Assert.Contains("do not prove which connection Windows used", view.Detail);
+        Assert.Contains("another adapter or VPN", view.Detail);
+        Assert.Contains("Next check around 09:26.", view.Detail);
+        Assert.Equal(DiagnosticSummaryKind.Warning, view.DiagramSummary.Kind);
+        Assert.Equal(view.Detail, view.DiagramSummary.Explanation);
+        Assert.NotEmpty(view.Rows);
+        Assert.Equal(allResponded ? DiagnosticState.Responded : DiagnosticState.Error,
+            Assert.Single(view.DiagramObservations(), item => item.Checkpoint == DiagnosticCheckpoint.GoogleDns).State);
+    }
+
     [Fact]
     public void RowsSummarizeEachTargetAndResolverWithoutAVerdict()
     {

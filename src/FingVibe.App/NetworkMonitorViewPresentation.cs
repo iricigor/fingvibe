@@ -88,7 +88,7 @@ internal sealed record NetworkMonitorView(
         NetworkMonitorIndicatorKind.Healthy => "No problems found with your connection.",
         NetworkMonitorIndicatorKind.Verifying => "Checking a possible connection problem before confirming it.",
         NetworkMonitorIndicatorKind.Problem => "A connection problem needs attention; open network health for details.",
-        NetworkMonitorIndicatorKind.Uncertain => "Multiple network routes prevent a reliable health assessment.",
+        NetworkMonitorIndicatorKind.Uncertain => "Checks may use another connection, so the selected LAN's health is unconfirmed.",
         _ => "Check results are available, but connection health has not been assessed."
     };
 }
@@ -140,7 +140,7 @@ internal static class NetworkMonitorViewPresentation
             NetworkMonitorIndicatorKind.Healthy => "Healthy",
             NetworkMonitorIndicatorKind.Verifying => "Possible problem - verifying",
             NetworkMonitorIndicatorKind.Problem => "Problem confirmed",
-            NetworkMonitorIndicatorKind.Uncertain => "Uncertain - multiple network routes",
+            NetworkMonitorIndicatorKind.Uncertain => "Selected LAN health unconfirmed",
             _ => "Monitoring on - raw observations"
         };
         var detail = kind switch
@@ -174,7 +174,8 @@ internal static class NetworkMonitorViewPresentation
             NetworkHealthVerdict.Problem =>
                 $"{symptoms} Recovery: {health.RecoveryChecks} of {NetworkHealthEvaluator.RecoveryCheckCount} consecutive " +
                 $"healthy checks. Checking every {NetworkHealthEvaluator.IssueInterval.TotalSeconds:0} seconds.",
-            _ => "FingVibe does not judge the selected LAN while Windows may route the checks elsewhere."
+            _ => "This is a routing limitation, not a confirmed connection problem. " +
+                "Green checkpoints mean those probes received replies; they do not prove which connection Windows used."
         };
     }
 
