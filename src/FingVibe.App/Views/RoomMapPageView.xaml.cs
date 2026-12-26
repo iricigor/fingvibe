@@ -519,6 +519,7 @@ public sealed partial class RoomMapPageView : UserControl
         var text = new TextBlock
         {
             Text = device.Name,
+            FontFamily = new FontFamily("Segoe UI Emoji"),
             FontSize = 11,
             FontWeight = device.Status == RoomMapDeviceStatus.Online
                 ? Microsoft.UI.Text.FontWeights.SemiBold

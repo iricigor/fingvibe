@@ -315,6 +315,12 @@
         throw "Room map must fit its usable viewport after shared scrollbar padding instead of leaving persistent horizontal overflow."
     }
     $deviceTileCode = [regex]::Match($roomMapCode, '(?s)private void AddDevice\(.*?(?=\r?\n    private void AddAnchor)').Value
+    $deviceNameCode = [regex]::Match($deviceTileCode, '(?s)var text = new TextBlock\s*\{.*?\r?\n        \};').Value
+    if ($deviceNameCode -notmatch 'Text = device.Name,' -or
+        $deviceNameCode -notmatch 'FontFamily = new FontFamily\("Segoe UI Emoji"\)' -or
+        $deviceTileCode -notmatch 'FontFamily = DeviceIconFonts.Family\(artwork.FontFamily\)') {
+        throw "Room map device names must preserve emoji sequences with the Devices list font while keeping device artwork in its icon font."
+    }
     if ($deviceTileCode -notmatch 'TextWrapping = TextWrapping.Wrap,\s*MaxLines = 2' -or
         $deviceTileCode -match 'CompactStatusText|TextWrapping = onlyOnline|MaxLines = onlyOnline' -or
         $deviceTileCode -notmatch 'if \(device.Status != RoomMapDeviceStatus.Online\)' -or

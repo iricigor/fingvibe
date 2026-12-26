@@ -141,7 +141,9 @@ needs more room. These are assigned-device observations, not a person's presence
 
 ## View the Room map
 
-Device names use up to two lines in either filter mode. Below the device-type
+Device names use up to two lines in either filter mode and the same emoji-capable
+font as the Devices list, preserving saved Unicode names in the map and PNG export.
+Below the device-type
 icon, a small cross marks an offline device and a small question mark marks a
 device with no local scan evidence. Online devices have no extra status icon.
 The existing colors remain, but status does not depend on color alone. Hover
