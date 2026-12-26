@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 862,
+  "category": "ui",
+  "changedBehavior": "The Tools landing labels its existing native-tool grid Tools and its existing shortcut grid Pages in other sections, without regrouping cards or changing SQL.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "ui-review-scenarios",
+    "documentation-tests"
+  ],
+  "expectedAssertions": [
+    "The Tools and Pages in other sections headings wrap, use native theme typography and expose Level2 heading semantics immediately before their respective existing grids.",
+    "The existing separator, two equal-width card columns, native-tool and shortcut order, card icons, copy, Open actions and keyboard/navigation behavior remain unchanged.",
+    "The fixed page title and ToolsLanding scrollable body remain intact, and SQL and Import implementations are unchanged."
+  ]
+}

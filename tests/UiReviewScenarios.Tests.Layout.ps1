@@ -790,13 +790,30 @@
     $landing = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsLandingGrid']")
     $shortcuts = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsShortcutsGrid']")
     $separator = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsSectionSeparator']")
+    $toolsHeading = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsSectionHeading']")
+    $shortcutsHeading = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsShortcutsHeading']")
     $landingColumns = $landing.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*")
     $cards = @($landing.SelectNodes("./*[local-name()='Button']")) + @($shortcuts.SelectNodes("./*[local-name()='Button']"))
     if ($landing.LocalName -cne "Grid" -or $landingColumns.Count -ne 2 -or
         @($landingColumns | Where-Object { $_.GetAttribute("Width") -cne "*" }).Count -ne 0 -or
         -not $separator -or -not [object]::ReferenceEquals($separator.PreviousSibling, $landing) -or
-        -not [object]::ReferenceEquals($separator.NextSibling, $shortcuts)) {
+        -not [object]::ReferenceEquals($separator.NextSibling, $shortcutsHeading) -or
+        -not [object]::ReferenceEquals($shortcutsHeading.NextSibling, $shortcuts)) {
         throw "Tools cards must share two equal-width grid columns, with a separator between native tools and shortcuts."
+    }
+    foreach ($section in @(
+        @{ Heading = $toolsHeading; Text = "Tools"; Grid = $landing },
+        @{ Heading = $shortcutsHeading; Text = "Pages in other sections"; Grid = $shortcuts }
+    )) {
+        $heading = $section.Heading
+        if (-not $heading -or $heading.LocalName -cne "TextBlock" -or
+            $heading.GetAttribute("Text") -cne $section.Text -or
+            $heading.GetAttribute("TextWrapping") -cne "Wrap" -or
+            $heading.GetAttribute("Style") -cne "{ThemeResource SubtitleTextBlockStyle}" -or
+            $heading.GetAttribute("AutomationProperties.HeadingLevel") -cne "Level2" -or
+            -not [object]::ReferenceEquals($heading.NextSibling, $section.Grid)) {
+            throw "Each existing Tools card grid must follow its wrapping, theme-aware Level2 section heading without regrouping."
+        }
     }
     Assert-Equal @($cards | ForEach-Object { $_.GetAttribute("x:Name") }) `
         @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "DatabaseBackupsCard", "RouteMapCard",

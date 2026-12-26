@@ -23,6 +23,9 @@
             <!-- Native tools (also Tools sidebar subtabs) above the separator; shortcuts to pages owned by other
                  sections below it. -->
             <StackPanel Spacing="16">
+            <TextBlock x:Name="ToolsSectionHeading" Text="Tools"
+                       Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap"
+                       AutomationProperties.HeadingLevel="Level2" />
             <Grid x:Name="ToolsLandingGrid" RowSpacing="16" ColumnSpacing="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -158,6 +161,9 @@
             <Border x:Name="ToolsSectionSeparator" Height="1" Margin="0,8"
                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"
                     AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock x:Name="ToolsShortcutsHeading" Text="Pages in other sections"
+                       Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap"
+                       AutomationProperties.HeadingLevel="Level2" />
             <Grid x:Name="ToolsShortcutsGrid" RowSpacing="16" ColumnSpacing="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
