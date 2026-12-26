@@ -5,23 +5,24 @@ param(
 
 $ErrorActionPreference = 'Stop'
 # #776: the fixed header stays above a gauge-first body: provider and actions, the larger Download card beside the
-# compact Upload and latency column, then a collapsed About expander holding the explanatory text.
+# compact Upload and latency column, then collapsed History and About expanders.
 $speedDocument = [System.Xml.XmlDocument]::new()
 $speedDocument.Load((Join-Path $PSScriptRoot '..\src\FingVibe.App\Tools\SpeedTestPage.xaml'))
 $xamlNamespace = 'http://schemas.microsoft.com/winfx/2006/xaml'
 $speedScroll = $speedDocument.SelectSingleNode("//*[local-name()='ScrollViewer']")
-$pageChildren = @($speedDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*"))
+$pageChildren = @($speedScroll.SelectNodes("./*[local-name()='StackPanel']/*"))
 $sectionNames = @($pageChildren | ForEach-Object { $_.GetAttribute('Name', $xamlNamespace) })
 if (-not $speedScroll -or $speedScroll.PreviousSibling.LocalName -ne 'Grid' -or
     -not $speedScroll.PreviousSibling.SelectSingleNode(".//*[local-name()='PageBackButton' and @Destination='Tools']") -or
-    ($sectionNames -join ',') -ne 'ProviderRow,LiveGauges,AboutTestExpander') {
-    throw 'The Speed test page must keep its header fixed above the provider row, gauges and About expander, in order, with no loose paragraphs.'
+    ($sectionNames -join ',') -ne 'ProviderRow,LiveGauges,SpeedHistoryExpander,AboutTestExpander') {
+    throw 'The Speed test page must keep its header fixed above the provider row, gauges, History and About expanders, in order, with no loose paragraphs.'
 }
 foreach ($membership in @(
     @{ Section = 'ProviderRow'; Names = @('ProviderText', 'StartTestButton', 'CancelTestButton') },
     @{ Section = 'DownloadCard'; Names = @('DownloadGauge', 'StatusText', 'TestProgress') },
     @{ Section = 'UploadColumn'; Names = @('UploadGauge', 'LatencyResultText', 'LocationResultText') },
-    @{ Section = 'AboutTestExpander'; Names = @('DownloadScaleText', 'UploadScaleText') })) {
+    @{ Section = 'AboutTestExpander'; Names = @('DownloadScaleText', 'UploadScaleText') },
+    @{ Section = 'SpeedHistoryExpander'; Names = @('SpeedHistoryMessage', 'SpeedHistoryResults') })) {
     $section = $speedDocument.SelectSingleNode("//*[@*[local-name()='Name']='$($membership.Section)']")
     foreach ($name in $membership.Names) {
         if (-not $section -or -not $section.SelectSingleNode(".//*[@*[local-name()='Name']='$name']")) {
@@ -118,13 +119,29 @@ function Open-SpeedTestPage {
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId SpeedTestScroll) } 'Speed test viewport'
     Show-SpeedTargets @('Start Cloudflare speed test') 'Speed test actions'
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId StartTestButton) } 'Speed test page'
-    Show-SpeedTargets @('Provider: Cloudflare, official speed-test engine', 'About this test and privacy') 'Speed test provider and About'
+    Show-SpeedTargets @('Provider: Cloudflare, official speed-test engine') 'Speed test provider'
+    Show-SpeedTargets @('About this test and privacy') 'Speed test About section'
     $about = Find-SpeedElement Name 'About this test and privacy'
     $expand = $null
     if ($about.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$expand) -and
         $expand.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
         throw 'About this test must start collapsed so explanatory text stays out of the way.'
     }
+    Show-SpeedTargets @('Historical speed test results') 'Speed test history section'
+    $history = Find-SpeedElement Name 'Historical speed test results'
+    $historyExpand = $history.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    if ($historyExpand.Current.ExpandCollapseState -ne [System.Windows.Automation.ExpandCollapseState]::Collapsed) {
+        throw 'Historical results must start collapsed.'
+    }
+    $historyExpand.Expand()
+    $savedResults = if (Test-Path $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY) {
+        @(Get-Content $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY -Raw | ConvertFrom-Json)
+    } else { @() }
+    $expectedHistory = if ($savedResults.Count) { 'Download: 312 Mbps' } else { 'No completed measurements saved.' }
+    Show-SpeedTargets @($expectedHistory) 'saved speed history or empty state'
+    $null = Wait-SpeedElement Name $expectedHistory 'history table content'
+    $historyExpand.Collapse()
+    Show-SpeedTargets @('Start Cloudflare speed test') 'Speed test actions after history'
     $start = (Find-SpeedElement AutomationId StartTestButton).Current.BoundingRectangle
     $downloadTitle = (Find-SpeedElement AutomationId DownloadGaugeTitle).Current.BoundingRectangle
     if (-not ($start.Bottom -le $downloadTitle.Top)) {
@@ -182,6 +199,14 @@ function Wait-SpeedResults([string] $Theme, [switch] $Wide) {
         }
     }
     Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "speed-test-results-$Theme.png")
+    Show-SpeedTargets @('Historical speed test results') "$Theme history section"
+    $history = Find-SpeedElement Name 'Historical speed test results'
+    $historyExpand = $history.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    $historyExpand.Expand()
+    Show-SpeedTargets @('Download: 312 Mbps') "$Theme newly saved history"
+    $null = Wait-SpeedElement Name 'Download: 312 Mbps' 'completed run appears in history without navigation'
+    Save-UiReviewWindowScreenshot $script:process.MainWindowHandle (Join-Path $ScreenshotDirectory "speed-test-history-$Theme.png")
+    $historyExpand.Collapse()
 }
 
 $environment = Save-UiRegressionEnvironment @('FINGVIBE_UI_REVIEW', 'FINGVIBE_UI_REVIEW_INVENTORY', 'FINGVIBE_UI_REVIEW_SNAPSHOT', 'FINGVIBE_UI_REVIEW_SPEED_TEST', 'FINGVIBE_UI_REVIEW_SPEED_HISTORY', 'FINGVIBE_UI_REVIEW_SPEED_PREFERENCES')
@@ -287,7 +312,7 @@ try {
     $null = Wait-UiRegressionState {
         $history = @(Get-Content $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY -Raw | ConvertFrom-Json)
         $history.Count -eq 3 -and @($history | Where-Object { $_.DownloadBps -ne 312400000 }).Count -eq 0
-    } 'last three completed results retained'
+    } 'three completed results retained before reaching the five-result limit'
     Select-SpeedNavigation OverviewNavItem
     $null = Wait-UiRegressionState {
         (Find-SpeedElement AutomationId SpeedGraph).Current.Name -eq
@@ -306,6 +331,16 @@ try {
     Open-SpeedTestPage
     Start-SpeedFixtureRun -SkipDisclosure
     Wait-SpeedResults 'disclosure-restored-after-restart'
+    $null = Wait-UiRegressionState {
+        $history = @(Get-Content $env:FINGVIBE_UI_REVIEW_SPEED_HISTORY -Raw | ConvertFrom-Json)
+        $history.Count -eq 5
+    } 'last five completed results retained'
+    Select-SpeedNavigation OverviewNavItem
+    $null = Wait-UiRegressionState {
+        (Find-SpeedElement AutomationId SpeedGraph).Current.Name -eq
+            'Completed download tests, oldest to newest: 312 Mbps, 312 Mbps, 312 Mbps, 312 Mbps, 312 Mbps'
+    } 'Overview shows all five saved completed tests'
+    Open-SpeedTestPage
     $about = Find-SpeedElement Name 'About this test and privacy'
     $about.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     Show-SpeedTargets @('Show startup disclosure again') 'restore startup disclosure'

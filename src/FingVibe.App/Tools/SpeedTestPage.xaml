@@ -21,7 +21,7 @@
         <ScrollViewer x:Name="SpeedTestScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
                       local:PageScrollBehavior.IsEnabled="True">
             <!-- Gauge-first layout (#776): provider and actions, the larger Download card beside the compact
-                 Upload and latency column, then explanatory detail collapsed under About this test. -->
+                 Upload and latency column, then collapsed history and explanatory detail. -->
             <StackPanel x:Name="SpeedTestBody" Spacing="24">
                 <Grid x:Name="ProviderRow" ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -103,6 +103,62 @@
                         </StackPanel>
                     </StackPanel>
                 </Grid>
+                <Expander x:Name="SpeedHistoryExpander"
+                          Header="Historical results"
+                          IsExpanded="False"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          AutomationProperties.Name="Historical speed test results">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Latest five saved completed tests, newest first. Only download speed was saved; upload and latency history are not available."
+                                   TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="SpeedHistoryMessage" Text="No completed measurements saved."
+                                   TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <ScrollViewer x:Name="SpeedHistoryScroll" HorizontalScrollBarVisibility="Auto"
+                                      HorizontalScrollMode="Enabled" VerticalScrollBarVisibility="Disabled"
+                                      VerticalScrollMode="Disabled" Visibility="Collapsed">
+                            <StackPanel MinWidth="650" Spacing="4">
+                                <Grid ColumnSpacing="12" Padding="0,8" AutomationProperties.Name="Speed history columns">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Date" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="1" Text="Download" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="2" Text="Computer" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="3" Text="Internet route" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                </Grid>
+                                <ItemsControl x:Name="SpeedHistoryResults" HorizontalContentAlignment="Stretch">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="local:SpeedTestHistoryRow">
+                                            <Border BorderThickness="0,1,0,0" Padding="0,8"
+                                                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="150" />
+                                                        <ColumnDefinition Width="110" />
+                                                        <ColumnDefinition Width="120" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{x:Bind Date}" TextWrapping="Wrap"
+                                                               AutomationProperties.Name="{x:Bind DateLabel}" />
+                                                    <TextBlock Grid.Column="1" Text="{x:Bind Download}" TextWrapping="Wrap"
+                                                               AutomationProperties.Name="{x:Bind DownloadLabel}" />
+                                                    <TextBlock Grid.Column="2" Text="{x:Bind Computer}" TextWrapping="Wrap"
+                                                               AutomationProperties.Name="{x:Bind ComputerLabel}" />
+                                                    <TextBlock Grid.Column="3" Text="{x:Bind Route}" TextWrapping="Wrap"
+                                                               AutomationProperties.Name="{x:Bind RouteLabel}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Expander>
                 <Expander x:Name="AboutTestExpander"
                           Header="About this test &amp; privacy"
                           HorizontalAlignment="Stretch"

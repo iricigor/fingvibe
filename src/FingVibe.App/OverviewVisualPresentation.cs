@@ -2,6 +2,8 @@ namespace FingVibe.App;
 
 internal static class OverviewVisualPresentation
 {
+    internal const double SpeedPlotHeight = 80;
+
     internal static string DownloadText(double bitsPerSecond) => $"{SpeedRating.FormatMbps(SpeedRating.DisplayMbps(bitsPerSecond))} Mbps";
 
     internal static double[] TableColumnWidths(double available, double device, double firstSeen)
@@ -21,11 +23,18 @@ internal static class OverviewVisualPresentation
     internal static IReadOnlyList<(double X, double Y)> SpeedPoints(IReadOnlyList<double> values, double width, double labelHeight)
     {
         if (values.Count == 0) return [];
-        var min = values.Min();
-        var range = values.Max() - min;
+        var maximum = values.Max();
         return values.Select((value, index) => (
             width * (index + 1) / (values.Count + 1),
-            labelHeight + 18 + (range == 0 ? 9 : 18 * (1 - (value - min) / range)))).ToArray();
+            labelHeight + 18 + SpeedPlotHeight * (maximum == 0 ? 1 : 1 - value / maximum))).ToArray();
+    }
+
+    internal static ((double X, double Y) First, (double X, double Y) Second) SpeedCurveControls(
+        (double X, double Y) left, (double X, double Y) right)
+    {
+        var dx = (right.X - left.X) / 3;
+        // The connecting line is decorative; keep a gentle wave even between equal measurements.
+        return ((left.X + dx, left.Y + 16), (right.X - dx, right.Y - 16));
     }
 
     internal static (byte R, byte G, byte B)? DominantColor(byte[] bgra)

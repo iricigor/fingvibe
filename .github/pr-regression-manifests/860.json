@@ -1,0 +1,25 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 860,
+  "category": "ui",
+  "changedBehavior": "Overview displays up to five saved completed download tests with proportional zero-based dots and a gently wavy decorative curve; Speed test has a collapsed newest-first historical results table.",
+  "selectors": [
+    "core-tests",
+    "speed-test",
+    "ui-review-scenarios",
+    "ui-regression-helpers",
+    "documentation-tests",
+    "native-pr-matrix",
+    "native-tools-sql-speed"
+  ],
+  "expectedAssertions": [
+    "Only the latest five completed download measurements are retained in chronological order and survive restart without losing concurrent writes.",
+    "Overview dots are equally spaced and a 933 to 93 Mbps drop has at least 70 DIP separation with proportional heights above zero.",
+    "Equal measurements retain their exact dot heights while decorative Bezier interpolation remains visibly curved.",
+    "Historical results starts collapsed and shows matching saved dates, download speeds, computers and route context newest first.",
+    "History table headers and accessible cells share column widths and narrow windows allow horizontal scrolling within the section.",
+    "Completed saves update the history table without navigating away; empty history and storage failures remain explicit.",
+    "Cancelled, failed and provisional speed tests do not enter completed history or bypass the existing disclosure.",
+    "Existing Overview navigation, appearance, high-contrast behavior and full native validation remain unchanged."
+  ]
+}

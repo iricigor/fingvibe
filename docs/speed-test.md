@@ -23,8 +23,18 @@ The pinned engine's `pause()` aborts the active latency or bandwidth fetch throu
 
 ## Live gauge
 
-Overview displays only the latest three persisted completed download results.
-`SpeedTestHistoryStore` bounds both count (three) and input size (64 KiB), validates
+Overview displays only the latest five persisted completed download results.
+Its smooth connecting curve uses a zero-based linear scale with an 80-DIP plot
+height and a dashed 0 Mbps baseline, so a tenfold drop remains visibly
+proportional rather than being compressed into a shallow decorative dip.
+The connecting line keeps a gentle decorative wave even when speeds are equal;
+only the dots represent measured speeds.
+On **Tools > Speed test**, **Historical results** starts collapsed and shows
+those same five saved tests in a table, newest first: local date/time, download
+speed, computer and Windows internet route context. Empty history and storage
+errors are explicit. The table scrolls horizontally on narrow windows.
+Upload and latency were not persisted and are not fabricated in historical rows.
+`SpeedTestHistoryStore` bounds both count (five) and input size (64 KiB), validates
 finite measurements and context, and atomically replaces the JSON file after a
 flushed write. A stable exclusive per-path lock serializes read/append/publication
 across app instances, re-reading the current file under that lock; unique staging

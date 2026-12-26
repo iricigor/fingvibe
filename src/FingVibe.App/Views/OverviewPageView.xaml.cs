@@ -164,12 +164,14 @@ public sealed partial class OverviewPageView : UserControl
             SpeedGraph.Children.Add(label);
             label.Measure(new Size(labelWidth, double.PositiveInfinity));
         }
+        var labelHeight = labels.Max(label => label.DesiredSize.Height);
         var points = OverviewVisualPresentation.SpeedPoints(_speedResults.Select(result => result.DownloadBps).ToArray(),
-            width, labels.Max(label => label.DesiredSize.Height)).Select(point => new Point(point.X, point.Y)).ToArray();
-        SpeedGraph.Height = Math.Max(60, points.Max(point => point.Y) + 12);
+            width, labelHeight).Select(point => new Point(point.X, point.Y)).ToArray();
+        var baseline = labelHeight + 18 + OverviewVisualPresentation.SpeedPlotHeight;
+        SpeedGraph.Height = Math.Max(120, baseline + 12);
         var accent = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
-        var anchors = new[] { new Point(0, points[0].Y + 5) }.Concat(points)
-            .Append(new Point(width, points[^1].Y - 5)).ToArray();
+        var anchors = new[] { new Point(0, points[0].Y) }.Concat(points)
+            .Append(new Point(width, points[^1].Y)).ToArray();
         PathFigure Curve()
         {
             var figure = new PathFigure { StartPoint = anchors[0] };
@@ -177,11 +179,11 @@ public sealed partial class OverviewPageView : UserControl
             {
                 var left = anchors[index - 1];
                 var right = anchors[index];
-                var dx = (right.X - left.X) / 3;
+                var controls = OverviewVisualPresentation.SpeedCurveControls((left.X, left.Y), (right.X, right.Y));
                 figure.Segments.Add(new BezierSegment
                 {
-                    Point1 = new(left.X + dx, left.Y + 7),
-                    Point2 = new(right.X - dx, right.Y - 7),
+                    Point1 = new(controls.First.X, controls.First.Y),
+                    Point2 = new(controls.Second.X, controls.Second.Y),
                     Point3 = right
                 });
             }
@@ -201,6 +203,13 @@ public sealed partial class OverviewPageView : UserControl
         shading.GradientStops.Add(new GradientStop { Color = Windows.UI.Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B), Offset = 1 });
         if (!new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast)
             SpeedGraph.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Data = areaGeometry, Fill = shading });
+        SpeedGraph.Children.Add(new Line
+        {
+            X1 = 0, X2 = width, Y1 = baseline, Y2 = baseline,
+            Stroke = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 3, 3 },
+            Opacity = 0.5
+        });
         SpeedGraph.Children.Add(new Microsoft.UI.Xaml.Shapes.Path { Data = geometry, Stroke = accent, StrokeThickness = 2 });
         for (var index = 0; index < points.Length; index++)
         {

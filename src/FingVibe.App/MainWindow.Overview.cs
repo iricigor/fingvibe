@@ -89,6 +89,7 @@ public sealed partial class MainWindow
         OverviewPage.ShowLan(_overviewLan, freshness, resultsContext, _peopleRooms, assignedDevices,
             _peopleRoomsReady && !_peopleRoomsUnavailable);
         OverviewPage.ShowSpeedHistory(_completedSpeedTests, _speedHistoryError);
+        ToolsPage.ShowSpeedHistory(_completedSpeedTests, _speedHistoryError);
         UpdateScanStatus();
     }
 
@@ -122,7 +123,7 @@ public sealed partial class MainWindow
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException)
         {
             _speedHistoryError = $"Completed speed test could not be saved: {SpeedHistoryFailureDetail(exception)} "
-                + "Overview shows only previously saved results. Check free space and folder permissions; "
+                + "Overview and Historical results show only previously saved results. Check free space and folder permissions; "
                 + "wait for other FingVibe instances to finish saving. For unreadable speed-tests.json, close all instances "
                 + "and back up/restore or rename that file before a new test. This measurement was not saved.";
         }

@@ -92,6 +92,9 @@ public sealed partial class ToolsPage : UserControl
 
     internal void ShowNetworkMonitor(NetworkMonitorView view) => NetworkHealthView.ShowNetworkMonitor(view);
 
+    internal void ShowSpeedHistory(IReadOnlyList<CompletedSpeedTest> results, string? error) =>
+        SpeedTestView.ShowSpeedHistory(results, error);
+
     internal void ShowIncidentHistory(IReadOnlyList<NetworkIncidentRow> rows,
         IReadOnlyDictionary<Guid, NetworkEvidenceView> evidence, string? storageMessage) =>
         NetworkHealthView.ShowIncidentHistory(rows, evidence, storageMessage);

@@ -9,7 +9,7 @@ public sealed class SpeedTestHistoryStore(string path)
 {
     private readonly string _path = Path.GetFullPath(path);
     private const int MaximumBytes = 64 * 1024;
-    public const int MaximumResults = 3;
+    public const int MaximumResults = 5;
 
     public async Task<IReadOnlyList<CompletedSpeedTest>> LoadAsync()
     {
