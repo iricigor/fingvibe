@@ -15,7 +15,8 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <local:PageHeaderIcon Icon="tools" />
-                <TextBlock Grid.Column="1" Text="Tools" Style="{StaticResource PageHeaderTitleStyle}" />
+                <TextBlock Grid.Column="1" Text="Tools" Style="{StaticResource PageHeaderTitleStyle}"
+                           AutomationProperties.AutomationId="ToolsPageTitle" />
             </Grid>
             <ScrollViewer x:Name="ToolsLanding" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
                           local:PageScrollBehavior.IsEnabled="True"

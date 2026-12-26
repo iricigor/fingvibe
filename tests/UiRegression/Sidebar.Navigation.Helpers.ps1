@@ -308,9 +308,15 @@ function Test-SidebarToolSubtabs {
 function Test-SidebarContentInset([string] $Page) {
     $grip = (Find-SidebarElement AutomationId NavigationResizeGrip).Current.BoundingRectangle
     $edge = $grip.Left + $grip.Width / 2
+    $headingProperty = [System.Windows.Automation.AutomationElement]::NameProperty
+    $headingValue = $Page
+    if ($Page -eq 'Tools') {
+        $headingProperty = [System.Windows.Automation.AutomationElement]::AutomationIdProperty
+        $headingValue = 'ToolsPageTitle'
+    }
     $condition = [System.Windows.Automation.AndCondition]::new(
         [System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::NameProperty, $Page),
+            $headingProperty, $headingValue),
         [System.Windows.Automation.PropertyCondition]::new(
             [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
             [System.Windows.Automation.ControlType]::Text))

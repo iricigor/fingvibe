@@ -1,5 +1,57 @@
 # Sidebar feature helpers: Settings and preference readiness, scan flows and People/Rooms.
 & {
+    $navigationAst = [Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $PSScriptRoot 'UiRegression\Sidebar.Navigation.Helpers.ps1'), [ref]$null, [ref]$null)
+    $contentInset = $navigationAst.Find({
+        param($node)
+        $node -is [Management.Automation.Language.FunctionDefinitionAst] -and
+            $node.Name -eq 'Test-SidebarContentInset'
+    }, $true)
+    Invoke-Expression $contentInset.Extent.Text
+    $scale = 1
+    function Find-SidebarElement {
+        param($Property, $Value)
+        Assert-Regression ($Property -eq 'AutomationId' -and $Value -eq 'NavigationResizeGrip') `
+            'Content inset must retain the navigation divider geometry.'
+        return [pscustomobject]@{ Current = @{ BoundingRectangle = [Windows.Rect]::new(198, 0, 4, 700) } }
+    }
+    $title = [pscustomobject]@{ Current = @{
+        Name = 'Tools'; AutomationId = 'ToolsPageTitle'; IsOffscreen = $false
+        BoundingRectangle = [Windows.Rect]::new(284, 20, 120, 40)
+    } }
+    $section = [pscustomobject]@{ Current = @{
+        Name = 'Tools'; AutomationId = 'ToolsSectionHeading'; IsOffscreen = $false
+        BoundingRectangle = [Windows.Rect]::new(224, 100, 120, 30)
+    } }
+    $root = [pscustomobject]@{
+        Current = @{ BoundingRectangle = [Windows.Rect]::new(0, 0, 1280, 720) }
+        Peers = @($title, $section)
+    }
+    $root | Add-Member ScriptMethod FindAll {
+        param($Scope, $Match)
+        Assert-Regression ($Scope -eq [Windows.Automation.TreeScope]::Descendants) `
+            'Content inset must find real descendant title peers.'
+        $conditions = $Match.GetConditions()
+        Assert-Regression ($conditions[1].Value -eq [Windows.Automation.ControlType]::Text.Id) `
+            'Content inset must still require a text peer.'
+        $property = if ($conditions[0].Property -eq [Windows.Automation.AutomationElement]::AutomationIdProperty) {
+            'AutomationId'
+        } else { 'Name' }
+        return @($this.Peers | Where-Object { $_.Current[$property] -eq $conditions[0].Value })
+    }
+    Test-SidebarContentInset Tools
+    $root.Peers = @($section)
+    Assert-RegressionFailure { Test-SidebarContentInset Tools } "*got 0*"
+    $root.Peers = @($title, $title)
+    Assert-RegressionFailure { Test-SidebarContentInset Tools } "*got 2*"
+    $root.Peers = @($title)
+    $title.Current.BoundingRectangle = [Windows.Rect]::new(300, 20, 120, 40)
+    Assert-RegressionFailure { Test-SidebarContentInset Tools } "*got 100*"
+    $title.Current.Name = 'Network'
+    $title.Current.BoundingRectangle = [Windows.Rect]::new(284, 20, 120, 40)
+    Test-SidebarContentInset Network
+}
+& {
     $equipmentAst = [Management.Automation.Language.Parser]::ParseFile(
         (Join-Path $PSScriptRoot 'EquipmentActivity.Ui.Tests.ps1'), [ref]$null, [ref]$null)
     $lookup = $equipmentAst.Find({
