@@ -1361,9 +1361,9 @@ at the top of this page and in the Network page's <strong>Network health</strong
 <td>The same symptom appeared in two consecutive checks.</td>
 </tr>
 <tr>
-<td><strong>Uncertain - multiple network routes</strong></td>
+<td><strong>Selected LAN health unconfirmed</strong></td>
 <td>Dashed amber outline</td>
-<td>Windows may route checks through another adapter or VPN.</td>
+<td>Checks may use another adapter or VPN; this is not a confirmed connection problem.</td>
 </tr>
 <tr>
 <td><strong>Monitoring on - last result not current</strong></td>
@@ -1390,9 +1390,15 @@ at the top of this page and in the Network page's <strong>Network health</strong
   a problem, checks run every eight seconds. A problem clears after five consecutive
   healthy checks; an unhealthy check restarts that count. Cancelled, skipped and
   paused checks neither count nor restart it.</li>
-<li><strong>Context:</strong> changing the selected network starts learning afresh. With more
-  than one active gateway route (for example a VPN or a second adapter),
-  FingVibe reports <strong>Uncertain</strong> instead of judging the selected LAN.</li>
+<li><strong>Context:</strong> changing the selected network starts learning afresh. Two adapters
+  with the same subnet, prefix length and gateway are treated as the same LAN,
+  so using Ethernet and Wi-Fi together on that LAN does not prevent assessment.
+  With competing active gateway routes on different or unconfirmed LANs (for
+  example a VPN or an adapter connected to another network),
+  FingVibe reports <strong>Selected LAN health unconfirmed</strong> instead of judging the
+  selected LAN. Green diagram checkpoints mean the probes received replies,
+  not that Windows used the selected connection. Successful replies and this
+  amber routing warning can therefore appear together.</li>
 </ul>
 <p>These are fixed defaults, not guarantees: a healthy verdict means only that these
 checks found no problem. Latency baselines and unconfirmed suspicions are kept in
