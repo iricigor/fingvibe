@@ -10,7 +10,7 @@ $speedDocument = [System.Xml.XmlDocument]::new()
 $speedDocument.Load((Join-Path $PSScriptRoot '..\src\FingVibe.App\Tools\SpeedTestPage.xaml'))
 $xamlNamespace = 'http://schemas.microsoft.com/winfx/2006/xaml'
 $speedScroll = $speedDocument.SelectSingleNode("//*[local-name()='ScrollViewer']")
-$pageChildren = @($speedDocument.SelectNodes("//*[local-name()='ScrollViewer']/*[local-name()='StackPanel']/*"))
+$pageChildren = @($speedScroll.SelectNodes("./*[local-name()='StackPanel']/*"))
 $sectionNames = @($pageChildren | ForEach-Object { $_.GetAttribute('Name', $xamlNamespace) })
 if (-not $speedScroll -or $speedScroll.PreviousSibling.LocalName -ne 'Grid' -or
     -not $speedScroll.PreviousSibling.SelectSingleNode(".//*[local-name()='PageBackButton' and @Destination='Tools']") -or
