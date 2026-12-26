@@ -6,17 +6,17 @@ namespace FingVibe.Core.Tests;
 public sealed class SpeedTestHistoryStoreTests
 {
     [Fact]
-    public async Task KeepsOnlyLastThreeActualResultsInChronologicalOrderAfterRestart()
+    public async Task KeepsOnlyLastFiveActualResultsInChronologicalOrderAfterRestart()
     {
         var path = Path.Combine(Directory.GetCurrentDirectory(), $"speed-history-{Guid.NewGuid():N}.json");
         try
         {
             var store = new SpeedTestHistoryStore(path);
             Assert.Empty(await store.LoadAsync());
-            foreach (var minute in new[] { 2, 1, 4, 3 })
+            foreach (var minute in new[] { 2, 1, 4, 3, 7, 6, 5 })
                 await store.AppendAsync(new(DateTimeOffset.UnixEpoch.AddMinutes(minute), minute * 1_000_000, "PC", "Windows-selected route"));
             var restored = await new SpeedTestHistoryStore(path).LoadAsync();
-            Assert.Equal(new[] { 2d, 3d, 4d }, restored.Select(item => item.DownloadBps / 1_000_000));
+            Assert.Equal(new[] { 3d, 4d, 5d, 6d, 7d }, restored.Select(item => item.DownloadBps / 1_000_000));
             Assert.All(restored, item => Assert.Equal("PC", item.Computer));
         }
         finally { File.Delete(path); File.Delete(path + ".lock"); }

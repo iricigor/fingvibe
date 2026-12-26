@@ -62,7 +62,10 @@
         $overviewCode -notmatch 'Grid.SetColumnSpan\(card, compact \? 2 : 1\)' -or
         $overviewCode -notmatch 'OverviewVisualPresentation.SpeedPoints' -or
         $overviewCode -notmatch 'BezierSegment' -or
-        $overviewCode -notmatch 'Append\(new Point\(width, points\[\^1\].Y - 5\)\)' -or
+        $overviewCode -notmatch 'Append\(new Point\(width, points\[\^1\].Y\)\)' -or
+        $overviewCode -notmatch 'OverviewVisualPresentation.SpeedCurveControls' -or
+        $overviewCode -notmatch 'Point1 = new\(controls.First.X, controls.First.Y\)' -or
+        $overviewCode -notmatch 'Point2 = new\(controls.Second.X, controls.Second.Y\)' -or
         $overviewCode -notmatch 'area.IsClosed = true' -or
         $overviewCode -notmatch 'LinearGradientBrush') {
         throw 'Overview must respect appearance, put the provider logo right, reuse person icons, stack columns and render actual evenly spaced speed points.'
@@ -110,6 +113,29 @@
     $overviewShell = Get-Content (Join-Path $appDirectory 'MainWindow.Overview.cs') -Raw
     $closingShell = Get-Content (Join-Path $appDirectory 'MainWindow.xaml.cs') -Raw
     $speedCode = Get-Content (Join-Path $appDirectory 'Tools\SpeedTestPage.xaml.cs') -Raw
+    $speedDocument = [xml](Get-Content (Join-Path $appDirectory 'Tools\SpeedTestPage.xaml') -Raw)
+    $historySection = $speedDocument.SelectSingleNode("//*[@*[local-name()='Name']='SpeedHistoryExpander']")
+    $historyScroll = $historySection.SelectSingleNode(".//*[@*[local-name()='Name']='SpeedHistoryScroll']")
+    $historyTemplate = $historySection.SelectSingleNode(".//*[local-name()='DataTemplate']")
+    $historyHeader = $historySection.SelectSingleNode(".//*[local-name()='Grid' and @AutomationProperties.Name='Speed history columns']")
+    if ($historySection.LocalName -ne 'Expander' -or $historySection.GetAttribute('IsExpanded') -ne 'False' -or
+        $historyScroll.GetAttribute('HorizontalScrollBarVisibility') -ne 'Auto' -or
+        $historyScroll.GetAttribute('VerticalScrollMode') -ne 'Disabled' -or
+        $historyTemplate.SelectNodes(".//*[local-name()='TextBlock' and @AutomationProperties.Name]").Count -ne 4) {
+        throw 'Speed history must start collapsed, show four accessible table cells, and scroll horizontally within the page.'
+    }
+    Assert-Equal @($historyHeader.SelectNodes(".//*[local-name()='ColumnDefinition']") | ForEach-Object { $_.GetAttribute('Width') }) `
+        @($historyTemplate.SelectNodes(".//*[local-name()='ColumnDefinition']") | ForEach-Object { $_.GetAttribute('Width') }) 'Speed history table column alignment'
+    Assert-Equal @($historyHeader.SelectNodes("./*[local-name()='TextBlock']") | ForEach-Object { $_.GetAttribute('Text') }) `
+        @('Date', 'Download', 'Computer', 'Internet route') 'Speed history saved fields'
+    $toolsCode = Get-Content (Join-Path $appDirectory 'Tools\ToolsPage.xaml.cs') -Raw
+    if ($overviewShell -notmatch 'ToolsPage.ShowSpeedHistory\(_completedSpeedTests, _speedHistoryError\)' -or
+        $toolsCode -notmatch 'SpeedTestView.ShowSpeedHistory\(results, error\)' -or
+        $speedCode -notmatch 'results.OrderByDescending\(result => result.CompletedAt\)' -or
+        $speedCode -notmatch 'SpeedHistoryMessage.Text = error \?\?' -or
+        $speedCode -notmatch 'SpeedHistoryScroll.Visibility = results.Count == 0 \? Visibility.Collapsed : Visibility.Visible') {
+        throw 'Speed history must reuse persisted results and storage failures, show newest first, and handle empty history explicitly.'
+    }
     if ($speedCode -notmatch 'SecondaryButtonText = .*Don.t show again' -or
         $speedCode -notmatch '_preferences\?\.LoadSkipDisclosure\(\) == true' -or
         $speedCode -notmatch 'ContentDialogResult.Secondary' -or

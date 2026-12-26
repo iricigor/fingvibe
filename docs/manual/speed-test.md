@@ -75,17 +75,21 @@ Cancel, leaving the page, and closing the app use the same stop path.
 A cancelled run is not a completed result.
 If an error occurs, read the message before retrying.
 
-Overview keeps the last three **completed download** measurements after navigation
+Overview keeps the last five **completed download** measurements after navigation
 and restart. Each saves its completion time, this PC's name and the Windows
 internet-profile context captured at the start of the run. The profile is
 context, not proof of a fixed adapter path throughout the measurement. Windows
 still chooses the route independently of the LAN selector. Failed, cancelled
 and provisional runs do not enter this history. Opening Overview does not run
 a test. Its dots are evenly spaced oldest to newest; the connecting curve is
-decorative rather than a continuously measured timeline. It extends before and
+decorative rather than a continuously measured timeline, and remains gently
+curved even when all measurements are equal. It extends before and
 after the dots, even for one result, with shading underneath; these extensions
 are not extra measurements. Load/save failures are
 shown on Overview; unreadable history is not overwritten.
+**Tools > Speed test > Historical results** starts collapsed and shows the same
+saved results in a table, newest first, with date, download speed, computer and
+internet route. No saved results produces an explicit empty message.
 
 Windows chooses the internet route. The LAN scanner's selected adapter does
 not bind this test. Wi-Fi signal, VPNs, other downloads, and provider conditions

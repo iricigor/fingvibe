@@ -10,6 +10,14 @@ using FingVibe.Core.Storage;
 
 namespace FingVibe.App;
 
+public sealed record SpeedTestHistoryRow(string Date, string Download, string Computer, string Route)
+{
+    public string DateLabel => $"Date: {Date}";
+    public string DownloadLabel => $"Download: {Download}";
+    public string ComputerLabel => $"Computer: {Computer}";
+    public string RouteLabel => $"Internet route: {Route}";
+}
+
 public sealed partial class SpeedTestPage : UserControl
 {
     private const string VirtualHostName = "fingvibe-speedtest.local";
@@ -58,6 +66,17 @@ public sealed partial class SpeedTestPage : UserControl
         CancelActiveTestAsync("Speed test cancelled because FingVibe is closing.");
 
     public void FocusStartButton() => StartTestButton.Focus(FocusState.Programmatic);
+
+    internal void ShowSpeedHistory(IReadOnlyList<CompletedSpeedTest> results, string? error)
+    {
+        SpeedHistoryResults.ItemsSource = results.OrderByDescending(result => result.CompletedAt)
+            .Select(result => new SpeedTestHistoryRow(result.CompletedAt.ToLocalTime().ToString("g"),
+                OverviewVisualPresentation.DownloadText(result.DownloadBps), result.Computer, result.RouteContext))
+            .ToArray();
+        SpeedHistoryScroll.Visibility = results.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        SpeedHistoryMessage.Text = error ?? (results.Count == 0 ? "No completed measurements saved." : string.Empty);
+        SpeedHistoryMessage.Visibility = error is not null || results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     internal void ResetForNavigation()
     {

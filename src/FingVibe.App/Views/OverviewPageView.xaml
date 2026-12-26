@@ -104,8 +104,8 @@
                             </Grid>
                             <Canvas x:Name="SpeedGraph" Height="60" Visibility="Collapsed" SizeChanged="SpeedGraph_SizeChanged"
                                     AutomationProperties.Name="Completed download speed results"
-                                    AutomationProperties.HelpText="Points are completed measurements. The connecting curve is decorative, not continuous bandwidth."
-                                    ToolTipService.ToolTip="Points are completed measurements. The connecting curve is decorative, not continuous bandwidth." />
+                                    AutomationProperties.HelpText="Points are completed measurements on a linear scale from zero. The dashed baseline is 0 Mbps. The connecting curve is not continuous bandwidth."
+                                    ToolTipService.ToolTip="Points are completed measurements on a linear scale from zero. The dashed baseline is 0 Mbps. The connecting curve is not continuous bandwidth." />
                             <TextBlock x:Name="SpeedHistoryNotice" Text="No completed measurements saved." TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
                         </StackPanel>
