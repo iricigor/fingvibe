@@ -638,8 +638,10 @@ detail. Core `NetworkHealthEvaluator` applies #344's detection defaults to compl
 checks in memory: per-target 20-median latency baselines (frozen while suspicious),
 20 ms gateway and 150 ms external absolute limits, ICMP-unanswered only for targets
 that responded before, Windows-DNS-only failures, two-check confirmation, five-check
-recovery, a context-key reset and an uncertain verdict with more than one active
-gateway route. Its `NextInterval` shortens the scheduler cadence to 30 seconds while
+recovery, a context-key reset and an uncertain verdict with competing active
+gateway routes on different or unconfirmed LANs. `NetworkMonitorContext` treats
+adapters sharing a subnet, prefix length and known gateway as one LAN rather
+than counting them as competing routes. Its `NextInterval` shortens the scheduler cadence to 30 seconds while
 verifying or tracking a problem, and the assessment rides on `NetworkMonitorSnapshot.Health`.
 `NetworkMonitorViewPresentation` projects it for the header dot
 (`MainWindow.NetworkMonitorIndicator.cs`), Network health and the Network summary:

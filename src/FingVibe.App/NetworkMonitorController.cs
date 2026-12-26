@@ -81,6 +81,16 @@ internal sealed class NetworkMonitorController(
 
 internal static class NetworkMonitorContext
 {
+    public static bool HasCompetingGatewayRoutes(IEnumerable<LanNetwork> available, LanNetwork selected)
+    {
+        var routes = available.Where(network => network.HasGateway).ToArray();
+        return routes.Length > 1 && routes.Any(network =>
+            network.GatewayAddress is null
+            || !Equals(network.GatewayAddress, selected.GatewayAddress)
+            || !network.NetworkAddress.Equals(selected.NetworkAddress)
+            || network.PrefixLength != selected.PrefixLength);
+    }
+
     public static bool Matches(
         LanNetwork expected,
         string? expectedIdentity,

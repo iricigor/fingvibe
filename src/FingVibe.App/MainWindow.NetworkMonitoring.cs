@@ -261,14 +261,14 @@ public sealed partial class MainWindow
 
     private void EvaluateNetworkHealth(LanNetwork network, string? networkId, NetworkMonitorObservation observation)
     {
-        // Windows chooses routing: with several active gateway routes (VPN or multiple adapters), the checks may
-        // not traverse the selected LAN, so the verdict is reported as uncertain instead of judging that LAN.
-        var routes = (NetworkPicker.ItemsSource as IEnumerable<LanNetwork>)?.Count(item => item.HasGateway) ?? 0;
+        // Two adapters on the same subnet and gateway still check the same LAN, regardless of which Windows uses.
+        var competingRoutes = NetworkMonitorContext.HasCompetingGatewayRoutes(
+            NetworkPicker.ItemsSource as IEnumerable<LanNetwork> ?? [], network);
         var update = _networkIncidents.Evaluate(
             observation,
             NetworkHealthContextKey(network, networkId),
             network.DisplayLabel,
-            routes > 1);
+            competingRoutes);
         QueueNetworkIncidentChanges(update.Changed);
         if (update.Confirmed is { } confirmed)
         {

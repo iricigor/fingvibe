@@ -2,6 +2,7 @@ using System.Threading.Channels;
 using System.Net;
 using FingVibe.App;
 using FingVibe.Core.Models;
+using FingVibe.Core.Networking;
 using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
@@ -124,6 +125,73 @@ public sealed class NetworkMonitorControllerTests
             original, "profile", original with { LocalAddress = IPAddress.Parse("192.0.2.11") }, "profile"));
         Assert.False(NetworkMonitorContext.Matches(
             original, "profile", original with { GatewayAddress = IPAddress.Parse("192.0.2.254") }, "profile"));
+    }
+
+    [Fact]
+    public void TwoAdaptersOnTheSameLanAllowHealthAssessmentAndProblemConfirmation()
+    {
+        var ethernet = new LanNetwork("Ethernet", IPAddress.Parse("192.168.0.10"),
+            IPAddress.Parse("192.168.0.0"), 24, true, IPAddress.Parse("192.168.0.1"), "ethernet");
+        var wifi = ethernet with
+        {
+            InterfaceName = "Wi-Fi", InterfaceId = "wifi", LocalAddress = IPAddress.Parse("192.168.0.11")
+        };
+        var ambiguous = NetworkMonitorContext.HasCompetingGatewayRoutes([ethernet, wifi], ethernet);
+        Assert.False(ambiguous);
+        Assert.False(NetworkMonitorContext.HasCompetingGatewayRoutes([wifi, ethernet], wifi));
+
+        var evaluator = new NetworkHealthEvaluator();
+        var observation = NetworkMonitorReviewFixture.Create(ethernet, DateTimeOffset.UtcNow);
+        Assert.Equal(NetworkHealthVerdict.Learning,
+            evaluator.Evaluate(observation, "same-lan", ambiguous)!.Verdict);
+        for (var index = 1; index < NetworkHealthEvaluator.BaselineSize; index++)
+            evaluator.Evaluate(observation with { CompletedAt = observation.CompletedAt.AddMinutes(index) }, "same-lan", ambiguous);
+        Assert.Equal(NetworkHealthVerdict.Healthy, evaluator.Current!.Verdict);
+
+        var problem = NetworkMonitorReviewFixture.Create(ethernet,
+            observation.CompletedAt.AddMinutes(NetworkHealthEvaluator.BaselineSize), problem: true);
+        Assert.Equal(NetworkHealthVerdict.Verifying,
+            evaluator.Evaluate(problem, "same-lan", ambiguous)!.Verdict);
+        Assert.Equal(NetworkHealthVerdict.Problem,
+            evaluator.Evaluate(problem with { CompletedAt = problem.CompletedAt.AddMinutes(1) }, "same-lan", ambiguous)!.Verdict);
+    }
+
+    [Theory]
+    [InlineData("192.168.0.0", 24, "192.168.0.254")]
+    [InlineData("192.168.1.0", 24, "192.168.0.1")]
+    [InlineData("192.168.0.0", 25, "192.168.0.1")]
+    [InlineData("10.0.0.0", 24, "10.0.0.1")]
+    [InlineData("192.168.0.0", 24, null)]
+    public void DifferentOrUnknownGatewayRoutesRemainUncertain(string subnet, int prefix, string? gateway)
+    {
+        var selected = new LanNetwork("Ethernet", IPAddress.Parse("192.168.0.10"),
+            IPAddress.Parse("192.168.0.0"), 24, true, IPAddress.Parse("192.168.0.1"), "ethernet");
+        var other = selected with
+        {
+            InterfaceId = "other", NetworkAddress = IPAddress.Parse(subnet), PrefixLength = prefix,
+            GatewayAddress = gateway is null ? null : IPAddress.Parse(gateway)
+        };
+        var ambiguous = NetworkMonitorContext.HasCompetingGatewayRoutes([selected, other], selected);
+        Assert.True(ambiguous);
+        Assert.Equal(NetworkHealthVerdict.Uncertain, new NetworkHealthEvaluator().Evaluate(
+            NetworkMonitorReviewFixture.Create(selected, DateTimeOffset.UtcNow), "selected-lan", ambiguous)!.Verdict);
+    }
+
+    [Fact]
+    public void SingleGatewayAndAdaptersWithoutGatewaysDoNotCompete()
+    {
+        var selected = new LanNetwork("Ethernet", IPAddress.Parse("192.168.0.10"),
+            IPAddress.Parse("192.168.0.0"), 24, true, IPAddress.Parse("192.168.0.1"), "ethernet");
+        var localOnly = new LanNetwork("Local only", IPAddress.Parse("10.0.0.10"),
+            IPAddress.Parse("10.0.0.0"), 24, false, InterfaceId: "local");
+
+        Assert.False(NetworkMonitorContext.HasCompetingGatewayRoutes([], selected));
+        Assert.False(NetworkMonitorContext.HasCompetingGatewayRoutes([selected], selected));
+        Assert.False(NetworkMonitorContext.HasCompetingGatewayRoutes([selected, localOnly], selected));
+        Assert.False(NetworkMonitorContext.HasCompetingGatewayRoutes([selected, selected with
+        {
+            LocalAddress = IPAddress.Parse("192.168.0.12")
+        }], selected));
     }
 
     [Fact]

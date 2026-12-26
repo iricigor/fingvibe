@@ -57,7 +57,7 @@ at the top of this page and in the Network page's **Network health** section.
 | **Healthy** | Filled green | No problem found against learned normal latency. |
 | **Possible problem - verifying** | Amber outline | One suspicious check; FingVibe checks again on an eight-second cadence. |
 | **Problem confirmed** | Filled red | The same symptom appeared in two consecutive checks. |
-| **Uncertain - multiple network routes** | Dashed amber outline | Windows may route checks through another adapter or VPN. |
+| **Selected LAN health unconfirmed** | Dashed amber outline | Checks may use another adapter or VPN; this is not a confirmed connection problem. |
 | **Monitoring on - last result not current** | Filled grey | No check has completed for over three minutes. |
 
 FingVibe judges each completed check with these fixed rules:
@@ -78,9 +78,15 @@ FingVibe judges each completed check with these fixed rules:
   a problem, checks run every eight seconds. A problem clears after five consecutive
   healthy checks; an unhealthy check restarts that count. Cancelled, skipped and
   paused checks neither count nor restart it.
-- **Context:** changing the selected network starts learning afresh. With more
-  than one active gateway route (for example a VPN or a second adapter),
-  FingVibe reports **Uncertain** instead of judging the selected LAN.
+- **Context:** changing the selected network starts learning afresh. Two adapters
+  with the same subnet, prefix length and gateway are treated as the same LAN,
+  so using Ethernet and Wi-Fi together on that LAN does not prevent assessment.
+  With competing active gateway routes on different or unconfirmed LANs (for
+  example a VPN or an adapter connected to another network),
+  FingVibe reports **Selected LAN health unconfirmed** instead of judging the
+  selected LAN. Green diagram checkpoints mean the probes received replies,
+  not that Windows used the selected connection. Successful replies and this
+  amber routing warning can therefore appear together.
 
 These are fixed defaults, not guarantees: a healthy verdict means only that these
 checks found no problem. Latency baselines and unconfirmed suspicions are kept in
