@@ -1,0 +1,17 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 858,
+  "category": "ui",
+  "changedBehavior": "Room map device labels use the Devices list emoji-capable font in the interactive map and PNG export, without changing saved names or device artwork.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "ui-review-scenarios"
+  ],
+  "expectedAssertions": [
+    "Device-name TextBlocks preserve the saved name and use Segoe UI Emoji while device artwork retains its dedicated icon font.",
+    "Existing two-line labels, full-name tooltips, accessibility and navigation remain unchanged.",
+    "Authoritative native checks cover Room map rendering and interactions without changing room geometry."
+  ]
+}
