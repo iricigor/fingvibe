@@ -36,10 +36,10 @@ another page. When the menu is an icon rail, choose the Tools icon to show the
 same list as a pop-up menu. Menu sub-items use slightly shorter rows than the
 main items, so each group stays compact.
 
-Tool cards fill two equal-width columns, read left to right:
+Under **Tools**, tool cards fill two equal-width columns, read left to right:
 **SQL editor** and **Import from Fing**, then **Speed test** and
 **Database backups**, then **Route map**. A separator follows, then shortcut
-cards for pages that belong to other sections: **Room map** and
+cards under **Pages in other sections**: **Room map** and
 **Network health**, then **Service status**. The shortcuts open those pages in
 their own menu sections. Scroll down in a small window to reach later cards.
 Keyboard focus follows that same order.

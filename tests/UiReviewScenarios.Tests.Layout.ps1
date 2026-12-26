@@ -813,16 +813,39 @@
         $toolsLandingScroll.GetAttribute("AutomationProperties.AutomationId") -cne "ToolsLanding") {
         throw "Tools must keep its fixed landing grid while exposing the body ScrollViewer as the ToolsLanding automation and ScrollPattern peer."
     }
+    $toolsPageTitle = $toolsDocument.SelectSingleNode(
+        "//*[local-name()='TextBlock' and @AutomationProperties.AutomationId='ToolsPageTitle']")
+    if (-not $toolsPageTitle -or $toolsPageTitle.GetAttribute("Text") -cne "Tools" -or
+        $toolsPageTitle.GetAttribute("Style") -cne "{StaticResource PageHeaderTitleStyle}") {
+        throw "The fixed Tools page title must retain its own automation identity, distinct from the Tools section heading."
+    }
     $landing = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsLandingGrid']")
     $shortcuts = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsShortcutsGrid']")
     $separator = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsSectionSeparator']")
+    $toolsHeading = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsSectionHeading']")
+    $shortcutsHeading = $toolsDocument.SelectSingleNode("//*[@*[local-name()='Name']='ToolsShortcutsHeading']")
     $landingColumns = $landing.SelectNodes("./*[local-name()='Grid.ColumnDefinitions']/*")
     $cards = @($landing.SelectNodes("./*[local-name()='Button']")) + @($shortcuts.SelectNodes("./*[local-name()='Button']"))
     if ($landing.LocalName -cne "Grid" -or $landingColumns.Count -ne 2 -or
         @($landingColumns | Where-Object { $_.GetAttribute("Width") -cne "*" }).Count -ne 0 -or
         -not $separator -or -not [object]::ReferenceEquals($separator.PreviousSibling, $landing) -or
-        -not [object]::ReferenceEquals($separator.NextSibling, $shortcuts)) {
+        -not [object]::ReferenceEquals($separator.NextSibling, $shortcutsHeading) -or
+        -not [object]::ReferenceEquals($shortcutsHeading.NextSibling, $shortcuts)) {
         throw "Tools cards must share two equal-width grid columns, with a separator between native tools and shortcuts."
+    }
+    foreach ($section in @(
+        @{ Heading = $toolsHeading; Text = "Tools"; Grid = $landing },
+        @{ Heading = $shortcutsHeading; Text = "Pages in other sections"; Grid = $shortcuts }
+    )) {
+        $heading = $section.Heading
+        if (-not $heading -or $heading.LocalName -cne "TextBlock" -or
+            $heading.GetAttribute("Text") -cne $section.Text -or
+            $heading.GetAttribute("TextWrapping") -cne "Wrap" -or
+            $heading.GetAttribute("Style") -cne "{ThemeResource SubtitleTextBlockStyle}" -or
+            $heading.GetAttribute("AutomationProperties.HeadingLevel") -cne "Level2" -or
+            -not [object]::ReferenceEquals($heading.NextSibling, $section.Grid)) {
+            throw "Each existing Tools card grid must follow its wrapping, theme-aware Level2 section heading without regrouping."
+        }
     }
     Assert-Equal @($cards | ForEach-Object { $_.GetAttribute("x:Name") }) `
         @("SqlEditorCard", "FingImportCard", "SpeedTestCard", "DatabaseBackupsCard", "RouteMapCard",
@@ -1247,7 +1270,7 @@
         @{ Path = "Views\DeviceReviewPageView.xaml"; Icon = "devices"; Title = "Know your devices"; TitleName = "DeviceReviewHeading" },
         @{ Path = "Views\PeopleRoomsPageView.xaml"; Icon = "people-rooms"; Title = "People & rooms"; RowName = "PeopleRoomsHeadingRow"; Actions = "PeopleRoomsSearchBox" },
         @{ Path = "Views\SettingsPageView.xaml"; Icon = "tools"; Title = "Settings" },
-        @{ Path = "Tools\ToolsPage.xaml"; Icon = "tools"; Title = "Tools" },
+        @{ Path = "Tools\ToolsPage.xaml"; Icon = "tools"; Title = "Tools"; TitleId = "ToolsPageTitle" },
         @{ Path = "Tools\SqlEditorPage.xaml"; Icon = "sql-editor"; Title = "SQL editor"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\FingImportPage.xaml"; Icon = "import"; Title = "Import from Fing"; Back = "Tools"; Click = "Back_Click" },
         @{ Path = "Tools\SpeedTestPage.xaml"; Icon = "speed-test"; Title = "Speed test"; Back = "Tools"; Click = "BackButton_Click" },
@@ -1298,11 +1321,14 @@
         $icon = $children[$expected.Count - 2]
         $title = $children[$expected.Count - 1]
         $iconColumns = if ($hasBack) { @("1") } else { @("", "0") }
+        $titleAttributes = @("Text", "Grid.Column", "Style", "Name", "IsTabStop")
+        if ($entry.TitleId) { $titleAttributes += "AutomationProperties.AutomationId" }
         if ($icon.GetAttribute("Icon") -cne $entry.Icon -or $icon.GetAttribute("Grid.Column") -notin $iconColumns -or
             @($icon.Attributes | Where-Object { $_.LocalName -notin @("Icon", "Grid.Column") }).Count -ne 0 -or
             $title.GetAttribute("Text") -cne $entry.Title -or $title.GetAttribute("Grid.Column") -cne "$($expected.Count - 1)" -or
             $title.GetAttribute("Style") -cne "{StaticResource PageHeaderTitleStyle}" -or
-            @($title.Attributes | Where-Object { $_.LocalName -notin @("Text", "Grid.Column", "Style", "Name", "IsTabStop") }).Count -ne 0 -or
+            @($title.Attributes | Where-Object { $_.LocalName -notin $titleAttributes }).Count -ne 0 -or
+            ($entry.TitleId -and $title.GetAttribute("AutomationProperties.AutomationId") -cne $entry.TitleId) -or
             ($entry.TitleName -and $title.GetAttribute("Name", $xamlNamespace) -cne $entry.TitleName)) {
             throw "$($entry.Path) must show the 48-DIP '$($entry.Icon)' icon then '$($entry.Title)' in the shared title style without local overrides."
         }
