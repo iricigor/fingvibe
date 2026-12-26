@@ -119,7 +119,8 @@ function Open-SpeedTestPage {
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId SpeedTestScroll) } 'Speed test viewport'
     Show-SpeedTargets @('Start Cloudflare speed test') 'Speed test actions'
     $null = Wait-UiRegressionState { Test-UiRegressionElementVisible (Find-SpeedElement AutomationId StartTestButton) } 'Speed test page'
-    Show-SpeedTargets @('Provider: Cloudflare, official speed-test engine', 'About this test and privacy') 'Speed test provider and About'
+    Show-SpeedTargets @('Provider: Cloudflare, official speed-test engine') 'Speed test provider'
+    Show-SpeedTargets @('About this test and privacy') 'Speed test About section'
     $about = Find-SpeedElement Name 'About this test and privacy'
     $expand = $null
     if ($about.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$expand) -and
