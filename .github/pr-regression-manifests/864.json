@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 864,
+  "category": "validation",
+  "changedBehavior": "Installer packaging pins and checksum-verifies Inno Setup 6.7.4 across PR, Full and release validation, and enables Windows light/dark wizard appearance while preserving the existing icon and lifecycle.",
+  "selectors": [
+    "pr-validation",
+    "native-validation",
+    "ui-review-scenarios",
+    "installer-script"
+  ],
+  "expectedAssertions": [
+    "Compiler checksum mismatch, download failure, installation failure and missing compiler output fail before successful compiler publication.",
+    "All packaging workflows and their lifecycle fixtures use the verified compiler, not the runner's preinstalled copy.",
+    "Installer compilation requires Inno Setup 6.7.4 or later, retains the published Scanner.ico and enables modern dynamic appearance.",
+    "Per-user installation, output filenames, compression, launch choices, ownership and update handling remain unchanged."
+  ]
+}

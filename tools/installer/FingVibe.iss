@@ -1,3 +1,7 @@
+#if Ver < EncodeVer(6,7,4)
+  #error Inno Setup 6.7.4 or later is required
+#endif
+
 #ifndef AppVersion
   #error AppVersion must be supplied by New-Installer.ps1
 #endif
@@ -30,7 +34,7 @@ SetupIconFile={#SourceDirectory}\Assets\Scanner.ico
 UninstallDisplayIcon={app}\FingVibe.App.exe
 Compression={#Compression}
 SolidCompression={#SolidCompression}
-WizardStyle=modern
+WizardStyle=modern dynamic
 CloseApplications=no
 RestartApplications=no
 SetupLogging=yes
