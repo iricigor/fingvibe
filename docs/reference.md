@@ -2016,13 +2016,27 @@ other user data in `%LOCALAPPDATA%\FingVibe` remain, as do unknown files in the
 installation directory. ZIP and installed copies share this per-user data;
 installation does not create an isolated profile.
 
-Contributor packaging uses Inno Setup 6 (`ISCC.exe`, preinstalled on the Windows
-GitHub runners). After publishing the app, run:
+Contributor packaging requires Inno Setup 6.7.4 or later. PR, independent Full
+and release packaging download the official 6.7.4 release, verify its pinned
+SHA-256 checksum, and install it portably for the current user rather than use
+the runner's preinstalled compiler. Compiler upgrades require updating both the
+URL and checksum in `.github\scripts\Install-InnoSetup.ps1`.
+Setup follows Windows light/dark appearance and retains the Connected home icon
+from the published `Assets\Scanner.ico`. This does not code-sign the installer
+or remove SmartScreen warnings. After publishing the app, run in one PowerShell session:
 
 ```powershell
+.\.github\scripts\Install-InnoSetup.ps1
 .\tools\New-Installer.ps1 -AppDirectory artifacts\fingvibe-win-x64 `
     -Version 1.6.123 -OutputDirectory artifacts\installer
 ```
+
+The helper returns the compiler path and sets `FINGVIBE_ISCC` for subsequent
+packaging, including lifecycle fixtures. It leaves the portable compiler in its
+reported temporary directory. You can instead pass `-CompilerPath` explicitly
+to use a locally installed Inno Setup 6.7.4 or later; without either override the
+builder uses the standard Inno Setup 6 installation path. Older compilers fail
+with the installer's version requirement.
 
 `tests\Installer.Script.Tests.ps1` checks packaging helpers without installing or
 launching anything. `tests\Installer.Lifecycle.Tests.ps1` refuses to run outside a

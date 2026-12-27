@@ -313,6 +313,10 @@ jobs:
           merge-multiple: true
           path: artifacts\fingvibe-win-x64
 
+      - name: Install pinned Inno Setup
+        shell: pwsh
+        run: .\.github\scripts\Install-InnoSetup.ps1
+
       - name: Build unsigned per-user installer
         shell: pwsh
         run: .\tools\New-Installer.ps1 -AppDirectory artifacts\fingvibe-win-x64 -Version "0.0.${{ github.run_number }}" -OutputDirectory artifacts\installer

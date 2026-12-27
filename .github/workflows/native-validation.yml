@@ -189,6 +189,10 @@ jobs:
           merge-multiple: true
           path: artifacts\app
 
+      - name: Install pinned Inno Setup
+        shell: pwsh
+        run: .\.github\scripts\Install-InnoSetup.ps1
+
       - name: Exercise existing installer lifecycle
         shell: pwsh
         run: |

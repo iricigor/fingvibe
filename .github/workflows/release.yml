@@ -81,6 +81,10 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path artifacts\fingvibe-win-x64\* -DestinationPath artifacts\FingVibe-${{ steps.version.outputs.number }}-win-x64.zip
 
+      - name: Install pinned Inno Setup
+        shell: pwsh
+        run: .\.github\scripts\Install-InnoSetup.ps1
+
       - name: Build unsigned per-user installer
         shell: pwsh
         run: .\tools\New-Installer.ps1 -AppDirectory artifacts\fingvibe-win-x64 -Version "${{ steps.version.outputs.number }}" -OutputDirectory artifacts\installer
