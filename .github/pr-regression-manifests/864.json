@@ -7,6 +7,7 @@
     "pr-validation",
     "native-validation",
     "ui-review-scenarios",
+    "native-pr-matrix",
     "installer-script"
   ],
   "expectedAssertions": [

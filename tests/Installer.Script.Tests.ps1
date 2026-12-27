@@ -9,6 +9,76 @@ function Assert-Throws([scriptblock] $Action, [string] $Pattern) {
     }
     throw "Expected failure matching '$Pattern'."
 }
+function Test-InnoSetupInstallation([string] $Directory) {
+    $helper = Join-Path $PSScriptRoot "..\.github\scripts\Install-InnoSetup.ps1"
+    $savedCompiler = $env:FINGVIBE_ISCC
+    $savedGithubEnv = $env:GITHUB_ENV
+    $state = @{ Mode = "success"; Starts = 0; Setup = $null }
+    function Invoke-WebRequest([string] $Uri, [string] $OutFile) {
+        if ($Uri -ne "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe") {
+            throw "Compiler download must use the pinned official release."
+        }
+        $state.Setup = $OutFile
+        "fixture" | Set-Content -LiteralPath $OutFile
+        if ($state.Mode -eq "download") { throw "simulated download failure" }
+    }
+    function Get-FileHash([string] $LiteralPath, [string] $Algorithm) {
+        if ($Algorithm -ne "SHA256" -or -not (Test-Path -LiteralPath $LiteralPath)) {
+            throw "Verify the downloaded compiler with SHA256."
+        }
+        $hash = if ($state.Mode -eq "checksum") { "incorrect" } else {
+            "A549929319F9120716677C685535CA4671E4B937B5FDC87E2585F32D8EB30E8C"
+        }
+        [pscustomobject]@{ Hash = $hash }
+    }
+    function Start-Process([string] $FilePath, [string[]] $ArgumentList, [switch] $Wait, [switch] $PassThru) {
+        $state.Starts++
+        if ($FilePath -ne $state.Setup -or -not $Wait -or -not $PassThru) {
+            throw "Wait for the verified compiler installation and inspect its exit code."
+        }
+        foreach ($flag in @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/CURRENTUSER", "/PORTABLE=1", "/NOICONS")) {
+            if ($ArgumentList -notcontains $flag) { throw "Missing compiler installation option: $flag" }
+        }
+        $destination = Split-Path $FilePath
+        if ($ArgumentList -notcontains "/DIR=`"$destination`"") { throw "Quote the compiler destination." }
+        if ($state.Mode -ne "missing") {
+            "fixture" | Set-Content -LiteralPath (Join-Path $destination "ISCC.exe")
+        }
+        [pscustomobject]@{ ExitCode = $(if ($state.Mode -eq "install") { 7 } else { 0 }) }
+    }
+    try {
+        $env:GITHUB_ENV = Join-Path $Directory "github-env"
+        $env:FINGVIBE_ISCC = "previous compiler"
+        $destination = Join-Path $Directory "portable compiler"
+        $compiler = & $helper -DestinationDirectory $destination
+        if ($compiler -ne (Join-Path $destination "ISCC.exe") -or $env:FINGVIBE_ISCC -ne $compiler -or
+            (Get-Content -LiteralPath $env:GITHUB_ENV -Raw).Trim() -ne "FINGVIBE_ISCC=$compiler") {
+            throw "Publish the verified compiler to both this process and subsequent Actions steps."
+        }
+        if (Test-Path -LiteralPath $state.Setup) { throw "Remove the compiler download after installation." }
+        Assert-Throws { & $helper -DestinationDirectory $destination } "*destination must not already exist*"
+        foreach ($case in @(
+            @{ Mode = "download"; Pattern = "*simulated download failure*"; Starts = 0 },
+            @{ Mode = "checksum"; Pattern = "*SHA-256 mismatch*"; Starts = 0 },
+            @{ Mode = "install"; Pattern = "*Installing Inno Setup failed (7)*"; Starts = 1 },
+            @{ Mode = "missing"; Pattern = "*compiler not found*"; Starts = 1 }
+        )) {
+            $state.Mode = $case.Mode
+            $state.Starts = 0
+            Remove-Item -LiteralPath $env:GITHUB_ENV
+            $env:FINGVIBE_ISCC = "previous compiler"
+            Assert-Throws { & $helper -DestinationDirectory (Join-Path $Directory $case.Mode) } $case.Pattern
+            if ($state.Starts -ne $case.Starts -or $env:FINGVIBE_ISCC -ne "previous compiler" -or
+                (Test-Path -LiteralPath $env:GITHUB_ENV) -or (Test-Path -LiteralPath $state.Setup)) {
+                throw "Failed compiler setup must not publish success, execute unchecked bytes or retain the download."
+            }
+            "" | Set-Content -LiteralPath $env:GITHUB_ENV
+        }
+    } finally {
+        $env:FINGVIBE_ISCC = $savedCompiler
+        $env:GITHUB_ENV = $savedGithubEnv
+    }
+}
 try {
     $app = Join-Path $fixture "app"
     $output = Join-Path $fixture "output"
@@ -16,6 +86,7 @@ try {
     foreach ($path in @("FingVibe.App.exe", "FingVibe.App.dll", "Assets\Scanner.ico")) {
         "fixture" | Set-Content -LiteralPath (Join-Path $app $path)
     }
+    Test-InnoSetupInstallation $fixture
     $compiler = Join-Path $fixture "compiler.ps1"
     @'
 $options = @{}
@@ -43,6 +114,16 @@ $global:LASTEXITCODE = 0
     if ($defaults.PSObject.Properties.Name -contains "Compression" -or $defaults.PSObject.Properties.Name -contains "SolidCompression") {
         throw "Release/PR packaging must keep the script's production compression defaults."
     }
+    $savedCompiler = $env:FINGVIBE_ISCC
+    try {
+        $env:FINGVIBE_ISCC = $compiler
+        $null = & $builder -AppDirectory $app -OutputDirectory $output -Version "1.2.3.4"
+        $env:FINGVIBE_ISCC = Join-Path $fixture "missing-pinned-compiler.exe"
+        Assert-Throws { & $builder -AppDirectory $app -OutputDirectory $output -Version "1.2.3.4" } "*compiler not found*"
+        $null = & $builder @parameters
+    } finally {
+        $env:FINGVIBE_ISCC = $savedCompiler
+    }
     $null = & $builder @parameters -FixtureCompression
     $fast = Get-Content -LiteralPath (Join-Path $output "compiler-options.json") -Raw | ConvertFrom-Json
     if ($fast.Compression -ne "none" -or $fast.SolidCompression -ne "no") {
@@ -50,6 +131,10 @@ $global:LASTEXITCODE = 0
     }
     Remove-Item -LiteralPath (Join-Path $output "compiler-options.json")
     $script = Get-Content -LiteralPath (Join-Path $PSScriptRoot "..\tools\installer\FingVibe.iss") -Raw
+    foreach ($pattern in @('(?m)^#if Ver < EncodeVer\(6,7,4\)', '(?m)^WizardStyle=modern dynamic\s*$',
+        '(?m)^SetupIconFile=\{#SourceDirectory\}\\Assets\\Scanner\.ico\s*$')) {
+        if ($script -notmatch $pattern) { throw "Installer must require the theme-capable compiler and preserve its app icon: $pattern" }
+    }
     foreach ($pattern in @('(?m)^\s*#define Compression "lzma2"\s*$', '(?m)^\s*#define SolidCompression "yes"\s*$',
         '(?m)^Compression=\{#Compression\}\s*$', '(?m)^SolidCompression=\{#SolidCompression\}\s*$')) {
         if ($script -notmatch $pattern) { throw "Installer script must default to LZMA2/solid compression: $pattern" }
@@ -73,6 +158,10 @@ $global:LASTEXITCODE = 0
         $calls = [regex]::Matches($text, '(?m)^.*New-Installer\.ps1.*$')
         if ($calls.Count -ne 1 -or $calls[0].Value -match 'FixtureCompression' -or $calls[0].Value -notmatch '-OutputDirectory artifacts\\installer') {
             throw "$workflow must build exactly one production-compressed installer into artifacts\installer."
+        }
+        $setupCalls = [regex]::Matches($text, '(?m)^\s*run: \.\\\.github\\scripts\\Install-InnoSetup\.ps1\s*$')
+        if ($setupCalls.Count -ne 1 -or $setupCalls[0].Index -ge $calls[0].Index) {
+            throw "$workflow must install the pinned compiler before packaging and lifecycle fixtures."
         }
     }
     $lifecycle = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Installer.Lifecycle.Tests.ps1") -Raw

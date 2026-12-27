@@ -6,7 +6,7 @@ param(
     [string] $Version,
     [Parameter(Mandatory)]
     [string] $OutputDirectory,
-    [string] $CompilerPath = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    [string] $CompilerPath = $(if ($env:FINGVIBE_ISCC) { $env:FINGVIBE_ISCC } else { "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }),
     # Test-only: disposable lifecycle fixtures skip compression. Published installers never use this.
     [switch] $FixtureCompression
 )
@@ -21,7 +21,7 @@ if (@($components | Where-Object { $_ -gt 65535 }).Count) {
     throw "Installer version components must not exceed 65535."
 }
 if (-not (Test-Path -LiteralPath $CompilerPath -PathType Leaf)) {
-    throw "Inno Setup 6 compiler not found: $CompilerPath"
+    throw "Inno Setup 6.7.4 or later compiler not found: $CompilerPath"
 }
 $source = (Resolve-Path -LiteralPath $AppDirectory).Path
 if ((Get-Item -LiteralPath $source).Attributes -band [IO.FileAttributes]::ReparsePoint) {
