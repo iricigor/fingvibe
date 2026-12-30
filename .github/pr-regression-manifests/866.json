@@ -1,0 +1,18 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 866,
+  "category": "ui",
+  "changedBehavior": "Merged Person and Room assignments are measured as one compact horizontal group and centered together inside the merged Devices column, while long labels remain constrained to the available width.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "native-devices-columns-sorting"
+  ],
+  "expectedAssertions": [
+    "Person and Room remain visible together on one line with Person before Room.",
+    "The combined assignment group is horizontally centered in the column.",
+    "Person and Room retain a small consistent gap instead of occupying separate half-width regions.",
+    "A single assignment remains centered and uses the available column width.",
+    "Long assignment labels trim without increasing the row envelope."
+  ]
+}

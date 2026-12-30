@@ -153,6 +153,12 @@ public sealed class DeviceColumnLayout : INotifyPropertyChanged
     public double RowVerticalPadding => CompactRows ? 1 : 4;
     public double RowSpacing => CompactRows ? 1 : 3;
     public double AssignmentSpacing => CompactRows ? 1 : 2;
+    public double AssignmentItemMaximumWidth(bool hasPerson, bool hasRoom)
+    {
+        var itemCount = (hasPerson ? 1 : 0) + (hasRoom ? 1 : 0);
+        if (itemCount == 0) return 0;
+        return Math.Max(0, (Assignments.EffectiveWidth - AssignmentSpacing * (itemCount - 1)) / itemCount);
+    }
     public double HeaderVerticalPadding => CompactRows ? 2 : 4;
     public double HeaderButtonVerticalPadding => CompactRows ? 1 : 3;
     public double HeaderLabelTopMargin => CompactRows ? 1 : 6;

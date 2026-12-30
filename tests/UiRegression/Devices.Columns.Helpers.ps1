@@ -262,6 +262,21 @@ function Test-MergedAssignments {
                 $pb.Right -gt $roomBounds.Left -or $pb.Left -ge $roomBounds.Left) {
                 throw "Two assignments must share one line, with Person left of Room and no overlap."
             }
+            $personLine = Get-VisibleDeviceChild $row AutomationId MergedPersonLine
+            $roomLine = Get-VisibleDeviceChild $row AutomationId MergedRoomLine
+            if (-not $personLine -or -not $roomLine) {
+                throw "Merged Person and Room groups must remain accessible."
+            }
+            $plb = $personLine.Current.BoundingRectangle
+            $rlb = $roomLine.Current.BoundingRectangle
+            $gap = $rlb.Left - $plb.Right
+            if ($gap -lt 0 -or $gap -gt 4 * $scale) {
+                throw "Merged Person and Room groups must stay close together; got $($gap / $scale) DIPs."
+            }
+            $groupCenter = ($plb.Left + $rlb.Right) / 2
+            if ([Math]::Abs($groupCenter - $centerX) -gt 2 * $scale) {
+                throw "The combined Person and Room group must be horizontally centered."
+            }
         }
         if ($rb.Height / $scale -gt 48) { throw "Merged assignments must not increase the row envelope." }
         foreach ($entry in @(@($person, "Person: UI review person"), @($room, "Room: UI review room"))) {

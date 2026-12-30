@@ -62,6 +62,18 @@ public sealed class DeviceColumnLayoutTests
     }
 
     [Theory]
+    [InlineData(true, true, 64.5)]
+    [InlineData(true, false, 130)]
+    [InlineData(false, true, 130)]
+    [InlineData(false, false, 0)]
+    public void MergedAssignmentItemsFitTogetherInsideTheColumn(
+        bool hasPerson, bool hasRoom, double expected)
+    {
+        var layout = new DeviceColumnLayout { CombinePersonRoom = true };
+        Assert.Equal(expected, layout.AssignmentItemMaximumWidth(hasPerson, hasRoom));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void Density_UsesOnlyVisibleStackedColumnsForEveryCombination(bool compact)
