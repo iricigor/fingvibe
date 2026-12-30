@@ -442,8 +442,8 @@
                 "f0a035d91fe3619ed91e7b0dfb2fccb9b9fba9b880f062534168fc9950a6ac0d"
               ],
               "name": "Test-MergedAssignments",
-              "refactored": false,
-              "baselineSha256": "a3e5296f114ffa9d7c395cc8bb1479f4ec266745ca22b38084878ad354e878b3"
+              "refactored": true,
+              "changedBy": "#866: require both assignment groups to stay close together and center as a combined unit; retain all assignment-state, accessibility, preview, density and row-envelope checks."
             }
           ],
           "captures": [
