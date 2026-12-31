@@ -16,6 +16,8 @@ or with larger Windows text:
 The selected tab has a raised surface and a short accent mark. The name stays
 on one line and can shorten with an ellipsis; its tooltip gives the full name.
 The header and tabs stay visible while the content below scrolls.
+The name uses the same emoji-capable font as the Devices list and rename field;
+saved Unicode characters are displayed without changing the device's name or icon.
 
 Choose **View device history** in the summary, or select **History**, to switch.
 With the keyboard, move focus to a tab and press Space or Enter. Switching tabs keeps unsaved

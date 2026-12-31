@@ -1350,7 +1350,7 @@
     # 48-DIP icon (short-name badge beneath it), 12 DIP, the name in the shared title style and only existing secondary text.
     $identityHeaders = @(
         @{ View = "DeviceDetailsPageView"; Row = "HeaderGrid"; Back = "DeviceBackButton"; Icon = "DeviceTypeIcon"; Title = "DeviceNameValue"
-            TitleType = "DeviceDetailValue"; TitleStyle = "PageHeaderSingleLineTitleStyle"; Secondary = "DeviceStatusText"; Columns = "Auto,Auto,*,Auto" },
+            TitleType = "DeviceDetailValue"; TitleStyle = "DeviceNameTitleStyle"; Secondary = "DeviceStatusText"; Columns = "Auto,Auto,*,Auto" },
         @{ View = "PersonDetailsPageView"; Row = "PersonDetailHeading"; Icon = "PersonDetailIcon"; IconType = "PersonIcon"; Title = "PersonDetailName"
             TitleType = "TextBlock"; Badge = "PersonDetailShortName"; Actions = "PersonDetailActions"; Columns = "Auto,48,*,Auto"
             Buttons = @("EditPersonDetailButton=EditPersonButton_Click", "DeletePersonDetailButton=DeletePersonButton_Click") },
@@ -1453,7 +1453,8 @@
         $tabItems.Count -ne 2 -or @($tabItems | Where-Object {
             $_.GetAttribute("Style") -cne "{StaticResource PageHeaderTabItemStyle}" -or $_.HasAttribute("Padding") -or
             $_.HasAttribute("CornerRadius") -or $_.HasAttribute("Background") }).Count -ne 0 -or
-        $deviceXaml -match 'SelectorBarItem(Background|Foreground)|DetailsSectionSelection|UserControl\.Resources' -or
+        $deviceXaml -match 'SelectorBarItem(Background|Foreground)|DetailsSectionSelection' -or
+        $deviceDocument.SelectSingleNode("//*[local-name()='UserControl.Resources']//*[local-name()='Style' and (@TargetType='SelectorBar' or @TargetType='SelectorBarItem')]") -or
         $deviceCode -match 'OverviewSelected|HistorySelected' -or
         $deviceCode -notmatch 'Grid\.SetRow\(DetailsTabsHost, inline \? 0 : 2\)' -or
         $deviceCode -notmatch 'Grid\.SetColumn\(DetailsTabsHost, inline \? 3 : 0\)' -or
@@ -1502,6 +1503,14 @@
                 throw "The $theme theme must define $brush$(if ($theme -eq 'HighContrast') { ' from system colours' })."
             }
         }
+    }
+    $deviceDetails = [xml](Get-Content (Join-Path $appDirectory "Views\DeviceDetailsPageView.xaml") -Raw)
+    $deviceNameStyle = $deviceDetails.SelectSingleNode("//*[local-name()='Style' and @*[local-name()='Key']='DeviceNameTitleStyle']")
+    $deviceNameFont = $deviceNameStyle.SelectSingleNode("./*[local-name()='Setter' and @Property='FontFamily']")
+    if ($deviceNameStyle.GetAttribute("TargetType") -cne "TextBlock" -or
+        $deviceNameStyle.GetAttribute("BasedOn") -cne "{StaticResource PageHeaderSingleLineTitleStyle}" -or
+        $deviceNameStyle.ChildNodes.Count -ne 1 -or $deviceNameFont.GetAttribute("Value") -cne "Segoe UI Emoji") {
+        throw "The Device Details name must use the Devices list emoji-capable font while inheriting all shared single-line title behavior."
     }
     $valueCode = Get-Content (Join-Path $appDirectory "Views\DeviceDetailValue.cs") -Raw
     if ($valueCode -notmatch 'DependencyProperty ValueStyleProperty' -or

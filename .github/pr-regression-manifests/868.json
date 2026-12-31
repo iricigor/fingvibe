@@ -1,0 +1,17 @@
+{
+  "schema": "fingvibe-pr-regression-v1",
+  "issue": 868,
+  "category": "ui",
+  "changedBehavior": "Device details renders Unicode names with the Devices list emoji-capable font, preserving the shared single-line title and saved names.",
+  "selectors": [
+    "core-tests",
+    "ui-regression-helpers",
+    "native-pr-matrix",
+    "ui-review-scenarios"
+  ],
+  "expectedAssertions": [
+    "The device-name style overrides only FontFamily with Segoe UI Emoji and inherits PageHeaderSingleLineTitleStyle.",
+    "Existing header geometry, title truncation, tooltip, copy and rename behavior remain unchanged.",
+    "Authoritative native checks cover Device details rendering and interactions while device artwork retains its dedicated font."
+  ]
+}

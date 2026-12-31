@@ -5,6 +5,11 @@
     xmlns:app="using:FingVibe.App"
     xmlns:views="using:FingVibe.App.Views"
     xmlns:models="using:FingVibe.Core.Models">
+    <UserControl.Resources>
+        <Style x:Key="DeviceNameTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource PageHeaderSingleLineTitleStyle}">
+            <Setter Property="FontFamily" Value="Segoe UI Emoji" />
+        </Style>
+    </UserControl.Resources>
     <Grid Margin="{StaticResource ScannerPageContentMargin}" RowSpacing="16">
     <VisualStateManager.VisualStateGroups>
         <VisualStateGroup x:Name="MergeSectionStates">
@@ -56,7 +61,7 @@
             <FontIcon x:Name="DeviceTypeIcon" Grid.Column="1" Width="48" Height="48" FontSize="48"
                       FontFamily="Segoe Fluent Icons" IsTextScaleFactorEnabled="False" />
             <views:DeviceDetailValue x:Name="DeviceNameValue" Grid.Column="2" VerticalAlignment="Center"
-                                     ValueStyle="{StaticResource PageHeaderSingleLineTitleStyle}" ValueAutomationId="DeviceNameText"
+                                     ValueStyle="{StaticResource DeviceNameTitleStyle}" ValueAutomationId="DeviceNameText"
                                      CopyLabel="Device name" RenameRequested="Rename_Click" />
             <TextBlock x:Name="DeviceStatusText" Grid.Row="1" Grid.Column="2" TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
